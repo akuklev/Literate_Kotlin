@@ -1,0 +1,183 @@
+{
+  "purity": {
+    "archive": "kotlin-purity.zip",
+    "title_skip": "-3.3cm",
+    "author_skip": "-1.2ex",
+    "date_skip": "-1.5em",
+    "reference": "kotlin_purity.pdf",
+    "sha256": "77ec6d1c2fde834ca594292ae9aa0852a6b3663b2a9f74cbc40c51c41520b7c2",
+    "source_date_epoch": 1756751950,
+    "archive_sha256": "ed83f0cab0921629f40733b314639e6922a35679c4095abbbb062fc319817de5"
+  },
+  "objects": {
+    "archive": "kotlin-confinement.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "reference": "kotlin_objects.pdf",
+    "sha256": "27f021a11ad1dfbbc4459672714f45d74001223d67fed75d6e8c18d8e5ebc925",
+    "source_date_epoch": 1754995171,
+    "archive_sha256": "bf071faac5ae8989950052788004fd7157c60fe16e8275fd01c2fe9f78e80b68"
+  },
+  "startup": {
+    "archive": "kotlin-startup.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "reference": "kotlin_startup.pdf",
+    "sha256": "c05dcfabffb47ae57e20ec655b3e4b88a127cf88bff46f1acc682b2763cd11e1",
+    "source_date_epoch": 1754812122,
+    "archive_sha256": "d40b552071447927f3104f218adfd0014c6d56da97923aa60c9d586486a05533"
+  },
+  "meta": {
+    "archive": "kotlin-meta.zip",
+    "title_skip": "-2.5cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.3em",
+    "reference": "kotlin_meta.pdf",
+    "sha256": "668b52e298552561d8e52eb7627d8a7e1504997b27871ba026500c00ccfd41a1",
+    "source_date_epoch": 1755292007,
+    "archive_sha256": "f8eeed6741cb907090ce862b541ce84502f2802460abb2e048fd4b1ac278eb91"
+  },
+  "verse": {
+    "archive": "kotlin-verse.zip",
+    "title_skip": "-32mm",
+    "author_skip": "-1.2ex",
+    "date_skip": "-1.5em",
+    "reference": "kotlin_verse.pdf",
+    "sha256": "84e2a5b7e87f8ac0b1665c555d73620aca05d2213adf8501bee4487e668ca65b",
+    "source_date_epoch": 1754675293,
+    "archive_sha256": "02a4aa62795850cd8c6bf766876109747e6ef336ede46b13907a0ca786e667b1"
+  },
+  "typeclasses": {
+    "archive": "kotlin-typeclasses.zip",
+    "title_skip": "-2.5cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1em",
+    "reference": "kotlin_typeclasses.pdf",
+    "sha256": "a8f0ca04be2b3f114f183735585e1acf265a75f6ea62ace2627fe747f967164a",
+    "source_date_epoch": 1756752796,
+    "archive_sha256": "8f3f692c5424b80f1d1c4ecf5956896ef974e02f506e2992577263ffebd4d67f"
+  },
+  "literate": {
+    "archive": "kotlin-literate.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "reference": "kotlin_literate.pdf",
+    "sha256": "a2aee83795d3a71c49ba2e154168c750c171c86516ade92527be4ca5ba94d519",
+    "source_date_epoch": 1740100482,
+    "archive_sha256": "f9df3ae8d1b05b70cf407297985a7df4df8b2bdfe5ae0b33baf330e35f067c81"
+  },
+  "academic": {
+    "archive": "kotlin-academic.zip",
+    "title_skip": "-2.5cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1em",
+    "reference": "kotlin_academic.pdf",
+    "sha256": "c22277abc5f1e0a7c2a05c216702ba14702886164f6a88b9774a84d940f7a7fc",
+    "source_date_epoch": 1755057214,
+    "archive_sha256": "f234e734f2140e14fa1c69b053ab0fbf79f1eed8574d3488dfc0aa01be1672d6"
+  },
+  "families": {
+    "archive": "kotlin-families.zip",
+    "title_skip": "-3.3cm",
+    "author_skip": "-1.2ex",
+    "date_skip": "-1.5em",
+    "archive_sha256": "80079c284e41ae5900faef340030b3790ca60cbd012fbdd99a5736c8009d119b",
+    "source_date_epoch": 1795972654
+  },
+  "indexed": {
+    "archive": "kotlin-indexed.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "archive_sha256": "97e674aa2a851c4c752342ec1e1f742cc8f9affe46c12446945452d1aaffc634",
+    "source_date_epoch": 1795972658
+  },
+  "distributed": {
+    "archive": "kotlin-distributed.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "archive_sha256": "0fd841a5d6f7406003fbb012887aa19ded58d7ba1f2a45fc108fb65507df88f0",
+    "source_date_epoch": 1746052297,
+    "reference": "kotlin_distributed.pdf",
+    "sha256": "6b9f1e85cbccd1fe3b4ba213ba8a44653d7e336c3ebec34b703f6fa7faed006a",
+    "collection": "historical"
+  },
+  "declarative": {
+    "archive": "kotlin-declarative.zip",
+    "title_skip": "-32mm",
+    "author_skip": "-1.2ex",
+    "date_skip": "-1.5em",
+    "archive_sha256": "5f5dbda3a5997e486c3432aae8c0c42b4e65305ff23128a419a4ded979dbf98a",
+    "source_date_epoch": 1795972656
+  },
+  "lifecycle-safety": {
+    "archive": "kotlin-objects.zip",
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "archive_sha256": "b79a39b6ae80af8aba3c59c0bb8ebd4da637f37b1813a0604c4660d4495e34de",
+    "source_date_epoch": 1795972658
+  },
+  "lifecycles": {
+    "archive": "Lifecycles.zip",
+    "format": "beamer",
+    "archive_sha256": "badc224f2610cb04f07ce17c379402f8ecc529415298f53b8c258b8ba6786bfe",
+    "source_date_epoch": 1795972656
+  },
+  "common-syntax": {
+    "archive": "Sketch for a Common Syntax.zip",
+    "format": "sketch",
+    "archive_sha256": "b5ac7884cb6661850d1f0b76bf849cc800a750b95ca34dc21c2ff462c54895c0",
+    "source_date_epoch": 1795972658
+  },
+  "deps": {
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "transcribed_from": "site PDF",
+    "related_source": "kotlin-startup.zip",
+    "reference": "kotlin_deps.pdf",
+    "sha256": "874f34ac29bcd570bf8bdcd456fea09384a34f974e3f8caa9ca96f76fc39a46a",
+    "collection": "historical",
+    "source_date_epoch": 1741838294
+  },
+  "confinement": {
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "transcribed_from": "site PDF",
+    "related_source": "kotlin-objects.zip",
+    "reference": "kotlin_confinement.pdf",
+    "sha256": "aa518df71753a8e01b8147be2c68ea526a969975e27efe31e2a8429d607abf8c",
+    "collection": "historical",
+    "source_date_epoch": 1744421742
+  },
+  "objects-nominal": {
+    "title_skip": "-3cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1.5em",
+    "transcribed_from": "site PDF",
+    "related_source": "kotlin-confinement.zip",
+    "reference": "kotlin_objects-nominal.pdf",
+    "sha256": "a77f7e06012cbc40daf4dd19e350d7dab6f6caafa958ae7f87718a7835bd0ed3",
+    "collection": "historical",
+    "source_date_epoch": 1745982875
+  },
+  "declarative-2025": {
+    "title_skip": "-32mm",
+    "author_skip": "-1.2ex",
+    "date_skip": "-1.5em",
+    "archive": "kotlin-declarative.zip",
+    "archive_sha256": "5f5dbda3a5997e486c3432aae8c0c42b4e65305ff23128a419a4ded979dbf98a",
+    "source": "declarative.tex",
+    "edition_title": "Declarative Kotlin: Embedded solvers and Verse calculus",
+    "reference": "kotlin_declarative.pdf",
+    "sha256": "c241b7b7868840e808e5b42187a74e27feb50a0562a65d8d8e23c811268b1661",
+    "collection": "historical",
+    "source_date_epoch": 1743514928
+  }
+}

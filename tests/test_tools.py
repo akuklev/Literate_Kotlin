@@ -60,6 +60,14 @@ class Lexing(unittest.TestCase):
             doc = get_lexer_for_filename("paper." + ext)
             self.check_tokens(doc, "# Example\n\n@def f() = true\n", {"@def": Keyword})
 
+    def test_all_published_listings(self):
+        from literate_kotlin.render import LEXERS, code_fences
+        for manuscript in (Path(__file__).resolve().parents[1] / "papers").glob("*.tex"):
+            for language, body, _ in code_fences(manuscript.read_text()):
+                if language in LEXERS:
+                    with self.subTest(paper=manuscript.stem, snippet=body[:30]):
+                        self.check_tokens(LEXERS[language](), body, {})
+
 
 class Extraction(unittest.TestCase):
     def test_layout_and_literals(self):

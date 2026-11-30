@@ -1,0 +1,84 @@
+\documentclass[preamble=preamble.tex]{markdown}
+title: Dependency Injection
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud University Nijmegen, Software Science
+    - JetBrains Research
+
+External services and components can be framed global singletons like this:
+
+```extended-kotlin
+object Database : DbConnection("jdbc:mysql://user:pass@localhost:3306/ourApp")
+```
+
+Global singletons are visible to one another and created on demand when first used, so no
+dependency injection is necessary. With this approach we have no boilerplate code whatsoever,
+but it has many drawbacks:
+
+- it is not possible to read configuration from files and/or command line arguments,
+- initialization happens in an uncontrolled manner,
+- tight coupling prevents unit testing.
+
+These issues are solved by introducing the application class which initialises necessary singletons
+in the right order according to their dependencies (which may include parallel initialisation
+for independent ones) and interconnects them. We believe that the language should provide
+a specialised syntax to make this approach a drop-in replacement for the naïve one with no
+syntactic penalty. We propose the following one:
+
+```extended-kotlin
+// Declarations:
+//  init Name(Dependencies) {initialiser}
+```
+
+```extended-kotlin
+init ConfigPath() = "./etc/config.yaml"
+```
+
+```extended-kotlin
+init Config(ConfigPath) = Yaml.fromFile(ConfigPath)
+```
+
+```extended-kotlin
+init Database(Config) = DbConnection(Config.dbConnString)
+```
+
+```extended-kotlin
+// Usage:
+//  class Foo init(Dependencies) {
+//    ..everywhere inside dependencies are available as
+//      if they were introduced as objects inside Foo
+//  }
+// Transitive dependencies that are not listed are also
+// initialized, but not accessible by name inside.
+```
+
+```extended-kotlin
+class OurApp(params) init(Config, Database) {
+  ...
+}
+```
+
+```extended-kotlin
+fun main() {
+  OurApp(params).run()
+}
+// or
+fun main(args : Array<String>) {
+  OurApp(ConfigPath = args[0] if args.size > 0)
+  .run()
+}
+```
+
+```extended-kotlin
+class UnitTests {
+  val app = App(params,
+                ConfigPath = "tests/config.yaml",
+                Database = MockDb)
+  ... tests
+}
+```
+
+// Inspired by Resource::Silo by <https://github.com/dallaylaen>

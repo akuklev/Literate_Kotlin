@@ -1,0 +1,8 @@
+% LuaTeX's optional trailer ID otherwise incorporates the temporary build path.
+\pdfvariable suppressoptionalinfo 512\relax
+\directlua{luaotfload.add_fallback("kotlinpaper", {"DejaVu Sans Mono:mode=base;", "Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
+\IfFileExists{JetBrainsMono-Regular.ttf}{%
+  \setmonofont{JetBrainsMono}[Path=./,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,
+    ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Scale=0.8,Contextuals=Alternate,
+    RawFeature={fallback=kotlinpaper}]}{%
+  \setmonofont{JetBrains Mono}[Scale=0.8,Contextuals=Alternate,RawFeature={fallback=kotlinpaper}]}

@@ -1,0 +1,383 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{SimpleDarkBlue}
+\usepackage{microtype,fontspec,amssymb,mathtools,booktabs,fancyvrb}
+\usepackage[smartHybrid,fencedCode,inlineNotes]{markdown}
+\input{paper-fonts.tex}
+\input{colors.tex}
+\title{Resources, lifecycles, and structured concurrency}
+\author{Alexander Kuklev}
+\institute{JetBrains \& Radboud University Nijmegen, Software Science}
+\date{\today}
+\begin{document}
+\begin{frame}[fragile]
+    \titlepage
+\end{frame}
+
+\begin{frame}[fragile]{Overview}
+
+    \tableofcontents
+
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}[fragile]{Introduction}
+Kotlin relies on scope-based resource management, but does not
+\begin{itemize}
+        \item enforce scope confinement
+        \item guarantee lifecycle safety
+        \item rule out conflicting actions
+\end{itemize}
+\onslide<2->{We address that} \onslide<3->{in a manner compatible with structured concurrency}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Our contributions}
+We propose an extension to the Kotlin type system and flow-sensitive typing mechanism
+
+\begin{block}<2->{Our contributions}
+\begin{itemize}
+    \item<2-> a mechanism to confine references inside the receiving scope
+    \item<3-> \texttt{modal} methods, the statically checked counterpart of Java's \texttt{synchronized} methods
+    \item<4-> modes such as \texttt{File.Open} to keep track of object lifecycle at compile time
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{Example 1: Well-scoped resource acquisition}
+
+\begin{markdown}
+```extended-kotlin
+var rogueWriter : File.Writable?
+file.open {
+  file.write("Hello!")
+  rogueWriter = file  // Error: `file : File.Writable` is confined
+}
+```
+\end{markdown}
+
+\end{frame}
+
+\begin{frame}[fragile]{Example 2. Mutual exclusion of conflicting actions using modal methods}
+
+\begin{markdown}
+```extended-kotlin
+modal class Buffer {
+  fun append(item : Byte) { … }
+  modal fun clear() { … }
+  modal fun iterate(block : inner (inner Iterator)-> Unit)  { … }
+}
+
+buf.iterate { iterator ->
+  buf.append(0xFE)  // This is ok
+  buf.clear()       // Error: Modal `buf.clear()` can't be invoked while
+}                   //  `buf` is borrowed by the modal `buf.iterate()`
+```
+\end{markdown}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Example 3. Staged builders}
+
+\begin{markdown}
+```extended-kotlin
+class Html : Tag("html") with AwaitsHead {
+  modal! extension AwaitsHead {
+    break continue@AwaitsBody
+    fun head(head : once Head.()-> Unit) = initTag(Head(), head)
+  }
+  modal! extension AwaitsBody  {
+    break
+    fun body(body : once Body.()-> Unit) = initTag(Body(), body)
+  }
+}
+
+fun html(block : once Html.AwaitsHead.()-> Unit) : Html {  // Usage:
+  val html = Html()                                        val h = html {
+  html.block()                                               head { ... }
+  return html                                                body { ... }
+}                                                          }
+```
+\end{markdown}
+
+\end{frame}
+
+
+\section{Scope confinement}
+\subsection{Inplace arguments}
+
+\begin{frame}[fragile]{Scope confinement}
+Kotlin relies on scope-based resource management, but does not enforce scope confinement:
+
+
+\begin{markdown}
+```extended-kotlin
+var rogueWriter : PrintWriter?
+file.printWriter().use {    // Acquire a Writer as an argument
+  it.println("Hi!")         // Write to a file
+  rogueWriter = it          // Uh-oh, that shouldn't be possible
+}
+rogueWriter?.println("Peekaboo!")  // java.io.IOException: Stream closed
+```
+\end{markdown}
+
+\end{frame}
+
+\begin{frame}[fragile]{CallsInPlace contract}
+Kotlin already provides a contract called \texttt{CallsInPlace} which allows declaring that a parameter lambda is invoked in place.
+
+\begin{onlyenv}<2->
+To enforce confinement, we have to generalize this contract to arbitrary types:
+
+\begin{markdown}
+```extended-kotlin
+fun <R> Writer.use(block : (inner Writer)-> R) : R
+```
+\end{markdown}
+
+\end{onlyenv}
+\end{frame}
+
+\begin{frame}[fragile]{CallsInPlace contract}
+
+\texttt{CallsInPlace} also provides a function-specific feature: limiting invocation multiplicity.
+
+\begin{onlyenv}<2->
+Being essential for lifecycle-safety checking, it also belongs to the signature:
+
+\begin{markdown}
+```extended-kotlin
+fun <T> Array<T>.forEach(action : inner (T)-> Unit)
+fun <T> Maybe<T>.forEach(action : once? (T)-> Unit)
+fun <T> Boxed<T>.forEach(action : once  (T)-> Unit)
+fun <T> NonEmptyArray<T>.forEach(action : once+ (T)-> Unit)
+```
+\end{markdown}
+
+\end{onlyenv}
+\end{frame}
+
+\begin{frame}[fragile]{Inplace arguments}
+\begin{itemize}
+    \item inplace arguments cannot be stored (\texttt{someVar = action})
+    \item<2-> or captured
+    \begin{itemize}
+        \item except by function literals that are themselves used as inplace arguments.
+    \end{itemize}
+\end{itemize}
+\onslide<3->{just like the structural jumps \texttt{return}, \texttt{break}, \texttt{continue}, and their qualified forms}
+
+\end{frame}
+
+\begin{frame}[fragile]{Inplace arguments}
+
+    In fact, inplace arguments can be only
+
+\begin{itemize}
+    \item used for method invocations or \onslide<2->
+    \item<2-> passed on as inplace arguments
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Inplace arguments}
+
+We rule out the assignment \texttt{rogueWriter = it} as desired:
+
+\begin{markdown}
+```extended-kotlin
+var rogueWriter : File.Writable?
+file.open {
+  file.write("Hello!")
+  rogueWriter = file
+}
+```
+\end{markdown}
+
+
+\onslide<2->{But unfortunately, we also rule out concurrency}
+\end{frame}
+
+\begin{frame}[fragile]{Concurrency problem}
+
+
+\begin{markdown}
+```extended-kotlin
+file.printWriter().use {
+  coroutineScope {
+    for (i in 1..99) launch {
+      delay(Random.nextInt(0, 100))
+      it.println("${i.th} asynchronous bottle of beer")
+    }
+  }
+  it.println("No more bottles of beer!")
+}
+```
+\end{markdown}
+
+
+Here, we acquire a \texttt{PrintWriter}, launch 99 jobs populating it by \texttt{"\$\{i.th\} asynchronous bottle of beer"} after a random delay, and add \texttt{"No more bottles of beer!"} when they're all done.
+\end{frame}
+
+\begin{frame}[fragile]{Concurrency problem}
+
+
+\begin{markdown}
+```extended-kotlin
+file.printWriter().use {
+  coroutineScope {
+    for (i in 1..99) launch {
+      delay(Random.nextInt(0, 100))
+      it.println("${i.th} asynchronous bottle of beer")
+    }
+  }
+  it.println("No more bottles of beer!")
+}
+```
+\end{markdown}
+
+
+We attempt to invoke \texttt{it.println(…)} inside a function literal that outlives the invocation of the `launch` function we pass it to.
+
+\onslide<2->{It is still safe because it does not outlive the enclosing \texttt{coroutineScope}}
+\end{frame}
+
+\begin{frame}[fragile]
+    \huge{\centerline{\textbf{But how can we make}}
+    \centerline{\textbf{the compiler see this fact?}}}
+\end{frame}
+
+\begin{frame}[fragile]{Member classes to the rescue!}
+\begin{itemize}
+    \item This form of confinement can be expressed using member classes/interfaces.
+    \item<2-> Kotlin has inner classes.
+    \item<3-> Their constructors \texttt{val x = obj.Foo(…)} are members of the host object
+    \item<4-> But the classes themselves are not \texttt{x : obj.Foo} but rather \texttt{HostType.Foo}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Member classes to the rescue!}
+\begin{itemize}
+    \item If we use \texttt{obj.Foo} and
+    \item limit type inference and smart casts to reachable types
+\end{itemize}
+
+\large{Expressions of the type \texttt{obj.Foo} can never appear where \texttt{obj} is not available}
+\end{frame}
+
+\begin{frame}[fragile]{Member classes to the rescue!}
+\begin{markdown}
+Given an inplace argument `obj`, it is impossible to expose an object `x : obj.Foo` beyond its receiver scope without upcasting to an external base type such as `Any`.
+
+\onslide<2->{$\Rightarrow$ `obj.Foo`-specific members that are not exposed via overridden external base type members are unreachable beyond the receiver scope of `obj`}
+\end{markdown}
+\end{frame}
+
+\begin{frame}[fragile]{Member classes to the rescue!}
+\begin{markdown}
+We can safely allow such members to store/capture inplace arguments of enclosing scopes.
+
+\onslide<2->{Crucially, objects capturing inplace arguments can be safely stored inside properties and containers such as `List<obj.Foo>`: typability guarantees confinement.}
+\end{markdown}
+\end{frame}
+
+
+
+\begin{frame}[fragile]{Redefining coroutine scopes}
+Now let us refine the definition of the \texttt{CoroutineScope}:
+
+
+\begin{markdown}
+```extended-kotlin
+interface CoroutineScope {
+  fun <R> coroutineScope(block : once (inner CoroutineScope).()-> R) : R
+  fun <R> async(block : this.Coroutine<R>) : this.Deferred<R>
+  fun launch(block : this.Coroutine<Unit>) : this.Job
+
+  inner fun interface Coroutine<T> {
+    abstract suspend fun invoke() : T
+  }
+  inner interface Job {…}
+  ...
+}
+```
+\end{markdown}
+
+\end{frame}
+
+\begin{frame}[fragile]{Polymorphism and type members}
+\begin{markdown}
+Advanced applications such as mutable concurrent collection libraries and actor frameworks additionally require host-object polymorphism and open / abstract nominal type members.
+\end{markdown}
+\end{frame}
+
+\subsection{Host-object polymorphism}
+
+\begin{frame}[fragile]{Host-object polymorphism}
+Host-object polymorphism is a typed counterpart of the Rustacean lifetime-polymorphism:
+
+\begin{markdown}
+```extended-kotlin
+fun <cs : *CoroutineScope> join(x : cs.Job, y : cs.Job) : cs.Job
+
+class Foo<cs : *CoroutineScope>(job : cs.Job)
+```
+\end{markdown}
+
+
+\texttt{cs} is an erasable compile-time parameter used solely for type checking and it can only be used in type annotations, but not in expressions: \texttt{join} cannot invoke \texttt{cs.launch}.
+
+\onslide<2->{(= zero runtime multiplicity, complementing \texttt{once?}, \texttt{once}, \texttt{once+}, and normal arguments)}
+\end{frame}
+
+\begin{frame}[fragile]{Host-object polymorphism}
+To make \texttt{cs} accessible inside the function, \texttt{reified} modifier can be used:
+
+\begin{markdown}
+```extended-kotlin
+fun <T, reified cs : *CoroutineScope> bar(x : cs.Deferred<T>)
+```
+\end{markdown}
+
+
+Here, \texttt{cs} is also invisibly passed as a genuine runtime argument, so \texttt{bar} can invoke \texttt{cs.launch}.
+
+\end{frame}
+
+\begin{frame}[fragile]{Host-object polymorphism}
+
+The \texttt{HostType.InnerType}-notation can still be used in argument signatures as a shorthand:
+
+\begin{markdown}
+```extended-kotlin
+fun foo(x : CoroutineScope.Job)  -->  fun <cs : *CoroutineScope> foo(x : cs.Job)
+```
+\end{markdown}
+
+\end{frame}
+
+\subsection{Type members (a cautionary note)}
+
+\begin{frame}[fragile]{Type members (a cautionary note)}
+\begin{markdown}
+Type members were first introduced into mainstream programming by Scala, and had a pretty bad reputation ever since. In Scala, abstract type members can be used to express both nominal and structural subtyping, as well as bounded parametric polymorphism, but lead to undecidable subtyping and exhibit very tricky behavior. While attractive regarding the economy of concepts, they are quite the opposite regarding the principle of least astonishment.
+\end{markdown}
+\end{frame}
+
+\begin{frame}[fragile]{Type members (a cautionary note)}
+\begin{markdown}
+Unlike Scala, we only propose to introduce nominal type members\footnote{   https://dl.acm.org/doi/pdf/10.1145/3371134, 3.4.3} (classes and interfaces), which behave in a fairly predictable way and coexist with type parameters (like in `List<T>`) rather than replacing them.
+
+\onslide<2->{It does not only reduce the mental burden, but is also more future-proof: As opposed to abstract type members in Scala, parametric polymorphism in Java (and Kotlin) features transitive decidable subtyping assuming material-shape separation.}
+\end{markdown}
+\end{frame}
+
+\begin{frame}[fragile]
+    \Huge{\centerline{\textbf{The End}}}
+\end{frame}
+\end{document}

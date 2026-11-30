@@ -1,0 +1,64 @@
+\documentclass[preamble=preamble.tex]{markdown}
+title: Value types, pure functions, constant expressions
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud University Nijmegen, Software Science
+    - JetBrains Research
+
+Dragons
+
+# Records and algebraic data types
+
+Let us use `data` keyword without `class` to define records, i.e. data classes with value semantics. All their fields have to be immutable (hence, `val` keyword can be omitted) and have value types.
+As opposed to usual data classes, records can be extended, but only by subrecords declared inside their definitions just as in enums. This way we obtain algebraic data types:
+```extended-kotlin
+data AdtList<T> {
+```
+```extended-kotlin
+  NonEmptyAdtList<T>(head: T,
+                     tail: AdtList<T>) : AdtList<T>
+  EmptyAdtList : AdtList<Any?>()
+}
+```
+A record with subclasses, no fields or all fields given a preset value is a data object with value semantics. This way, algebraic data types effectively subsume enums.
+
+All in all, value types include primitive types, records, algebraic data types and enums, value classes wrapping value types, and immutable arrays of value types.
+
+All member functions of value types must be relatively pure.
+
+# Self-contained functions
+
+Self-contained functions `f: pure (Xs)-> Y` are functions that are only allowed to invoke, access, or capture external entities that are self-contained constants. They are only pure in the usual sense if they only have value-typed parameters (including context parameters/receiver). We should also allow using the modifier `pure` with function interfaces at the call site:
+```extended-kotlin
+fun <T> Array<T>.sortWith(comparator: pure Comparator<T>)
+```
+
+Sometimes it is desirable to allow a fixed list of exceptions to self-containedness:
+```extended-kotlin
+fun <T> Array<T>.sortWith(comparator: pure(Logger::trace) Comparator<T>)
+```
+
+# Supertype definitions
+
+Consider the usual inductive definition of natural numbers:
+```extended-kotlin
+data Nat
+  Zero
+  PosInt(predecessor: Nat)
+```
+This way we naturally obtain both the type `Nat` of natural numbers
+and its subtype `PosInt` of positive integers. Presently, we only can define subtypes
+of existing types, but not supertypes. For the definition of integers we need to allow
+supertype definitions:
+```extended-kotlin
+data Int :> Nat
+  NegInt(antipode: PosInt)
+```
+It says that an `Int` is either a `Nat` or a `NegInt`. All in all, with only two definitions
+we obtain four with proper definitional subtyping relations:
+```extended-kotlin
+PosInt <: Nat <: Int :> NegInt
+```

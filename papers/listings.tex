@@ -1,0 +1,5 @@
+\input{colors.tex}
+\newcounter{PaperListing}
+\renewcommand{\markdownRendererInputFencedCode}[3]{%
+  \stepcounter{PaperListing}%
+  \input{listing-\arabic{PaperListing}.tex}}

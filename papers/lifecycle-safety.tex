@@ -1,0 +1,468 @@
+\documentclass[preamble=preamble.tex]{markdown}
+title: Type-level lifecycle safety
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud University Nijmegen, Software Science
+    - JetBrains Research
+
+Kotlin uses scope-based resource management, but lacks mechanisms to confine resources to their respective scopes, control their lifecycle statically, and rule out conflicting actions. We propose such mechanisms, achieving a joint generalization of Rust borrow checking and Kotlin structured concurrency.
+
+# Principal references and borrowing
+
+To showcase the issue, let us consider a byte buffer that can be cleared, filled, and iterated:
+```extended-kotlin
+var ir : Iterator?
+buffer.iterate { iterator ->
+  buffer.add(0xFE)    // This is ok
+  buffer.clear()      // ERROR: `clear()` conflicts with iteration
+  ir = iterator       // ERROR: Iterator only exists while iterating
+}
+```
+
+With the extensions we propose, both exposing the iterator beyond iteration scope and calling `clear()` while iterating will be recognized as compile-time errors.
+
+We'll need the notion of principal references, a generalization of reference uniqueness. A manifestly unique reference to an object is also the principal one, but aliasing `val r2 = r` repeals the uniqueness for both, while allowing one of them to remain principal. We'll be using `object` as a type-modifier keyword signifying that principal references are required or returned:
+```extended-kotlin
+fun foo(x : object X) : object Y {…}
+val x = Foo(…)          // A constructor always creates a principal reference
+val y : Foo = x         // Create a non-principal alias, which is the default case
+val z : object Foo = x  // Make a new principal reference, x ceases to be principal
+foo(z)                  // Pass the principal reference, z ceases to be principal
+```
+
+While principal references allow non-principal references to the same objects, they are effectively unique principal references, i.e. unique if we don't count references captured inside orphaned objects waiting to be garbage-collected or inside fields that cannot be accessed without reflection.
+
+A function can require its argument to be a principal reference and return that principal reference back after it finishes. This is known as borrowing and deserves a dedicated notation `fun foo(borrow obj : T)`. When `foo(bar)` is called, the borrowed reference `obj` becomes principal, while the lent reference `bar` becomes non-principal until `foo` finishes. If we make `Buffer.iterate` borrow its context for the time of execution, we'll have `buffer.iterate { buffer` is temporarily non-principal here` }`, so we can rule out invocation of `clear()` while iterating by making `Buffer.clear()` a context-borrowing method as well:
+```extended-kotlin
+class Buffer {
+  fun append(item : Byte) { … }
+  borrow fun clear() { … }
+  borrow fun <R> iterate(block : (borrow Iterator)-> R) : R { … }
+}
+```
+
+Note that we also pass the iterator as a borrowed argument. This way we prevent exposing the iterator beyond the iteration scope, as borrowed references must be statically guaranteed to be confined inside the scope of the function they were borrowed by. Providing such a guarantee while still allowing capturing borrowed references inside local functions, coroutines, and objects requires a significant extension of the Kotlin type system by a combination of path-dependent types as in Scala (Wyvern to be precise) and lifetime polymorphism as in Rust.
+
+* * *
+
+This definition is not yet quite satisfactory as it rules out parallel iteration. We propose a special form of `@borrow` annotation that installs a mixin atop of the lent reference:
+```extended-kotlin
+class Buffer {
+  fun append(item : Byte) { … }
+  borrow fun clear() { … }
+  borrow<GrowOnly> fun <R> iterate(block : (borrow Iterator)-> R) : R
+  borrow<GrowOnly> fun offClear(block : ()-> R) : R = block()
+```
+```extended-kotlin
+  mixin interface GrowOnly {
+    fun <R> iterate(block : (@borrow Iterator)-> R) : R { … }
+  }
+}
+```
+
+Now we can use `buffer.iterate {…}` inside `buffer.iterate {…}` or perform parallel iteration inside `buffer.offClear {…}`.
+
+# Staged objects
+
+In this section we demonstrate how one can define and use explicit lifecycle staging. The simplest case of a nontrivial lifecycle is provided by objects with methods that make the entire object inaccessible. Let us mark such member functions by `@finish` annotations:
+```extended-kotlin
+fun interface OneshotFunction<X, Y> {
+   @finish fun invoke(x : X) : Y   // can be invoked at most once
+}
+```
+
+A `OneshotFunction` can be invoked only once, because calling `invoke()` finishes the object, making sure that the `invoke()` method itself is no longer accessible.
+
+The same annotation applied to an entire class carries a different meaning — it requires all its instances to be finalized, as desirable for objects that hold resources:
+```extended-kotlin
+@finish fun interface OnceFunction<X, Y> {
+   @finish fun invoke(x : X) : Y   // must be invoked exactly once
+}
+```
+
+As opposed to `OneshotFunction`, every `OnceFunction` has to be finalized, which can only be achieved by calling the invoke method, so it must be called, and exactly once.
+
+For an example with multiple lifecycle stages, let us consider an HTML builder.^[If you are unfamiliar with this example, please consult <https://kotlinlang.org/docs/type-safe-builders.html>] It provides an embedded type-safe DSL for constructing HTML:
+```extended-kotlin
+val h = html {
+  head { ... }
+  body { ... }
+}
+```
+To require exactly one head and exactly one body after it, we'll need a staged builder:
+```extended-kotlin
+class Html : Tag("html") with ExpectingHead {
+```
+```extended-kotlin
+  mixin interface ExpectingHead {                              // Html.ExpectingHead
+    @finish<ExpectingBody>                                     //  │
+    fun head(block : Head.()-> Unit) = initTag(Head(), block)  //  │  head { ... }
+  }                                                            //  ↓
+  mixin interface ExpectingBody  {                             // Html.ExpectingBody
+    @finish                                                    //  │
+    fun body(block : Body.()-> Unit) = initTag(Body(), block)  //  │  body { ... }
+  }                                                            //  ↓
+}                                                              // Html
+```
+
+Here we declare a staged class `Html` that extends `Tag("html")` and has two named lifecycle stages `ExpectingHead` and `ExpectingBody` having methods `head()` and `body()` respectively.
+
+Both methods are transition methods, that is they `@finish` their respective stages. In the case of `head()`, we encounter a parameterized annotation `@finish<ExpectingBody>`, which means that the method does not only finish the stage it belongs to, but also transitions to the stage `ExpectingBody` after execution, while `body()` finishes the stage it belongs to and transitions to the default (empty and therefore terminal) stage `Finished`. This stage provides no stage-specific members, but the non-stage specific members inherited from `Tag` remain available.
+
+The initial stage of this object is specified using a `with`-clause borrowed from Scala, where it is used for mixin interfaces. We use this notation because stage interfaces can be considered a special case of mixin interfaces.^[Mixin interfaces, described in <https://docs.scala-lang.org/tour/self-types.html>, can be used to add and/or override members of any interface or class, including abstract, sealed, and final classes at instantiation time. A mixin interface `Foo` extending a class `Base` is an inner interface of `Base`, but it can be defined not only inside `Base` but also afterwards similar to extension functions (`mixin interface Base.Foo {…}`). As opposed to classes extending `Bar`, mixin interfaces do not have a constructor, and thus also do not call the constructor of `Bar`, but are mixed into an instance at instantiation time. Mixin interfaces cannot be instantiated on their own and can only be used inside a `with`-clause.]
+
+The function `html` should require a code block receiving an `Html.ExpectingHead` it must finish:
+```extended-kotlin
+fun html(block : @finish Html.ExpectingHead.() -> Unit) : Html {
+    val html = Html()
+    html.block()
+    return html
+}
+```
+
+This example demonstrates that `@finish` annotation can also be applied to arguments, signifying that the function has to finalize this argument.
+
+The simplest examples that we considered above, namely `OneshotFunction` and `OnceFunction`, deserve dedicated modifier keywords `oneshot` and `once` which can be used similarly to the way the `suspend` modifier is used for lambda expressions, inner functions, methods, and in front of function types with `once (X)-> Y` being equivalent to `OnceFunction<X, Y>` and analogously for `oneshot`. When implementing/overriding methods, `oneshot` can be applied to all transition methods in staged objects, while `once` can be used only for the only transition method in its respective stage in `@finish`-annotated classes. A definitive use case will be shown in the `Promise<T>` example in ACTORS.
+
+We have seen how the `@finish` annotation applies to methods, classes, and arguments. The same annotation can also be applied to class or stage fields of `@finish`-classes, denoting that they are required to be finalized (`@finish`) or put into the required stage (`@finish<NextState>`) by `@finish` methods of the respective class or stage. Such fields can be used to store objects that must be finished.
+
+Finally, it is important to briefly explain how the proposed notation interacts with the preexisting modifiers. Staged classes can also be declared abstract, open, or sealed, with inheritance working properly. We leave details outside of the scope of the present memo^[Proper state inheritance would require mixins mentioned above, and would greatly profit from abstract type members which should be implemented as a syntactic sugar for type parameters, as described in <https://people.mpi-sws.org/~rossberg/1ml/1ml-extended.pdf>]. However, we wanted to highlight that non-abstract staged classes are allowed to have abstract members if they are implemented in all stages. The stages in their own right are also allowed to have abstract members. Methods and constructors finishing at such stages must provide their implementations using `init<SomeStage> { … }`-blocks shown in more detail in the Heap example in section 2.3 below.
+
+## Passing stage-aware references
+
+By default, references to staged objects are passed and stored as stage-agnostic references which do not allow performing any stage transitions. To acquire a stage-aware reference, a non-inline function must specify the object status after invocation as follows:
+```extended-kotlin
+fun qux(@unsafe x : T)         // stage of x can no longer be statically controlled
+fun baz(@borrow x : T)          // does not affect the stage of x
+fun bar(@finish x : T)           // finalizes x
+fun zee(@finish<*> x : T)         // returns x at an unknown stage
+fun foo(@finish<NextStage> x : T)  // returns x at NextStage
+```
+
+In this example, the types of stage-aware references are updated after invocations of `foo` and `bar`, while invoking `baz` does not affect the stage of the object. In the case of `zee`, the reference becomes temporarily stage-agnostic, i.e. it can be made stage-aware again using explicit or smart casts, which is not possible for stage-agnostic references in general. In all these cases, the reference is passed as a local object, ensuring no additional accessible stage-aware references remain after the function returns. The last one (`@unsafe`) does not have this restriction, meaning that the stage of `x` can no longer be statically controlled after such an invocation ever again. Both the reference being passed and the original reference after invocation do not keep track of the object stage similar to stage-agnostic ones, but allow access to its stage-specific members via guarded invocations of the form `(x as ExpectingHead).head` and `(x as? ExpectingBody).?body`.
+`@unsafe`-passing is required for backwards compatibility and might be essential for low-level interoperability in some cases.
+
+In all of these cases including the `@unsafe` one, the reference being passed has to be effectively unique and is passed as a local object.
+
+
+
+# Structured confinement
+
+The key feature generalize inner classes to type members, allow inner classes, interfaces and objects in any scope. Then
+
+
+The starting point of our approach is the observation that Korlin readily provides a mechanism for confining things inside of a particular scope with inner types of anonymous objects:
+```extended-kotlin
+var x : Any?
+object {
+  inner class Foo(val s : String)
+  x = Foo("Confined value")
+}
+println(x.p)  // Impossible!
+```
+The field `p` of `x` is not accessible without reflection: it is not a member of `Any` and we also cannot cast `x` to `Foo` as it is an inner type of an unnamed object. With a minor modification, inner classes, interfaces, and objects can be allowed in arbitrary scopes:
+```
+fun foo() {
+  inner object Bar { … }  // not accessible outside foo() unless upcast
+}                         // to a non-confined supertype such as `Any`
+```
+
+Inner types of unnamed scopes are confined inside those scopes in the sense that they cannot be mentioned outside. Methods of such types that do not override methods declared in non-confined supertypes nor are invoked from such methods are also confined inside those scopes in the sense that they cannot be invoked from outside. Fields that are not declared in non-confined supertypes and are not being retrieved in non-confined methods are also confined inside those scopes in the sense that they cannot be retrieved from outside. Note that if `T` is confined inside of the scope `foo@`, so are all its subtypes, inner types, and types parametrized by it such as `List<T>`. If `T` cannot be mentioned outside `foo@`, fields of the type `T`, `List<T>`, etc. can only appear as confined fields inside classes confined inside `foo@`. That is, confined objects can be captured only by objects and functions confined in the same (or narrower) scope. These types also can appear as argument and return types only for functions confined inside. Therefore, objects of such types also cannot be returned or passed as arguments to non-confined functions without upcasting to a non-confined supertype. We obtain a complete guarantee that these objects do not leak non-upcasted.
+
+In particular, we can safely allow confined methods to contain [non-local returns and jumps](https://kotlinlang.org/docs/returns.html):
+```extended-kotlin
+fun hasZero(ints : List<Int>) : Boolean {
+  inner object Bar {
+    fun invoke(n : Int) {
+      if (n == 0) return@hasZero true
+    }
+  }
+  ints.forEach(Bar)
+  return false;
+}
+```
+
+This way, inplace-only lambda expressions can be seen as anonymous inner objects. In particular, it allows storing them inside `List`s and other containers, which is not presently possible in Kotlin. But there is a problem with the last line: `Bar` does not implement the required interface `(Int)-> Unit`: if we make its `invoke()` method override the `invoke()` of the external interface `(Int)-> Unit` it won't be confined inside `hasZero()` and thus not allowed to contain a non-local return anymore.
+
+## Type inlining and scope parameters
+
+What we need here is a way to “inline” external interfaces and classes as inner ones:
+```extended-kotlin
+inner object Bar : inner (Int)-> Unit {
+    override fun invoke(n : Int) {
+      if (n == 0) return@hasZero true
+    }
+  }
+```
+
+Yet, we still have not solved the type mismatch: `forEach` requires an instance of `(T)-> Unit`, not of its inlined version. We need to introduce scope parameters akin to type parameters:
+```extended-kotlin
+inline fun <sx@> forEach(action : inner@sx Function<T, Unit>)
+```
+
+Now `forEach` accepts functions confined in any scope, including ordinary ones. We will also need a syntax to require type and scope parameters to be confined inside a certain scope:
+```extended-kotlin
+fun <sx@, inner@sx T> foo(f : inner@sx Function<T, Unit>)
+fun <sx@, inner@sx sy@> bar(l : inner@sy List<inner@sx Function<Int, Unit>>)
+```
+
+We may impose multiple such constraints simultaneously:
+```extended-kotlin
+fun <sx@, inner@sx X,
+     sy@, inner@sy Y,
+     inner@sx inner@sy sz@> quux(inner@sz (X)-> Y)
+```
+
+Type inlining can be used to prevent the context “this” from leaking beyond the function body:
+```extended-kotlin
+suspend fun <R> coroutineScope(block: suspend (inner CoroutineScope).() -> R): R
+```
+Here we ensure that the new coroutine scope created for the `block` never leaks from it.
+
+## Typed scope parameters
+
+Inner types of confined types are also confined. Thus if we make the type of the launched jobs an inner type, we can allow coroutines to capture confined objects and use non-local returns and jumps:
+```extended-kotlin
+fun hasZeroParallel(ints : List<Int>) : Boolean {
+  coroutineScope {
+    ints.forEach {
+      launch {
+        if (n == 0) return true   // returns from hasZeroParallel
+      }
+    }
+  }
+  return false
+}
+```
+
+To handle `Job`s regardless of their respective scope, we need to introduce typed scope parameters:
+```extended-kotlin
+fun <cs : *CoroutineScope> foo(j : cs.Job) { … }
+```
+
+Here we don't pass `cs` inside the function as an object, but only use it as a compile-time parameter, in order to enable the local type `cs.Job`. If we do want to pass `cs` as an object, we can simply use:
+```extended-kotlin
+fun foo(cs : CoroutineScope, j : cs.Job)
+```
+For a more concise implicit form, the syntax already existing in Kotlin for type parameters is perfectly suitable:
+```extended-kotlin
+fun <reified fs : *FileSystem> bar(f : fs.File)
+```
+
+# `@borrow`-annotation and principal references
+
+The `@borrow` annotation serves two purposes. For one, it enforces the types of `@borrow`ed arguments to be internalized to prevent leakage. Simultaneously, it is used to rule out conflicting actions, such as `iterate()` and `clear()`. `@borrow`-annotated methods can only be invoked through a reference to their host object designated as _principal_, and _borrow_ the principal reference while being executed, so no other `@borrow`-method can be invoked at that time through that reference. The references acquired by constructing new objects are principal references that can be returned, in which case the caller also obtains a returnable principal reference. References obtained as `@borrow`-arguments are also considered principal, but cannot be returned due to their types being internalized. Principal references can also be stored in `@borrow`-fields in staged objects (more on that in the respective section). The combination of these mechanisms guarantees that principal references are effectively unique: while a block possessing a principal reference `r` is being executed, no third party has the possibility to invoke `@borrow`-methods of `r`.
+
+Now we can finally explain the solution to the problem we presented in the beginning:
+
+```extended-kotlin
+class Buffer {
+  fun append(item : Byte) { … }
+  @borrow fun clear() { … }
+  @borrow fun <R> iterate(block : (@borrow Iterator)-> R) : R { … }
+}
+```
+
+TODO: Explain in detail
+
+* * *
+
+# Staged objects
+
+In most statically typed object-oriented programming languages, including Kotlin, objects have a fixed interface at all times, which does not accurately model reality for many types of objects. For example, a `FileChannel` has the methods `read()`, `write()`, and `close()`, which can only be used while the channel is open. Trying to use them after `close()` will result in an exception.
+
+We propose a type-level representation of object lifecycle stages, which is a prerequisite for compile-time detection of such errors. With explicit lifecycle staging, stage-specific methods will only be accessible in two ways. Firstly, via atomic guarded calls `(c as c.Open).write()` and `(c as? c.Open)^?.close()`. Secondly, via principal references that can keep track of the object’s lifecycle stage with flow-sensitive typing, e.g. the type of `c : FileChannel @ Open` will change to `FileChannel @ Closed` after `c.close()` is invoked. It works fine as long as the channel is not exposed beyond the scope it was created in. Otherwise, `close()` could be invoked by a third party at any moment. We develop the mechanisms that allow controlling for such scenarios compromising flexibility.
+
+Last but not least, we propose dedicated notations for dependency injection and resource acquisition, the landmark applications related to non-trivial lifecycles. In a separate memo, we propose a careful approach to type providers facilitating type-safe interaction with typical injectables such as configuration providers, databases, remote services, and external components.
+
+
+# Explicit lifecycle staging
+
+
+
+
+## Soundness of stage-aware references
+
+Whenever a transition method is invoked through a stage-aware reference, the type of the reference will be updated accordingly. Does it guarantee _soundness_, that is to say, that all stage-aware references represent the object’s lifecycle stage correctly every time that the object is accessed through them? Certainly not. If there are multiple stage-aware references to the same object, only the one used for invocation will be updated, while the others become invalid.
+
+To establish soundness, invocation of the transition methods of `x` must be restricted to the following two cases:
+- there are no stage-aware references to `x` at all
+- the transition method is invoked through the dedicated qualified reference to `x`, that is all other reference-aware references are temporarily unavailable as long as it exists, and their up-to-date types can and will be statically determined before they can be used again.
+
+For example, if we open a file channel and synchronously lend it to another function `foo(f : FileChannel)`, the original reference is not in use until the function returns. If the stage of `f` after `foo()` can be statically determined, the reference it acquires is essentially unique. To enable determining stage after execution, we only allow passing stage-aware references with annotations governing their state transitions.
+
+
+
+## Heaps
+
+Here we showcase what can be achieved using the introduced mechanisms.
+
+In Kotlin, we can only have local variables of primitive types. Objects are dynamically allocated and only removed by GC after they become inaccessible. With our new machinery we can emulate local variables of non-primitive immutable types by enforcing inaccessibility outside of the scope. In analogy to coroutine scopes, we can introduce heaps with `Heap.new` closely resembling `CoroutineScope.launch`:
+```extended-kotlin
+class Heap {
+```
+```extended-kotlin
+  fun <pure T> new(initialValue : T) : this.Var<T>(initialValue)
+```
+```extended-kotlin
+  class Var<pure T> private constructor(initialValue : T) {
+    private var value : T = initialValue
+    fun get() = value
+    @borrow fun <sx@> modify(once block : inner@sx (T)-> T) { value = block(value) }
+    @borrow fun set(newValue : T) = modify { newValue }
+  }
+}
+```
+Using `new`, we can create heap-local variables `t : T` which can only be accessed as long as the lifetime is accessible and can be safely disposed of after the scope closes without any further checks; the behavior of mutable and immutable references replicates Rust. As opposed to Rust, it cannot yet contain references to variables, but we can extend it to allow it to contain references to any staged objects that are not required to be finished including its own variables:
+```extended-kotlin
+  fun <T> new(t : ()-> T) : this.Ref<T>(t)
+```
+```extended-kotlin
+  class Ref<T> private constructor(t : ()->T) Ref<T> with State {
+    private abstract @borrow val s : T
+    init<State> { override val s = t() }
+```
+```extended-kotlin
+    fun get() = s                // get non-principal reference
+```
+```extended-kotlin
+    mixin interface State {
+```
+```extended-kotlin
+      @finish<State>            // use principal reference
+      fun <R> use(block : once (@finish<*> T)-> R) : R {
+        val t = s
+        val r = block(t)
+        init<State> { override val s = t }
+        return r
+      }
+    }
+  }
+}
+```
+
+We can define custom forms of heaps. By adding various transactional operators, heap-native structures, ghost variables, and using conflict-free replicated data types in addition to immutable ones, one can obtain implementations for arbitrary flavors of separation logic.
+
+## Summary
+
+**`TODO:`** tell what we achieved wrt staged objects and stage-aware references: now we can do bla, bla, and bla
+
+**`TODO:`** To ensure the approach works well, we need to implement an experimental library of mutable collections, some concurrent mutable collections, and heaps providing inbuilt collections and ghost variables to enable using advanced forms of concurrent separation logic.
+
+However, we cannot establish soundness of stage-aware references and leakproofness without addressing the underspecified aspects of concurrency in Kotlin.
+
+
+# Dependency injection
+
+Resource management also involves dealing with external services and components. The most straightforward way is to frame external services and components as global singletons:
+```extended-kotlin
+object Database : DbConnection("jdbc:mysql://user:pass@localhost:3306/ourApp")
+```
+
+Global singletons are visible to each other and initialized when first used, so no dependency injection is required. While this approach is unbeatably concise, it has serious drawbacks:
+- parameters must be known in advance, ruling out config files and command-line arguments;
+- tight coupling hinders unit testing and reusability;
+- initialization happens in an uncontrolled manner.
+
+These issues are solved by introducing the application class which initialises necessary singletons in the right order according to their dependencies (which may include simultaneous initialisation) and interconnects them. We believe that the language should provide a specialised syntax to make this approach a drop-in replacement for the naïve one with no syntactic penalty, e.g.
+```extended-kotlin
+init ConfigPath() = "./etc/config.yaml"    // init Foo(Dependencies) {initialiser}
+```
+```extended-kotlin
+init Config(ConfigPath) = Yaml.fromFile(ConfigPath)
+```
+```extended-kotlin
+init Database(Config) = DbConnection(Config.dbConnString)
+```
+```extended-kotlin
+class OurApp(params) init(Config, Database) {   // class Bar init(Dependencies)
+  ...
+  // Listed dependencies (Config and Database) are available as if they were
+  // introduced as objects inside OurApp. Unlisted transitive dependencies
+  // (ConfigPath) are also initialized on creation, but not accessible by name.
+}
+```
+```extended-kotlin
+fun main() {
+  OurApp(params).run()
+}
+```
+```extended-kotlin
+// Both listed and transitive dependencies can be overridden:
+fun main(args : Array<String>) {
+  OurApp(ConfigPath = args[0] if args.size > 0)
+  .run()
+}
+```
+```extended-kotlin
+class UnitTests {
+  val app = App(params,
+                ConfigPath = "tests/config.yaml",
+                Database = MockDb)
+  ... tests
+}
+```
+
+We also want to allow declaring a constructor of an application class as `main()`:
+```extended-kotlin
+class OurApp(args : Args)
+      init(override ConfigPath = args.configPath if args.configPath != null,
+           Config, Database) : Application {
+```
+```extended-kotlin
+    @Main constructor(args : Array<String>) : this(parseArgs<Args>(args))
+```
+```extended-kotlin
+    private class Args(p : ArgsParser) {
+      val configPath by p.storing("-C", "--config", "config file path")
+    }
+    ...
+}
+```
+%newpage
+
+# Try-with-resources
+
+Last but not least, we want to improve the syntax of resource acquisition. Currently, there is no support for simultaneous (optionally parallelizable) acquisition of independent resources and acquiring each resource introduces a new level of indentation:
+```extended-kotlin
+localStorage.withState(TrustedPluginsStateKey) {
+  withDockIdentity { dockIdentity ->
+    withContext(mockDockExit() + mockDockApi() + mockDockPaths(testClass.name)) {
+      withFusAllowedStateFlow {
+        withSelectedThemeState {
+          withSpaceTokensStorage {
+            withRemoteClientAndKernel(dockIdentity) {
+              withTestFrontend(..args) {
+                ...
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+We can address both shortcomings by introducing a specialized syntax for resource acquisition, allowing simultaneous acquisition of multiple resources. By default, resources would be passed as context, but they can also be named using the `as` operator:
+```extended-kotlin
+try(localStorage.State(TrustedPluginsStateKey), DockIdentity as di,
+    Context(mockDockExit() + mockDockApi(di) + mockDockPaths(testClass.name)),
+    FusAllowedStateFlow, withSelectedThemeState, withSpaceTokensStorage,
+    RemoteClientAndKernel(dockIdentity), TestFrontend(..args)) {
+  ...
+}
+```
+
+If there is no block after `try(..)`, the rest of the scope should be treated as the block argument, allowing resource acquisition without indentation:
+```extended-kotlin
+try(FileInputStream(FILENAME))
+return readText(Charsets.UTF_8)
+```
+
+# Conclusion
+
+We have outlined a comprehensive system of mechanisms for lifecycle-aware resource handling, and coroutine/actor-based concurrency. The combination of the above mechanisms provides the most comprehensive correctness guarantees of any general-purpose programming language currently available.

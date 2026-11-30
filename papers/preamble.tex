@@ -1,0 +1,42 @@
+\documentclass[a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{microtype,geometry,parskip,fontspec,mathtools,amssymb,xcolor,fancyvrb}
+\usepackage{newunicodechar}
+\newunicodechar{ℝ}{\ensuremath{\mathbb R}}
+\newunicodechar{⋅}{\ensuremath{\cdot}}
+\newunicodechar{⇝}{\ensuremath{\rightsquigarrow}}
+\usepackage[smartHybrid,fencedEnvs,fencedCode,definitionLists,inlineNotes,headerAttributes,
+  relativeReferences,underscores=true,texMathDollars]{markdown}
+\makeatletter
+\let\PaperMakeTitle\maketitle
+\let\PaperTitleBlock\@maketitle
+\makeatother
+\usepackage{titling,authblk,orcidlink,texnames}
+\usepackage{hyperref}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue}
+\geometry{margin=1.3in}
+\input{layout.tex}
+\input{paper-fonts.tex}
+% The Overleaf articles use the article/authblk title spacing. Keep the
+% structured Markdown metadata and typeset it with that title block.
+\makeatletter
+\newcommand{\PaperAuthor}[4]{#1\textsuperscript{\orcidlink{#2}#3} ‹\url{#4}›\AB@authnote{ }}
+\AtBeginDocument{%
+  \let\AB@maketitle\PaperMakeTitle
+  \let\@maketitle\PaperTitleBlock
+  \let\PaperTitleText\@title
+  \ifdefined\PaperSubtitle
+    \def\PaperSplit#1: #2\relax{#1:\\\PaperSubtitle{#2}}%
+    \def\PaperTitleText{\expandafter\PaperSplit\PaperFullTitle\relax}%
+    \let\PaperFullTitle\@title
+  \fi
+  \def\@title{\vspace{\PaperTitleSkip}\PaperTitleText}%
+  \def\AB@authlist{\directlua{
+    for _, a in ipairs(markdownclass.metadata.authors) do
+      tex.sprint(string.char(92) .. "PaperAuthor{" .. a.name .. "}{" .. a.orcid ..
+        "}{" .. table.concat(a.affiliation_ids, ",") .. "}{" .. a.email .. "}")
+    end}\vspace{\PaperAuthorSkip}}%
+  \def\@date{\vspace{\PaperDateSkip}}}
+\makeatother
+\input{listings.tex}
