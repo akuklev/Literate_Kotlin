@@ -1,0 +1,263 @@
+"""The scanner also supplies the tangler with literal and comment boundaries."""
+
+import re
+import unicodedata
+from collections.abc import Iterator
+from dataclasses import dataclass
+
+from pygments.lexer import Lexer
+from pygments.lexers.markup import MarkdownLexer
+from pygments.token import Comment, Error, Keyword, Name, Number, Operator, Punctuation, String, Whitespace
+
+DECL = set("class interface object fun val var typealias".split())
+MOD = set("""abstract actual annotation companion const context crossinline data enum expect
+    external final infix inline inner internal lateinit noinline open operator out override
+    private protected public reified sealed suspend tailrec value vararg""".split())
+KEY = set("""as break by catch constructor continue do dynamic else finally for get if import in
+    init is package return set super this throw try typeof when where while field file
+    delegate get param property receiver setparam""".split())
+TYPES = set("""Any Boolean Byte Char Double Float Int Long Nothing Short String UInt UByte
+    ULong UShort Unit""".split())
+PROPOSAL = set("pure bound once modal using extension with join query contracts borrow mixin inplace".split())
+ACADEMIC = set("""def reserve prefix suffix let structure within establish given prove take
+    construct on inside of maximizing minimizing""".split())
+WORD = r"[^\W\d]\w*"
+NUMBER = (r"(?:0[xX][\da-fA-F][\da-fA-F_]*|0[bB][01][01_]*|"
+          r"\d[\d_]*(?:\.(?!\.)\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)(?:[uU][lL]?|[lLfF])?")
+BASIC = re.compile(r"(?P<space>\s+)|(?P<number>" + NUMBER + r")|(?P<word>" + WORD +
+                   r")|(?P<op>!==|===|\.\.\.|\.\.<|\.\.|::|->|!!|\?[:.]|[=!<>+\-*/%]=|&&|\|\||"
+                   r"\+\+|--|//|▸\?|~~|~-|[-+*/%&|^!<>=?~·≤≥≠¬∧∨↦→≔▸‹›])|"
+                   r"(?P<punct>[\[\]{}(),:;.@…⟩⟨])|(?P<other>.)")
+CHAR = re.compile(r"'(?:\\(?:u[\da-fA-F]{4}|.)|[^'\\\n])'")
+SYMBOL = re.compile(r"'[^\W\d]\w*(?:-[^\W\d]\w*)*")
+AT_NAME = re.compile(r"@(" + WORD + r")")
+MARKER_WORDS = DECL | MOD | KEY | PROPOSAL | ACADEMIC | {"run", "expect", "kotlin"}
+
+
+@dataclass(frozen=True)
+class Token:
+    pos: int
+    kind: object
+    value: str
+
+
+def nested_end(s, i, opening, closing):
+    depth = 1
+    pos = i + len(opening)
+    delimiters = re.compile(re.escape(opening) + "|" + re.escape(closing))
+    for m in delimiters.finditer(s, pos):
+        depth += 1 if m[0] == opening else -1
+        if not depth:
+            return m.end()
+    return len(s)
+
+
+def quoted_end(s, i, quote):
+    raw = len(quote) == 3
+    p = i + len(quote)
+    while p < len(s):
+        if s.startswith(quote, p):
+            return p + len(quote)
+        if s.startswith("${", p):
+            p = interpolation_end(s, p + 2)
+        elif not raw and s[p] == "\\":
+            p += 2
+        elif not raw and s[p] == "\n":
+            break
+        else:
+            p += 1
+    return min(p, len(s))
+
+
+def interpolation_end(s, p):
+    """p follows the opening brace. Skip nested strings, comments and lambdas."""
+    depth = 1
+    while p < len(s):
+        if s[p] == '"':
+            p = quoted_end(s, p, '"""' if s.startswith('"""', p) else '"')
+        elif m := CHAR.match(s, p):
+            p = m.end()
+        elif s.startswith("/*", p):
+            p = nested_end(s, p, "/*", "*/")
+        else:
+            depth += (s[p] == "{") - (s[p] == "}")
+            p += 1
+            if not depth:
+                break
+    return p
+
+
+def tidy_end(s, i):
+    start = s.rfind("\n", 0, i) + 1
+    indent = len(s[start:i]) - len(s[start:i].lstrip(" "))
+    end = s.find("\n", i)
+    if end < 0:
+        return len(s)
+    last = end
+    p = end + 1
+    while p < len(s):
+        eol = s.find("\n", p)
+        eol = len(s) if eol < 0 else eol
+        line = s[p:eol]
+        if line.strip():
+            if len(line) - len(line.lstrip(" ")) <= indent:
+                break
+            last = eol
+        p = eol + 1
+    return last
+
+
+def word_kind(word, prev, tail, literate):
+    if prev in {".", "?."}:
+        return Name.Attribute
+    if prev in {"fun", "def"} and word != "interface":
+        return Name.Function
+    if prev in {"val", "var"}:
+        return Name.Variable
+    if prev in {"class", "interface", "object", "structure", "typealias"} and word not in DECL | MOD:
+        return Name.Class
+    if word in DECL or (literate and word == "def"):
+        return Keyword.Declaration
+    if word in {"true", "false", "null"}:
+        return Keyword.Constant
+    if word in TYPES or (literate and word in {"Int16", "Int32", "Int64"}):
+        return Keyword.Type
+    if word in MOD or word in PROPOSAL:
+        return Keyword if word in {"with", "contracts"} else Keyword.Declaration
+    if word in KEY or (literate and word in ACADEMIC):
+        return Keyword
+    if word in {"it", "anyOf"} or (word == "all" and tail.lstrip().startswith("{")):
+        return Name.Builtin
+    return Name
+
+
+def scan(s: str, literate: bool) -> Iterator[Token]:
+    i = 0
+    prev = ""
+    while i < len(s):
+        c = s[i]
+        pair = s[i:i + 2]
+        if pair == "/*" or (literate and pair == "{-"):
+            end = nested_end(s, i, pair, "*/" if pair == "/*" else "-}")
+            kind = Comment.Multiline if pair == "/*" else Comment.Special
+        elif ((not literate and pair == "//") or (i == 0 and pair == "#!") or
+              (literate and c == "#" and (not s[s.rfind("\n", 0, i)+1:i].strip() or
+                                            s[max(0, i-2):i] == "  ")) or
+              (literate and c in "—`" and (i == 0 or s[i-1].isspace()) and s[i+1:i+2].isspace())):
+            end = s.find("\n", i)
+            end = len(s) if end < 0 else end
+            kind = Comment.Single
+        elif c == '"':
+            end = quoted_end(s, i, '"""' if s.startswith('"""', i) else '"')
+            kind = String.Double
+        elif c == "'" and (m := CHAR.match(s, i)):
+            end, kind = m.end(), String.Char
+        elif literate and c == "'" and (m := SYMBOL.match(s, i)):
+            end, kind = m.end(), String.Symbol
+        elif c == "`" and (m := re.compile(r"`[^`\n]+`").match(s, i)):
+            end, kind = m.end(), Name.Variable
+        elif literate and c == "~" and i and not s[i-1].isspace() and (s[i+1:i+2] or " ").isspace():
+            end, kind = tidy_end(s, i), String.Other
+        elif c == "@" and (m := AT_NAME.match(s, i)):
+            end = m.end()
+            if literate and (i == 0 or s[i-1] == "\n") and m[1] in MARKER_WORDS and s[end:end+1] != ":":
+                kind = Keyword.Declaration
+            elif prev in {"return", "break", "continue", "using", "modal", "this", "super"}:
+                kind = Name.Label
+            else:
+                kind = Name.Decorator
+        else:
+            m = BASIC.match(s, i)
+            end = m.end()
+            if m.lastgroup == "word":
+                word = m[0]
+                kind = word_kind(word, prev, s[end:end+12], literate)
+                if kind in Name and s[end:end+1] == "@" and not AT_NAME.match(s, end):
+                    end += 1
+                    kind = Name.Label
+                if kind == Keyword.Type and s[end:end+1] == "?" and s[end+1:end+2] not in {".", ":"}:
+                    end += 1
+                if kind in Keyword and ((word == "modal" and s[end:end+1] in {"!", "?"}) or
+                                        (word == "once" and s[end:end+1] in {"+", "?"})):
+                    end += 1
+            elif m.lastgroup == "other":
+                category = unicodedata.category(c)
+                kind = Operator if category.startswith("S") or (literate and c in "■⌊⌋⟩⟨′’'") else Error
+                if literate and category == "No":
+                    kind = Number
+            else:
+                kind = {"number": Number, "space": Whitespace, "op": Operator,
+                        "punct": Punctuation}[m.lastgroup]
+                if m[0] == "...":
+                    kind = Punctuation
+                if not literate and m[0] in "↦≔▸‹›":
+                    kind = Error
+        value = s[i:end]
+        yield Token(i, kind, value)
+        if kind not in Whitespace and kind not in Comment:
+            prev = value.removeprefix("@") if kind in Keyword else value
+        i = end
+
+
+class ExtendedKotlinLexer(Lexer):
+    name = "Extended Kotlin"
+    aliases = ["extended-kotlin", "kotlin-extended", "xkt"]
+    filenames = ["*.xkt"]
+    url = "https://akuklev.github.io/kotlin/"
+    literate = False
+
+    def get_tokens_unprocessed(self, text):
+        for t in scan(text, self.literate):
+            if t.kind in {String.Double, String.Other}:
+                yield from self.string_tokens(t)
+            else:
+                yield t.pos, t.kind, t.value
+
+    def string_tokens(self, token):
+        s = token.value
+        expr = r"\\\{" if token.kind == String.Other else r"\$\{|\$[^\W\d]\w*"
+        escape = r"|\\." if not s.startswith('"""') else ""
+        delimiter = re.compile(expr + escape)
+        p = 0
+        while m := delimiter.search(s, p):
+            if m.start() > p:
+                yield token.pos + p, token.kind, s[p:m.start()]
+            p = m.end()
+            if m[0] in {"${", "\\{"}:
+                yield token.pos + m.start(), String.Interpol, m[0]
+                end = interpolation_end(s, p)
+                close = end > p and s[end-1] == "}"
+                for i, k, v in self.get_tokens_unprocessed(s[p:end-int(close)]):
+                    yield token.pos + p + i, k, v
+                if close:
+                    yield token.pos + end - 1, String.Interpol, "}"
+                p = end
+            elif m[0].startswith("$"):
+                yield token.pos + m.start(), String.Interpol, "$"
+                yield token.pos + m.start() + 1, Name, m[0][1:]
+            else:
+                yield token.pos + m.start(), String.Escape, m[0]
+        if p < len(s):
+            yield token.pos + p, token.kind, s[p:]
+
+
+class LiterateKotlinLexer(ExtendedKotlinLexer):
+    name = "Literate and Academic Kotlin"
+    aliases = ["literate-kotlin", "academic-kotlin", "kotlin-literate"]
+    filenames = []
+    literate = True
+
+
+class KotlinDocumentLexer(Lexer):
+    name = "Literate Kotlin document"
+    aliases = ["lkt", "nkt", "literate-kotlin-document"]
+    filenames = ["*.lkt", "*.nkt"]
+
+    def get_tokens_unprocessed(self, text):
+        from .document import blocks
+        offset = 0
+        for b in blocks(text):
+            lexer = MarkdownLexer() if b.kind == "prose" else LiterateKotlinLexer()
+            for pos, kind, value in lexer.get_tokens_unprocessed(b.text):
+                yield offset + pos, kind, value
+            offset += len(b.text)
