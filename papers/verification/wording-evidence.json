@@ -1372,5 +1372,2642 @@
         }
       ]
     }
+  ],
+  "editorial_passages": [
+    {
+      "id": "E001",
+      "source": "purity.tex",
+      "first_line": 11,
+      "last_line": 24,
+      "suggested_by": "Codex",
+      "start_offset": 283,
+      "end_offset": 1215,
+      "passage_sha256": "97e2f392bc547bd04582f4bd007dbab4f0609be494137fd3ff32191139158c50",
+      "proposed_sha256": "e06d5dcf4607c32b5233b8f1daf1de18221ddc7540c48ff0bc72c82c01d0d6af",
+      "withdrawn_edits": [
+        "R001"
+      ]
+    },
+    {
+      "id": "E002",
+      "source": "purity.tex",
+      "first_line": 26,
+      "last_line": 31,
+      "suggested_by": "Codex",
+      "start_offset": 1217,
+      "end_offset": 1587,
+      "passage_sha256": "c79b3b47edae2ea153095f42eef11011951cff2246173b3f807205e4a1c87bff",
+      "proposed_sha256": "95e6d934e19ed71b3c0c4a94e3c973ba65ce952107ecc2db5cb321a56e5d5e5f",
+      "withdrawn_edits": [
+        "R002",
+        "R003"
+      ]
+    },
+    {
+      "id": "E003",
+      "source": "purity.tex",
+      "first_line": 33,
+      "last_line": 38,
+      "suggested_by": "Codex",
+      "start_offset": 1589,
+      "end_offset": 1931,
+      "passage_sha256": "afd7bcb890193e38af3f51289c16604672555b0cb35e6210b3b0cb0581ca3ec7",
+      "proposed_sha256": "ab5f47fea522cb8821201ab24482106a6c55ec215ef8fda18bad25f4d1416cf8",
+      "withdrawn_edits": [
+        "R004",
+        "R005"
+      ]
+    },
+    {
+      "id": "E004",
+      "source": "purity.tex",
+      "first_line": 42,
+      "last_line": 46,
+      "suggested_by": "Codex",
+      "start_offset": 1969,
+      "end_offset": 2339,
+      "passage_sha256": "47d869b8a75abc7978cb3bb9b086c2c0d52e46f03b7192ec640ef96b5923d871",
+      "proposed_sha256": "30e6a49950b1218553a0307907414be899868837542ba822d328a5b6df290c29",
+      "withdrawn_edits": [
+        "R006",
+        "R007",
+        "R008"
+      ]
+    },
+    {
+      "id": "E005",
+      "source": "objects.tex",
+      "first_line": 11,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 334,
+      "end_offset": 798,
+      "passage_sha256": "9ed5e277b00be3044f3ccabc4c4b4823543b0794889cae028ee5855f73547476",
+      "proposed_sha256": "424d9953880c110d851780cfd9268616ddb66c392f4a019efc5bb97359d99ff6",
+      "withdrawn_edits": [
+        "R009",
+        "R010"
+      ]
+    },
+    {
+      "id": "E006",
+      "source": "objects.tex",
+      "first_line": 19,
+      "last_line": 21,
+      "suggested_by": "Codex",
+      "start_offset": 816,
+      "end_offset": 998,
+      "passage_sha256": "72375cf6ea74e0bfc63447b3135552e4acd3acba3c5098c214f5be98a542804d",
+      "proposed_sha256": "7049a3cad3af70d73b22067428b508772bc03a5f6d016d7e69438c0ba0f25848",
+      "withdrawn_edits": [
+        "R011"
+      ]
+    },
+    {
+      "id": "E007",
+      "source": "objects.tex",
+      "first_line": 71,
+      "last_line": 77,
+      "suggested_by": "Codex",
+      "start_offset": 3107,
+      "end_offset": 3595,
+      "passage_sha256": "58fdeceea3e4aa541a06051841a93170d0b221de8cd6161c3cd347b34bd69f9f",
+      "proposed_sha256": "266da965b73a6b8d9e5e0d57c56a231ab3a45a55e3fc7a6a3f336a250f024b8a",
+      "withdrawn_edits": [
+        "R012"
+      ]
+    },
+    {
+      "id": "E008",
+      "source": "objects.tex",
+      "first_line": 107,
+      "last_line": 110,
+      "suggested_by": "Codex",
+      "start_offset": 4552,
+      "end_offset": 4900,
+      "passage_sha256": "02a70fc05746a57c56c6cc68363be5766516ad53cc3047b73fb4c75dedb0a1f1",
+      "proposed_sha256": "0d701e1ba772bd42d37d84d5fa55c1ecd5fb825e84b4d8c529d4a5337985dbb8",
+      "withdrawn_edits": [
+        "R013"
+      ]
+    },
+    {
+      "id": "E009",
+      "source": "objects.tex",
+      "first_line": 158,
+      "last_line": 158,
+      "suggested_by": "Codex",
+      "start_offset": 6918,
+      "end_offset": 7001,
+      "passage_sha256": "41e3e619197caa32f4ec921040a93703f7e295235172a985d4ecd403c641eec0",
+      "proposed_sha256": "93c481e16132cd0833b2a9bcb35db3f51db0037879f76852b47a8806d05d337b",
+      "withdrawn_edits": [
+        "R014"
+      ],
+      "alternative_to": [
+        "W002"
+      ]
+    },
+    {
+      "id": "E010",
+      "source": "objects.tex",
+      "first_line": 171,
+      "last_line": 177,
+      "suggested_by": "Codex",
+      "start_offset": 7433,
+      "end_offset": 7900,
+      "passage_sha256": "2946a571fa8e3c5a3b462a0a4bb0b98cf91996e1d634d2e3930c543882e38222",
+      "proposed_sha256": "ef7354b1144a8b2df31deb864534923799f81ebcb36d7c70762b82e73cb80e65",
+      "withdrawn_edits": [
+        "R015"
+      ]
+    },
+    {
+      "id": "E011",
+      "source": "objects.tex",
+      "first_line": 235,
+      "last_line": 235,
+      "suggested_by": "Codex",
+      "start_offset": 9901,
+      "end_offset": 10021,
+      "passage_sha256": "f339a9d30b4d90cf1e3001df510de75ff56f5c91d41c9c2db11c1d6820399c96",
+      "proposed_sha256": "8bb57edfa4ea682dc82c3e76336bc36035c8944ea638d7325fa5a4701618d600",
+      "withdrawn_edits": [
+        "R017"
+      ]
+    },
+    {
+      "id": "E012",
+      "source": "objects.tex",
+      "first_line": 519,
+      "last_line": 521,
+      "suggested_by": "Codex",
+      "start_offset": 20787,
+      "end_offset": 21007,
+      "passage_sha256": "0e5ab719f9cc4929420cfefab24cc041146b1778d7e752bcabcc5713a7113672",
+      "proposed_sha256": "03a381a0aec2c5fbdec969f05dce70c9bfe66363dc6f5a6689011a7c3ff1d967",
+      "withdrawn_edits": [
+        "R020"
+      ]
+    },
+    {
+      "id": "E013",
+      "source": "startup.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Codex",
+      "start_offset": 266,
+      "end_offset": 457,
+      "passage_sha256": "635921bd2ec188f8cf7c4e7c2e94807cdfef0075d969f9157520920b8aea4b00",
+      "proposed_sha256": "77b37a4f58f30c5d6de8cb914bc0b0bf9216ef76b26ddb847d07f21f0257056c",
+      "withdrawn_edits": [
+        "R021"
+      ]
+    },
+    {
+      "id": "E014",
+      "source": "startup.tex",
+      "first_line": 27,
+      "last_line": 27,
+      "suggested_by": "Codex",
+      "start_offset": 1172,
+      "end_offset": 1223,
+      "passage_sha256": "86cd14db1dc75a739167942fc4211ea2f9ec19e1736a6881d561a2cacb5fd6c1",
+      "proposed_sha256": "4384372d64e30c9c0676b4b2651e4d29fb286f790e8bb559c5187d95097f621c",
+      "withdrawn_edits": [
+        "R022"
+      ],
+      "alternative_to": [
+        "W006"
+      ]
+    },
+    {
+      "id": "E015",
+      "source": "startup.tex",
+      "first_line": 45,
+      "last_line": 45,
+      "suggested_by": "Codex",
+      "start_offset": 1756,
+      "end_offset": 2219,
+      "passage_sha256": "c07cd45eddeb87e9666b8491f096c7f8db765c77ecc682db04bbeafcb883106b",
+      "proposed_sha256": "46757833ee72065db137079b10b7c8b824bdc8bc9aabed68c5979f93f2ce358c",
+      "withdrawn_edits": [
+        "R023"
+      ]
+    },
+    {
+      "id": "E016",
+      "source": "meta.tex",
+      "first_line": 25,
+      "last_line": 25,
+      "suggested_by": "Codex",
+      "start_offset": 1412,
+      "end_offset": 1870,
+      "passage_sha256": "2d201e65238c9d2e27e9d4aa831df53697282cf24dd6a7f825aeafb9e90141de",
+      "proposed_sha256": "7e63dc803f51483012b18e8bf6902cf371e2d42866b7091d0b02b68a5ce7ebd8",
+      "withdrawn_edits": [
+        "R024"
+      ]
+    },
+    {
+      "id": "E017",
+      "source": "meta.tex",
+      "first_line": 27,
+      "last_line": 27,
+      "suggested_by": "Codex",
+      "start_offset": 1872,
+      "end_offset": 1971,
+      "passage_sha256": "efd67e0c8607ed642b0541ca66b9df10ce1bb6aaccebc3e5af76b8bb18e75da4",
+      "proposed_sha256": "5f7a483b841b86788d7b4e3e4801ede5477f6f22ec73b52c6288be66237ebe64",
+      "withdrawn_edits": [
+        "R025"
+      ]
+    },
+    {
+      "id": "E018",
+      "source": "meta.tex",
+      "first_line": 32,
+      "last_line": 32,
+      "suggested_by": "Codex",
+      "start_offset": 2048,
+      "end_offset": 2111,
+      "passage_sha256": "376327703a3069b3b2dd49297d89a430ab8b766954d02c1074c0049a78f5ec20",
+      "proposed_sha256": "8cd2a16fcbb66944a6d6626f93693e7788ed61537674f671775873fd38176031",
+      "withdrawn_edits": [
+        "R026"
+      ]
+    },
+    {
+      "id": "E019",
+      "source": "meta.tex",
+      "first_line": 79,
+      "last_line": 79,
+      "suggested_by": "Codex",
+      "start_offset": 4021,
+      "end_offset": 4517,
+      "passage_sha256": "4df6d8433a45d0d9bd979e032149e1b1e7895945a7311add415f19b9d3d87f6b",
+      "proposed_sha256": "621ac2d1c40583fe82cf76d5d82f04507eb802559535e390ac6772dc15a39792",
+      "withdrawn_edits": [
+        "R028"
+      ]
+    },
+    {
+      "id": "E020",
+      "source": "meta.tex",
+      "first_line": 79,
+      "last_line": 79,
+      "suggested_by": "Codex",
+      "start_offset": 4021,
+      "end_offset": 4517,
+      "passage_sha256": "4df6d8433a45d0d9bd979e032149e1b1e7895945a7311add415f19b9d3d87f6b",
+      "proposed_sha256": "03de0f099b1ae3ad9a8e779d75b2de907d3bed9985ee545e48793b7e2b54ef44",
+      "withdrawn_edits": [
+        "R029"
+      ]
+    },
+    {
+      "id": "E021",
+      "source": "meta.tex",
+      "first_line": 89,
+      "last_line": 89,
+      "suggested_by": "Codex",
+      "start_offset": 4864,
+      "end_offset": 5027,
+      "passage_sha256": "94be4689231bfb0159f1669f70f7b9714d2cab2ae17e1ca5e04c21bc5a2be169",
+      "proposed_sha256": "5b5e8a8084b641e630d44dd24ec8a5e980074e6a915c824e6d5b4d596f057115",
+      "withdrawn_edits": [
+        "R030"
+      ]
+    },
+    {
+      "id": "E022",
+      "source": "verse.tex",
+      "first_line": 15,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 904,
+      "end_offset": 1125,
+      "passage_sha256": "a22b04e214db0445ba898745fe36e0c362c9098f3c235fb075184096bfc58f42",
+      "proposed_sha256": "574665a37baacecbc3df535cd9cab2eaea5a46c8731ae194a3125756d5291584",
+      "withdrawn_edits": [
+        "R031"
+      ]
+    },
+    {
+      "id": "E023",
+      "source": "verse.tex",
+      "first_line": 46,
+      "last_line": 47,
+      "suggested_by": "Codex",
+      "start_offset": 2842,
+      "end_offset": 3389,
+      "passage_sha256": "328f11781f52372e61b1f5e7888ceefb2f64d8ed8103dbaabb8fbe4d3e9d3640",
+      "proposed_sha256": "fbe227648667a162a08c01bd94df15b98b6cbede51afda54157b00830de46df3",
+      "withdrawn_edits": [
+        "R032"
+      ]
+    },
+    {
+      "id": "E024",
+      "source": "verse.tex",
+      "first_line": 46,
+      "last_line": 47,
+      "suggested_by": "Codex",
+      "start_offset": 2842,
+      "end_offset": 3389,
+      "passage_sha256": "328f11781f52372e61b1f5e7888ceefb2f64d8ed8103dbaabb8fbe4d3e9d3640",
+      "proposed_sha256": "1bd1905efa21238ebecdc6a5f0797b96b730604feb970534c48e53d3df86425b",
+      "withdrawn_edits": [
+        "R033"
+      ]
+    },
+    {
+      "id": "E025",
+      "source": "typeclasses.tex",
+      "first_line": 13,
+      "last_line": 16,
+      "suggested_by": "Codex",
+      "start_offset": 286,
+      "end_offset": 561,
+      "passage_sha256": "c694b71e173cfd34ec09c3742b44e159e6ac179a3d04d03b442665674786d123",
+      "proposed_sha256": "edd29ae93c0c4cbb6df89a62e2102882f4ba3d5f74a1a2d593faec28579002b2",
+      "withdrawn_edits": [
+        "R034"
+      ]
+    },
+    {
+      "id": "E026",
+      "source": "typeclasses.tex",
+      "first_line": 26,
+      "last_line": 31,
+      "suggested_by": "Codex",
+      "start_offset": 739,
+      "end_offset": 1116,
+      "passage_sha256": "f6e870fd792afbe8f8eea60b7c385b1c5da7dfeb004da760ab8a7d0915d981a3",
+      "proposed_sha256": "40c7e17472ca67c064dfcaf6938f98c90c0e95fa23e0cb01db119008bc376ed7",
+      "withdrawn_edits": [
+        "R035"
+      ]
+    },
+    {
+      "id": "E027",
+      "source": "typeclasses.tex",
+      "first_line": 42,
+      "last_line": 44,
+      "suggested_by": "Codex",
+      "start_offset": 1292,
+      "end_offset": 1547,
+      "passage_sha256": "90ea38586151cad90d67bd8de9ca9e5441b3c5c5ae3537d2d671169ee9cc552c",
+      "proposed_sha256": "c30f581d367e1fb2bd6006dcdb305ff2823494fd25e2c05f51afe378f5e30535",
+      "withdrawn_edits": [
+        "R036"
+      ]
+    },
+    {
+      "id": "E028",
+      "source": "typeclasses.tex",
+      "first_line": 52,
+      "last_line": 52,
+      "suggested_by": "Codex",
+      "start_offset": 1824,
+      "end_offset": 1912,
+      "passage_sha256": "f4bd224a74272d9e640adc429dccd4cdc4ca0121346c02aa3484e59707b7e24b",
+      "proposed_sha256": "938ece0f09147e5ba0eedb9c84c4882ae67978ab74b48450da483947dcd997ec",
+      "withdrawn_edits": [
+        "R037"
+      ]
+    },
+    {
+      "id": "E029",
+      "source": "typeclasses.tex",
+      "first_line": 64,
+      "last_line": 64,
+      "suggested_by": "Codex",
+      "start_offset": 2124,
+      "end_offset": 2213,
+      "passage_sha256": "768cbefb16535bde141d0ddf48f4197a8396a9c030dfbac4d93bea11ed846de6",
+      "proposed_sha256": "c1fd9a9f0bf2fdc3ecc976577399ca05ea90b0771cfe34c59e2a95ca212f46ba",
+      "withdrawn_edits": [
+        "R038"
+      ]
+    },
+    {
+      "id": "E030",
+      "source": "typeclasses.tex",
+      "first_line": 75,
+      "last_line": 77,
+      "suggested_by": "Codex",
+      "start_offset": 2403,
+      "end_offset": 2562,
+      "passage_sha256": "80b7fb5250dcd369791715fff1b1a3594c9b982949e29042d0eb81bcc9443734",
+      "proposed_sha256": "1cd31cf03dd1855fba27b0faedc96d6e993f584d9b9f351e992df10c70597aae",
+      "withdrawn_edits": [
+        "R039"
+      ]
+    },
+    {
+      "id": "E031",
+      "source": "typeclasses.tex",
+      "first_line": 93,
+      "last_line": 94,
+      "suggested_by": "Codex",
+      "start_offset": 2943,
+      "end_offset": 3054,
+      "passage_sha256": "86ff30724e1f4fbbb59f1ed9e3c6560bbd756fff66b2e7243f1dc8eb6350766f",
+      "proposed_sha256": "4d958018b433a0112f5099a78460f6f6117ea5c2bc2ed938595c9c2071c59e13",
+      "withdrawn_edits": [
+        "R041",
+        "R042"
+      ],
+      "alternative_to": [
+        "W010"
+      ]
+    },
+    {
+      "id": "E032",
+      "source": "typeclasses.tex",
+      "first_line": 101,
+      "last_line": 101,
+      "suggested_by": "Codex",
+      "start_offset": 3181,
+      "end_offset": 3215,
+      "passage_sha256": "d175a2b2569cb2e214f088b861d7ef29f6ce444262f874017d7d0b8322260835",
+      "proposed_sha256": "800f0c4600aefb93c5b4805572ed968ae7bc8cf6e0f64fd5e0cd7b000c4e8111",
+      "withdrawn_edits": [
+        "R043"
+      ],
+      "alternative_to": [
+        "W011"
+      ]
+    },
+    {
+      "id": "E033",
+      "source": "typeclasses.tex",
+      "first_line": 107,
+      "last_line": 107,
+      "suggested_by": "Codex",
+      "start_offset": 3413,
+      "end_offset": 3512,
+      "passage_sha256": "bd33db30a309665c3af66d0d69712fdc0f7c748c26606da71b36d2891db51d4a",
+      "proposed_sha256": "99e967b79342a47bb0db4b4a514631f495d798774dfcc3d045e56ea03fc3b7bc",
+      "withdrawn_edits": [
+        "R044",
+        "R045",
+        "R046"
+      ]
+    },
+    {
+      "id": "E034",
+      "source": "literate.tex",
+      "first_line": 13,
+      "last_line": 14,
+      "suggested_by": "Codex",
+      "start_offset": 537,
+      "end_offset": 1110,
+      "passage_sha256": "dd3cb0dab9f9422310a2a0ba0ba1724000b1beae0deb526b228b24ec29c3daec",
+      "proposed_sha256": "fb8cb7257cde0ed819f6967e5d205a629a7e992ca78147aaed88524594557104",
+      "withdrawn_edits": [
+        "R047",
+        "R048"
+      ]
+    },
+    {
+      "id": "E035",
+      "source": "literate.tex",
+      "first_line": 27,
+      "last_line": 27,
+      "suggested_by": "Codex",
+      "start_offset": 2787,
+      "end_offset": 2951,
+      "passage_sha256": "3b4e89db952902281be14153f5b04bd977f0cbbc134605828df73e87604e9598",
+      "proposed_sha256": "339ded341dbfa048bc5c7bc3e79fa62ab0877c592df0351275652124f143129d",
+      "withdrawn_edits": [
+        "R053",
+        "R054"
+      ]
+    },
+    {
+      "id": "E036",
+      "source": "literate.tex",
+      "first_line": 37,
+      "last_line": 37,
+      "suggested_by": "Codex",
+      "start_offset": 3119,
+      "end_offset": 3272,
+      "passage_sha256": "6a6189b271eabf07d1efb6ba775f4426ac0ff23de5b20c3a648df27b85dbef14",
+      "proposed_sha256": "ae4a7463216f9a144f5f8efc36db170980bdb11d1345f7e0a6e257ddd0974545",
+      "withdrawn_edits": [
+        "R055"
+      ]
+    },
+    {
+      "id": "E037",
+      "source": "literate.tex",
+      "first_line": 49,
+      "last_line": 50,
+      "suggested_by": "Codex",
+      "start_offset": 3512,
+      "end_offset": 4198,
+      "passage_sha256": "71af7594d401c0bdaa2e173dd213da9f46c1d7f51f0413a4d95d3e5128e247c4",
+      "proposed_sha256": "20442dda800f808b616987702355986b85db03ca9c86ba609ab5c735eec39684",
+      "withdrawn_edits": [
+        "R056",
+        "R057"
+      ]
+    },
+    {
+      "id": "E038",
+      "source": "literate.tex",
+      "first_line": 66,
+      "last_line": 66,
+      "suggested_by": "Codex",
+      "start_offset": 4460,
+      "end_offset": 4642,
+      "passage_sha256": "fccb0ea87b045deafaf17304e6f62a28b274fc4a59bcc6e753fd2792e06a3359",
+      "proposed_sha256": "d565837e6eb8cccc985c339f6fff43208570fe078c3addb581e2f0f72048272d",
+      "withdrawn_edits": [
+        "R058"
+      ]
+    },
+    {
+      "id": "E039",
+      "source": "literate.tex",
+      "first_line": 69,
+      "last_line": 69,
+      "suggested_by": "Codex",
+      "start_offset": 4667,
+      "end_offset": 5135,
+      "passage_sha256": "68c01174ed157f67f3a908b2b41c19f3009304d3506bbfba5a4d61cbe5ae6a53",
+      "proposed_sha256": "5f11c7a0e8a6855d240146df2c9e67b77f9c9923b597b6a7aa0a47c46cfe2fa6",
+      "withdrawn_edits": [
+        "R059",
+        "R060"
+      ]
+    },
+    {
+      "id": "E040",
+      "source": "literate.tex",
+      "first_line": 89,
+      "last_line": 89,
+      "suggested_by": "Codex",
+      "start_offset": 6188,
+      "end_offset": 6350,
+      "passage_sha256": "2639aa6e0ee4708c3f04d3270784024236fa6f9a92c6f03fe872a7c9d0a1f030",
+      "proposed_sha256": "be148d4cdb9619e0ee3ead9ca87c6ca12ba101e0e82e478156bdb59f5c03cefe",
+      "withdrawn_edits": [
+        "R061"
+      ]
+    },
+    {
+      "id": "E041",
+      "source": "literate.tex",
+      "first_line": 97,
+      "last_line": 97,
+      "suggested_by": "Codex",
+      "start_offset": 6524,
+      "end_offset": 7304,
+      "passage_sha256": "414dd80852e36529d70b0376b056f84318106abdfef6e79724e9b19793f4e2f2",
+      "proposed_sha256": "6ca77a80f0aa141dbf3cd61bf5966fc7dbde73f265d36b68adec06c32e9606ac",
+      "withdrawn_edits": [
+        "R062",
+        "R063"
+      ]
+    },
+    {
+      "id": "E042",
+      "source": "literate.tex",
+      "first_line": 103,
+      "last_line": 103,
+      "suggested_by": "Codex",
+      "start_offset": 8291,
+      "end_offset": 8856,
+      "passage_sha256": "7b3e3a1f02edbc5d87665ae7b4687442f9f6ed9f15c6064aea3d13c4d518c89c",
+      "proposed_sha256": "d252431130af3f9683efd1f0aa27ab74e46c978f08edba17cd11c1d33760113c",
+      "withdrawn_edits": [
+        "R064"
+      ]
+    },
+    {
+      "id": "E043",
+      "source": "literate.tex",
+      "first_line": 120,
+      "last_line": 120,
+      "suggested_by": "Codex",
+      "start_offset": 10071,
+      "end_offset": 10291,
+      "passage_sha256": "90d25d9505e722b740d28fc11c145488e11c0c063ec3094021652ce12f444fbd",
+      "proposed_sha256": "579568ef8ade3b204c417cd425f3251eff40ac10a7a7de847e915194384c56a2",
+      "withdrawn_edits": [
+        "R069"
+      ]
+    },
+    {
+      "id": "E044",
+      "source": "literate.tex",
+      "first_line": 134,
+      "last_line": 135,
+      "suggested_by": "Codex",
+      "start_offset": 11260,
+      "end_offset": 12103,
+      "passage_sha256": "11bad65d5822826aa04ca2d0f2e10f6a7d3fca8de44a7948432b6385c9acb6dc",
+      "proposed_sha256": "dae39003d25026baa4cfe32b43ec710058dff880920febdc941b09e1c3a871d9",
+      "withdrawn_edits": [
+        "R070",
+        "R071",
+        "R072"
+      ]
+    },
+    {
+      "id": "E045",
+      "source": "literate.tex",
+      "first_line": 139,
+      "last_line": 139,
+      "suggested_by": "Codex",
+      "start_offset": 12136,
+      "end_offset": 12690,
+      "passage_sha256": "f2b51e981261d9d8fdf423a1a7eeb392de6fe3339c7e1c33250dbafc151768e0",
+      "proposed_sha256": "11bc825bbbc96ca313cc1eb923ac1452ae134948a1cb8cefa4ab26c8e9e6d855",
+      "withdrawn_edits": [
+        "R073"
+      ]
+    },
+    {
+      "id": "E046",
+      "source": "literate.tex",
+      "first_line": 139,
+      "last_line": 139,
+      "suggested_by": "Codex",
+      "start_offset": 12136,
+      "end_offset": 12690,
+      "passage_sha256": "f2b51e981261d9d8fdf423a1a7eeb392de6fe3339c7e1c33250dbafc151768e0",
+      "proposed_sha256": "6c5cad1963e06fbe10637371649be1d3c7ab0a68412a45b2d335f71734464c72",
+      "withdrawn_edits": [
+        "R074"
+      ]
+    },
+    {
+      "id": "E047",
+      "source": "literate.tex",
+      "first_line": 155,
+      "last_line": 155,
+      "suggested_by": "Codex",
+      "start_offset": 12905,
+      "end_offset": 13245,
+      "passage_sha256": "41820f37cb4c1d46acc91b9ada90850fe0d03e4239c51ced5dd80f192c14cb2d",
+      "proposed_sha256": "affc6f9d0f53b409a4f42b2c5736259c47bd288236e9e32d4e2ec7b6f8eee15a",
+      "withdrawn_edits": [
+        "R075"
+      ]
+    },
+    {
+      "id": "E048",
+      "source": "literate.tex",
+      "first_line": 157,
+      "last_line": 157,
+      "suggested_by": "Codex",
+      "start_offset": 13247,
+      "end_offset": 13818,
+      "passage_sha256": "3382a528345f4de2f96b7d8685ef327831a276f9bdb73210c47d891655e2a38b",
+      "proposed_sha256": "2f258a1e90f7b382cfcf9ab3987a279bbb2c466abf0cff3dc4fe99d6530085e5",
+      "withdrawn_edits": [
+        "R076"
+      ]
+    },
+    {
+      "id": "E049",
+      "source": "academic.tex",
+      "first_line": 11,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 249,
+      "end_offset": 680,
+      "passage_sha256": "b4063fe9e559c98de464e6ac4fc84f0a4df315d50273962d2ea1d35d63467771",
+      "proposed_sha256": "e950832429548c6a3eaecd75e67a76a5ac8086e9a76cfe91bdb0008e1f73d911",
+      "withdrawn_edits": [
+        "R077",
+        "R078",
+        "R079"
+      ]
+    },
+    {
+      "id": "E050",
+      "source": "academic.tex",
+      "first_line": 19,
+      "last_line": 25,
+      "suggested_by": "Codex",
+      "start_offset": 704,
+      "end_offset": 1073,
+      "passage_sha256": "96839cb79d41dde6da7d72cfb4cbaf00174f05e3e612b3b436e96da29431a5c1",
+      "proposed_sha256": "aa15671bcf3a1fdbffe9a2781707ffa66542895e693706b46cdcd97e3ebdc85a",
+      "withdrawn_edits": [
+        "R080",
+        "R081",
+        "R082"
+      ]
+    },
+    {
+      "id": "E051",
+      "source": "academic.tex",
+      "first_line": 29,
+      "last_line": 34,
+      "suggested_by": "Codex",
+      "start_offset": 1149,
+      "end_offset": 1542,
+      "passage_sha256": "6322e7d75037e1648b37fb19c0e15639a9cbdfacf600803f516f91b52049748e",
+      "proposed_sha256": "e69383b6bf59f57dc8dfb75956b6c267eee6a2837c2213f62d90dcf723a61245",
+      "withdrawn_edits": [
+        "R083"
+      ]
+    },
+    {
+      "id": "E052",
+      "source": "academic.tex",
+      "first_line": 70,
+      "last_line": 74,
+      "suggested_by": "Codex",
+      "start_offset": 2725,
+      "end_offset": 3099,
+      "passage_sha256": "855fca03c9e19ebdb3dd805eec42f6e9c7a53703ad2773c29d98e931fe467ad7",
+      "proposed_sha256": "7cd3c7a3562c3d0cceb878b30fc39d66938f7e265029ff2b3d8afe2db866267d",
+      "withdrawn_edits": [
+        "R084",
+        "R085"
+      ]
+    },
+    {
+      "id": "E053",
+      "source": "academic.tex",
+      "first_line": 90,
+      "last_line": 95,
+      "suggested_by": "Codex",
+      "start_offset": 3811,
+      "end_offset": 4376,
+      "passage_sha256": "1bef0c71b4852ad46fa6c80c1de1f4f940a956765bc74bcb093d791bbd19dd4d",
+      "proposed_sha256": "e8c5874971c64e416a271cdb3979815e3c38e79021dd95b88e4b9fba6dfd2c59",
+      "withdrawn_edits": [
+        "R086"
+      ]
+    },
+    {
+      "id": "E054",
+      "source": "academic.tex",
+      "first_line": 119,
+      "last_line": 122,
+      "suggested_by": "Codex",
+      "start_offset": 5459,
+      "end_offset": 5741,
+      "passage_sha256": "e83f117241015157cd93a78001c7e220239ece41800697e6026435ffaaa5f420",
+      "proposed_sha256": "e57ca6f41314cf1ca5dfc0ec252dbdc03f03fd37d130954c2fe64f9dbafa6081",
+      "withdrawn_edits": [
+        "R087",
+        "R088"
+      ]
+    },
+    {
+      "id": "E055",
+      "source": "academic.tex",
+      "first_line": 146,
+      "last_line": 150,
+      "suggested_by": "Codex",
+      "start_offset": 7165,
+      "end_offset": 7625,
+      "passage_sha256": "f8007a55be5ca3995c18ad3f94ef7923d47617ece9faa780a12673d3496c7ae5",
+      "proposed_sha256": "e2353bbae355d7fe0dd584572c5166628265b24dae902d093de72a67927906fd",
+      "withdrawn_edits": [
+        "R089"
+      ]
+    },
+    {
+      "id": "E056",
+      "source": "academic.tex",
+      "first_line": 158,
+      "last_line": 159,
+      "suggested_by": "Codex",
+      "start_offset": 7893,
+      "end_offset": 8355,
+      "passage_sha256": "daa8b32ec96e78eba8faba6c686481b63e3c785d34da4e2f64fed78d625a8a9d",
+      "proposed_sha256": "61735be0c81b0a0c8df9fe0db4f80df31aab80e3251f1f4254a43753a57cf71a",
+      "withdrawn_edits": [
+        "R090",
+        "R091"
+      ]
+    },
+    {
+      "id": "E057",
+      "source": "academic.tex",
+      "first_line": 175,
+      "last_line": 176,
+      "suggested_by": "Codex",
+      "start_offset": 8711,
+      "end_offset": 8906,
+      "passage_sha256": "1ee875900a9cea65abf2f6dd0c01717b613469343f23750562638dbb2dd65858",
+      "proposed_sha256": "3eaaabdf8c6cd87903930bdf2e72351f3593168c8b82503a3c2ed58a474cfe88",
+      "withdrawn_edits": [
+        "R092"
+      ]
+    },
+    {
+      "id": "E058",
+      "source": "academic.tex",
+      "first_line": 181,
+      "last_line": 182,
+      "suggested_by": "Codex",
+      "start_offset": 8952,
+      "end_offset": 9148,
+      "passage_sha256": "4f2a2f3699e7b3473df5c7531e1e0a86108efe661b624b67bca339fba6808f6b",
+      "proposed_sha256": "ae9da9c881efff879f864ddde0835156ed88ad0cf26c7a07bdca6d5eb58a0da9",
+      "withdrawn_edits": [
+        "R093"
+      ]
+    },
+    {
+      "id": "E059",
+      "source": "families.tex",
+      "first_line": 15,
+      "last_line": 16,
+      "suggested_by": "Codex",
+      "start_offset": 328,
+      "end_offset": 701,
+      "passage_sha256": "493f3b2d7e8a746e9d57070bd36a322d92b6ef972800e34054fc81b949438980",
+      "proposed_sha256": "5165d71868ec72a05bd1ec13a956b45b9c5f11e7b56e2f76046f7df031846718",
+      "withdrawn_edits": [
+        "R094",
+        "R095",
+        "R096"
+      ]
+    },
+    {
+      "id": "E060",
+      "source": "families.tex",
+      "first_line": 52,
+      "last_line": 55,
+      "suggested_by": "Codex",
+      "start_offset": 2094,
+      "end_offset": 2357,
+      "passage_sha256": "97efe30624e2cd3c0dea8a3b8d6925f35b3d0263ae46d4e772445798bc6b8240",
+      "proposed_sha256": "8613de034309750a0979cb6e8928b53799f5120a29a2651611086f50e01149b9",
+      "withdrawn_edits": [
+        "R099",
+        "R100"
+      ]
+    },
+    {
+      "id": "E061",
+      "source": "families.tex",
+      "first_line": 60,
+      "last_line": 61,
+      "suggested_by": "Codex",
+      "start_offset": 2424,
+      "end_offset": 2577,
+      "passage_sha256": "9493185634f35f94ef242b0b48719031fd73d20da17d496da3e3cc01e8294511",
+      "proposed_sha256": "3ed40f2ce67cc6f7fc62b55b05599366c2c354f5f60523991bf9da660d9aeebc",
+      "withdrawn_edits": [
+        "R101",
+        "R102"
+      ]
+    },
+    {
+      "id": "E062",
+      "source": "indexed.tex",
+      "first_line": 14,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 306,
+      "end_offset": 713,
+      "passage_sha256": "61ecc9fe138cb9415f447011761e28088fed1c8471dea86da15cb7877d46f0fd",
+      "proposed_sha256": "297360f4056136365d34cafda008a9d41ff9bdbd6f0711f703a16df9cfe1c45a",
+      "withdrawn_edits": [
+        "R103",
+        "R104",
+        "R105"
+      ]
+    },
+    {
+      "id": "E063",
+      "source": "indexed.tex",
+      "first_line": 14,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 306,
+      "end_offset": 713,
+      "passage_sha256": "61ecc9fe138cb9415f447011761e28088fed1c8471dea86da15cb7877d46f0fd",
+      "proposed_sha256": "31b1af983aa65bddf785ee2185365564d05756dd875deb1c6a34133cc1bdf37f",
+      "withdrawn_edits": [
+        "R106"
+      ],
+      "source_excerpts": [
+        [
+          306,
+          637
+        ],
+        [
+          637,
+          713
+        ]
+      ]
+    },
+    {
+      "id": "E064",
+      "source": "indexed.tex",
+      "first_line": 17,
+      "last_line": 17,
+      "suggested_by": "Codex",
+      "start_offset": 715,
+      "end_offset": 793,
+      "passage_sha256": "50fe6fb21dc5d49b11859ac79582575afef731ae3699221e7df9d89d6f5f9778",
+      "proposed_sha256": "02ca833afbf03ecea97f931bf91628ccf6d1eecaa7ec6cb33d913e54487a3c79",
+      "withdrawn_edits": [
+        "R107"
+      ]
+    },
+    {
+      "id": "E065",
+      "source": "indexed.tex",
+      "first_line": 20,
+      "last_line": 20,
+      "suggested_by": "Codex",
+      "start_offset": 796,
+      "end_offset": 854,
+      "passage_sha256": "4008043d942aee2b914bb6860a369d9aa12506c01013194d75912057b6df9a98",
+      "proposed_sha256": "cc32c8f67852f8682a4d7ea7947c68a3c12b60970991b08949a681bd60fd6a90",
+      "withdrawn_edits": [
+        "R108"
+      ],
+      "alternative_to": [
+        "W015"
+      ]
+    },
+    {
+      "id": "E066",
+      "source": "distributed.tex",
+      "first_line": 15,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 873,
+      "end_offset": 1367,
+      "passage_sha256": "4d84b4c1f8fbb08cc722a827352785957d00dd6d9712405153018083fecfd111",
+      "proposed_sha256": "127e909c334d9ec8dfcbc3c3933a3fb834988b727c829b5cfc73279e6de25391",
+      "withdrawn_edits": [
+        "R110"
+      ]
+    },
+    {
+      "id": "E067",
+      "source": "distributed.tex",
+      "first_line": 56,
+      "last_line": 56,
+      "suggested_by": "Codex",
+      "start_offset": 2219,
+      "end_offset": 2403,
+      "passage_sha256": "8337945e1da0a44d7200fcf095332708b29f820d463e86269d66065bbf7966a3",
+      "proposed_sha256": "d8c09c8a353d9c412fc1b8125fee8680fb89351e28965d373bdcf42aee070388",
+      "withdrawn_edits": [
+        "R111"
+      ]
+    },
+    {
+      "id": "E068",
+      "source": "distributed.tex",
+      "first_line": 64,
+      "last_line": 64,
+      "suggested_by": "Codex",
+      "start_offset": 2668,
+      "end_offset": 3208,
+      "passage_sha256": "d3a9322621cbda6267a10d8ad97d5b496491c4ae3e2e16b75f8dc6a88394f5f6",
+      "proposed_sha256": "0d727f3cbb1e84890980026e18cf240ffb81d8681df6ac5a7518d04711b3cf40",
+      "withdrawn_edits": [
+        "R112",
+        "R113"
+      ]
+    },
+    {
+      "id": "E069",
+      "source": "distributed.tex",
+      "first_line": 175,
+      "last_line": 175,
+      "suggested_by": "Codex",
+      "start_offset": 6279,
+      "end_offset": 6392,
+      "passage_sha256": "49a809a1adfc6f1f57b256a05e890f993c84f02a9e19d397735ba4b4c1c9a206",
+      "proposed_sha256": "2222a4962654da1b1ce090dcdd391d7cb4db03f8c68452f89936b907a7d7620a",
+      "withdrawn_edits": [
+        "R120"
+      ]
+    },
+    {
+      "id": "E070",
+      "source": "declarative.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Codex",
+      "start_offset": 290,
+      "end_offset": 962,
+      "passage_sha256": "0bed7b006631caa46073cfc3026859c139738cf668125a013a09ac62569052d3",
+      "proposed_sha256": "06a3f96890178e2e59306f2c0ae26056c9b4da9352dfe06341b7d0c60443c853",
+      "withdrawn_edits": [
+        "R121"
+      ]
+    },
+    {
+      "id": "E071",
+      "source": "declarative.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Codex",
+      "start_offset": 290,
+      "end_offset": 962,
+      "passage_sha256": "0bed7b006631caa46073cfc3026859c139738cf668125a013a09ac62569052d3",
+      "proposed_sha256": "a82056aeb9e4b59f0c0b334db3ff8429dca41a2fa7fccab73b11d5b6618b112e",
+      "withdrawn_edits": [
+        "R122"
+      ]
+    },
+    {
+      "id": "E072",
+      "source": "declarative.tex",
+      "first_line": 15,
+      "last_line": 15,
+      "suggested_by": "Codex",
+      "start_offset": 1002,
+      "end_offset": 1284,
+      "passage_sha256": "d48abc936eff05a9c5b12b53a56bbefa42e81d2ae788bf146dfd2426fcd2f9dc",
+      "proposed_sha256": "765a02168850a807dbb88174647b1859bc0e061f9dee6cd950271e1fcd0f91c9",
+      "withdrawn_edits": [
+        "R123"
+      ]
+    },
+    {
+      "id": "E073",
+      "source": "declarative.tex",
+      "first_line": 32,
+      "last_line": 32,
+      "suggested_by": "Codex",
+      "start_offset": 2597,
+      "end_offset": 2872,
+      "passage_sha256": "0c05186cf50fe3b78928afe29a81eec602728f91616c4c5a0673a5c890b4f2f8",
+      "proposed_sha256": "eedd605b02042a06a87e668746778e8e6f0d168642d70bee2b3fccb9adc9e15b",
+      "withdrawn_edits": [
+        "R124",
+        "R125"
+      ]
+    },
+    {
+      "id": "E074",
+      "source": "declarative.tex",
+      "first_line": 55,
+      "last_line": 56,
+      "suggested_by": "Codex",
+      "start_offset": 4788,
+      "end_offset": 5451,
+      "passage_sha256": "904131713bfeccffa3afca77696a26b6989da21ca473f821b88486a74fe9262e",
+      "proposed_sha256": "e73de95d39440017dbddde976fe8d30c4d5b65e6793449d7307a17b3fb83f413",
+      "withdrawn_edits": [
+        "R126"
+      ]
+    },
+    {
+      "id": "E075",
+      "source": "declarative.tex",
+      "first_line": 60,
+      "last_line": 60,
+      "suggested_by": "Codex",
+      "start_offset": 5732,
+      "end_offset": 6194,
+      "passage_sha256": "bfffab14dc02a784102f9a9e93b2a0e7ce830d12abf56be645a5df0f8dd54cb1",
+      "proposed_sha256": "bdb894b9cdb9a9b43d2098cc335bc3aa4f4129a9bccd0ebcbcb5310c739b7593",
+      "withdrawn_edits": [
+        "R127"
+      ]
+    },
+    {
+      "id": "E076",
+      "source": "declarative.tex",
+      "first_line": 64,
+      "last_line": 64,
+      "suggested_by": "Codex",
+      "start_offset": 6236,
+      "end_offset": 6616,
+      "passage_sha256": "64eded1eeff9eb5874466d291f6dc7b17c35cb352240ca08616bfbaf58b820af",
+      "proposed_sha256": "dcc693001399b12bba90cc545eacb5778e371f2dc0fc4187e090b79bc0f56cf8",
+      "withdrawn_edits": [
+        "R128"
+      ]
+    },
+    {
+      "id": "E077",
+      "source": "declarative.tex",
+      "first_line": 66,
+      "last_line": 66,
+      "suggested_by": "Codex",
+      "start_offset": 6618,
+      "end_offset": 7002,
+      "passage_sha256": "e85e1ef7d7dbfd5510b2507dfe299f7db5ecd36d98ad2ed2eb4d66fdde3e1931",
+      "proposed_sha256": "9961137e43fd250a0ce8ee7391010ce9e11394b72f7ba3a58a55bcf452894e65",
+      "withdrawn_edits": [
+        "R129"
+      ]
+    },
+    {
+      "id": "E078",
+      "source": "lifecycle-safety.tex",
+      "first_line": 113,
+      "last_line": 113,
+      "suggested_by": "Codex",
+      "start_offset": 6630,
+      "end_offset": 7195,
+      "passage_sha256": "d24ee88ea5a76af345a3bb6aea44270c5257ed3be469c80e696ff4fe3ed8a030",
+      "proposed_sha256": "bf341421a9c372a4a0f6cc14f3177aeb1ac4797d8cf7c987490c18e376a6af5e",
+      "withdrawn_edits": [
+        "R136",
+        "R137",
+        "R138"
+      ]
+    },
+    {
+      "id": "E079",
+      "source": "lifecycle-safety.tex",
+      "first_line": 132,
+      "last_line": 132,
+      "suggested_by": "Codex",
+      "start_offset": 9641,
+      "end_offset": 10571,
+      "passage_sha256": "32f6146fc55a447cde45b7dc08fbc059a5d9b6ab94b16353dc670d1ea7e9d5d1",
+      "proposed_sha256": "23badee889e7fc46e5aa1462abb92ffb5e844e5f519be1aa6bbc177e6347fa54",
+      "withdrawn_edits": [
+        "R139"
+      ]
+    },
+    {
+      "id": "E080",
+      "source": "lifecycle-safety.tex",
+      "first_line": 148,
+      "last_line": 148,
+      "suggested_by": "Codex",
+      "start_offset": 12329,
+      "end_offset": 12468,
+      "passage_sha256": "40d54aee04881a2ebcf295f526778417b1c02c62d5e466eacd8581a5f076decb",
+      "proposed_sha256": "ee2bf7ba0dedec2ab00adf9239e994a59a525168aef45a2ee84097448875178d",
+      "withdrawn_edits": [
+        "R140",
+        "R141"
+      ]
+    },
+    {
+      "id": "E081",
+      "source": "lifecycle-safety.tex",
+      "first_line": 154,
+      "last_line": 154,
+      "suggested_by": "Codex",
+      "start_offset": 12498,
+      "end_offset": 12618,
+      "passage_sha256": "fd940ee72a8334759324677048b7230bfb11aac9dbd86938f396a3074caa7540",
+      "proposed_sha256": "8d6a58c75815196aeeccf59302d379493c98786900f6dcb845436dc1a18f5e68",
+      "withdrawn_edits": [
+        "R142"
+      ]
+    },
+    {
+      "id": "E082",
+      "source": "lifecycle-safety.tex",
+      "first_line": 157,
+      "last_line": 157,
+      "suggested_by": "Codex",
+      "start_offset": 12621,
+      "end_offset": 12804,
+      "passage_sha256": "dca838bce31dc01a2de015764d1cccd5a24f6d6299ce788738f3f5db790eb103",
+      "proposed_sha256": "e55524efabb32c30aabff630f13dcc453b4a19458b3f2ba51e3985a8ebec3c46",
+      "withdrawn_edits": [
+        "R143",
+        "R144"
+      ]
+    },
+    {
+      "id": "E083",
+      "source": "lifecycle-safety.tex",
+      "first_line": 157,
+      "last_line": 157,
+      "suggested_by": "Codex",
+      "start_offset": 12621,
+      "end_offset": 12804,
+      "passage_sha256": "dca838bce31dc01a2de015764d1cccd5a24f6d6299ce788738f3f5db790eb103",
+      "proposed_sha256": "988dcabb69b54645e89911ed007e08cb89feb84b1a3170cb372ee91f2d8dfce5",
+      "withdrawn_edits": [
+        "R145"
+      ]
+    },
+    {
+      "id": "E084",
+      "source": "lifecycle-safety.tex",
+      "first_line": 166,
+      "last_line": 166,
+      "suggested_by": "Codex",
+      "start_offset": 12943,
+      "end_offset": 13213,
+      "passage_sha256": "7adef0e35593531651f410e19cd2573287efc4544cf001e6990dfa0dd94ea73d",
+      "proposed_sha256": "e63d259d7220d015139b12d8e7ac5b7b7e1eea1072e668fa982858f7f0deb52f",
+      "withdrawn_edits": [
+        "R146"
+      ]
+    },
+    {
+      "id": "E085",
+      "source": "lifecycle-safety.tex",
+      "first_line": 351,
+      "last_line": 351,
+      "suggested_by": "Codex",
+      "start_offset": 24728,
+      "end_offset": 24847,
+      "passage_sha256": "9323abfb19f6681d202accd5b20afd2060fb68f21516dff667474e04a703a2a6",
+      "proposed_sha256": "a69fba63f017413b07a75212d240472a82a3668846753dbe1bb5a7c11f5aa1c1",
+      "withdrawn_edits": [
+        "R151"
+      ]
+    },
+    {
+      "id": "E086",
+      "source": "lifecycle-safety.tex",
+      "first_line": 365,
+      "last_line": 365,
+      "suggested_by": "Codex",
+      "start_offset": 25594,
+      "end_offset": 25779,
+      "passage_sha256": "b63187c106753008cad4ab683430e196155e46e1326b201dd48173fe7f8511e5",
+      "proposed_sha256": "c622fd2b6282eea2d88d35df41ce5294ad88680c0187dc74ddb08a05a0526ffa",
+      "withdrawn_edits": [
+        "R154"
+      ]
+    },
+    {
+      "id": "E087",
+      "source": "lifecycle-safety.tex",
+      "first_line": 370,
+      "last_line": 370,
+      "suggested_by": "Codex",
+      "start_offset": 25979,
+      "end_offset": 26360,
+      "passage_sha256": "a4929750ef09b1fd03ae17211bb32d95577ee3f9c2b1fc872c6e6707fa5d9d2e",
+      "proposed_sha256": "eeb6e58e8aad6ae865d6f3a0f1fade529e34f88f48d8f319ce73cc6c4c73a47d",
+      "withdrawn_edits": [
+        "R156"
+      ],
+      "alternative_to": [
+        "W032"
+      ]
+    },
+    {
+      "id": "E088",
+      "source": "lifecycle-safety.tex",
+      "first_line": 409,
+      "last_line": 409,
+      "suggested_by": "Codex",
+      "start_offset": 27369,
+      "end_offset": 27451,
+      "passage_sha256": "25e550574e273f376bfdcc89d8718d2af1f6c94aab3fec3c2aa3988e9b65c0fe",
+      "proposed_sha256": "60d927108877498c78fd9a8330ab988b8365a0fafd308381817980a02c2bba2b",
+      "withdrawn_edits": [
+        "R157"
+      ]
+    },
+    {
+      "id": "E089",
+      "source": "lifecycles.tex",
+      "first_line": 42,
+      "last_line": 42,
+      "suggested_by": "Codex",
+      "start_offset": 1168,
+      "end_offset": 1242,
+      "passage_sha256": "8c9c91e8e7553d6f07b73a0dd3c6c8aa0d6df3b434c05bbf0b45e9b77a4e4f5a",
+      "proposed_sha256": "d8e4f30d564d232ac7d8705588f524d00c73f46aa2d27aa013d907056f87ae84",
+      "withdrawn_edits": [
+        "R158",
+        "R159"
+      ]
+    },
+    {
+      "id": "E090",
+      "source": "lifecycles.tex",
+      "first_line": 64,
+      "last_line": 64,
+      "suggested_by": "Codex",
+      "start_offset": 1768,
+      "end_offset": 1862,
+      "passage_sha256": "bd1cca48886ebd3d6feb19bd9be8c2f52fcc7c3ab2ec0761bb8bff1ea9ece755",
+      "proposed_sha256": "66ac6a0bc977b1c568091c1373bb10c0406b580028df6fd0194d57d27305b356",
+      "withdrawn_edits": [
+        "R160"
+      ]
+    },
+    {
+      "id": "E091",
+      "source": "lifecycles.tex",
+      "first_line": 132,
+      "last_line": 132,
+      "suggested_by": "Codex",
+      "start_offset": 3640,
+      "end_offset": 3771,
+      "passage_sha256": "ef3d355f080db9dd321554ad0fbb0c8bc124f4cbd66c5cacf847ecf09e86452d",
+      "proposed_sha256": "b634b9de8dc51b1bd8b9014aae7eb931268cfce98f8c52a9681ce13d57ea8c6d",
+      "withdrawn_edits": [
+        "R162"
+      ]
+    },
+    {
+      "id": "E092",
+      "source": "lifecycles.tex",
+      "first_line": 148,
+      "last_line": 148,
+      "suggested_by": "Codex",
+      "start_offset": 4055,
+      "end_offset": 4153,
+      "passage_sha256": "b270f67eeadda8a90128e0dadc7ecd5c7d5f0a046edfa0ef583b22e221319167",
+      "proposed_sha256": "06da7ba29d674ff7217835a19bf1d1baa04ef04b2a63ee8085dbd64489a2820d",
+      "withdrawn_edits": [
+        "R163"
+      ]
+    },
+    {
+      "id": "E093",
+      "source": "lifecycles.tex",
+      "first_line": 151,
+      "last_line": 151,
+      "suggested_by": "Codex",
+      "start_offset": 4175,
+      "end_offset": 4255,
+      "passage_sha256": "5d69690991a2d9bddeea536b22cf8cb1c874064ad69ef2f1672639f639949c57",
+      "proposed_sha256": "ff888060fd4a44fc630b1beb9b0499b0c83995fcf10b175618355b404a81fe35",
+      "withdrawn_edits": [
+        "R164"
+      ]
+    },
+    {
+      "id": "E094",
+      "source": "lifecycles.tex",
+      "first_line": 179,
+      "last_line": 179,
+      "suggested_by": "Codex",
+      "start_offset": 5034,
+      "end_offset": 5076,
+      "passage_sha256": "b7a93495db519b5cb793c0fd983d08bee5dee5d561e03f7e941fc81039ea4bf1",
+      "proposed_sha256": "6efbba762fb854297e3813f155e469e342117e04c1f7dce2fa55923763fe2cdf",
+      "withdrawn_edits": [
+        "R165"
+      ]
+    },
+    {
+      "id": "E095",
+      "source": "lifecycles.tex",
+      "first_line": 225,
+      "last_line": 225,
+      "suggested_by": "Codex",
+      "start_offset": 5876,
+      "end_offset": 6087,
+      "passage_sha256": "d00efb14125eb54e4d3b0c347239d56357cb65ddb216ffd96f47f3097df48886",
+      "proposed_sha256": "d4f7e6fcd9069d1522a9d361a202086713b0576566b1379cbc4fcf3138e8be82",
+      "withdrawn_edits": [
+        "R166",
+        "R167",
+        "R168"
+      ]
+    },
+    {
+      "id": "E096",
+      "source": "lifecycles.tex",
+      "first_line": 342,
+      "last_line": 342,
+      "suggested_by": "Codex",
+      "start_offset": 9608,
+      "end_offset": 9804,
+      "passage_sha256": "4756c639b45ca2dbbe6018a334927ae6994f73ae4b28b0e4ecb48a323c9fdc51",
+      "proposed_sha256": "66ea82112c1150131c502e8edbc42f5443406a31903b90514a28a57fa7bd81a2",
+      "withdrawn_edits": [
+        "R170"
+      ]
+    },
+    {
+      "id": "E097",
+      "source": "lifecycles.tex",
+      "first_line": 377,
+      "last_line": 377,
+      "suggested_by": "Codex",
+      "start_offset": 10761,
+      "end_offset": 11210,
+      "passage_sha256": "5470b28fca4cfc4a9af3a79d8b600a06774bc812a871ef74dff49ebf48c4696d",
+      "proposed_sha256": "8796d1347d3415f29d067c95186202ad06066ab0c22066a6e84f10c1e92aa6ac",
+      "withdrawn_edits": [
+        "R171"
+      ]
+    },
+    {
+      "id": "E098",
+      "source": "lifecycles.tex",
+      "first_line": 388,
+      "last_line": 388,
+      "suggested_by": "Codex",
+      "start_offset": 11637,
+      "end_offset": 11877,
+      "passage_sha256": "474fbe0c5a6d3131b8f31624b455e66dc8d33b161276e051f0e943aab1a6d439",
+      "proposed_sha256": "5c68f263bdb94b11569eaab11f3d57e159dacf7a425468e0685ad0a1e4cf9cc1",
+      "withdrawn_edits": [
+        "R172"
+      ]
+    },
+    {
+      "id": "E099",
+      "source": "common-syntax.tex",
+      "first_line": 7,
+      "last_line": 7,
+      "suggested_by": "Codex",
+      "start_offset": 413,
+      "end_offset": 505,
+      "passage_sha256": "683c6148982f6812d6c1966a644614493aa1e7645f439a6780f7d8c8e9a9087c",
+      "proposed_sha256": "7b23b2d7bd3c397f39551d60cc505141e6b1fd9060ecbbf011358b7556731bf0",
+      "withdrawn_edits": [
+        "R173"
+      ]
+    },
+    {
+      "id": "E100",
+      "source": "common-syntax.tex",
+      "first_line": 9,
+      "last_line": 9,
+      "suggested_by": "Codex",
+      "start_offset": 507,
+      "end_offset": 704,
+      "passage_sha256": "3c2cffcce83c356408de26885128f191278ab9c0c1f03160ed08917716e088e3",
+      "proposed_sha256": "b39610c97859866fcb3b1f85d8a4876209caa2a1db1aa0de056798661bdd4383",
+      "withdrawn_edits": [
+        "R174"
+      ]
+    },
+    {
+      "id": "E101",
+      "source": "common-syntax.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Grazie",
+      "start_offset": 706,
+      "end_offset": 1038,
+      "passage_sha256": "99e5aa5da0a591a5665336ea14c7dea83db201a10e600acbf8f715775cc354b1",
+      "proposed_sha256": "4ad5ebfeae3f0e74f8db7d8e9c479320c4931609c3a1c21045988a116d4138c9",
+      "withdrawn_edits": [
+        "R175"
+      ],
+      "ide_finding": {
+        "input_id": "99e5aa5da0a591a56653",
+        "masked_input": "Mathematicians love the richness of mathematical notation in Fortress, yet prefer monospaced fonts (albeit with ligatures and unicode math characters, greek, etc) classical to programming whenever nested blocks appear. Most mathematicians appreciate some not entirely linear pretty-printing directly in the editor, namely displaying",
+        "start": 126,
+        "end": 133,
+        "inspection": "GrazieInspection",
+        "word": "unicode",
+        "message": "The standard spelling is 'Unicode'",
+        "supplied_form": "Unicode"
+      }
+    },
+    {
+      "id": "E102",
+      "source": "common-syntax.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Codex",
+      "start_offset": 706,
+      "end_offset": 1038,
+      "passage_sha256": "99e5aa5da0a591a5665336ea14c7dea83db201a10e600acbf8f715775cc354b1",
+      "proposed_sha256": "c611617eb18b9d73098338fc1e961963209e83b4a465c31eba3ff2f86fbc054d",
+      "withdrawn_edits": [
+        "R176"
+      ]
+    },
+    {
+      "id": "E103",
+      "source": "common-syntax.tex",
+      "first_line": 15,
+      "last_line": 16,
+      "suggested_by": "Codex",
+      "start_offset": 1068,
+      "end_offset": 1150,
+      "passage_sha256": "90d14bac631e5296b81b91fb12c807078d924fb2b28ba072bfc156a0d6af5e2e",
+      "proposed_sha256": "ba2186a43e74e7f70a9538d2c0842e954b9ce9004f44fbbbde8206926a02aa24",
+      "withdrawn_edits": [
+        "R177",
+        "R178"
+      ]
+    },
+    {
+      "id": "E104",
+      "source": "common-syntax.tex",
+      "first_line": 20,
+      "last_line": 20,
+      "suggested_by": "Codex",
+      "start_offset": 1264,
+      "end_offset": 1661,
+      "passage_sha256": "958cbca5d80915ab79754d4e5c6d4586ce85b8afacda000a198414492d0cc2ec",
+      "proposed_sha256": "4048a7118976c3bd416a49e879080ea1a2fe06eb0dc15dd1b6f4e33af3f43c97",
+      "withdrawn_edits": [
+        "R179",
+        "R180"
+      ]
+    },
+    {
+      "id": "E105",
+      "source": "common-syntax.tex",
+      "first_line": 20,
+      "last_line": 20,
+      "suggested_by": "Grazie",
+      "start_offset": 1264,
+      "end_offset": 1661,
+      "passage_sha256": "958cbca5d80915ab79754d4e5c6d4586ce85b8afacda000a198414492d0cc2ec",
+      "proposed_sha256": "ab1f0109e78117c10156e00b05a0c9308e2cd0ff34ff2ec5c003d7480f2980e2",
+      "withdrawn_edits": [
+        "R181"
+      ],
+      "ide_finding": {
+        "input_id": "7aba75dc633f15aae7b3",
+        "masked_input": "as well as using italics for single-letter identifiers and removing whitespaces between them whenever multiplication is meant (PROTECTED1X1 as PROTECTED1X2). They also tend to appreciate the block structure in Coq and Lean and prefer it to PROTECTED1X3-blocks of Agda, and enjoy extensive use of Agda-esque mixfix operators with extensive use of unicode, while disliking too restrictive whitespace handling.",
+        "start": 346,
+        "end": 353,
+        "inspection": "GrazieInspection",
+        "word": "unicode",
+        "message": "The standard spelling is 'Unicode'",
+        "supplied_form": "Unicode"
+      }
+    },
+    {
+      "id": "E106",
+      "source": "common-syntax.tex",
+      "first_line": 22,
+      "last_line": 22,
+      "suggested_by": "Codex",
+      "start_offset": 1663,
+      "end_offset": 1694,
+      "passage_sha256": "1f9486aac919aafa5b8e8a049844f076cca4cac9db1417f1e27ee02062fa18de",
+      "proposed_sha256": "e0f92ed32b6d85dd20452350aaec1f800ff35569acce0760b22ed2946f113b88",
+      "withdrawn_edits": [
+        "R182"
+      ]
+    },
+    {
+      "id": "E107",
+      "source": "common-syntax.tex",
+      "first_line": 24,
+      "last_line": 24,
+      "suggested_by": "Codex",
+      "start_offset": 1696,
+      "end_offset": 2357,
+      "passage_sha256": "42db14b06086d5fa3cf379bdef658e5c7879841bd7dab31e12a3a8b3fdff1af4",
+      "proposed_sha256": "18307dd2505c86da54f1c81b9f6a4e384231e44721a1c102548797dcd370bc6a",
+      "withdrawn_edits": [
+        "R183"
+      ]
+    },
+    {
+      "id": "E108",
+      "source": "common-syntax.tex",
+      "first_line": 24,
+      "last_line": 24,
+      "suggested_by": "Codex",
+      "start_offset": 1696,
+      "end_offset": 2357,
+      "passage_sha256": "42db14b06086d5fa3cf379bdef658e5c7879841bd7dab31e12a3a8b3fdff1af4",
+      "proposed_sha256": "d41eefd09a3cbdc507d09fcf327b99676b80652c6174f8b13a4d6ac0364c1a72",
+      "withdrawn_edits": [
+        "R184"
+      ]
+    },
+    {
+      "id": "E109",
+      "source": "common-syntax.tex",
+      "first_line": 26,
+      "last_line": 26,
+      "suggested_by": "Codex",
+      "start_offset": 2359,
+      "end_offset": 2841,
+      "passage_sha256": "3042f115c83ff4b4f2a2ad051e19694cae88086a9717a79eb02f064eabf73102",
+      "proposed_sha256": "04569c57395137049a83119a33ea6f9f530ac69afc25c35a105f8140a026f3b9",
+      "withdrawn_edits": [
+        "R185"
+      ]
+    },
+    {
+      "id": "E110",
+      "source": "common-syntax.tex",
+      "first_line": 94,
+      "last_line": 94,
+      "suggested_by": "Codex",
+      "start_offset": 5566,
+      "end_offset": 6065,
+      "passage_sha256": "dc7766965a08ea21eee0ec4998fd298d586d3a8f732bcbbe4b237c9658a33d9f",
+      "proposed_sha256": "8fd38aa963456e354bf78fe0c4e8e5259caa1edaa4ba2bf130d8e9e127acc323",
+      "withdrawn_edits": [
+        "R186",
+        "R187",
+        "R188",
+        "R189"
+      ]
+    },
+    {
+      "id": "E111",
+      "source": "common-syntax.tex",
+      "first_line": 100,
+      "last_line": 101,
+      "suggested_by": "Codex",
+      "start_offset": 6505,
+      "end_offset": 6878,
+      "passage_sha256": "cdad517b4826d90c0bc9d9a887f323ac5d77f4b130ec26c1ec5e7343fee051be",
+      "proposed_sha256": "4aa0c931b6e6aad55a5dfe4c6bb2f5ef8ff6ee5b6273d747c22a774877f21b68",
+      "withdrawn_edits": [
+        "R190",
+        "R191"
+      ]
+    },
+    {
+      "id": "E112",
+      "source": "common-syntax.tex",
+      "first_line": 118,
+      "last_line": 119,
+      "suggested_by": "Codex",
+      "start_offset": 7415,
+      "end_offset": 8061,
+      "passage_sha256": "e6a92d198f7cd68dfcf641b89e3f55ca459e7b3c5d7c3e4f6af549d5c3629e7a",
+      "proposed_sha256": "2a63b3fd09cb40abad8b67d18aaa01f5aef7c0e847d0d33843a9bbf6771b2661",
+      "withdrawn_edits": [
+        "R192"
+      ]
+    },
+    {
+      "id": "E113",
+      "source": "common-syntax.tex",
+      "first_line": 136,
+      "last_line": 136,
+      "suggested_by": "Codex",
+      "start_offset": 8436,
+      "end_offset": 8729,
+      "passage_sha256": "45a720c94116e5ce9a00b2c91e4a2150958feceaa95d4962406caa4c0193b099",
+      "proposed_sha256": "f7a0e80894621eff30a4d3b27102e50099fd66723df691093f275f07d0f1873e",
+      "withdrawn_edits": [
+        "R193"
+      ]
+    },
+    {
+      "id": "E114",
+      "source": "common-syntax.tex",
+      "first_line": 140,
+      "last_line": 140,
+      "suggested_by": "Codex",
+      "start_offset": 8752,
+      "end_offset": 9192,
+      "passage_sha256": "6814b2762c2e56f09d43e593c48dad71b273d21d09107d974a8e2b190b277348",
+      "proposed_sha256": "4b387f4ffe0ba0c9b2e04bc32cc7cc0499e1e1bbf866171395048dc810552252",
+      "withdrawn_edits": [
+        "R194"
+      ]
+    },
+    {
+      "id": "E115",
+      "source": "common-syntax.tex",
+      "first_line": 148,
+      "last_line": 148,
+      "suggested_by": "Grazie",
+      "start_offset": 9510,
+      "end_offset": 9690,
+      "passage_sha256": "f92148dfe44d3c06ac6ec5a7621cff5a5447eee114372bbded56d1ea2a7fc176",
+      "proposed_sha256": "c97f23e64fe10f8daa42c7ebab7ba18d2b4362d4ba330e90c221d0e40db93e2e",
+      "withdrawn_edits": [
+        "R195"
+      ],
+      "ide_finding": {
+        "input_id": "2c0988cd1ada30307bb1",
+        "masked_input": "With the same exceptions, the stream of characters is split into tokens by whitespaces (one or more characters with unicode property PROTECTED1X1) and token boundaries (see below).",
+        "start": 116,
+        "end": 123,
+        "inspection": "GrazieInspection",
+        "word": "unicode",
+        "message": "The standard spelling is 'Unicode'",
+        "supplied_form": "Unicode"
+      }
+    },
+    {
+      "id": "E116",
+      "source": "common-syntax.tex",
+      "first_line": 150,
+      "last_line": 150,
+      "suggested_by": "Codex",
+      "start_offset": 9692,
+      "end_offset": 10062,
+      "passage_sha256": "6f971c89091d5295431e4d103c5cf89e19c1a36fd102eefcce081d83adc94213",
+      "proposed_sha256": "7207feb55ec57309be408c35c777427c8f48e2db5b2179639207a3b31821ba42",
+      "withdrawn_edits": [
+        "R196"
+      ]
+    },
+    {
+      "id": "E117",
+      "source": "common-syntax.tex",
+      "first_line": 177,
+      "last_line": 181,
+      "suggested_by": "Codex",
+      "start_offset": 11824,
+      "end_offset": 13203,
+      "passage_sha256": "618f3f65beb22cef398019135fb63966c9745bab0223c335e4a4249733a5afce",
+      "proposed_sha256": "2971026ef75fcb2e6aa229d8b95e98c6cc6358a99af74e23b989f3826e44697b",
+      "withdrawn_edits": [
+        "R198"
+      ]
+    },
+    {
+      "id": "E118",
+      "source": "common-syntax.tex",
+      "first_line": 183,
+      "last_line": 183,
+      "suggested_by": "Codex",
+      "start_offset": 13205,
+      "end_offset": 13952,
+      "passage_sha256": "70982355d7580811f7e341037b4edd067be04890018772b374e1fdce2d21a2af",
+      "proposed_sha256": "a129007a6f069df45a1a47c4282015867bd47e387981e03b4599a74a645c559f",
+      "withdrawn_edits": [
+        "R200",
+        "R201",
+        "R202",
+        "R203",
+        "R204"
+      ]
+    },
+    {
+      "id": "E119",
+      "source": "common-syntax.tex",
+      "first_line": 185,
+      "last_line": 185,
+      "suggested_by": "Codex",
+      "start_offset": 13954,
+      "end_offset": 14073,
+      "passage_sha256": "48d04d8c4ee21a5d515bbdf6f1ac4f6a4e730a9d1a3d64059f4d832887dddc20",
+      "proposed_sha256": "dbb62f6cd7f155035449900c237612dca28a07607958e682e9a5b73a0569aa4b",
+      "withdrawn_edits": [
+        "R205",
+        "R206",
+        "R207"
+      ]
+    },
+    {
+      "id": "E120",
+      "source": "common-syntax.tex",
+      "first_line": 187,
+      "last_line": 187,
+      "suggested_by": "Codex",
+      "start_offset": 14075,
+      "end_offset": 14187,
+      "passage_sha256": "809f2d89785ed7ed332990f0da44144325a50083c0b4274a54cf06d144d540c1",
+      "proposed_sha256": "3f12981c2e741e4cd9c686118ced338e64152dfc443b60687e21008f3c075e23",
+      "withdrawn_edits": [
+        "R208"
+      ]
+    },
+    {
+      "id": "E121",
+      "source": "common-syntax.tex",
+      "first_line": 189,
+      "last_line": 189,
+      "suggested_by": "Codex",
+      "start_offset": 14189,
+      "end_offset": 14589,
+      "passage_sha256": "292b7509bdb33fa0964ac2cadf73999ddcb1dbc3343c5776fa59c242e43cb37e",
+      "proposed_sha256": "6d2df615cb3409f0df4475cb6570b73470e0f40cd22e8b3206385af25c6c6634",
+      "withdrawn_edits": [
+        "R209"
+      ]
+    },
+    {
+      "id": "E122",
+      "source": "common-syntax.tex",
+      "first_line": 191,
+      "last_line": 191,
+      "suggested_by": "Codex",
+      "start_offset": 14591,
+      "end_offset": 14849,
+      "passage_sha256": "b381cbd27736b0f9396ae76be074f3a76769a0000f329d29abde51a08ce7b58a",
+      "proposed_sha256": "4142df09381eb4c920a35b17174aad00e48e2276d3aa281a39f5156c6ef5adeb",
+      "withdrawn_edits": [
+        "R210",
+        "R211"
+      ]
+    },
+    {
+      "id": "E123",
+      "source": "common-syntax.tex",
+      "first_line": 193,
+      "last_line": 193,
+      "suggested_by": "Codex",
+      "start_offset": 14851,
+      "end_offset": 14995,
+      "passage_sha256": "0bcb255f47a319681a35ef99a2a224e61f0bd2e4318a064b3101df2178f4d6d7",
+      "proposed_sha256": "cb4b37c36107117b55daf4b2782cf38f338b9f8aa1cd5d659aa236506f373d3c",
+      "withdrawn_edits": [
+        "R212"
+      ]
+    },
+    {
+      "id": "E124",
+      "source": "common-syntax.tex",
+      "first_line": 195,
+      "last_line": 195,
+      "suggested_by": "Codex",
+      "start_offset": 14997,
+      "end_offset": 15331,
+      "passage_sha256": "41af095f56e679b15e23998e17877f0425c0449d05a4cd9cb3d9bc18e611f976",
+      "proposed_sha256": "89f98ba6e9eb0a47ef4cc7f681e9945b79a37528e50b2c429089095705f76e8d",
+      "withdrawn_edits": [
+        "R213"
+      ]
+    },
+    {
+      "id": "E125",
+      "source": "common-syntax.tex",
+      "first_line": 197,
+      "last_line": 197,
+      "suggested_by": "Codex",
+      "start_offset": 15333,
+      "end_offset": 15690,
+      "passage_sha256": "1650467fc1d1c018aed9fb1c843404fc438a8e8493436effd0b3ffb86781d81c",
+      "proposed_sha256": "a858a53388327074d0199142d991f10c64966e03433fc04c45bb2f37dfb3ffa2",
+      "withdrawn_edits": [
+        "R214"
+      ]
+    },
+    {
+      "id": "E126",
+      "source": "common-syntax.tex",
+      "first_line": 199,
+      "last_line": 199,
+      "suggested_by": "Codex",
+      "start_offset": 15692,
+      "end_offset": 16285,
+      "passage_sha256": "b54be51e05d32aad65d769d2ae1e903d8361837eb37d299756749396ea7d8bbd",
+      "proposed_sha256": "8e822b053154f49b3e7ed5d30504b1720f70b46920a96ae5837a62402f362b15",
+      "withdrawn_edits": [
+        "R215",
+        "R216",
+        "R217"
+      ]
+    },
+    {
+      "id": "E127",
+      "source": "common-syntax.tex",
+      "first_line": 201,
+      "last_line": 201,
+      "suggested_by": "Codex",
+      "start_offset": 16287,
+      "end_offset": 16576,
+      "passage_sha256": "0ea0471e84d113c7a7534bdf8d28a0df0d490b4712f9fb69ff5e4fa2dc1868dd",
+      "proposed_sha256": "5845a8acb812da09ad8520f10fe6676cb7a7d739f0b0042dd51f60d9ece30efd",
+      "withdrawn_edits": [
+        "R218"
+      ]
+    },
+    {
+      "id": "E128",
+      "source": "common-syntax.tex",
+      "first_line": 207,
+      "last_line": 207,
+      "suggested_by": "Codex",
+      "start_offset": 16626,
+      "end_offset": 16997,
+      "passage_sha256": "66203bdc9ac06710ea6d31fee25411a0ab4143139c73d9554e8cf747f79747d7",
+      "proposed_sha256": "152f91081575e9d31d70963ba4517241d53d5d4ea54ce99a776dcf3396e90c8b",
+      "withdrawn_edits": [
+        "R219",
+        "R220"
+      ]
+    },
+    {
+      "id": "E129",
+      "source": "common-syntax.tex",
+      "first_line": 209,
+      "last_line": 209,
+      "suggested_by": "Codex",
+      "start_offset": 16999,
+      "end_offset": 17204,
+      "passage_sha256": "3cc3c3a5fc4c96b4d77890c2874b3f15d8f1499cd143296d841dd1565d917990",
+      "proposed_sha256": "4ce0a0d8c13cb4b906b189740dc800fe60927a32e261d215e997f9b1760c4003",
+      "withdrawn_edits": [
+        "R221"
+      ]
+    },
+    {
+      "id": "E130",
+      "source": "common-syntax.tex",
+      "first_line": 211,
+      "last_line": 211,
+      "suggested_by": "Codex",
+      "start_offset": 17206,
+      "end_offset": 17473,
+      "passage_sha256": "97123ffa2dd8e142544283944e48d070707219ffaf3c9715af617613c2ee068a",
+      "proposed_sha256": "f0a41f12743df57705408c8cfc187e1c8983c27e56f8104590416892b11d1642",
+      "withdrawn_edits": [
+        "R222"
+      ]
+    },
+    {
+      "id": "E131",
+      "source": "common-syntax.tex",
+      "first_line": 238,
+      "last_line": 238,
+      "suggested_by": "Codex",
+      "start_offset": 18353,
+      "end_offset": 19852,
+      "passage_sha256": "b7ff9ba4bf57f9a37f6408b13f3311b5e0841ee08ea1b525f45e21d2b227139a",
+      "proposed_sha256": "4782aadf22b1617c4d951181cb17c3bf6daccd5018abd798ec1c2f5d6c1e9571",
+      "withdrawn_edits": [
+        "R223",
+        "R224",
+        "R225",
+        "R228"
+      ]
+    },
+    {
+      "id": "E132",
+      "source": "common-syntax.tex",
+      "first_line": 238,
+      "last_line": 238,
+      "suggested_by": "Codex",
+      "start_offset": 18353,
+      "end_offset": 19852,
+      "passage_sha256": "b7ff9ba4bf57f9a37f6408b13f3311b5e0841ee08ea1b525f45e21d2b227139a",
+      "proposed_sha256": "0a98981d990e15787270a32290d29927b5caf4f54084cc906d218de355ff2366",
+      "withdrawn_edits": [
+        "R226"
+      ]
+    },
+    {
+      "id": "E133",
+      "source": "common-syntax.tex",
+      "first_line": 238,
+      "last_line": 238,
+      "suggested_by": "Grazie",
+      "start_offset": 18353,
+      "end_offset": 19852,
+      "passage_sha256": "b7ff9ba4bf57f9a37f6408b13f3311b5e0841ee08ea1b525f45e21d2b227139a",
+      "proposed_sha256": "27457d0caafe588ff0cc981fc7614caee8dc8c8047594fbd7fcf3a564a24ff3c",
+      "withdrawn_edits": [
+        "R227"
+      ],
+      "ide_finding": {
+        "input_id": "fc1ffd0cc9a284fbe3bd",
+        "masked_input": "The closure operator extends context of its operand by a new symbol, the underscore, it has no definition yet, just a signature. To evaluate the staged expression one would need to perform an operation on the staged expression, namely the substitution. Generalized operations can be used for metaprogramming (aka syntactic sugar): by introducing some operators and metaoperators into their scope, they can extend the ambient language with control structures, e.g. loops or async/await-notation for any suitable monad (depending on monad it can be try/catch, stage/evaluate, reify/interpret, box/unbox and lots more). In contrast to usual operators, generalized operators are also allowed limit the context of their arguments and to shadow the meaning of application (the only requirement being that composition still forms a category). It is a special case of accepting an expression of a syntactically compatible, yet a different language: the expressions may be given a completely fresh scope, a completely different typing discipline (within possibilities of ambient typechecker) and implementation of application/composition. This allows to embed really special DSL such as language for FGPA programming (cf. VHDL), specialized quantum computations, production line definition language, a lightweight language for euclidean geometry, etc. Note that in this case, expression literals must support interpolation, so that value from the outside world can be injected and/or used to generate code.",
+        "start": 1318,
+        "end": 1327,
+        "inspection": "GrazieInspection",
+        "word": "euclidean",
+        "message": "The adjective \"Euclidean\" is typically capitalized.",
+        "supplied_form": "Euclidean"
+      }
+    },
+    {
+      "id": "E134",
+      "source": "common-syntax.tex",
+      "first_line": 244,
+      "last_line": 244,
+      "suggested_by": "Codex",
+      "start_offset": 21141,
+      "end_offset": 21381,
+      "passage_sha256": "654efc4c22aa4c36d52bb4779c8e474cc20960936598cb0f5e11d576f3d3ce65",
+      "proposed_sha256": "f1cac774c9203f6a738b366df6a1fd2e4a3d072e80bc7d0b8f1dcd00d1d447d5",
+      "withdrawn_edits": [
+        "R229"
+      ]
+    },
+    {
+      "id": "E135",
+      "source": "common-syntax.tex",
+      "first_line": 257,
+      "last_line": 257,
+      "suggested_by": "Codex",
+      "start_offset": 21714,
+      "end_offset": 21801,
+      "passage_sha256": "dc05605b2f83fa73bac6031761c4b54cdacd55bfdc6014da11c93c0659d3af50",
+      "proposed_sha256": "face2206f5667d7ead6197061e0b7a54d27f1b0e65aca7b6388992c0b878b263",
+      "withdrawn_edits": [
+        "R230",
+        "R231"
+      ]
+    },
+    {
+      "id": "E136",
+      "source": "common-syntax.tex",
+      "first_line": 259,
+      "last_line": 259,
+      "suggested_by": "Codex",
+      "start_offset": 21803,
+      "end_offset": 22761,
+      "passage_sha256": "2dafca4127840acbf0d86ae5a991d87290b2988ac60069dd405b098752661500",
+      "proposed_sha256": "f96451c11561b3b55d82e866f155d9186acde2596ad2ac967316dcbd1401248e",
+      "withdrawn_edits": [
+        "R232"
+      ]
+    },
+    {
+      "id": "E137",
+      "source": "common-syntax.tex",
+      "first_line": 259,
+      "last_line": 259,
+      "suggested_by": "Codex",
+      "start_offset": 21803,
+      "end_offset": 22761,
+      "passage_sha256": "2dafca4127840acbf0d86ae5a991d87290b2988ac60069dd405b098752661500",
+      "proposed_sha256": "d69eab6fdb54a954ef8fd054e3109be59abace16eeb58014a765cb815301ef49",
+      "withdrawn_edits": [
+        "R233"
+      ]
+    },
+    {
+      "id": "E138",
+      "source": "common-syntax.tex",
+      "first_line": 275,
+      "last_line": 275,
+      "suggested_by": "Codex",
+      "start_offset": 23373,
+      "end_offset": 23638,
+      "passage_sha256": "c46bfac0f5a3b71acf431eba28012ac70a673f68e9079ec8a9187c6c2c09dcb3",
+      "proposed_sha256": "0dbc59f7a369880c29dd40f993850ae692eae42627bd8fbf9fe0e617bdfe25c1",
+      "withdrawn_edits": [
+        "R234",
+        "R235"
+      ]
+    },
+    {
+      "id": "E139",
+      "source": "common-syntax.tex",
+      "first_line": 277,
+      "last_line": 277,
+      "suggested_by": "Codex",
+      "start_offset": 23640,
+      "end_offset": 24102,
+      "passage_sha256": "877b5b35f066ab682f1ddc38c3822e5288683e71001730bcecbc7189e5920a64",
+      "proposed_sha256": "4c07f15177a6a264352f1a515740044cfad13bf05a30143eb2089e2964ed605a",
+      "withdrawn_edits": [
+        "R236",
+        "R237",
+        "R239"
+      ]
+    },
+    {
+      "id": "E140",
+      "source": "common-syntax.tex",
+      "first_line": 277,
+      "last_line": 277,
+      "suggested_by": "Codex",
+      "start_offset": 23640,
+      "end_offset": 24102,
+      "passage_sha256": "877b5b35f066ab682f1ddc38c3822e5288683e71001730bcecbc7189e5920a64",
+      "proposed_sha256": "c053e0f22b80e10f8bbf7577a399e1836938a7eede1dd247269759e144b83ed9",
+      "withdrawn_edits": [
+        "R238"
+      ]
+    },
+    {
+      "id": "E141",
+      "source": "common-syntax.tex",
+      "first_line": 279,
+      "last_line": 279,
+      "suggested_by": "Codex",
+      "start_offset": 24104,
+      "end_offset": 24835,
+      "passage_sha256": "ff506e6e99738d1a64e38425fb907b5b71c8921383fd0eb5b600b6f1c2ba76eb",
+      "proposed_sha256": "d8f11addf314e978f19fe9030d1aad1b172812236e81c6dd6936c6cbb88180ca",
+      "withdrawn_edits": [
+        "R240",
+        "R241",
+        "R242",
+        "R243",
+        "R244"
+      ]
+    },
+    {
+      "id": "E142",
+      "source": "common-syntax.tex",
+      "first_line": 281,
+      "last_line": 281,
+      "suggested_by": "Codex",
+      "start_offset": 24837,
+      "end_offset": 25371,
+      "passage_sha256": "da79c9f562ca93eae5e2f7462ff369767949a0b02cbd66f928effb3d5c44e585",
+      "proposed_sha256": "8cde4803b51a5161dc800cf66ceb97144eb0034ddeaa5fde07594940ed855aad",
+      "withdrawn_edits": [
+        "R245"
+      ]
+    },
+    {
+      "id": "E143",
+      "source": "common-syntax.tex",
+      "first_line": 283,
+      "last_line": 283,
+      "suggested_by": "Codex",
+      "start_offset": 25373,
+      "end_offset": 25444,
+      "passage_sha256": "3974e003b19705f9c49b48c877d44c8f1183bc355fdbc65794211aa1022b50f0",
+      "proposed_sha256": "bce736c9a1cd470e979b8dbe1fcd5a53876afa8bc7b1cd58a609ac8a2da90117",
+      "withdrawn_edits": [
+        "R246",
+        "R247"
+      ]
+    },
+    {
+      "id": "E144",
+      "source": "common-syntax.tex",
+      "first_line": 289,
+      "last_line": 289,
+      "suggested_by": "Codex",
+      "start_offset": 25807,
+      "end_offset": 26013,
+      "passage_sha256": "18f0009679216b6d1da7078561b9187d0b79542e27332ccbe73e0e7ab9cf4287",
+      "proposed_sha256": "24d0b63cb2e51ba8e2c5614fbbcc9295f8d92b431dcff02c8abf54e2b2485212",
+      "withdrawn_edits": [
+        "R248",
+        "R249"
+      ]
+    },
+    {
+      "id": "E145",
+      "source": "common-syntax.tex",
+      "first_line": 289,
+      "last_line": 289,
+      "suggested_by": "Codex",
+      "start_offset": 25807,
+      "end_offset": 26013,
+      "passage_sha256": "18f0009679216b6d1da7078561b9187d0b79542e27332ccbe73e0e7ab9cf4287",
+      "proposed_sha256": "a88553bf7dbb77bc950b7e066feccab66df4a4f45bda7fe38700e6fc6d306789",
+      "withdrawn_edits": [
+        "R250"
+      ]
+    },
+    {
+      "id": "E146",
+      "source": "common-syntax.tex",
+      "first_line": 322,
+      "last_line": 322,
+      "suggested_by": "Codex",
+      "start_offset": 26242,
+      "end_offset": 26826,
+      "passage_sha256": "7262acf8a9a30f661c90764107538b6b9f1164dbb4ffc6f5fb15b1cf22231499",
+      "proposed_sha256": "7b8cc5484ab6a18380be0e8613270e2057979d8f6b7074c958218aae1f3b1044",
+      "withdrawn_edits": [
+        "R251"
+      ]
+    },
+    {
+      "id": "E147",
+      "source": "common-syntax.tex",
+      "first_line": 397,
+      "last_line": 397,
+      "suggested_by": "Codex",
+      "start_offset": 28548,
+      "end_offset": 28795,
+      "passage_sha256": "7068910af760f3d7c65e0fba2a9fb851d26c1591542a14a8cdc1824e89717c5b",
+      "proposed_sha256": "0278e7bcb817e6e6e976db4a3cc83d738850a2867696d80627046d6663c70e8f",
+      "withdrawn_edits": [
+        "R252",
+        "R253"
+      ]
+    },
+    {
+      "id": "E148",
+      "source": "common-syntax.tex",
+      "first_line": 399,
+      "last_line": 399,
+      "suggested_by": "Codex",
+      "start_offset": 28797,
+      "end_offset": 29043,
+      "passage_sha256": "914a354dad29f4cf49fb8560f99c005ef48e669b11f6a78ebfec63e381f73c86",
+      "proposed_sha256": "2ed146f1d1f799be4c529ace0270866242ce58b52d540e927ca959dd9829cd0c",
+      "withdrawn_edits": [
+        "R254",
+        "R255"
+      ]
+    },
+    {
+      "id": "E149",
+      "source": "common-syntax.tex",
+      "first_line": 425,
+      "last_line": 425,
+      "suggested_by": "Codex",
+      "start_offset": 29340,
+      "end_offset": 29667,
+      "passage_sha256": "2ba382c8434b8eaacbc84f2b2cdd0bb9f260823fa885fd71358a90a272c74800",
+      "proposed_sha256": "3b412ae7fddc3451d7fcf6a3292511132c1af4db2674f1c92c0f114aa0a5ed30",
+      "withdrawn_edits": [
+        "R256"
+      ]
+    },
+    {
+      "id": "E150",
+      "source": "common-syntax.tex",
+      "first_line": 425,
+      "last_line": 425,
+      "suggested_by": "Codex",
+      "start_offset": 29340,
+      "end_offset": 29667,
+      "passage_sha256": "2ba382c8434b8eaacbc84f2b2cdd0bb9f260823fa885fd71358a90a272c74800",
+      "proposed_sha256": "b413fa597d7063328dbb0c944e42e4906921e4eceb315d8462f231acaa164c75",
+      "withdrawn_edits": [
+        "R257"
+      ]
+    },
+    {
+      "id": "E151",
+      "source": "common-syntax.tex",
+      "first_line": 427,
+      "last_line": 427,
+      "suggested_by": "Codex",
+      "start_offset": 29669,
+      "end_offset": 29749,
+      "passage_sha256": "1f1ae7a344dbc2a63c19a2479b7d194caa052e96f77ce81ec034ebe8a06cc524",
+      "proposed_sha256": "1dd0500b8ad99162053bbf93109ca56e99b07de874c18e6bb8a41e12a3edd1c4",
+      "withdrawn_edits": [
+        "R258"
+      ]
+    },
+    {
+      "id": "E152",
+      "source": "common-syntax.tex",
+      "first_line": 437,
+      "last_line": 437,
+      "suggested_by": "Codex",
+      "start_offset": 29833,
+      "end_offset": 29933,
+      "passage_sha256": "94f35a2f7110836c2aa69cf4342e3f80d694433fb42bbdb0d5947c197b430a63",
+      "proposed_sha256": "365cc1c0ce623f8b4d4c333631bd15f2e00aad4b7fc629e87ce565a8854065ec",
+      "withdrawn_edits": [
+        "R259",
+        "R261"
+      ]
+    },
+    {
+      "id": "E153",
+      "source": "common-syntax.tex",
+      "first_line": 437,
+      "last_line": 437,
+      "suggested_by": "Codex",
+      "start_offset": 29833,
+      "end_offset": 29933,
+      "passage_sha256": "94f35a2f7110836c2aa69cf4342e3f80d694433fb42bbdb0d5947c197b430a63",
+      "proposed_sha256": "fef6512046b2c69f98604e84c4db3405054d42cefbbf0afb9598c191352ffdd2",
+      "withdrawn_edits": [
+        "R260"
+      ]
+    },
+    {
+      "id": "E154",
+      "source": "common-syntax.tex",
+      "first_line": 439,
+      "last_line": 439,
+      "suggested_by": "Codex",
+      "start_offset": 29935,
+      "end_offset": 30150,
+      "passage_sha256": "5cc7d486a4058376a5c3b305cf617f3b096eb4d93143a45aef4287f9f705cecd",
+      "proposed_sha256": "84d046990f4097f6d0715e1aacb03e215563a7081c8aca70636412a52e38d854",
+      "withdrawn_edits": [
+        "R262"
+      ]
+    },
+    {
+      "id": "E155",
+      "source": "common-syntax.tex",
+      "first_line": 446,
+      "last_line": 446,
+      "suggested_by": "Codex",
+      "start_offset": 30234,
+      "end_offset": 30444,
+      "passage_sha256": "31bf5eadad6b9898df7d9e2d7d40671b7c5f94d413f5e351a4ca8503aaeccf9e",
+      "proposed_sha256": "509c3410ce2ad3078d92766049993d439ace307ef4381811d2e71824eea9d0c3",
+      "withdrawn_edits": [
+        "R263"
+      ]
+    },
+    {
+      "id": "E156",
+      "source": "common-syntax.tex",
+      "first_line": 458,
+      "last_line": 458,
+      "suggested_by": "Codex",
+      "start_offset": 30790,
+      "end_offset": 31063,
+      "passage_sha256": "c0627574fb6cf1ec338f2416059b468ce009416c3d4a7a85168b5d97771506f3",
+      "proposed_sha256": "cbf3d1fa15afb58cbcdd7baa13e8a27314032b570a3127c7f85798d339e05108",
+      "withdrawn_edits": [
+        "R264",
+        "R265"
+      ]
+    },
+    {
+      "id": "E157",
+      "source": "deps.tex",
+      "first_line": 11,
+      "last_line": 11,
+      "suggested_by": "Codex",
+      "start_offset": 254,
+      "end_offset": 329,
+      "passage_sha256": "b3166ef676a1fac456818748cc6eb8e2ebb82a7d3fee9f3df34ae03cc7b69ce1",
+      "proposed_sha256": "03098034f17490d00c956cc5b9fd4bdf750d91439dac4419eeb86971be1bd878",
+      "withdrawn_edits": [
+        "R266"
+      ]
+    },
+    {
+      "id": "E158",
+      "source": "deps.tex",
+      "first_line": 17,
+      "last_line": 19,
+      "suggested_by": "Codex",
+      "start_offset": 434,
+      "end_offset": 644,
+      "passage_sha256": "238294983b4f97a741d562e08c510c4f02d742a3905947c586fc8784f40ed12d",
+      "proposed_sha256": "b2462fa9070b4ba73e43039aa1e8edc87e357b3d63c622867dcc320c14434925",
+      "withdrawn_edits": [
+        "R267"
+      ]
+    },
+    {
+      "id": "E159",
+      "source": "deps.tex",
+      "first_line": 21,
+      "last_line": 21,
+      "suggested_by": "Codex",
+      "start_offset": 646,
+      "end_offset": 730,
+      "passage_sha256": "4cdbd9442cfbb61fe9e065782490ea432be0b262af6e972a8ea5cf1f83037b1c",
+      "proposed_sha256": "b0d25707cd8e715fd4ed4b6705dfb4757b5ff910d730da587343308b460b8306",
+      "withdrawn_edits": [
+        "R268"
+      ]
+    },
+    {
+      "id": "E160",
+      "source": "deps.tex",
+      "first_line": 25,
+      "last_line": 29,
+      "suggested_by": "Codex",
+      "start_offset": 824,
+      "end_offset": 1247,
+      "passage_sha256": "22a4f838ec10fa374921fe84c88729b4cd8e13e2c420e55dfd73ca08507b3724",
+      "proposed_sha256": "e12e1c8694b783b503a2be0a07316cd292d485971392c9e5da5f33e2707635fc",
+      "withdrawn_edits": [
+        "R269"
+      ]
+    },
+    {
+      "id": "E161",
+      "source": "deps.tex",
+      "first_line": 84,
+      "last_line": 84,
+      "suggested_by": "Codex",
+      "start_offset": 2249,
+      "end_offset": 2313,
+      "passage_sha256": "f67b00fd87a8573fafc1ef6d0d5f2637e78d14544c20251793152d4e8a3832d1",
+      "proposed_sha256": "b44c5cc67faadc30ac85231194b5e70a9474355854e96affc64d9e74c2f5db97",
+      "withdrawn_edits": [
+        "R270"
+      ]
+    },
+    {
+      "id": "E162",
+      "source": "confinement.tex",
+      "first_line": 95,
+      "last_line": 95,
+      "suggested_by": "Codex",
+      "start_offset": 4307,
+      "end_offset": 4355,
+      "passage_sha256": "c063129feebc74946bac547bc8e3ca944f2fb0aefe4db0b9c14c647f35b83600",
+      "proposed_sha256": "836784ddd1ebc0f76a24c457a65443fded62cb3c562bcb6c8ea48e56f6dcd556",
+      "withdrawn_edits": [
+        "R271"
+      ]
+    },
+    {
+      "id": "E163",
+      "source": "confinement.tex",
+      "first_line": 103,
+      "last_line": 105,
+      "suggested_by": "Codex",
+      "start_offset": 4507,
+      "end_offset": 4705,
+      "passage_sha256": "91b81c01c5ea1a7970a55357fee9d8de33f65cd81d19a1d4f5d4e6b09a02f45e",
+      "proposed_sha256": "65566ea2f5a0c9350a71ce1ae85447d64c26119335bfd5134f41e173ecfa2839",
+      "withdrawn_edits": [
+        "R272"
+      ]
+    },
+    {
+      "id": "E164",
+      "source": "confinement.tex",
+      "first_line": 145,
+      "last_line": 146,
+      "suggested_by": "Codex",
+      "start_offset": 6059,
+      "end_offset": 6248,
+      "passage_sha256": "08d15723d3cfb8932fe384639e70d885e96782e388ca6a8a597c517c3b9b6381",
+      "proposed_sha256": "ee7d81cd3d4fe42a325fb62369214d4382e2b77dbb6cc9ccf5e3d8ff6f9e5f26",
+      "withdrawn_edits": [
+        "R273"
+      ]
+    },
+    {
+      "id": "E165",
+      "source": "confinement.tex",
+      "first_line": 289,
+      "last_line": 293,
+      "suggested_by": "Codex",
+      "start_offset": 12979,
+      "end_offset": 13445,
+      "passage_sha256": "e6e271cb46b1f87f9b5b229b61dbcc6f460403371b0e909cde1c141da6407496",
+      "proposed_sha256": "4b1d1b11feac2f173fcc8a83254e3b36f22b5eca5cfed4fe244bdde7e295b08f",
+      "withdrawn_edits": [
+        "R274",
+        "R275",
+        "R276",
+        "R277",
+        "R278",
+        "R279"
+      ],
+      "source_excerpts": [
+        [
+          12979,
+          13444
+        ],
+        [
+          13444,
+          13445
+        ]
+      ]
+    },
+    {
+      "id": "E166",
+      "source": "confinement.tex",
+      "first_line": 309,
+      "last_line": 313,
+      "suggested_by": "Codex",
+      "start_offset": 13903,
+      "end_offset": 14349,
+      "passage_sha256": "988bcac83f1d68f8566fa772b90f2e8bb28c0338b2289dff0ee061edb2b7059f",
+      "proposed_sha256": "de96917f0908fd1ca34bd8fe6da3f84f5552c4904a0601e0b7a8048437b32f7e",
+      "withdrawn_edits": [
+        "R280"
+      ]
+    },
+    {
+      "id": "E167",
+      "source": "confinement.tex",
+      "first_line": 369,
+      "last_line": 371,
+      "suggested_by": "Codex",
+      "start_offset": 16981,
+      "end_offset": 17264,
+      "passage_sha256": "c31a7eefdcfd61f5b819620c4db9c417155649cb5d61bd39b43685382ffdee86",
+      "proposed_sha256": "adc5714a5d225c96ceb1ddf21427494f9fc252893031178dc4b2070c2e79f265",
+      "withdrawn_edits": [
+        "R281",
+        "R282"
+      ]
+    },
+    {
+      "id": "E168",
+      "source": "objects-nominal.tex",
+      "first_line": 92,
+      "last_line": 94,
+      "suggested_by": "Codex",
+      "start_offset": 3440,
+      "end_offset": 3719,
+      "passage_sha256": "2a270d10e32015ebc34a13fa95de93d8475d69e170b412b87c960c354d466f07",
+      "proposed_sha256": "6275de18b54f57058bcc315a5efd213a97951fff9a1a082d0e7683385508f91c",
+      "withdrawn_edits": [
+        "R284",
+        "R285"
+      ]
+    },
+    {
+      "id": "E169",
+      "source": "objects-nominal.tex",
+      "first_line": 110,
+      "last_line": 114,
+      "suggested_by": "Codex",
+      "start_offset": 4318,
+      "end_offset": 4798,
+      "passage_sha256": "645a138e28d07551f0f5b037827ac36e78974bde3cebe541a9e15631f1095ce5",
+      "proposed_sha256": "ff0c62d666618a6525d0fe6953d65ef29e8f311e09e7515dc79c93c2a9718b4f",
+      "withdrawn_edits": [
+        "R286",
+        "R287",
+        "R288"
+      ]
+    },
+    {
+      "id": "E170",
+      "source": "objects-nominal.tex",
+      "first_line": 131,
+      "last_line": 133,
+      "suggested_by": "Codex",
+      "start_offset": 5248,
+      "end_offset": 5532,
+      "passage_sha256": "c78a6e0eb6c7a339544600594c12d32c723e18a0d60d400a940b39decb45d7b3",
+      "proposed_sha256": "2055e64c4b7e067f420e32fa483c09a26f4b4da4c0677913e8ffd00456aae606",
+      "withdrawn_edits": [
+        "R289"
+      ]
+    },
+    {
+      "id": "E171",
+      "source": "objects-nominal.tex",
+      "first_line": 135,
+      "last_line": 139,
+      "suggested_by": "Codex",
+      "start_offset": 5534,
+      "end_offset": 6003,
+      "passage_sha256": "badac9d3427f356dd8244ad14b2b968cec7982a185bd08273b42f03876dec281",
+      "proposed_sha256": "addb3016b26a140be1e2fdee470e3cd0534f0534172524e4b55e1fb957719490",
+      "withdrawn_edits": [
+        "R290"
+      ]
+    },
+    {
+      "id": "E172",
+      "source": "objects-nominal.tex",
+      "first_line": 141,
+      "last_line": 146,
+      "suggested_by": "Codex",
+      "start_offset": 6005,
+      "end_offset": 6566,
+      "passage_sha256": "882f9f7a44b91c9f5b655bbd36cb3101992aa9274a1472e2d04250397aad65f1",
+      "proposed_sha256": "1367660d47876842fe09b82b469f19a03d2c49525eebb6e055152bca0e52f3c4",
+      "withdrawn_edits": [
+        "R291"
+      ]
+    },
+    {
+      "id": "E173",
+      "source": "objects-nominal.tex",
+      "first_line": 150,
+      "last_line": 150,
+      "suggested_by": "Codex",
+      "start_offset": 6578,
+      "end_offset": 6673,
+      "passage_sha256": "5be5d96884b94b6b41cf0d54f363402846f08f73657910c000966cc0ea5b3c0e",
+      "proposed_sha256": "49d0749d5568ac71e41611332c6dfa69f46e222525e6c3c27c6ae180bbedc60e",
+      "withdrawn_edits": [
+        "R292"
+      ]
+    },
+    {
+      "id": "E174",
+      "source": "objects-nominal.tex",
+      "first_line": 185,
+      "last_line": 187,
+      "suggested_by": "Codex",
+      "start_offset": 7869,
+      "end_offset": 8241,
+      "passage_sha256": "344001f24e807bc884fae58c25e95b5f31d0a5a346d54ddcaa19ba8a15f8521a",
+      "proposed_sha256": "edb3c29e0e3bf42e0afd91323d5600e7e7a8a3e50bef485a425b449dc9960e36",
+      "withdrawn_edits": [
+        "R293"
+      ]
+    },
+    {
+      "id": "E175",
+      "source": "objects-nominal.tex",
+      "first_line": 203,
+      "last_line": 207,
+      "suggested_by": "Codex",
+      "start_offset": 8686,
+      "end_offset": 9135,
+      "passage_sha256": "77720b7dc77a689c4d60fbf505bbc949da3ec8b8220a4a4aeb17b7f5a2c45146",
+      "proposed_sha256": "bdfed8d9fec9a260b58e3a354390f9c79ad71f0fe865678537f733dd30cd8413",
+      "withdrawn_edits": [
+        "R294"
+      ]
+    },
+    {
+      "id": "E176",
+      "source": "objects-nominal.tex",
+      "first_line": 209,
+      "last_line": 214,
+      "suggested_by": "Codex",
+      "start_offset": 9137,
+      "end_offset": 9832,
+      "passage_sha256": "0ce5a864010245a670718198fb9e747204ae42ef96cfc0fcf466f75a871a5eba",
+      "proposed_sha256": "60eb60391e73ca0588d7fe4109ed733ef78601c57138cd365c496f9c66283631",
+      "withdrawn_edits": [
+        "R295"
+      ]
+    },
+    {
+      "id": "E177",
+      "source": "objects-nominal.tex",
+      "first_line": 538,
+      "last_line": 538,
+      "suggested_by": "Codex",
+      "start_offset": 23017,
+      "end_offset": 23092,
+      "passage_sha256": "8fe158ef98c2c4a79b636196b5106f224a499189d484ae46d88ae81ab6fec8d0",
+      "proposed_sha256": "920f8b3d9310b46f2b6ce4ba9ed6a81c0d03034086da5328f721a780b5ff1b55",
+      "withdrawn_edits": [
+        "R301"
+      ]
+    }
   ]
 }

@@ -37,7 +37,8 @@
   },
   "pending_passages_by_provider": {
     "DeepL Write": 38,
-    "Grazie": 14
+    "Grazie": 18,
+    "Codex": 173
   },
   "fine_print": "Collection counts refer to the immutable input to the services. Final counts are source occurrences. Grazie findings may lack replacement text. Rejected proposals and previous editorial edits are not approvals.",
   "documents": {
@@ -47,7 +48,9 @@
       "deepl_matched": 13,
       "retained_mechanical": 0,
       "withdrawn": 8,
-      "pending": 0
+      "pending": 4,
+      "original_service_passages": 0,
+      "additional_passages": 4
     },
     "objects.tex": {
       "source_sha256": "7b0f0c9f7fb8b48699484c7c3fefaebad3c5399ac0d772cbf4a7944681bc7c62",
@@ -55,7 +58,9 @@
       "deepl_matched": 70,
       "retained_mechanical": 0,
       "withdrawn": 12,
-      "pending": 5
+      "pending": 13,
+      "original_service_passages": 5,
+      "additional_passages": 8
     },
     "startup.tex": {
       "source_sha256": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
@@ -63,7 +68,9 @@
       "deepl_matched": 9,
       "retained_mechanical": 0,
       "withdrawn": 3,
-      "pending": 1
+      "pending": 4,
+      "original_service_passages": 1,
+      "additional_passages": 3
     },
     "meta.tex": {
       "source_sha256": "221c8aeee1665cf02440d774f935cab8548ca4e5a3e424da18f8465cc9d601f1",
@@ -71,7 +78,9 @@
       "deepl_matched": 21,
       "retained_mechanical": 0,
       "withdrawn": 7,
-      "pending": 2
+      "pending": 8,
+      "original_service_passages": 2,
+      "additional_passages": 6
     },
     "verse.tex": {
       "source_sha256": "bbc35110832107e44890c2e103d9f511f50ed9c4fc5dd4b1d69f21353198960e",
@@ -79,7 +88,9 @@
       "deepl_matched": 12,
       "retained_mechanical": 0,
       "withdrawn": 3,
-      "pending": 0
+      "pending": 3,
+      "original_service_passages": 0,
+      "additional_passages": 3
     },
     "typeclasses.tex": {
       "source_sha256": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
@@ -87,7 +98,9 @@
       "deepl_matched": 17,
       "retained_mechanical": 0,
       "withdrawn": 13,
-      "pending": 3
+      "pending": 12,
+      "original_service_passages": 3,
+      "additional_passages": 9
     },
     "literate.tex": {
       "source_sha256": "bf11816202618a94af7306dfcb7685911b5b413709ee4483b5c4f5851fb6e23b",
@@ -95,7 +108,9 @@
       "deepl_matched": 40,
       "retained_mechanical": 1,
       "withdrawn": 30,
-      "pending": 2
+      "pending": 17,
+      "original_service_passages": 2,
+      "additional_passages": 15
     },
     "academic.tex": {
       "source_sha256": "aa35e91963ff36074ae122d4ea09c93ee35d15584ad58244f1b6bdd09f52badb",
@@ -103,7 +118,9 @@
       "deepl_matched": 31,
       "retained_mechanical": 1,
       "withdrawn": 17,
-      "pending": 0
+      "pending": 10,
+      "original_service_passages": 0,
+      "additional_passages": 10
     },
     "families.tex": {
       "source_sha256": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
@@ -111,7 +128,9 @@
       "deepl_matched": 13,
       "retained_mechanical": 0,
       "withdrawn": 9,
-      "pending": 1
+      "pending": 4,
+      "original_service_passages": 1,
+      "additional_passages": 3
     },
     "indexed.tex": {
       "source_sha256": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
@@ -119,7 +138,9 @@
       "deepl_matched": 4,
       "retained_mechanical": 0,
       "withdrawn": 6,
-      "pending": 1
+      "pending": 5,
+      "original_service_passages": 1,
+      "additional_passages": 4
     },
     "distributed.tex": {
       "source_sha256": "f1570a86c249550745cc8ac54b3bedf4dc39a0b333b67bcd70f966d7c573205e",
@@ -127,7 +148,9 @@
       "deepl_matched": 22,
       "retained_mechanical": 2,
       "withdrawn": 12,
-      "pending": 4
+      "pending": 8,
+      "original_service_passages": 4,
+      "additional_passages": 4
     },
     "declarative.tex": {
       "source_sha256": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
@@ -135,7 +158,9 @@
       "deepl_matched": 26,
       "retained_mechanical": 0,
       "withdrawn": 9,
-      "pending": 1
+      "pending": 9,
+      "original_service_passages": 1,
+      "additional_passages": 8
     },
     "lifecycle-safety.tex": {
       "source_sha256": "2f4dda3cf3668ed1e0bb8dc111e70d2ddae4b4019da431cc8e71730338427c94",
@@ -143,7 +168,9 @@
       "deepl_matched": 85,
       "retained_mechanical": 0,
       "withdrawn": 28,
-      "pending": 12
+      "pending": 23,
+      "original_service_passages": 12,
+      "additional_passages": 11
     },
     "lifecycles.tex": {
       "source_sha256": "488c3a531248de76ca22fe74a158ce9421c9a5856d0f8bad6fc07ecfd4b91c1d",
@@ -151,7 +178,9 @@
       "deepl_matched": 66,
       "retained_mechanical": 0,
       "withdrawn": 15,
-      "pending": 4
+      "pending": 14,
+      "original_service_passages": 4,
+      "additional_passages": 10
     },
     "common-syntax.tex": {
       "source_sha256": "6e4f6059fafd70878842ac265d07f08e2066e6d8fb8d93acf77f61743f393b28",
@@ -159,7 +188,9 @@
       "deepl_matched": 91,
       "retained_mechanical": 22,
       "withdrawn": 93,
-      "pending": 3
+      "pending": 61,
+      "original_service_passages": 3,
+      "additional_passages": 58
     },
     "deps.tex": {
       "source_sha256": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
@@ -167,7 +198,9 @@
       "deepl_matched": 7,
       "retained_mechanical": 0,
       "withdrawn": 5,
-      "pending": 0
+      "pending": 5,
+      "original_service_passages": 0,
+      "additional_passages": 5
     },
     "confinement.tex": {
       "source_sha256": "f5f52ad9008255d6417f96cec380dc22edf2b68ac41e4d8d870d7178e3aa5383",
@@ -175,7 +208,9 @@
       "deepl_matched": 45,
       "retained_mechanical": 1,
       "withdrawn": 12,
-      "pending": 5
+      "pending": 11,
+      "original_service_passages": 5,
+      "additional_passages": 6
     },
     "objects-nominal.tex": {
       "source_sha256": "1e29952d4d9738c11e95963f0d002d71f10a6de290bcaf4020a58a6ff4c20a0f",
@@ -183,7 +218,49 @@
       "deepl_matched": 71,
       "retained_mechanical": 1,
       "withdrawn": 19,
-      "pending": 8
+      "pending": 18,
+      "original_service_passages": 8,
+      "additional_passages": 10
     }
+  },
+  "initial_service_passages_by_provider": {
+    "DeepL Write": 38,
+    "Grazie": 14
+  },
+  "editorial_review": {
+    "additional_passages": 177,
+    "additional_passages_by_attribution": {
+      "Codex": 173,
+      "Grazie": 4
+    },
+    "total_passages": 229,
+    "formerly_omitted_edits_in_additional_passages": 254,
+    "also_shown_as_independent_editorial_wordings": [
+      "R042",
+      "R043"
+    ],
+    "all_prior_withdrawn_edits_represented": 301,
+    "already_applied_minor_edits_excluded": 28,
+    "alternative_choices": {
+      "E009": [
+        "W002"
+      ],
+      "E014": [
+        "W006"
+      ],
+      "E031": [
+        "W010"
+      ],
+      "E032": [
+        "W011"
+      ],
+      "E065": [
+        "W015"
+      ],
+      "E087": [
+        "W032"
+      ]
+    },
+    "format": "Offsets in wording-evidence.json are zero-based Unicode character offsets with exclusive ends. For a passage with source_excerpts, read the two checklist paragraphs in order and concatenate their source projections. Each shares one checkbox. Two formerly selected word deletions, R159 and R292, also remove an adjacent space."
   }
 }
