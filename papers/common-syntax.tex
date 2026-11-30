@@ -23,7 +23,7 @@ as well as using italics for single-letter identifiers and removing whitespaces 
 
 Utilizing GitHub even for one-man projects has become a major trend in the mathematical community over the past few years. Sources became public, rising an incentive to keep them nice and clean. Amenability to diffing and merging also required reducing clutter. Thus, while most quality articles still rely on (La)TeX for rendering, their sources are increasingly often written using unicode-rich Markdown \[RFC7763\], in particular dialects like Pandoc well suited both for web-based documentation and academic papers utilizing the full strength of TeX. If we want mathematicians to provide formal statements and proofs, those have to be seamlessly embeddable.
 
-In most if not all established programming languages, accompanying text is a second-class citizen in source files; it has to be painstakingly fenced and usually has adhere to various rather burdensome limitations. When writing math papers with formalized definitions, statements and proofs and in literate programming things are turned upside down: one writes a text with code snippets comprising a valid source of program or a library when extracted, i. e. the code is second-class.
+In most if not all established programming languages, accompanying text is a second-class citizen in source files; it has to be painstakingly fenced and usually has adhere to various rather burdensome limitations. When writing math papers with formalized definitions, statements and proofs and in literate programming things are turned upside down: one writes a text with code snippets comprising a valid source of program or a library when extracted, i.e. the code is second-class.
 
 But if the code is only contained in the lines beginning with a keyword like "`fun`{.extended-kotlin}" or "`class`{.extended-kotlin}", and indented blocks immediately following such lines (ignoring empty lines), while the keywords have to begin with a sigil (we propose the hash `#`),[^1] code can be interleaved with text without any fencing:\
 ```text
@@ -95,9 +95,9 @@ Off-side rule (also known as significant indentation) used as in Python, Haskell
 
 **Syntax proposals, Level II** govern indentation and line breaks:
 
-- The indentation base of a block (sequence of lines) is the longest prefix consisting entirely of whitespaces and tab characters common to all non-emtpy lines of the block. Base $b₂$ is said to be strictly longer than $b₁$ iff $b₂ = b₁ s$, where $s$ contains at least two whitespaces or a tab character. (Initial tabstop size of at least two whitespaces is required.)
+- The indentation base of a block (sequence of lines) is the longest prefix consisting entirely of whitespaces and tab characters common to all non-empty lines of the block. Base $b₂$ is said to be strictly longer than $b₁$ iff $b₂ = b₁ s$, where $s$ contains at least two whitespaces or a tab character. (Initial tabstop size of at least two whitespaces is required.)
 
-- A block can contain nested blocks. Nested block is a sequence of lines with indentation base strictly longer than that of the parent block, such that the lines immedeately above and below the nested block have an equal and shorter indentation base (nested blocks are thus visually well-enclosed).\
+- A block can contain nested blocks. Nested block is a sequence of lines with indentation base strictly longer than that of the parent block, such that the lines immediately above and below the nested block have an equal and shorter indentation base (nested blocks are thus visually well-enclosed).\
   Empty lines above a block belong to the block, empty lines below don't.
 
   ```text
@@ -125,7 +125,7 @@ def greet(n̲a̲m̲e̲ : String):
   .
 ```
 
-- In a block of code, lines indented exactly one whitespace beyond the indentation base of the block should be treated as continuations of the previous line, i. e. the linebreak between the lines should be stripped by tokenizer:
+- In a block of code, lines indented exactly one whitespace beyond the indentation base of the block should be treated as continuations of the previous line, i.e. the linebreak between the lines should be stripped by tokenizer:
 
   ```text
 Technically,
@@ -137,7 +137,7 @@ Technically,
 
 # Lexical Structure
 
-Lexical structure of a language defines how to split a stream of characters into a stream of tokens to be parsed. Tokenization can be seen as a part of the parsing process, yet it has to be isolated for languages that support user-defined operators and notations, i. e. extend and override their parsing rules on the fly. Our approach can be largely described as "Agda with better (Fortress-inspired) whitespace handling and fancy literals".
+Lexical structure of a language defines how to split a stream of characters into a stream of tokens to be parsed. Tokenization can be seen as a part of the parsing process, yet it has to be isolated for languages that support user-defined operators and notations, i.e. extend and override their parsing rules on the fly. Our approach can be largely described as "Agda with better (Fortress-inspired) whitespace handling and fancy literals".
 
 **Syntax proposals, Level III (Lexical Structure):**
 
@@ -149,7 +149,7 @@ Lexical structure of a language defines how to split a stream of characters into
 
 - There is a list of suffix characters: all brackets except '`(`', `!:;,.•`, etc. If such character follows a closing bracket or an alphanumeric character, a token boundary is introduced immediately before this character, and the token is tagged *suffix*, unless the character is irrelevantly suffix (`;,.•`). This rule makes the correct tokenizaion of `m, n!` possible.
 
-- There is a list of prefix characters: opening brackets, `-!@#&$;,.•`, etc. If such character belongs to a non-suffix token and is immediatelly followed by an alphanumeric character or an opening bracket, a token boundary is introduced after it and the token is tagged *prefix*, unless the character is irrelevantly prefix (`;,•`). This facilitates tokenization of `Math.sin -2•π`, while keepeng prefix and infix minus distinguished by token tags.
+- There is a list of prefix characters: opening brackets, `-!@#&$;,.•`, etc. If such character belongs to a non-suffix token and is immediately followed by an alphanumeric character or an opening bracket, a token boundary is introduced after it and the token is tagged *prefix*, unless the character is irrelevantly prefix (`;,•`). This facilitates tokenization of `Math.sin -2•π`, while keeping prefix and infix minus distinguished by token tags.
 
 - To allow kebab-case and double-dashed identifiers, dashes are considered prefix only after a whitespace: `if (n is-even?)   !(p --is-even)`.
 
@@ -160,7 +160,7 @@ Lexical structure of a language defines how to split a stream of characters into
 - `<tab> ('--' | <em-dash>)  <space>` begin end-of-line comments.\
   Tab character and a whitespace around the (double) dash are mandatory!
 
-- `'(' <backtick>^+` begins an inline comment spanning to `<backtick>^+ ')'` with the same number of backticks. Inline comments immediatelly preceeding definitions/declarations are considered to be alt-names, e.g.
+- `'(' <backtick>^+` begins an inline comment spanning to `<backtick>^+ ')'` with the same number of backticks. Inline comments immediately preceding definitions/declarations are considered to be alt-names, e.g.
 
   ```text
 def (`Factorial`) _!: ℕ → ℕ
@@ -178,9 +178,9 @@ A common syntax framework should strive for maximal flexibility, so we'll take g
 `a -- b` --- Defines a line\
 `a -- b -- c --@` --- Defines a triangle\
 `a ~~ b ~~ c ~~@` --- Defines a circle through a, b and c\
-With this extensions and inherent support for multiline, end-of-line and inline literals, the Agdaesque approach to parsing (see "Parsing Mixfix Operators" by Nils Anders Danielsson and Ulf Norell) seems to cover the needs of most sophisticated linear mathematical notations and all computer-processed languages known to the autors, even the most obscure ones[^2].
+With this extensions and inherent support for multiline, end-of-line and inline literals, the Agdaesque approach to parsing (see "Parsing Mixfix Operators" by Nils Anders Danielsson and Ulf Norell) seems to cover the needs of most sophisticated linear mathematical notations and all computer-processed languages known to the authors, even the most obscure ones[^2].
 
-Note that such flexible approach to syntax means that an expression can be often parsed ambigously despite operators having specified precedences. In order to deal with ambiguity, the operators are defined together with their signatures: this is a desirable effect allowing operator overloading. All possible interpretations of the expression undergo a typechecking attempt, and only those that do survive. If there are still multiple nonequivalent interpretations, parsing fails providing the user with information about ambiguities which the user has to eliminate. It is still possible to have a dynamically typed language though: a dynamically typed language is essentially just a single-typed language, one where all terms have the same type.
+Note that such flexible approach to syntax means that an expression can be often parsed ambiguously despite operators having specified precedences. In order to deal with ambiguity, the operators are defined together with their signatures: this is a desirable effect allowing operator overloading. All possible interpretations of the expression undergo a typechecking attempt, and only those that do survive. If there are still multiple nonequivalent interpretations, parsing fails providing the user with information about ambiguities which the user has to eliminate. It is still possible to have a dynamically typed language though: a dynamically typed language is essentially just a single-typed language, one where all terms have the same type.
 
 In order to make notations predictable, composable and extendible, we need to fix some standard and naming conventions.
 
@@ -196,7 +196,7 @@ In order to make notations predictable, composable and extendible, we need to fi
 
 - The underscore is a special "placeholder" character, which can be used to turn every operator into identifier, allowing to write any expression as application chain (S-expression): `if(n --is-even?) a + b else 0 ≡ (if(_)_else_\ (_--is-even n)\ (_+_ a b) 0)`. Consider our endeavour to be a pursuit for M-expressions that were never really defined in LISP.
 
-- The comma operator `_,_` should be work as follows: Whenever the type of the resulting expression can be infered and is an inductive type with single constructor of $n$ arguments, `a₁, a₁, …, aₙ` should be interpreted as application of the constructor without naming it. If the list of comma-separated values is longer than $n$, right associativity is applied. In particular, if the resulting type is $A × B × C × D$, the expression `a, b, c, d` is parsed as `(MkPair (MkPair (MkPair a b)\ c)\ d)`. Empty parentheses `()` should work analoguously for types with a single nullary constructor.
+- The comma operator `_,_` should be work as follows: Whenever the type of the resulting expression can be inferred and is an inductive type with single constructor of $n$ arguments, `a₁, a₁, …, aₙ` should be interpreted as application of the constructor without naming it. If the list of comma-separated values is longer than $n$, right associativity is applied. In particular, if the resulting type is $A × B × C × D$, the expression `a, b, c, d` is parsed as `(MkPair (MkPair (MkPair a b)\ c)\ d)`. Empty parentheses `()` should work analogously for types with a single nullary constructor.
 
 - We propose the following solution to the currying syntax problem: whenever simple identifiers denoting non-nullary constructors and functions are defined, the annotation `def` should additionally define a closed operator for the maximally tupled form should be introduced: the definition
 
@@ -224,7 +224,7 @@ display vertical-layout
 
   Context extensions can be configured to change after one of them is used (providing use-utmost-once constants and constants which can be used only in some strict order), and to be delimited (see <https://kotlinlang.org/docs/reference/type-safe-builders.html>).
 
-- Generalized operators treat one or more of their arguments as expression literals, which are not executed immediately, but staged for later execution. The simplest examples are the asynchronious execition operator and closure operator:
+- Generalized operators treat one or more of their arguments as expression literals, which are not executed immediately, but staged for later execution. The simplest examples are the asynchronous execution operator and closure operator:
 
   ```text
 def async (c̲o̲d̲e̲ : Expr): …
@@ -237,7 +237,7 @@ val example2: closure{Int Int} (1 + 2 • _)
 
   The closure operator extends context of its operand by a new symbol, the underscore, it has no definition yet, just a signature. To evaluate the staged expression one would need to perform an operation on the staged expression, namely the substitution. Generalized operations can be used for metaprogramming (aka syntactic sugar): by introducing some operators and metaoperators into their scope, they can extend the ambient language with control structures, e.g. loops or async/await-notation for any suitable monad (depending on monad it can be try/catch, stage/evaluate, reify/interpret, box/unbox and lots more). In contrast to usual operators, generalized operators are also allowed limit the context of their arguments and to shadow the meaning of application (the only requirement being that composition still forms a category). It is a special case of accepting an expression of a syntactically compatible, yet a different language: the expressions may be given a completely fresh scope, a completely different typing discipline (within possibilities of ambient typechecker) and implementation of application/composition. This allows to embed really special DSL such as language for FGPA programming (cf. VHDL), specialized quantum computations, production line definition language, a lightweight language for euclidean geometry, etc. Note that in this case, expression literals must support interpolation, so that value from the outside world can be injected and/or used to generate code.
 
-  Generalized operators might also require structured block-literals as their arguments. Structured blocks are possibly namespace-generating multiline collections of definition-like or expression-like statements. In this case additionally to everything already mentioned, the operators have some additional control over the block structure. In particular, they might augment blocks by some additional definitions (that's what custom annotations often do), or use the block structure to extract execution sequence information for the DSL they provide (that's how all imperative languades can be embedded into purely functional ones, which is known as do-notation). Generalized operators may export entities from namespace-generating blocks they process, into the outer context.
+  Generalized operators might also require structured block-literals as their arguments. Structured blocks are possibly namespace-generating multiline collections of definition-like or expression-like statements. In this case additionally to everything already mentioned, the operators have some additional control over the block structure. In particular, they might augment blocks by some additional definitions (that's what custom annotations often do), or use the block structure to extract execution sequence information for the DSL they provide (that's how all imperative languages can be embedded into purely functional ones, which is known as do-notation). Generalized operators may export entities from namespace-generating blocks they process, into the outer context.
 
 - All forms of literals should support interpolation via square brackets containing a value and optionally a formatter (on the right side, separate by a pipe). In expressions, interpolation has the syntax `[label@ expression]`, where label is the label of the outer scope one should evaluate the expression in. (cf. Labels in Kotlin), for unnamed scopes the labels `OUTER@`, `OUTER1@`, `OUTER2@` and so on, can be used. Any `ctx.Expr-generating` functions for the suitable context (or DSL definition) `ctx`.
 
@@ -272,13 +272,13 @@ Console.print                       "[a̲ | <expr>] + [b̲ | <expr>]" ↦
 ∀(p̲ : ArgList) (p.context ⊢ Prop) : Prop
 ```
 
-  Note, that binders automatically respect alpha-conversions, i. e. simultaneous renamings of variables in the pattern where they were introduced and in all scopes they are used. In particular, names of local variables cannot be exported or otherwise nominally used.
+  Note, that binders automatically respect alpha-conversions, i.e. simultaneous renamings of variables in the pattern where they were introduced and in all scopes they are used. In particular, names of local variables cannot be exported or otherwise nominally used.
 
-- For special mathematical notations arglist can be contain a single variable of known type, in which case it is known as `ArgName{T}`. It enables the differential `∂₍x̲₎ expr` and the integral notation `∫₍[R]₎ expr 𝒅(x̲)`.[^3] A form of Summation Notation `∑₍[n̲ < m̲ < 5]₎ expr` requires an aditional pattern type: constraint-based implicit parameter list. It's a boolean expression containing one or more fresh variables, types of which are known in advance.
+- For special mathematical notations arglist can be contain a single variable of known type, in which case it is known as `ArgName{T}`. It enables the differential `∂₍x̲₎ expr` and the integral notation `∫₍[R]₎ expr 𝒅(x̲)`.[^3] A form of Summation Notation `∑₍[n̲ < m̲ < 5]₎ expr` requires an additional pattern type: constraint-based implicit parameter list. It's a boolean expression containing one or more fresh variables, types of which are known in advance.
 
-- The dot operator (a non-postfix token, i. e. either `Math.sin` or `Math .sin`) is a scoped namespace export operator. It means expression `Math.(expr)` is executed in a context extended by namespace `Math`. If expr is a simply named operator, parentheses can be omited. For infix operators there is a special notation `a ‹Math.min› b ≡ Math.(a ‹min› b)` which can be used for generic infix operators in the form `‹Math._∘_›`. In the case, the namespace was already imported in the local scope, `Math.` can be used as prefix with textual prefix and closed operators for disambiguation (without exporting anything into the scopes of their arguments). TODO: Records, anon projections, dynamic typing, type providers, inline records.
+- The dot operator (a non-postfix token, i.e. either `Math.sin` or `Math .sin`) is a scoped namespace export operator. It means expression `Math.(expr)` is executed in a context extended by namespace `Math`. If expr is a simply named operator, parentheses can be omitted. For infix operators there is a special notation `a ‹Math.min› b ≡ Math.(a ‹min› b)` which can be used for generic infix operators in the form `‹Math._∘_›`. In the case, the namespace was already imported in the local scope, `Math.` can be used as prefix with textual prefix and closed operators for disambiguation (without exporting anything into the scopes of their arguments). TODO: Records, anon projections, dynamic typing, type providers, inline records.
 
-- Standalone square brackets are used to supply optional arguments to operators. There are four different reasons why an argument might be optional: - It can be uniquelly inferred from the context by signature unification (type parameters are a major example). - It has a default value (either explicit or to be synthesized by a specified tactic). - It has to be inferred by type class resolution and/or defaults resolution. - It's instantiation can be postponed (instead of l : `List{T}` one can use `l : List`, and `l.T` afterwards).
+- Standalone square brackets are used to supply optional arguments to operators. There are four different reasons why an argument might be optional: - It can be uniquely inferred from the context by signature unification (type parameters are a major example). - It has a default value (either explicit or to be synthesized by a specified tactic). - It has to be inferred by type class resolution and/or defaults resolution. - It's instantiation can be postponed (instead of l : `List{T}` one can use `l : List`, and `l.T` afterwards).
 
   Optional arguments can have either eager or weak insertment strategy.
 
@@ -455,6 +455,6 @@ def example(n̲ : Nat with Primality, p̲ q̲ : Nat with (_> 1))
 
 [^2]: Say, derivative `(_)'`, sum `∑₍[n̲ < m̲ < 5]₎ expr` and `select (:name, :age) from tb1 where…`
 
-[^3]: Unicode subscripts parentheses can enclose any argument hole of an operator. They should not be visibly rendered by typesetting software, but delimit parts to be rendered as subscripts. Like the normal-size opening parentesis, subscript one is not a suffix operator.
+[^3]: Unicode subscripts parentheses can enclose any argument hole of an operator. They should not be visibly rendered by typesetting software, but delimit parts to be rendered as subscripts. Like the normal-size opening parenthesis, subscript one is not a suffix operator.
 
 [^4]: <https://arend-lang.github.io/>

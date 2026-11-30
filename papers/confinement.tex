@@ -288,7 +288,7 @@ stages `AwaitsHead` and `AwaitsBody` having methods `head()` and `body()` respec
 
 Both methods are transition methods, that is they `finish` their respective stages. In the case
 of `head()`, we encounter a parameterized annotation `finish<AwaitsBody>`, which means that
-the method does not only finish the stage it belongs to, but also subsitutes it by the stage
+the method does not only finish the stage it belongs to, but also substitutes it by the stage
 `AwaitsBody` after execution, while `body()` simply finishes the stage it belongs to leaving the bare
 `Html` object which only provides non-stage specific members inherited from `Tag`.
 

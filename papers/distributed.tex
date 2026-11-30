@@ -53,7 +53,7 @@ interface CoroutineScope {
 
 # Concurrent joins
 
-Inside coroutines we want to allow joins of coroutine invokations `anyOf(foo(), bar())` which evaluate to whichever returns first, `foo()` or `bar()`. Let's also introduce block joins:
+Inside coroutines we want to allow joins of coroutine invocations `anyOf(foo(), bar())` which evaluate to whichever returns first, `foo()` or `bar()`. Let's also introduce block joins:
 ```extended-kotlin
 anyOf {
   foo(), bar() -> baz()  // Launches foo() and bar(), launches baz() after both finish
@@ -174,4 +174,4 @@ r.bar().await()
 ```
 > Async methods return immediately, passing the respective message. If necessary, their execution can be awaited.
 
-We generalize structured concurrency to embrace staged actors. Coroutines are essentially actors with acyclic state diagrams. For full-flegded declarative concurrency, we need two additional primitives: concurrent joins and join blocks.
+We generalize structured concurrency to embrace staged actors. Coroutines are essentially actors with acyclic state diagrams. For full-fledged declarative concurrency, we need two additional primitives: concurrent joins and join blocks.

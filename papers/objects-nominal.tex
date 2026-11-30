@@ -262,7 +262,7 @@ coexist with non-modal references to the same object, providing additional flexi
 
 Non-modal reference can be used to access non-modal non-finalizing members of a modal type
 using atomic guarded invocations `(r as M).foo()` and `(r as? M)?.foo()`, but can never be cast
-to `M` because it could violate principal refernce uniqueness.
+to `M` because it could violate principal reference uniqueness.
 
 The original reference obtained by creating an object is automatically principal. When used to
 invoke a finalizing method or passed to a new owner, primary references cease to be primary and
