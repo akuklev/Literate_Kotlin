@@ -60,6 +60,37 @@ class Lexing(unittest.TestCase):
             doc = get_lexer_for_filename("paper." + ext)
             self.check_tokens(doc, "# Example\n\n@def f() = true\n", {"@def": Keyword})
 
+    def test_contextual_identifiers_and_annotation_targets(self):
+        for cls in (ExtendedKotlinLexer, LiterateKotlinLexer):
+            lexer = cls()
+            for name in ("file", "field", "delegate", "param", "property", "receiver",
+                         "setparam", "get", "set", "value", "data", "out", "open", "join"):
+                with self.subTest(lexer=cls.name, identifier=name):
+                    self.check_tokens(lexer, "consume(" + name + ")", {name: Name})
+                    self.check_tokens(lexer, "obj." + name, {name: Name.Attribute})
+            self.check_tokens(lexer, '@file:JvmName("Demo") @get:Marker',
+                              {"@file": Name.Decorator, "@get": Name.Decorator})
+            self.check_tokens(lexer, 'value class Box<out T>(val x: T)',
+                              {"value": Keyword.Declaration, "out": Keyword.Declaration})
+            self.check_tokens(lexer, 'value data class Box(val x: Int)', {"value": Keyword.Declaration})
+            self.check_tokens(lexer, 'Box::class', {"class": Keyword.Declaration})
+            self.check_tokens(lexer, 'open', {"open": Name})
+            self.check_tokens(lexer, 'open class C', {"open": Keyword.Declaration})
+            self.check_tokens(lexer, 'finish? fun interface F', {"finish?": Keyword.Declaration})
+            for name in ("data", "finish", "oneshot", "query"):
+                self.check_tokens(lexer, name + "(item)", {name: Name})
+            self.check_tokens(lexer, 'finish ()-> Unit', {"finish": Keyword.Declaration})
+            self.check_tokens(lexer, "fun <T> List<T>.join(value: T) = value",
+                              {"join": Name.Function, "value": Name})
+            self.check_tokens(lexer, "join fun f() & fun g() { }", {"join": Keyword.Declaration})
+            self.check_tokens(lexer, "var p: T\n  get() = field\n  set(value) { field = value }",
+                              {"get": Keyword, "set": Keyword, "field": Name.Builtin, "value": Name})
+            self.check_tokens(lexer, "fun <T> f() where T : Comparable<T>", {"where": Keyword})
+        self.check_tokens(LiterateKotlinLexer(), "users ▸where { age > 18 }",
+                          {"where": Name.Attribute})
+        self.check_tokens(LiterateKotlinLexer(), "set obj.counter += i", {"set": Keyword})
+        self.check_tokens(LiterateKotlinLexer(), r"\{…}", {r"\{": String.Interpol})
+
     def test_all_published_listings(self):
         from literate_kotlin.render import LEXERS, code_fences
         for manuscript in (Path(__file__).resolve().parents[1] / "papers").glob("*.tex"):
@@ -67,6 +98,30 @@ class Lexing(unittest.TestCase):
                 if language in LEXERS:
                     with self.subTest(paper=manuscript.stem, snippet=body[:30]):
                         self.check_tokens(LEXERS[language](), body, {})
+
+
+class PaperInlines(unittest.TestCase):
+    def test_native_beamer_and_markdown_use_the_same_tokens(self):
+        from tools.paper_inlines import beamer_spans, definitions
+        text = r'\texttt{file.open()} and \texttt{"\$\{i\}"}'
+        codes = ['file.open()', '"${i}"']
+        staged = beamer_spans(text)
+        for code in codes:
+            key = code.encode().hex()
+            self.assertIn(r'\PaperInline{default}{' + key + '}', staged)
+        records = ['default:' + code.encode().hex() for code in codes]
+        colored = '\n'.join(definitions(records, 'extended-kotlin'))
+        self.assertIn(r'\PYG{n}{file}', colored)
+        self.assertIn(r'\PYG{n+na}{open}', colored)
+        self.assertIn(r'\PYG{l+s+si}', colored)
+
+    def test_explicit_inline_dialect_in_a_plain_text_paper(self):
+        from tools.paper_inlines import definitions
+        key = 'foo'.encode().hex()
+        regular = next(definitions(['default:' + key], 'text'))
+        self.assertIn(r'\endcsname{foo}', regular)
+        kotlin = next(definitions(['literate-kotlin:' + 'set x = 1'.encode().hex()], 'text'))
+        self.assertIn(r'\PYG{k}{set}', kotlin)
 
 
 class Extraction(unittest.TestCase):
@@ -143,6 +198,8 @@ class Extraction(unittest.TestCase):
         self.assertEqual(lower("@def product(𝑥 𝑦 : Double) = 𝑥𝑦"), "fun product(x: Double, y: Double) = x*y")
 
     def test_no_silent_semantic_erasure(self):
+        self.assertEqual(lower('@fun copy(data: String) = data'), 'fun copy(data: String) = data')
+        self.assertEqual(lower('@val data = file.open()'), 'val data = file.open()')
         with self.assertRaisesRegex(SourceError, "query"):
             lower("@query fun Person.parent = anyOf(mother, father)")
         with TemporaryDirectory() as t:

@@ -1,5 +1,7 @@
 # Differences between the published and rebuilt Kotlin PDFs
 
+This is the audit of the first Markdown edition. Its sources and PDFs are archived here so that page, line and glyph references remain reproducible. [Archived inputs](baseline/) · [Current papers and PDFs](../../README.md)
+
 The 13 pairs contain 43 pages and 214 fenced examples. Page counts and dimensions agree throughout. At 144 dpi, 42 pages differ. Distributed Kotlin page 4 matches every RGB pixel. Across all pages, 1,255,952 of 86,242,692 pixels differ (1.456%). [View all 43 pages side by side with their difference masks](page-comparison.pdf)
 
 ## Wording and code

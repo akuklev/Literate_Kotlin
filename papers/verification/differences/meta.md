@@ -1,8 +1,10 @@
 # On type providers for Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Page 2 rewraps the paragraph that explains parameterizing the column type. The word “the” moves down one line, and the expression beginning `users.select(name,` moves up. Footnote 1 moves across the period after “clauses”.
 
-[Published PDF](../../published/kotlin_meta.pdf) · [Rebuilt PDF](../../pdf/kotlin_meta.pdf) · [Exact glyph measurements and masks](meta.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_meta.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_meta.pdf) · [Exact glyph measurements and masks](meta.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_meta.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_meta.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=11)
+[Published page](../../published/kotlin_meta.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_meta.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=11)
 
 ### Code indentation and spacing
 
@@ -58,7 +60,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 2
 
-[Published page](../../published/kotlin_meta.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_meta.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=12)
+[Published page](../../published/kotlin_meta.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_meta.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=12)
 
 ### Changed hyperlink rectangles and destinations
 

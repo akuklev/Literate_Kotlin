@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import re
+import shutil
 import statistics
 import struct
 import unicodedata
@@ -19,7 +20,7 @@ from pathlib import Path
 import pymupdf
 from PIL import Image, ImageChops, ImageDraw
 
-from pdf_audit_report import TITLES, write_reports
+from pdf_audit_report import TITLES, write_reports, write_current_reports
 
 DPI = 144
 # Units are PDF points. Round only for compact human-readable reports.
@@ -364,7 +365,7 @@ def crop_changes(mask, chars):
     return mask.crop(rect).getbbox() is not None
 
 
-def analysis(a,b,mask):
+def analysis(a,b,mask,first_edition=True):
     ga,gb,ops=align(a,b)
     for rows in (a,b):
         assert all(g.row==i and g.col==j for i,r in enumerate(rows) for j,g in enumerate(r.chars))
@@ -384,9 +385,11 @@ def analysis(a,b,mask):
     blocks=[]
     before={r.source:r for r in a if r.source}
     after={r.source:r for r in b if r.source}
-    if set(before)!=set(after):
+    if first_edition and set(before)!=set(after):
         raise ValueError("a code listing crossed a page boundary differently")
     for src,r in before.items():
+        if src not in after:
+            continue
         t=after[src]
         blocks.append([r.num,t.num,src,r.fence,r.lang,r.indent,t.indent,r.code,t.code,
                        r.chars[0].vx,t.chars[0].vx,r.y,t.y])
@@ -450,9 +453,12 @@ def pdf_plate(out,doc,rebuilt,pagenum,title,mask,count):
     rects=[pymupdf.Rect(margin+i*(w+gutter),head,margin+i*(w+gutter)+w,head+h) for i in range(3)]
     for rect,heading in zip(rects,("Published","Rebuilt","Changed pixels in magenta on a pale reference")):
         page.insert_text((rect.x0,36),heading,fontname="helv",fontsize=10)
-    page.show_pdf_page(rects[0],doc,pagenum)
-    page.show_pdf_page(rects[1],rebuilt,pagenum)
-    page.show_pdf_page(rects[2],doc,pagenum)
+    if old.get_contents():
+        page.show_pdf_page(rects[0],doc,pagenum)
+    if rebuilt[pagenum].get_contents():
+        page.show_pdf_page(rects[1],rebuilt,pagenum)
+    if old.get_contents():
+        page.show_pdf_page(rects[2],doc,pagenum)
     page.draw_rect(rects[2],color=None,fill=(1,1,1),fill_opacity=.83)
     picture=Image.new("P",mask.size)
     picture.putpalette([255,255,255,209,0,98]+[0]*762)
@@ -462,7 +468,15 @@ def pdf_plate(out,doc,rebuilt,pagenum,title,mask,count):
     page.insert_image(rects[2],stream=data.getvalue(),keep_proportion=False)
 
 
-def compare_edition(book, spec, facts, old, new, paper, source, ref):
+def compare_edition(book, spec, facts, old, new, paper, source, ref, first_edition=True):
+    counts=(len(old),len(new))
+    if len(old)!=len(new):
+        if first_edition:
+            raise ValueError(f"{paper} has a different page count")
+        shorter,longer=sorted((old,new),key=len)
+        for i in range(len(shorter),len(longer)):
+            rect=longer[i].rect
+            shorter.new_page(width=rect.width,height=rect.height)
     refs=[]
     for doc, (_, blank) in zip((old,new),facts):
         pages=[extract_rows(page,blank) for page in doc]
@@ -471,20 +485,19 @@ def compare_edition(book, spec, facts, old, new, paper, source, ref):
     (origfacts,_),(freshfacts,_)=facts
     clean=dict(paper=paper,reference=spec["reference"],source=spec.get("source",paper+".tex"),
                original=origfacts,rebuilt=freshfacts,fences={"original":am,"rebuilt":bm},pages=[])
-    if len(old)!=len(new):
-        raise ValueError(f"{paper} has a different page count")
+    if not first_edition:
+        clean["page_counts"]={"original":counts[0],"rebuilt":counts[1]}
     for i,(p,q) in enumerate(zip(old,new)):
         if p.rect!=q.rect:
             raise ValueError(f"{paper} page {i+1}: different media dimensions")
         mask=render_delta(p,q)
-        diff=analysis(a[i],b[i],mask)
+        diff=analysis(a[i],b[i],mask,first_edition)
         count=mask.histogram()[255]
-        checked=ref[paper]["pages"][i]
-        if checked["changed_pixels"]!=count:
+        if i < min(counts) and ref[paper]["pages"][i]["changed_pixels"]!=count:
             raise ValueError(f"{paper} page {i+1}: pixel comparison disagrees with published audit")
         exact=io.BytesIO()
         mask.convert("1").save(exact,format="PNG")
-        if len(a[i])!=len(b[i]):
+        if first_edition and len(a[i])!=len(b[i]):
             raise ValueError(f"{paper} page {i+1}: physical row counts differ")
         leading=[[y.num,v.num,y.y-x.y,v.y-u.y] for x,y,u,v in zip(a[i],a[i][1:],b[i],b[i][1:])]
         clean["pages"].append(dict(number=i+1,plate=len(book)+1,changed_pixels=count,pixels=mask.width*mask.height,
@@ -497,13 +510,16 @@ def compare_edition(book, spec, facts, old, new, paper, source, ref):
 
 
 
-def run(root,out):
+def run(root,out,first_edition=True):
     papers=root/"papers"
+    baseline=papers/"verification/differences/baseline"
     catalog=json.loads((papers/"catalog.json").read_text())
     pinned={}
-    for name in ("published","historical"):
+    for name in (("published","historical") if first_edition else ("current",)):
         pinned.update(json.loads((papers/"verification"/(name+".json")).read_text()))
     out.mkdir(parents=True,exist_ok=True)
+    if first_edition and (out/"baseline").resolve()!=baseline.resolve():
+        shutil.copytree(baseline,out/"baseline",dirs_exist_ok=True)
     book=pymupdf.open()
     corpus={}
     bookmarks=[]
@@ -511,7 +527,8 @@ def run(root,out):
         if "reference" not in spec:
             continue
         old_path=papers/"published"/spec["reference"]
-        new_path=papers/"pdf"/("kotlin_"+name+".pdf")
+        base=baseline if first_edition else papers
+        new_path=base/"pdf"/("kotlin_"+name+".pdf")
         old_hash,new_hash=(sha(p.read_bytes()) for p in (old_path,new_path))
         if old_hash!=spec["sha256"] or new_hash!=pinned[name]["built_sha256"]:
             raise ValueError(f"{name}: input SHA-256 differs from the pinned comparison")
@@ -521,8 +538,9 @@ def run(root,out):
                 f["bytes"]=path.stat().st_size
                 f["sha256"]=checksum
             bookmarks.append([1,TITLES[name],len(book)+1])
-            source=(papers/spec.get("source",name+".tex")).read_text(encoding="utf-8")
-            record=compare_edition(book,spec,facts,old,new,name,source,pinned)
+            source_dir=baseline/"sources" if first_edition else papers
+            source=(source_dir/spec.get("source",name+".tex")).read_text(encoding="utf-8")
+            record=compare_edition(book,spec,facts,old,new,name,source,pinned,first_edition)
             output=json.dumps(record,ensure_ascii=False,separators=(",",":")).encode()
             (out/(name+".json.gz")).write_bytes(gzip.compress(output,compresslevel=9,mtime=0))
             corpus[name]=record
@@ -538,6 +556,10 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,default=Path(__file__).resolve().parents[1])
     parser.add_argument("-o","--output",type=Path)
+    parser.add_argument("--edition",choices=("current","first"),default="first",
+                        help="compare the publications with the revised papers or with the archived first Markdown edition")
     args=parser.parse_args()
-    output=args.output or args.root/"build/pdf-audit"
-    write_reports(run(args.root,output),output)
+    first=args.edition=="first"
+    output=args.output or args.root/("build/pdf-audit" if first else "build/current-pdf-audit")
+    corpus=run(args.root,output,first)
+    (write_reports if first else write_current_reports)(corpus,output)

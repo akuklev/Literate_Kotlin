@@ -1,8 +1,10 @@
 # Structured resource management
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Page 4 removes a visible caret from `(w as? Writer.Open)^?.close()`. Six stage-diagram comments on the same page lose one space after `//`. On page 1 the DOI address gains a hyperlink and changes from black Latin Modern Roman to blue JetBrains Mono.
 
-[Published PDF](../../published/kotlin_confinement.pdf) · [Rebuilt PDF](../../pdf/kotlin_confinement.pdf) · [Exact glyph measurements and masks](confinement.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_confinement.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_confinement.pdf) · [Exact glyph measurements and masks](confinement.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +36,7 @@ The files contain 116,826 and 117,369 bytes respectively. The cross-reference ta
 
 ## Page 1
 
-[Published page](../../published/kotlin_confinement.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=28)
+[Published page](../../published/kotlin_confinement.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=28)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -148,7 +150,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 2
 
-[Published page](../../published/kotlin_confinement.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=29)
+[Published page](../../published/kotlin_confinement.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=29)
 
 ### Code indentation and spacing
 
@@ -195,7 +197,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 3
 
-[Published page](../../published/kotlin_confinement.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=30)
+[Published page](../../published/kotlin_confinement.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=30)
 
 ### Code indentation and spacing
 
@@ -241,7 +243,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 4
 
-[Published page](../../published/kotlin_confinement.pdf#page=4) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=31)
+[Published page](../../published/kotlin_confinement.pdf#page=4) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=31)
 
 ### Vector artwork and footnote rules
 
@@ -270,7 +272,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 20 of the 20 nonblank listing lines start at exactly the same x coordinate. 6 listing lines differ in characters or internal column spacing.
 
-**L37** · [source L274](../../confinement.tex#L274)
+**L37** · [source L274](baseline/sources/confinement.tex#L274)
 
 ```diff
 -    finish<AwaitsBody>                                         //  │
@@ -279,7 +281,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L38** · [source L275](../../confinement.tex#L275)
+**L38** · [source L275](baseline/sources/confinement.tex#L275)
 
 ```diff
 -    fun head(block : Head.()-> Unit) = initTag(Head(), block)  //  │  head { ... }
@@ -288,7 +290,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>, block)  //</code>.
 
-**L39** · [source L276](../../confinement.tex#L276)
+**L39** · [source L276](baseline/sources/confinement.tex#L276)
 
 ```diff
 -  }                                                            //  ↓
@@ -297,7 +299,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L41** · [source L278](../../confinement.tex#L278)
+**L41** · [source L278](baseline/sources/confinement.tex#L278)
 
 ```diff
 -    finish                                                     //  │
@@ -306,7 +308,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L42** · [source L279](../../confinement.tex#L279)
+**L42** · [source L279](baseline/sources/confinement.tex#L279)
 
 ```diff
 -    fun body(block : Body.()-> Unit) = initTag(Body(), block)  //  │  body { ... }
@@ -315,7 +317,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>, block)  //</code>.
 
-**L43** · [source L280](../../confinement.tex#L280)
+**L43** · [source L280](baseline/sources/confinement.tex#L280)
 
 ```diff
 -  }                                                            //  ↓
@@ -403,7 +405,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 5
 
-[Published page](../../published/kotlin_confinement.pdf#page=5) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=32)
+[Published page](../../published/kotlin_confinement.pdf#page=5) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=32)
 
 ### Code indentation and spacing
 
@@ -447,7 +449,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 6
 
-[Published page](../../published/kotlin_confinement.pdf#page=6) · [Rebuilt page](../../pdf/kotlin_confinement.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=33)
+[Published page](../../published/kotlin_confinement.pdf#page=6) · [Rebuilt page](baseline/pdf/kotlin_confinement.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=33)
 
 ### Code indentation and spacing
 

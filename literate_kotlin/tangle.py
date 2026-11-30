@@ -320,7 +320,7 @@ def lower(source, first_line=1, conventions=None):
                 following = source[t.pos+len(t.value):].lstrip()
                 if not (v in {"join", "with", "let"} and following.startswith(("(", "{"))):
                     raise SourceError(line_no, f"{v} requires an ordinary Kotlin implementation (@kotlin)")
-            if v == "data" and not re.match(r"\s+(class|object)\b", source[t.pos+len(t.value):]):
+            if kind in Keyword and v == "data" and not re.match(r"\s+(class|object)\b", source[t.pos+len(t.value):]):
                 raise SourceError(line_no, "a proposed record requires an @kotlin implementation")
             if kind == Error or (t.kind not in Name and v in {"≡", "∩", "△", "⌊", "⌋"}):
                 raise SourceError(line_no, f"no stock Kotlin spelling for {v!r}; supply @kotlin")

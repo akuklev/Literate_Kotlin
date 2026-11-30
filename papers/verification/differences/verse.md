@@ -1,8 +1,10 @@
 # First-class query functions for Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 In the query examples `anyOf` changes from black to green. The paper also changes three footnote-marker positions.
 
-[Published PDF](../../published/kotlin_verse.pdf) · [Rebuilt PDF](../../pdf/kotlin_verse.pdf) · [Exact glyph measurements and masks](verse.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_verse.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_verse.pdf) · [Exact glyph measurements and masks](verse.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +29,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_verse.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_verse.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=13)
+[Published page](../../published/kotlin_verse.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_verse.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=13)
 
 ### Changed hyperlink rectangles and destinations
 

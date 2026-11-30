@@ -1,8 +1,10 @@
 # Startup and dependency injection
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 The characters, listing indentation, font-face names and colors agree throughout. The monospaced letterforms change with the embedded JetBrains Mono version.
 
-[Published PDF](../../published/kotlin_startup.pdf) · [Rebuilt PDF](../../pdf/kotlin_startup.pdf) · [Exact glyph measurements and masks](startup.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_startup.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_startup.pdf) · [Exact glyph measurements and masks](startup.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +29,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_startup.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_startup.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=10)
+[Published page](../../published/kotlin_startup.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_startup.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=10)
 
 ### Code indentation and spacing
 

@@ -1,8 +1,10 @@
 # Distributed Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 On page 1 the title stays at y = 60.367 pt. The subtitle moves from 82.285 to 78.300 pt. The byline and opening paragraph also move up 3.985 pt. Page 4 has identical pixels at 144 dpi.
 
-[Published PDF](../../published/kotlin_distributed.pdf) · [Rebuilt PDF](../../pdf/kotlin_distributed.pdf) · [Exact glyph measurements and masks](distributed.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_distributed.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_distributed.pdf) · [Exact glyph measurements and masks](distributed.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +36,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_distributed.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_distributed.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=23)
+[Published page](../../published/kotlin_distributed.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_distributed.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=23)
 
 ### Vector artwork and footnote rules
 
@@ -138,7 +140,7 @@ The x and y columns give the first character’s horizontal origin and the line 
 
 ## Page 2
 
-[Published page](../../published/kotlin_distributed.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_distributed.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=24)
+[Published page](../../published/kotlin_distributed.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_distributed.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=24)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -213,7 +215,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 3
 
-[Published page](../../published/kotlin_distributed.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_distributed.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=25)
+[Published page](../../published/kotlin_distributed.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_distributed.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=25)
 
 ### Code indentation and spacing
 
@@ -241,7 +243,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 4
 
-[Published page](../../published/kotlin_distributed.pdf#page=4) · [Rebuilt page](../../pdf/kotlin_distributed.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=26)
+[Published page](../../published/kotlin_distributed.pdf#page=4) · [Rebuilt page](baseline/pdf/kotlin_distributed.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=26)
 
 All 144 dpi RGB pixels match. The measurement file includes the underlying text positions.
 

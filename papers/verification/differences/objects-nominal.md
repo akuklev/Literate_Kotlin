@@ -1,8 +1,10 @@
 # Resources, lifecycles, and structured concurrency
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Fourteen listing lines lose one space. Thirteen losses follow `//`, and one narrows the gap following `*/`. Page 3 changes the inline word `zero` to roman type. Page 5 changes `using var` and `C#` from bold to regular. On page 7 “type-safe” moves up one line.
 
-[Published PDF](../../published/kotlin_objects-nominal.pdf) · [Rebuilt PDF](../../pdf/kotlin_objects-nominal.pdf) · [Exact glyph measurements and masks](objects-nominal.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_objects-nominal.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_objects-nominal.pdf) · [Exact glyph measurements and masks](objects-nominal.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,13 +36,13 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=34)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=34)
 
 ### Code indentation and spacing
 
 29 of the 29 nonblank listing lines start at exactly the same x coordinate. 7 listing lines differ in characters or internal column spacing.
 
-**L30** · [source L51](../../objects-nominal.tex#L51)
+**L30** · [source L51](baseline/sources/objects-nominal.tex#L51)
 
 ```diff
 -}                   //  `buf` is borrowed by the modal `buf.iterate()`
@@ -49,7 +51,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>           //</code>.
 
-**L34** · [source L59](../../objects-nominal.tex#L59)
+**L34** · [source L59](baseline/sources/objects-nominal.tex#L59)
 
 ```diff
 -    break continue@AwaitsBody                                    //  │
@@ -58,7 +60,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>          //</code>.
 
-**L35** · [source L60](../../objects-nominal.tex#L60)
+**L35** · [source L60](baseline/sources/objects-nominal.tex#L60)
 
 ```diff
 -    fun head(head : once Head.()-> Unit) = initTag(Head(), head) //  │  head { ... }
@@ -67,7 +69,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>(), head) //</code>.
 
-**L36** · [source L61](../../objects-nominal.tex#L61)
+**L36** · [source L61](baseline/sources/objects-nominal.tex#L61)
 
 ```diff
 -  }                                                              //  ↓
@@ -76,7 +78,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>          //</code>.
 
-**L38** · [source L63](../../objects-nominal.tex#L63)
+**L38** · [source L63](baseline/sources/objects-nominal.tex#L63)
 
 ```diff
 -    break                                                        //  │
@@ -85,7 +87,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>          //</code>.
 
-**L39** · [source L64](../../objects-nominal.tex#L64)
+**L39** · [source L64](baseline/sources/objects-nominal.tex#L64)
 
 ```diff
 -    fun body(body : once Body.()-> Unit) = initTag(Body(), body) //  │  body { ... }
@@ -94,7 +96,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 2 → 1 spaces near <code>(), body) //</code>.
 
-**L40** · [source L65](../../objects-nominal.tex#L65)
+**L40** · [source L65](baseline/sources/objects-nominal.tex#L65)
 
 ```diff
 -  }                                                              //  ↓
@@ -189,7 +191,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 2
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=35)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=35)
 
 ### Code indentation and spacing
 
@@ -246,7 +248,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 3
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=36)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=36)
 
 ### Vector artwork and footnote rules
 
@@ -347,7 +349,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 4
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=4) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=37)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=4) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=37)
 
 ### Code indentation and spacing
 
@@ -385,13 +387,13 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 5
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=5) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=38)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=5) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=38)
 
 ### Code indentation and spacing
 
 29 of the 29 nonblank listing lines start at exactly the same x coordinate. 1 listing lines differ in characters or internal column spacing.
 
-**L29** · [source L330](../../objects-nominal.tex#L330)
+**L29** · [source L330](baseline/sources/objects-nominal.tex#L330)
 
 ```diff
 -  ... /* to the end of the scope */       ⟩      ...
@@ -451,7 +453,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 6
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=6) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=39)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=6) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=39)
 
 ### Vector artwork and footnote rules
 
@@ -520,7 +522,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 7
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=7) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=7) · [Side-by-side and difference mask](page-comparison.pdf#page=40)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=7) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=7) · [Side-by-side and difference mask](page-comparison.pdf#page=40)
 
 ### Vector artwork and footnote rules
 
@@ -707,7 +709,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 8
 
-[Published page](../../published/kotlin_objects-nominal.pdf#page=8) · [Rebuilt page](../../pdf/kotlin_objects-nominal.pdf#page=8) · [Side-by-side and difference mask](page-comparison.pdf#page=41)
+[Published page](../../published/kotlin_objects-nominal.pdf#page=8) · [Rebuilt page](baseline/pdf/kotlin_objects-nominal.pdf#page=8) · [Side-by-side and difference mask](page-comparison.pdf#page=41)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -721,7 +723,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 22 of the 22 nonblank listing lines start at exactly the same x coordinate. 6 listing lines differ in characters or internal column spacing.
 
-**L4** · [source L512](../../objects-nominal.tex#L512)
+**L4** · [source L512](baseline/sources/objects-nominal.tex#L512)
 
 ```diff
 -    break continue@AwaitsBody                                    //  │
@@ -730,7 +732,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L5** · [source L513](../../objects-nominal.tex#L513)
+**L5** · [source L513](baseline/sources/objects-nominal.tex#L513)
 
 ```diff
 -    fun head(head : once Head.()-> Unit) = initTag(Head(), head) //  │  head { ... }
@@ -739,7 +741,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>(), head) //</code>.
 
-**L6** · [source L514](../../objects-nominal.tex#L514)
+**L6** · [source L514](baseline/sources/objects-nominal.tex#L514)
 
 ```diff
 -  }                                                              //  ↓
@@ -748,7 +750,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L8** · [source L516](../../objects-nominal.tex#L516)
+**L8** · [source L516](baseline/sources/objects-nominal.tex#L516)
 
 ```diff
 -    break                                                        //  │
@@ -757,7 +759,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>          //</code>.
 
-**L9** · [source L517](../../objects-nominal.tex#L517)
+**L9** · [source L517](baseline/sources/objects-nominal.tex#L517)
 
 ```diff
 -    fun body(body : once Body.()-> Unit) = initTag(Body(), body) //  │  body { ... }
@@ -766,7 +768,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 2 → 1 spaces near <code>(), body) //</code>.
 
-**L10** · [source L518](../../objects-nominal.tex#L518)
+**L10** · [source L518](baseline/sources/objects-nominal.tex#L518)
 
 ```diff
 -  }                                                              //  ↓

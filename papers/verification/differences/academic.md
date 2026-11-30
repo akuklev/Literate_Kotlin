@@ -1,8 +1,10 @@
 # Academic Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Page 1 adds one space after `::unaryMinu` in the operator table. Page 3 drops a structure body, adds backticks around a theorem name, changes its apostrophe, and changes the fonts and encoded characters of several mathematical symbols. The document also changes two footnote-marker positions.
 
-[Published PDF](../../published/kotlin_academic.pdf) · [Rebuilt PDF](../../pdf/kotlin_academic.pdf) · [Exact glyph measurements and masks](academic.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_academic.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_academic.pdf) · [Exact glyph measurements and masks](academic.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +42,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_academic.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_academic.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=20)
+[Published page](../../published/kotlin_academic.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_academic.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=20)
 
 ### Vector artwork and footnote rules
 
@@ -66,7 +68,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 11 of the 11 nonblank listing lines start at exactly the same x coordinate. 1 listing lines differ in characters or internal column spacing.
 
-**L38** · [source L78](../../academic.tex#L78)
+**L38** · [source L78](baseline/sources/academic.tex#L78)
 
 ```diff
 - ::(-) for ::minus        ::(- ) for ::unaryMinu        ::( --) for ::dec
@@ -161,7 +163,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 2
 
-[Published page](../../published/kotlin_academic.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_academic.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=21)
+[Published page](../../published/kotlin_academic.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_academic.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=21)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -276,7 +278,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 3
 
-[Published page](../../published/kotlin_academic.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_academic.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=22)
+[Published page](../../published/kotlin_academic.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_academic.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=22)
 
 ### Vector artwork and footnote rules
 
@@ -328,21 +330,21 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 21 of the 21 nonblank listing lines start at exactly the same x coordinate. 5 listing lines differ in characters or internal column spacing.
 
-**L14** · [source L162](../../academic.tex#L162)
+**L14** · [source L162](baseline/sources/academic.tex#L162)
 
 ```diff
 -structure Module<R : Rig, this M> : AbMonoid<M>(::plus) { … }
 +structure Module<R : Rig, this M> : AbMonoid<M>(::plus)
 ```
 
-**L28** · [source L189](../../academic.tex#L189)
+**L28** · [source L189](baseline/sources/academic.tex#L189)
 
 ```diff
 -establish Pythagoras’ Theorem                           #   △AB…C nondeg. polygon
 +establish `Pythagoras' Theorem`                         #   △AB…C nondeg. polygon
 ```
 
-**L32** · [source L193](../../academic.tex#L193)
+**L32** · [source L193](baseline/sources/academic.tex#L193)
 
 ```diff
 -  take R on [OB⟩ with |OR| = |AO| + |OB|                #   ◯OR circle, [AB] segment
@@ -351,14 +353,14 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 1 → 2 spaces near <code>      #   ◯OR</code>. 1 → 2 spaces near <code>  ◯OR circle,</code>.
 
-**L33** · [source L194](../../academic.tex#L194)
+**L33** · [source L194](baseline/sources/academic.tex#L194)
 
 ```diff
 -  take Q on ◯OP ∩ ◯OR with Q ≠ O
 +  take Q on ◯OP ∩ ◯OR with Q ≠ O
 ```
 
-**L39** · [source L202](../../academic.tex#L202)
+**L39** · [source L202](baseline/sources/academic.tex#L202)
 
 ```diff
 -  take P, Q on ◯AB ∩ ◯BA                                 take midpoint A' of [BC]

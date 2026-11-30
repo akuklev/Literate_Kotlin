@@ -1,9 +1,10 @@
 \documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
 \usetheme{SimpleDarkBlue}
 \usepackage{microtype,fontspec,amssymb,mathtools,booktabs,fancyvrb}
-\usepackage[smartHybrid,fencedCode,inlineNotes]{markdown}
+\usepackage[smartHybrid,fencedCode,inlineNotes,texMathDollars]{markdown}
 \input{paper-fonts.tex}
 \input{colors.tex}
+\input{inline-code.tex}
 \title{Resources, lifecycles, and structured concurrency}
 \author{Alexander Kuklev}
 \institute{JetBrains \& Radboud University Nijmegen, Software Science}
@@ -242,7 +243,7 @@ file.printWriter().use {
 \end{markdown}
 
 
-We attempt to invoke \texttt{it.println(…)} inside a function literal that outlives the invocation of the `launch` function we pass it to.
+We attempt to invoke \texttt{it.println(…)} inside a function literal that outlives the invocation of the \texttt{launch} function we pass it to.
 
 \onslide<2->{It is still safe because it does not outlive the enclosing \texttt{coroutineScope}}
 \end{frame}
@@ -273,17 +274,25 @@ We attempt to invoke \texttt{it.println(…)} inside a function literal that out
 \begin{frame}[fragile]{Member classes to the rescue!}
 \begin{markdown}
 Given an inplace argument `obj`, it is impossible to expose an object `x : obj.Foo` beyond its receiver scope without upcasting to an external base type such as `Any`.
-
-\onslide<2->{$\Rightarrow$ `obj.Foo`-specific members that are not exposed via overridden external base type members are unreachable beyond the receiver scope of `obj`}
 \end{markdown}
+
+\begin{uncoverenv}<2->
+\begin{markdown}
+$\Rightarrow$ `obj.Foo`-specific members that are not exposed via overridden external base type members are unreachable beyond the receiver scope of `obj`
+\end{markdown}
+\end{uncoverenv}
 \end{frame}
 
 \begin{frame}[fragile]{Member classes to the rescue!}
 \begin{markdown}
 We can safely allow such members to store/capture inplace arguments of enclosing scopes.
-
-\onslide<2->{Crucially, objects capturing inplace arguments can be safely stored inside properties and containers such as `List<obj.Foo>`: typability guarantees confinement.}
 \end{markdown}
+
+\begin{uncoverenv}<2->
+\begin{markdown}
+Crucially, objects capturing inplace arguments can be safely stored inside properties and containers such as `List<obj.Foo>`: typability guarantees confinement.
+\end{markdown}
+\end{uncoverenv}
 \end{frame}
 
 
@@ -371,10 +380,14 @@ Type members were first introduced into mainstream programming by Scala, and had
 
 \begin{frame}[fragile]{Type members (a cautionary note)}
 \begin{markdown}
-Unlike Scala, we only propose to introduce nominal type members\footnote{   https://dl.acm.org/doi/pdf/10.1145/3371134, 3.4.3} (classes and interfaces), which behave in a fairly predictable way and coexist with type parameters (like in `List<T>`) rather than replacing them.
-
-\onslide<2->{It does not only reduce the mental burden, but is also more future-proof: As opposed to abstract type members in Scala, parametric polymorphism in Java (and Kotlin) features transitive decidable subtyping assuming material-shape separation.}
+Unlike Scala, we only propose to introduce nominal type members^[<https://dl.acm.org/doi/pdf/10.1145/3371134>, §3.4.3.] (classes and interfaces), which behave in a fairly predictable way and coexist with type parameters (like in `List<T>`) rather than replacing them.
 \end{markdown}
+
+\begin{uncoverenv}<2->
+\begin{markdown}
+It does not only reduce the mental burden, but is also more future-proof: As opposed to abstract type members in Scala, parametric polymorphism in Java (and Kotlin) features transitive decidable subtyping assuming material-shape separation.
+\end{markdown}
+\end{uncoverenv}
 \end{frame}
 
 \begin{frame}[fragile]

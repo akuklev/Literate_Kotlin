@@ -1,8 +1,10 @@
 # Objects, lifecycles, and structured concurrency
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 On page 3 three pieces of a paragraph move up one line, beginning with “The”, “one bound” and “coroutineScope is”. Five footnote markers change sides relative to punctuation. In the listings, the expression identifier `file` acquires bold green keyword styling.
 
-[Published PDF](../../published/kotlin_objects.pdf) · [Rebuilt PDF](../../pdf/kotlin_objects.pdf) · [Exact glyph measurements and masks](objects.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_objects.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_objects.pdf) · [Exact glyph measurements and masks](objects.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +36,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_objects.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=2)
+[Published page](../../published/kotlin_objects.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=2)
 
 ### Code indentation and spacing
 
@@ -64,7 +66,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 2
 
-[Published page](../../published/kotlin_objects.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=3)
+[Published page](../../published/kotlin_objects.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=3)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -130,7 +132,7 @@ The x and y columns give the first character’s horizontal origin and the line 
 
 ## Page 3
 
-[Published page](../../published/kotlin_objects.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=4)
+[Published page](../../published/kotlin_objects.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=4)
 
 ### Code indentation and spacing
 
@@ -358,7 +360,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 4
 
-[Published page](../../published/kotlin_objects.pdf#page=4) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=5)
+[Published page](../../published/kotlin_objects.pdf#page=4) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=5)
 
 ### Code indentation and spacing
 
@@ -408,7 +410,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 5
 
-[Published page](../../published/kotlin_objects.pdf#page=5) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=6)
+[Published page](../../published/kotlin_objects.pdf#page=5) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=5) · [Side-by-side and difference mask](page-comparison.pdf#page=6)
 
 ### Code indentation and spacing
 
@@ -442,7 +444,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 6
 
-[Published page](../../published/kotlin_objects.pdf#page=6) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=7)
+[Published page](../../published/kotlin_objects.pdf#page=6) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=6) · [Side-by-side and difference mask](page-comparison.pdf#page=7)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -528,7 +530,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 7
 
-[Published page](../../published/kotlin_objects.pdf#page=7) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=7) · [Side-by-side and difference mask](page-comparison.pdf#page=8)
+[Published page](../../published/kotlin_objects.pdf#page=7) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=7) · [Side-by-side and difference mask](page-comparison.pdf#page=8)
 
 ### Code indentation and spacing
 
@@ -579,7 +581,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 8
 
-[Published page](../../published/kotlin_objects.pdf#page=8) · [Rebuilt page](../../pdf/kotlin_objects.pdf#page=8) · [Side-by-side and difference mask](page-comparison.pdf#page=9)
+[Published page](../../published/kotlin_objects.pdf#page=8) · [Rebuilt page](baseline/pdf/kotlin_objects.pdf#page=8) · [Side-by-side and difference mask](page-comparison.pdf#page=9)
 
 ### Changed hyperlink rectangles and destinations
 

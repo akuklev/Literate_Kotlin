@@ -86,7 +86,7 @@ files ▸filter
 With `▸?` for `?.`, we can pretty-print `.firstOrNull` as `▸first?`, `a.getOrNull(i)` as `a[i]?`, etc.
 
 
-A combination of above features (together with type providers described elsewhere) enables an ergonomic and type-safe `SQL`-like integrated query notation:
+A combination of above features (together with type providers described elsewhere) enables an ergonomic and type-safe `SQL`{.text}-like integrated query notation:
 ```literate-kotlin
 (users join_{id} accounts)
 ▸select { users.name, accounts.name as 'login, age, address }
@@ -100,16 +100,16 @@ Mainstream programming languages treat the accompanying text as a second-class c
 
 Our proposal from the first section implies mandatory indentation for all non-inline blocks. Thus, all remaining unindented lines are top-level definitions (`class …`, `object …`) and directives (`package …`, `import …`). These necessarily begin with an annotation or a keyword. Annotations readily begin with an `@`, and it won't be too much pain to prepend `@` to top-level keywords: `@import` already looks familiar from CSS, `@data class` and `@sealed class` make perfect sense anyway, as most modifier keywords are nothing but inbuilt annotations.
 
-In this way, every code line either starts with an `@`, or is an indented line following a code line (with possibly one or more blank lines in between). Let us require the compiler to skim all the lines that do not meet this specification. These other lines can now be used for the accompanying text written “as is” without fencing. We suggest using a flavour of LaTeX-hybrid Markdown (`\usepackage[smartHybrid]{markdown}`): it has excellent readability while providing all the power of LaTeX, the golden standard for writing technical and scientific papers.
+In this way, every code line either starts with an `@`, or is an indented line following a code line (with possibly one or more blank lines in between). Let us require the compiler to skim all the lines that do not meet this specification. These other lines can now be used for the accompanying text written “as is” without fencing. We suggest using a flavour of LaTeX-hybrid Markdown (`\usepackage[smartHybrid]{markdown}`{.text}): it has excellent readability while providing all the power of LaTeX, the golden standard for writing technical and scientific papers.
 
 Freely interleaving the code and accompanying text, without fencing, is the perfect fit for literate programming. The very same file can be either fed into a Kotlin compiler to produce a binary or into a Markdown/TeX processor to produce an expository paper.
 
 ## Kotlin-flavoured markdown
-The default hybrid mode of the TeX `\usepackage{markdown}` package is not entirely satisfactory for our purposes, so we developed replacements for several of its options: `smartHybrid` (refines `hybrid`), `fencedEnvs` (refines `fencedDivs`), and `offsideCode` (refines `fencedCode`).
+The default hybrid mode of the TeX `\usepackage{markdown}`{.text} package is not entirely satisfactory for our purposes, so we developed replacements for several of its options: `smartHybrid`{.text} (refines `hybrid`{.text}), `fencedEnvs`{.text} (refines `fencedDivs`{.text}), and `offsideCode`{.text} (refines `fencedCode`{.text}).
 
-**`offsideCode`** recognizes indented blocks starting with `@keyword` (e.g. `@class List<T>`) as code blocks. That's how we implement document generation for Literate Kotlin sources! Just typeset them with a preamble containing `\usepackage[offsideCode,…]{markdown}`.
+**`offsideCode`{.text}** recognizes indented blocks starting with `@keyword` (e.g. `@class List<T>`) as code blocks. That's how we implement document generation for Literate Kotlin sources! Just typeset them with a preamble containing `\usepackage[offsideCode,…]{markdown}`{.text}.
 
-**`fencedEnvs`** is an improvement of the `fencedDivs` option that works as follows:
+**`fencedEnvs`{.text}** is an improvement of the `fencedDivs`{.text} option that works as follows:
 
 ```
 :::boxed           ⟩      \begin{boxed}            | <boxed>
@@ -117,9 +117,9 @@ Some _text_.       ⟩        Some \emph{text}.      |   Some <em>text</em>.
 :::                ⟩      \end{boxed}              | </boxed>
 ```
 
-For envs like `theorem` and `table` that come in both numbered and unnumbered variants, titlecase (e.g. `Figure`) is used for the numbered and lowercase (e.g `figure`) for the unnumbered one.
+For envs like `theorem`{.text} and `table`{.text} that come in both numbered and unnumbered variants, titlecase (e.g. `Figure`{.text}) is used for the numbered and lowercase (e.g `figure`{.text}) for the unnumbered one.
 
-**`smartHybrid`** is an improvement of the `hybrid` option: just like `hybrid`, it allows TeX commands in Markdown but uses the percent sign (e.g. `%newpage`) as sigil instead of `\` backslashes to avoid collisions with `\`-escaping in Markdown. Indented blocks starting with `%EnvName` are translated into LaTeX environments with their content preserved verbatim.
+**`smartHybrid`{.text}** is an improvement of the `hybrid`{.text} option: just like `hybrid`{.text}, it allows TeX commands in Markdown but uses the percent sign (e.g. `%newpage`{.text}) as sigil instead of `\` backslashes to avoid collisions with `\`-escaping in Markdown. Indented blocks starting with `%EnvName`{.text} are translated into LaTeX environments with their content preserved verbatim.
 
 ```
 :::Figure[hb] Sample Caption            ⟩ \begin{figure}[hb]\caption{Sample Caption}

@@ -1,8 +1,10 @@
 # Declarative Kotlin, Embedded solvers and Verse calculus
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Four footnote markers move across punctuation. An inline `def` changes from bold green to regular black, and an inline pipeline symbol `▸` changes from DejaVu Sans Mono to JetBrains Mono.
 
-[Published PDF](../../published/kotlin_declarative.pdf) · [Rebuilt PDF](../../pdf/kotlin_declarative-2025.pdf) · [Exact glyph measurements and masks](declarative-2025.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_declarative.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_declarative-2025.pdf) · [Exact glyph measurements and masks](declarative-2025.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,7 +36,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_declarative.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_declarative-2025.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=42)
+[Published page](../../published/kotlin_declarative.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_declarative-2025.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=42)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -154,7 +156,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 2
 
-[Published page](../../published/kotlin_declarative.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_declarative-2025.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=43)
+[Published page](../../published/kotlin_declarative.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_declarative-2025.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=43)
 
 ### Vector artwork and footnote rules
 

@@ -39,6 +39,10 @@ The publication directory also holds five PDFs outside the current overview. The
 | Declarative Kotlin, Embedded solvers and Verse calculus | [declarative.tex](declarative.tex) · [edition title](catalog.json) | [PDF](pdf/kotlin_declarative-2025.pdf) |
 | Distributed Kotlin | [distributed.tex](distributed.tex) | [PDF](pdf/kotlin_distributed.pdf) |
 
+## Inline code
+
+Write inline Kotlin between backticks. A paper uses the same dialect for its inline spans and Kotlin listings, including spans in footnotes, table cells and slides. Longer backtick delimiters allow an example to contain a backtick. The Common Syntax sketch defaults to its own plain notation. To mark a Kotlin example there, append `{.extended-kotlin}` or `{.literate-kotlin}` immediately after the closing delimiter. Use `{.text}` for literals in another language, such as a TeX command. Native Beamer frames also support Kotlin in `\texttt{…}`.
+
 ## Build from the repository root
 
 Install Python 3.10 or later, a full TeX Live distribution with LuaLaTeX and latexmk, and the JetBrains Mono and DejaVu fonts. On Linux the font packages are `fonts-jetbrains-mono` and `fonts-dejavu-core`. On macOS the builder can use the fonts bundled with IntelliJ IDEA in `~/Applications`. To select specific TTFs, set `JETBRAINS_MONO_DIR` to the directory containing `JetBrainsMono-Regular.ttf` and its bold, italic and bold-italic companions.

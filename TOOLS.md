@@ -20,6 +20,8 @@ litkt -o build/examples examples/triangular.lkt examples/triangular.nkt
 
 Stock `.kt` and `.kts` files retain the standard Pygments lexer by default. Select `-l extended-kotlin` for a proposal written in one of those files.
 
+The lexers distinguish contextual keywords from identifiers. In `file.open()` the receiver `file` is an ordinary name. In `@file:JvmName` it belongs to an annotation target. Likewise, `join` introduces a pattern in `join fun` and can also name a function. The paper builder uses these same token rules for code spans and listings. [Manuscript syntax](papers/README.md#inline-code)
+
 ## Write and extract a document
 
 A top-level `@` introduces a declaration, directive or Kotlin annotation. Its indented lines belong to it, including across blank lines. Other text is the paper. Markdown fenced examples are displayed exactly where the author puts them. Only top-level directives outside such fences contribute executable code.

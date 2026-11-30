@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
+from paper_inlines import beamer_spans, definitions
 from literate_kotlin.render import FORMAT, code_fences, highlighted, tex_environment
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,8 @@ def build(name, run_dir, env):
         if changed != 1:
             raise ValueError(f"{name}: could not locate the manuscript title in {source}")
     edition = spec.get("format", "article")
-    for path in ("paper-fonts.tex", "listings.tex", "preamble.tex", "syntax-preamble.tex"):
+    for path in ("paper-fonts.tex", "listings.tex", "preamble.tex", "syntax-preamble.tex",
+                 "paper-inline.lua", "inline-code.tex"):
         shutil.copy(PAPERS / path, work)
     if edition == "article":
         layout = ["\\newcommand{\\" + macro + "}{" + spec[key] + "}" for key, macro in
@@ -59,10 +61,12 @@ def build(name, run_dir, env):
             shutil.copy(path, work)
     (work / "colors.tex").write_text(FORMAT.get_style_defs())
     staged, listings = [], []
+    dialects = set()
     for language, body, original in code_fences(manuscript):
         if language is None:
-            staged.append(original)
+            staged.append(beamer_spans(original) if edition == "beamer" else original)
             continue
+        dialects.add(language)
         n = len(listings) + 1
         listing = f"listing-{n}.tex"
         listings.append(n)
@@ -73,12 +77,25 @@ def build(name, run_dir, env):
         staged.append("%input{" + listing + "}\n" if edition == "beamer" else original)
     job = name + ".tex"
     (work / job).write_text("".join(staged), encoding="utf-8")
-    command = ["latexmk", "-lualatex", "-halt-on-error", "-interaction=nonstopmode", job]
-    with (work / "build.log").open("w") as log:
-        result = subprocess.run(command, cwd=work, stdout=log, stderr=subprocess.STDOUT, env=env)
-    if result.returncode:
-        tail = (work / "build.log").read_text(errors="replace").splitlines()[-30:]
-        raise ValueError(f"{name}: latexmk exited {result.returncode} in {work}\n" + "\n".join(tail))
+    def typeset(command, log_name):
+        path = work / log_name
+        with path.open("w") as log:
+            result = subprocess.run(command, cwd=work, stdout=log, stderr=subprocess.STDOUT, env=env)
+        if result.returncode:
+            tail = path.read_text(errors="replace").splitlines()[-30:]
+            raise ValueError(f"{name}: {command[0]} exited {result.returncode} in {work}\n" + "\n".join(tail))
+
+    options = ["-halt-on-error", "-interaction=nonstopmode", job]
+    typeset(["lualatex", "-draftmode", *options], "collect.log")
+    usage = work / "inline-used.txt"
+    collected = set(usage.read_text().splitlines())
+    language = ("text" if edition == "sketch" else
+                "literate-kotlin" if "literate-kotlin" in dialects else "extended-kotlin")
+    (work / "inline-defs.tex").write_text("\n".join(definitions(collected, language)) + "\n")
+    typeset(["latexmk", "-g", "-lualatex", *options], "build.log")
+    rendered_inline = usage.read_text().splitlines()
+    if set(rendered_inline) != collected:
+        raise ValueError(f"{name}: the rendered inline examples differ from the collection pass")
     log = (work / (name + ".log")).read_text(errors="replace")
     if missing := re.search(r"^Missing character:.*", log, re.M):
         raise ValueError(f"{name}: {missing[0]} in {work}")
@@ -87,7 +104,7 @@ def build(name, run_dir, env):
     if rendered != listings:
         raise ValueError(f"{name}: expected {len(listings)} highlighted fences, rendered {used}")
     shutil.copyfile(work / (name + ".pdf"), run_dir / ("kotlin_" + name + ".pdf"))
-    print(f"{name}: {len(listings)} listings", flush=True)
+    print(f"{name}: {len(listings)} listings, {len(collected)} distinct inline examples", flush=True)
 
 
 def main():

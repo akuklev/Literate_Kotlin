@@ -1,8 +1,10 @@
 # Type classes for Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 The displayed `Comparable` at the class declaration changes from bold blue to regular black. Other examples include `contracts` and type names. The listing text and its leading indentation agree.
 
-[Published PDF](../../published/kotlin_typeclasses.pdf) · [Rebuilt PDF](../../pdf/kotlin_typeclasses.pdf) · [Exact glyph measurements and masks](typeclasses.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_typeclasses.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_typeclasses.pdf) · [Exact glyph measurements and masks](typeclasses.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_typeclasses.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_typeclasses.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=14)
+[Published page](../../published/kotlin_typeclasses.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_typeclasses.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=14)
 
 ### Code indentation and spacing
 
@@ -69,7 +71,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 2
 
-[Published page](../../published/kotlin_typeclasses.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_typeclasses.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=15)
+[Published page](../../published/kotlin_typeclasses.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_typeclasses.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=15)
 
 ### Code indentation and spacing
 

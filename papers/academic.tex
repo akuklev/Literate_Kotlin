@@ -39,7 +39,7 @@ Mathematics and academic computer science require short variable names and conci
 but short names need descriptions, and fancy operators need pronounceable names.
 We propose a dual naming scheme,
 with pronounceable alphanumeric default identifiers and descriptions/concise notations
-(which may include non-`ASCII` characters and introduce custom symbolic operators) as aliases,
+(which may include non-`ASCII`{.text} characters and introduce custom symbolic operators) as aliases,
 written in backticks afterwards.
 
 ```literate-kotlin
@@ -173,7 +173,7 @@ establish Algebra<ℕ> ≡ Rig
 # Juxtaposition as an operator
 
 Academic Kotlin should follow the mathematic convention of “putting” invisible ($⋅$)-operators between
-consecutive uppercase and mathematical cursive (`U+1D44E`..`U+1D467`) letters:
+consecutive uppercase and mathematical cursive (`U+1D44E`{.text}..`U+1D467`{.text}) letters:
 ```literate-kotlin
 def avg(𝑥, 𝑦) = 𝑥𝑦/2
 ```
@@ -184,7 +184,7 @@ Backticks can be used to access multi-letter uppercase identifiers: `` `ABC` ``.
 It allows using the customary geometric notation for lines `AB`, triangles `△A₁B'A₂` and other point-labeled
 objects enabling an exceptionally concise and typographically pleasing syntax for
 Lean-style tactic-based proofs in geometry.
-Consider the following adaptation of `APRiL`^[<http://april-lang.org> — `APRiL`: A geometric PRoof Language]:
+Consider the following adaptation of `APRiL`{.text}^[<http://april-lang.org> — `APRiL`{.text}: A geometric PRoof Language]:
 ```literate-kotlin
 establish `Pythagoras' Theorem`                         #   △AB…C nondeg. polygon
 given △AOB with ∡AOB = ¼ turn                           #   ∡AOB angle,  ∠AOB wedge

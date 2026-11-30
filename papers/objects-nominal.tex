@@ -20,7 +20,7 @@ providing static control over resource lifecycles. Our contribution is threefold
 
 - a mechanism to confine references inside the receiving scope, which opens the way for
 
-- `modal` methods, the statically checked counterpart of Java’s `synchronized` methods, and
+- `modal` methods, the statically checked counterpart of Java’s `synchronized`{.text} methods, and
 
 - modes (= typestates) such as `File.Open` to keep track of object lifecycle at compile time.
 
@@ -183,7 +183,7 @@ class Foo<cs : *CoroutineScope>(job : cs.Job)  // Rudimentary dependent type
 ```
 
 Here, `cs` is an erasable compile-time parameter used solely for type checking and it can only be
-used in type annotations,^[Which can be seen as zero runtime multiplicity, complementing `once?`, `once`, `once+`, and ordinary arguments.] but not in expressions: `join` cannot invoke `cs.launch`. To make it
+used in type annotations,^[Which can be seen as `zero` runtime multiplicity, complementing `once?`, `once`, `once+`, and ordinary arguments.] but not in expressions: `join` cannot invoke `cs.launch`. To make it
 accessible inside the function, `reified` modifier can be used:
 
 ```extended-kotlin
@@ -322,7 +322,7 @@ To embed the Rust model, we need the following ingredients:
   fun bar(user : inner User) { … }  // Passing a read-only reference
 ```
 
-**Indentation-sparing** `using var` **syntax from** `C#`
+**Indentation-sparing** `using var`{.text} **syntax from** `C#`{.text}
 
 ```extended-kotlin
   using file.open                         ⟩  file.open {

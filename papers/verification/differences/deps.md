@@ -1,8 +1,10 @@
 # Dependency Injection
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 Five comment lines lose one space after `//`. The GitHub address on the final line gains a clickable link and changes from black Latin Modern Roman to blue JetBrains Mono.
 
-[Published PDF](../../published/kotlin_deps.pdf) · [Rebuilt PDF](../../pdf/kotlin_deps.pdf) · [Exact glyph measurements and masks](deps.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_deps.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_deps.pdf) · [Exact glyph measurements and masks](deps.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +31,7 @@ The files contain 70,435 and 73,556 bytes respectively. The cross-reference tabl
 
 ## Page 1
 
-[Published page](../../published/kotlin_deps.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_deps.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=27)
+[Published page](../../published/kotlin_deps.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_deps.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=27)
 
 ### Changed hyperlink rectangles and destinations
 
@@ -43,7 +45,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 30 of the 30 nonblank listing lines start at exactly the same x coordinate. 5 listing lines differ in characters or internal column spacing.
 
-**L19** · [source L33](../../deps.tex#L33)
+**L19** · [source L33](baseline/sources/deps.tex#L33)
 
 ```diff
 -//   init Name(Dependencies) {initialiser}
@@ -52,7 +54,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 3 → 2 spaces near <code>//</code>.
 
-**L24** · [source L50](../../deps.tex#L50)
+**L24** · [source L50](baseline/sources/deps.tex#L50)
 
 ```diff
 -//   class Foo init(Dependencies) {
@@ -61,7 +63,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 3 → 2 spaces near <code>//</code>.
 
-**L25** · [source L51](../../deps.tex#L51)
+**L25** · [source L51](baseline/sources/deps.tex#L51)
 
 ```diff
 -//     ..everywhere inside dependencies are available as
@@ -70,7 +72,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 5 → 4 spaces near <code>//</code>.
 
-**L26** · [source L52](../../deps.tex#L52)
+**L26** · [source L52](baseline/sources/deps.tex#L52)
 
 ```diff
 -//       if they were introduced as objects inside Foo
@@ -79,7 +81,7 @@ Rectangles give left, top, right and bottom in page points. Named destinations u
 
 7 → 6 spaces near <code>//</code>.
 
-**L27** · [source L53](../../deps.tex#L53)
+**L27** · [source L53](baseline/sources/deps.tex#L53)
 
 ```diff
 -//   }

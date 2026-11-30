@@ -14,11 +14,10 @@ MOD = set("""abstract actual annotation companion const context crossinline data
     external final infix inline inner internal lateinit noinline open operator out override
     private protected public reified sealed suspend tailrec value vararg""".split())
 KEY = set("""as break by catch constructor continue do dynamic else finally for get if import in
-    init is package return set super this throw try typeof when where while field file
-    delegate get param property receiver setparam""".split())
+    init is package return set super this throw try typeof when where while""".split())
 TYPES = set("""Any Boolean Byte Char Double Float Int Long Nothing Short String UInt UByte
     ULong UShort Unit""".split())
-PROPOSAL = set("pure bound once modal using extension with join query contracts borrow mixin inplace".split())
+PROPOSAL = set("pure bound once modal using extension with join query contracts borrow mixin inplace finish oneshot".split())
 ACADEMIC = set("""def reserve prefix suffix let structure within establish given prove take
     construct on inside of maximizing minimizing""".split())
 WORD = r"[^\W\d]\w*"
@@ -107,11 +106,43 @@ def tidy_end(s, i):
     return last
 
 
-def word_kind(word, prev, tail, literate):
-    if prev in {".", "?."}:
+ANNOTATION_TARGETS = set("file field property get set receiver param setparam delegate all".split())
+MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
+IDENT = re.compile(WORD + r"|`[^`\n]+`")
+DECLARATION_FOLLOWS = re.compile(r"(?:[?!]\s*)?(?:" + "|".join(sorted(DECL | MOD | PROPOSAL)) + r")\b")
+VALUE_CLASS = re.compile(r"(?:(?:" + "|".join(sorted(MOD - {"value"})) + r")\s+)*class\b")
+
+
+def function_name_at(source, start):
+    """Find the declared name past type parameters and an optional qualified receiver."""
+    depth = 0
+    for token in re.finditer(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]", source[start:]):
+        word = token[0]
+        if word.startswith(("/*", "//")):
+            continue
+        if word == "<":
+            depth += 1
+        elif word == ">" and depth:
+            depth -= 1
+        elif not depth:
+            if word in {"interface", "{", "=", "(", ")", "}", ";"}:
+                break
+            if IDENT.fullmatch(word):
+                end = start + token.end()
+                following = source[end:].lstrip()
+                if (not following or following.startswith(("(", "=", "{", ":"))
+                        or following.startswith("`")):
+                    return start + token.start()
+                if not following.startswith((".", "?.", "<")):
+                    break
+    return -1
+
+
+def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
+    if prev == "::" and word == "class":
+        return Keyword.Declaration
+    if prev in MEMBER_ACCESS:
         return Name.Attribute
-    if prev in {"fun", "def"} and word != "interface":
-        return Name.Function
     if prev in {"val", "var"}:
         return Name.Variable
     if prev in {"class", "interface", "object", "structure", "typealias"} and word not in DECL | MOD:
@@ -122,11 +153,43 @@ def word_kind(word, prev, tail, literate):
         return Keyword.Constant
     if word in TYPES or (literate and word in {"Int16", "Int32", "Int64"}):
         return Keyword.Type
+    next_text = tail.lstrip()
+    if word == "field":
+        return Name.Builtin if in_accessor else Name
+    if word in ANNOTATION_TARGETS:
+        if word in {"get", "set"} and (accessor or (literate and word == "set" and
+                (not next_text or re.match(WORD, next_text)))):
+            return Keyword
+        if word == "all" and next_text.startswith("{"):
+            return Name.Builtin
+        return Name
+    if word == "value":
+        return Keyword.Declaration if VALUE_CLASS.match(next_text) else Name
+    if word == "join":
+        return Keyword.Declaration if re.match(r"fun\b", next_text) else Name
+    if word == "where":
+        return Keyword if re.match(WORD + r"\s*:", next_text) else Name
+    if word == "open":
+        return Keyword.Declaration if DECLARATION_FOLLOWS.match(next_text) else Name
+    if word == "out" and (prev not in {"<", ","} or not re.match(WORD + r"|\*", next_text)):
+        return Name
+    if word in {"data", "finish", "oneshot", "query"} and next_text.startswith("("):
+        if not re.match(r"\([^()\n]*\)\s*(?:->|→)", next_text):
+            return Name
+    if word in {"let", "with"} and next_text.startswith(("(", "{")):
+        return Name
+    if word in MOD | PROPOSAL and prev in {"return", "=", "+", "-", "?:", "==", "!="} and (
+            not next_text or next_text[0] in ".,;)}]"):
+        return Name
+    if word in MOD | PROPOSAL and next_text and (
+            next_text.startswith((".", "?.", ")", ",", ";", "}", "]", "=")) or
+            (next_text.startswith(":") and prev in {"(", ",", "{"})):
+        return Name
     if word in MOD or word in PROPOSAL:
         return Keyword if word in {"with", "contracts"} else Keyword.Declaration
     if word in KEY or (literate and word in ACADEMIC):
         return Keyword
-    if word in {"it", "anyOf"} or (word == "all" and tail.lstrip().startswith("{")):
+    if word in {"it", "anyOf"}:
         return Name.Builtin
     return Name
 
@@ -134,6 +197,8 @@ def word_kind(word, prev, tail, literate):
 def scan(s: str, literate: bool) -> Iterator[Token]:
     i = 0
     prev = ""
+    function_name = -1
+    accessor_end = -1
     while i < len(s):
         c = s[i]
         pair = s[i:i + 2]
@@ -155,12 +220,19 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
         elif literate and c == "'" and (m := SYMBOL.match(s, i)):
             end, kind = m.end(), String.Symbol
         elif c == "`" and (m := re.compile(r"`[^`\n]+`").match(s, i)):
-            end, kind = m.end(), Name.Variable
+            end = m.end()
+            kind = Name.Function if i == function_name else Name.Variable
         elif literate and c == "~" and i and not s[i-1].isspace() and (s[i+1:i+2] or " ").isspace():
             end, kind = tidy_end(s, i), String.Other
+        elif literate and c == '\\':
+            # A backslash continues a line or opens interpolation in a tidy literal.
+            end = i + (2 if pair == '\\' + "{" else 1)
+            kind = String.Interpol if end == i + 2 else Punctuation
         elif c == "@" and (m := AT_NAME.match(s, i)):
             end = m.end()
-            if literate and (i == 0 or s[i-1] == "\n") and m[1] in MARKER_WORDS and s[end:end+1] != ":":
+            if m[1] in ANNOTATION_TARGETS and s[end:].lstrip().startswith(":"):
+                kind = Name.Decorator
+            elif literate and (i == 0 or s[i-1] == "\n") and m[1] in MARKER_WORDS and s[end:end+1] != ":":
                 kind = Keyword.Declaration
             elif prev in {"return", "break", "continue", "using", "modal", "this", "super"}:
                 kind = Name.Label
@@ -171,13 +243,27 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
             end = m.end()
             if m.lastgroup == "word":
                 word = m[0]
-                kind = word_kind(word, prev, s[end:end+12], literate)
+                tail = s[end:]
+                accessor = None
+                if word in {"get", "set"} and i != function_name and prev not in MEMBER_ACCESS:
+                    accessor = re.match(r"\s*\([^()\n]*\)\s*(?::|=|\{)", tail)
+                    if accessor:
+                        marker = end + accessor.end() - 1
+                        if s[marker] == "{":
+                            accessor_end = interpolation_end(s, marker + 1)
+                        else:
+                            accessor_end = s.find("\n", marker)
+                            if accessor_end < 0:
+                                accessor_end = len(s)
+                kind = (Name.Function if i == function_name else
+                        word_kind(word, prev, tail, literate, accessor=accessor, in_accessor=i < accessor_end))
                 if kind in Name and s[end:end+1] == "@" and not AT_NAME.match(s, end):
                     end += 1
                     kind = Name.Label
                 if kind == Keyword.Type and s[end:end+1] == "?" and s[end+1:end+2] not in {".", ":"}:
                     end += 1
                 if kind in Keyword and ((word == "modal" and s[end:end+1] in {"!", "?"}) or
+                                        (word == "finish" and s[end:end+1] == "?") or
                                         (word == "once" and s[end:end+1] in {"+", "?"})):
                     end += 1
             elif m.lastgroup == "other":
@@ -194,6 +280,8 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
                     kind = Error
         value = s[i:end]
         yield Token(i, kind, value)
+        if kind in Keyword and value.lstrip("@") in {"fun", "def"}:
+            function_name = function_name_at(s, end)
         if kind not in Whitespace and kind not in Comment:
             prev = value.removeprefix("@") if kind in Keyword else value
         i = end

@@ -8,7 +8,7 @@ author:
     - Radboud University Nijmegen, Software Science
     - JetBrains Research
 
-Compile-time functions that synthesize classes and interfaces on demand are commonly known as type providers. They can be used to optimize performance by precomputing some functions, improve type safety in APIs and libraries, and enable more efficient, concise, and type-safe domain-specific languages (DSLs) such as embedded `SQL`:
+Compile-time functions that synthesize classes and interfaces on demand are commonly known as type providers. They can be used to optimize performance by precomputing some functions, improve type safety in APIs and libraries, and enable more efficient, concise, and type-safe domain-specific languages (DSLs) such as embedded `SQL`{.text}:
 ```extended-kotlin
 db.users.select(name, age, NewCol("login") { account.name })
         .where { age > 18 and login ≠ null }

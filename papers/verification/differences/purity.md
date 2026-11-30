@@ -1,8 +1,10 @@
 # Data, constant expressions, pure functions
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 The two displayed receiver names `Array` change from blue to black. Footnote 2 moves across the second period following “functions”. Both periods appear in both editions.
 
-[Published PDF](../../published/kotlin_purity.pdf) · [Rebuilt PDF](../../pdf/kotlin_purity.pdf) · [Exact glyph measurements and masks](purity.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_purity.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_purity.pdf) · [Exact glyph measurements and masks](purity.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +28,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_purity.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_purity.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=1)
+[Published page](../../published/kotlin_purity.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_purity.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=1)
 
 ### Changed hyperlink rectangles and destinations
 

@@ -101,7 +101,7 @@ def inline_change(z):
 
 
 def source_link(record,line):
-    return "[source L"+str(line)+"](../../"+record["source"]+"#L"+str(line)+")"
+    return "[source L"+str(line)+"](baseline/sources/"+record["source"]+"#L"+str(line)+")"
 
 
 def location(a,b):
@@ -190,8 +190,8 @@ def paper_report(record):
     name=record["paper"]
     title=TITLES[name]
     a,b=record["original"],record["rebuilt"]
-    md=["# "+title,"",NOTES[name],"",
-        f"[Published PDF](../../published/{record['reference']}) · [Rebuilt PDF](../../pdf/kotlin_{name}.pdf) · "
+    md=["# "+title,"","This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)","",NOTES[name],"",
+        f"[Published PDF](../../published/{record['reference']}) · [Rebuilt PDF](baseline/pdf/kotlin_{name}.pdf) · "
         f"[Exact glyph measurements and masks]({name}.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)",""]
     rows=[]
     for p in record["pages"]:
@@ -233,7 +233,7 @@ def paper_report(record):
     for p in record["pages"]:
         number=p["number"]
         md += [f"## Page {number}","",f"[Published page](../../published/{record['reference']}#page={number}) · "
-               f"[Rebuilt page](../../pdf/kotlin_{name}.pdf#page={number}) · [Side-by-side and difference mask](page-comparison.pdf#page={p['plate']})",""]
+               f"[Rebuilt page](baseline/pdf/kotlin_{name}.pdf#page={number}) · [Side-by-side and difference mask](page-comparison.pdf#page={p['plate']})",""]
         if not p["changed_pixels"]:
             md+=["All 144 dpi RGB pixels match. The measurement file includes the underlying text positions.",""]
         drawings = []
@@ -338,6 +338,114 @@ def paper_report(record):
 
 
 
+def listing_rows(record, side):
+    return {row["source"]: (page["number"], row) for page in record["pages"]
+            for row in page[side] if row["source"]}
+
+
+def write_current_reports(corpus, out):
+    index = ["# Published PDFs and revised manuscripts", "",
+             "The page sheets place the publication, the revised PDF and a 144 dpi difference mask side by side. "
+             "Each paper’s report lists text and color changes, listing indentation and the baseline positions of moved listings. "
+             "The compressed measurements retain every glyph, its font, color and coordinates, every physical row and the exact pixel mask.",
+             "", "[Page comparison](page-comparison.pdf) · [Proofreading record](../prose-review.md) · "
+             "[First Markdown edition](../differences/README.md)", ""]
+    overview = []
+    for name, record in corpus.items():
+        title = TITLES[name]
+        old = listing_rows(record, "original")
+        new = listing_rows(record, "rebuilt")
+        if old.keys() != new.keys():
+            raise ValueError(f"{name}: source lines differ between the two listing inventories")
+        listing_changes = []
+        indents = code_changes = 0
+        for line, (a, before) in old.items():
+            b, after = new[line]
+            moved = a != b or abs(before["baseline"] - after["baseline"]) >= .05
+            indent = abs(before["indent_columns"] - after["indent_columns"]) >= .01
+            changed = before["code"] != after["code"]
+            indents += indent
+            code_changes += changed
+            if moved or indent or changed:
+                link = f"[{line}](../../{record['source']}#L{line})"
+                listing_changes.append([link, f"{a} · {before['line']}", f"{b} · {after['line']}",
+                                        f"{before['indent_columns']:.3f} → {after['indent_columns']:.3f}",
+                                        f"{before['baseline']:.3f} → {after['baseline']:.3f}",
+                                        code(before["code"]) if changed else "", code(after["code"]) if changed else ""])
+        pages = record["pages"]
+        pixel_count = sum(p["changed_pixels"] for p in pages)
+        counts = record["page_counts"]
+        edition_pages = f"{counts['original']} / {counts['rebuilt']}"
+        overview.append([f"[{title}]({name}.md)", edition_pages, len(old), indents, code_changes, f"{pixel_count:,}"])
+        md = [f"# {title}", "",
+              f"[Published PDF](../../published/{record['reference']}) · [Revised PDF](../../pdf/kotlin_{name}.pdf) · "
+              f"[Per-glyph measurements and pixel masks]({name}.json.gz)", "",
+              f"The published and revised editions have {edition_pages} pages. The comparison covers {len(old)} "
+              f"nonblank listing lines. Leading indentation changes on {indents} lines and internal spacing or text changes on {code_changes}.", "",
+              "## Listings", "",
+              "The rows below include line moves of at least 0.05 pt and changes to displayed characters, column spacing "
+              "or leading indentation. Baselines are measured from the top of the page. Internal spaces are retained in the measurement file.", ""]
+        md += table(["Source line", "Published page · line", "Revised page · line", "Initial column",
+                     "Baseline, pt", "Published changed text", "Revised changed text"], listing_changes)
+        for p in pages:
+            num = p["number"]
+            md += [f"## Page {num}", "", f"{p['changed_pixels']:,} of {p['pixels']:,} pixels differ. "
+                   f"[Page sheet](page-comparison.pdf#page={p['plate']})", ""]
+            if p["word_edits"]:
+                md += ["### Text", "",
+                       "These are runs of words from the two PDFs in reading order on this numbered page. "
+                       "A row can also reflect a line-end hyphen, a footnote or text moving onto another page. "
+                       "The raw measurements include punctuation and per-character edits. [Proofreading record](../prose-review.md)", ""]
+                md += table(["Published", "Revised"], [(code(" ".join(a)), code(" ".join(b))) for a,b in p["word_edits"]])
+            styles = [z for z in p["styles"] if any(x in {"inline code", "code block", "display example"}
+                                                      for x in z[5:7])]
+            if styles:
+                md += ["### Code highlighting", ""]
+                md += table(["Published / revised line · glyph", "Text", "Published use", "Revised use",
+                             "Published font and RGB", "Revised font and RGB"],
+                            [[f"{x} / {y} · {c} / {d}", code(display(value)), a, b, face(f,col), face(h,rgb)]
+                             for x,y,c,d,value,a,b,f,col,h,rgb in styles])
+            md += [f"The measurement file records {len(p['gaps'])} adjacent-glyph spacing changes of at least 0.05 pt "
+                   f"and {len(p['wrap'])} aligned line-break changes on this page. Both editions’ exact glyph positions "
+                   "and row baselines are included.", ""]
+            if p["text_edits"] or p["gaps"] or p["wrap"]:
+                md += ["<details><summary>Character edits, line breaks, and measured spacing</summary>", ""]
+                if p["text_edits"]:
+                    md += table(["Change", "Published line", "Published characters", "Revised line", "Revised characters"],
+                                [[action, a[0] or "—", code(display(a[2])), b[0] or "—", code(display(b[2]))]
+                                 for action,a,b in p["text_edits"]])
+                if p["wrap"]:
+                    md += table(["Published rows", "Revised rows", "Before boundary", "After boundary"],
+                                [[f"{a} → {b}", f"{x} → {y}", code(left), code(right)]
+                                 for a,b,x,y,left,right in p["wrap"]])
+                if p["gaps"]:
+                    md += table(["Published / revised line", "Glyph positions, published / revised", "Adjacent glyphs",
+                                 "Contains a space", "Published advance, pt", "Revised advance, pt"],
+                                [[f"{a} / {b}", f"{c}–{d} / {e}–{f}", code(g+" · "+h), "yes" if blank else "no",
+                                  n(old_gap), n(new_gap)]
+                                 for a,b,c,d,e,f,g,h,old_gap,new_gap,blank in p["gaps"]])
+                md += ["</details>", ""]
+            shifted = [r for r in p["positions"] if any(abs(v) >= .05 for v in r[7:13])]
+            if shifted:
+                md += ["<details><summary>Positions of aligned rows</summary>", ""]
+                md += table(["Published / revised line", "Aligned glyphs", "First x, published / revised (pt)",
+                             "Baseline y, published / revised (pt)", "Minimum / maximum horizontal movement (pt)"],
+                            [[f"{a} / {b}", count, f"{n(x)} / {n(xx)}", f"{n(y)} / {n(yy)}",
+                              f"{n(lo)} / {n(hi)}"] for a,b,count,x,xx,y,yy,lo,hi,*_ in shifted])
+                md += ["</details>", ""]
+        (out/(name+".md")).write_text("\n".join(md).rstrip()+"\n", encoding="utf-8")
+    index += table(["Paper", "Pages, published / revised", "Listing lines", "Changed indents",
+                    "Changed listing text or internal spaces", "Changed pixels"], overview)
+    index += ["A pixel counts when any RGB channel differs. A blank panel represents a page present in only one edition. "
+              "Page and line numbers are one-based. Each measurement file contains the original and revised glyph arrays, "
+              "including mapped Unicode, measured and interpreted x positions, baseline y, typeface, size, RGB, role and bounding box. "
+              "Listings are matched by manuscript line even if they move between pages. [Measurement format](../differences/README.md#how-to-read-the-measurements)", "",
+              "Regenerate with the following commands from the repository root.", "",
+              "\x60\x60\x60sh", "python tools/compare_pdfs.py --built-dir papers/pdf --require report --output papers/verification/current.json",
+              "python tools/audit_pdfs.py --edition current -o papers/verification/current-differences", "\x60\x60\x60", ""]
+    (out/"README.md").write_text("\n".join(index), encoding="utf-8")
+
+
 def write_reports(corpus,out):
     for name,record in corpus.items():
         (out/(name+".md")).write_text(paper_report(record),encoding="utf-8")
@@ -346,6 +454,7 @@ def write_reports(corpus,out):
         all_counts.update(status_counts(record))
     index=[
         "# Differences between the published and rebuilt Kotlin PDFs","",
+        "This is the audit of the first Markdown edition. Its sources and PDFs are archived here so that page, line and glyph references remain reproducible. [Archived inputs](baseline/) · [Current papers and PDFs](../../README.md)","",
         f"The 13 pairs contain {all_counts['pages']} pages and {all_counts['fences']} fenced examples. "
         "Page counts and dimensions agree throughout. At 144 dpi, 42 pages differ. Distributed Kotlin page 4 matches every RGB pixel. "
         f"Across all pages, {all_counts['pixel']:,} of {all_counts['area']:,} pixels differ "

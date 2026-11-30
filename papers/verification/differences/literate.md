@@ -1,8 +1,10 @@
 # Literate Kotlin
 
+This comparison covers the first Markdown edition, before the inline highlighting and prose revisions. [Current papers](../../README.md)
+
 The inline examples on page 1 change both occurrences of `set`, one `def` and one `fun` from bold green to regular black. Seven inline `▸` glyphs on page 2 change from DejaVu Sans Mono to JetBrains Mono while retaining black. Footnote 1 moves across the period following “Kotlin Tour”.
 
-[Published PDF](../../published/kotlin_literate.pdf) · [Rebuilt PDF](../../pdf/kotlin_literate.pdf) · [Exact glyph measurements and masks](literate.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
+[Published PDF](../../published/kotlin_literate.pdf) · [Rebuilt PDF](baseline/pdf/kotlin_literate.pdf) · [Exact glyph measurements and masks](literate.json.gz) · [Reading guide](README.md#how-to-read-the-measurements)
 
 | Page | Visual comparison | Changed pixels | Page area | Listing glyph areas | Inline code areas | Monospaced links | Elsewhere |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +32,7 @@ The hyperlink destinations agree. The measurement file records the clickable rec
 
 ## Page 1
 
-[Published page](../../published/kotlin_literate.pdf#page=1) · [Rebuilt page](../../pdf/kotlin_literate.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=16)
+[Published page](../../published/kotlin_literate.pdf#page=1) · [Rebuilt page](baseline/pdf/kotlin_literate.pdf#page=1) · [Side-by-side and difference mask](page-comparison.pdf#page=16)
 
 ### Code indentation and spacing
 
@@ -77,7 +79,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 2
 
-[Published page](../../published/kotlin_literate.pdf#page=2) · [Rebuilt page](../../pdf/kotlin_literate.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=17)
+[Published page](../../published/kotlin_literate.pdf#page=2) · [Rebuilt page](baseline/pdf/kotlin_literate.pdf#page=2) · [Side-by-side and difference mask](page-comparison.pdf#page=17)
 
 ### Code indentation and spacing
 
@@ -218,7 +220,7 @@ Each entry measures the distance between two successive aligned nonspace charact
 
 ## Page 3
 
-[Published page](../../published/kotlin_literate.pdf#page=3) · [Rebuilt page](../../pdf/kotlin_literate.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=18)
+[Published page](../../published/kotlin_literate.pdf#page=3) · [Rebuilt page](baseline/pdf/kotlin_literate.pdf#page=3) · [Side-by-side and difference mask](page-comparison.pdf#page=18)
 
 ### Code indentation and spacing
 
@@ -271,7 +273,7 @@ Each occurrence is a contiguous aligned passage. The pixel test covers its old a
 
 ## Page 4
 
-[Published page](../../published/kotlin_literate.pdf#page=4) · [Rebuilt page](../../pdf/kotlin_literate.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=19)
+[Published page](../../published/kotlin_literate.pdf#page=4) · [Rebuilt page](baseline/pdf/kotlin_literate.pdf#page=4) · [Side-by-side and difference mask](page-comparison.pdf#page=19)
 
 ### Changed hyperlink rectangles and destinations
 

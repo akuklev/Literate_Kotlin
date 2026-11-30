@@ -20,7 +20,7 @@ We propose an extension to the Kotlin type system and flow-sensitive typing mech
 providing static control over aliasing,
 resource lifecycles, synchronization, and communication:
 - `bound` references that cannot leak from their host scope, which open the way for
-- `modal` methods, the statically checked counterpart of Java's `synchronized` methods, and
+- `modal` methods, the statically checked counterpart of Java's `synchronized`{.text} methods, and
 - modes (= typestates) such as `File.Open` to keep track of object lifecycles at compile time;
 - polyphonic structured concurrency for synchronization and simultaneous initialization.
 
@@ -341,7 +341,7 @@ buf.iterate {
 }
 ```
 
-We also propose using the `using` keyword for indentation-sparing syntax from `C#`:
+We also propose using the `using` keyword for indentation-sparing syntax from `C#`{.text}:
 ```extended-kotlin
 using file.open
 using val connection = withConnection
@@ -509,7 +509,7 @@ communication, and synchronization patterns in a structurally concurrent way.
 
 # Conclusion and future work
 
-Both structured programming (with blocks instead of `goto`)
+Both structured programming (with blocks instead of `goto`{.text})
 and structured concurrency enforce basic correctness by construction
 and make programs more amenable to both formal and informal reasoning.
 We have outlined a coherent framework for structured resource management that enforces lifecycle safety by construction,

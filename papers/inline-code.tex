@@ -1,0 +1,17 @@
+\markdownSetup{extensions={paper-inline.lua}}
+\newwrite\PaperInlineLog
+\immediate\openout\PaperInlineLog=inline-used.txt
+\newif\ifPaperCollect
+\InputIfFileExists{inline-defs.tex}{}{\PaperCollecttrue}
+\DeclareRobustCommand{\PaperInlinePlain}[2]{\immediate\write\PaperInlineLog{text:#1}#2}
+\DeclareRobustCommand{\PaperInline}[3]{%
+  \immediate\write\PaperInlineLog{#1:#2}%
+  \ifPaperCollect #3%
+  \else
+    \ifcsname PaperInline@#1@#2\endcsname
+      \texttt{\csname PaperInline@#1@#2\endcsname}%
+    \else
+      \PackageError{papers}{Uncollected inline code #2}{Rebuild using tools/build_papers.py.}%
+    \fi
+  \fi}
+\AtBeginDocument{\pdfstringdefDisableCommands{\def\PaperInline#1#2#3{#3}\def\PaperInlinePlain#1#2{#2}}}
