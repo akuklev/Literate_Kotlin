@@ -1,0 +1,246 @@
+{
+  "distributed": {
+    "reference_sha256": "6b9f1e85cbccd1fe3b4ba213ba8a44653d7e336c3ebec34b703f6fa7faed006a",
+    "built_sha256": "bc0745e6ea9b70d293368cb466bfbd3ff74014e2430cbb38d9ba0929aab1ea63",
+    "identical_bytes": false,
+    "reference_pages": 4,
+    "built_pages": 4,
+    "identical_rendering": false,
+    "dpi": 144,
+    "pages": [
+      {
+        "page": 1,
+        "changed_pixels": 161383,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 2,
+        "changed_pixels": 27613,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 3,
+        "changed_pixels": 15829,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 4,
+        "changed_pixels": 0,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": true,
+        "same_extracted_text": true,
+        "same_normalized_word_characters": true
+      }
+    ]
+  },
+  "deps": {
+    "reference_sha256": "874f34ac29bcd570bf8bdcd456fea09384a34f974e3f8caa9ca96f76fc39a46a",
+    "built_sha256": "38f0fa37f40060d053164f4212a11aa7b395d2fdd86da539fef71f1db661d2ea",
+    "identical_bytes": false,
+    "reference_pages": 1,
+    "built_pages": 1,
+    "identical_rendering": false,
+    "dpi": 144,
+    "pages": [
+      {
+        "page": 1,
+        "changed_pixels": 29741,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": true,
+        "same_normalized_word_characters": true
+      }
+    ]
+  },
+  "confinement": {
+    "reference_sha256": "aa518df71753a8e01b8147be2c68ea526a969975e27efe31e2a8429d607abf8c",
+    "built_sha256": "66fb0998eb2b6275b65b474c8f91f4ea80584b0dab0634c44e9e410115a95eb0",
+    "identical_bytes": false,
+    "reference_pages": 6,
+    "built_pages": 6,
+    "identical_rendering": false,
+    "dpi": 144,
+    "pages": [
+      {
+        "page": 1,
+        "changed_pixels": 24556,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 2,
+        "changed_pixels": 23542,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 3,
+        "changed_pixels": 25106,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 4,
+        "changed_pixels": 34204,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 5,
+        "changed_pixels": 7483,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 6,
+        "changed_pixels": 28982,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      }
+    ]
+  },
+  "objects-nominal": {
+    "reference_sha256": "a77f7e06012cbc40daf4dd19e350d7dab6f6caafa958ae7f87718a7835bd0ed3",
+    "built_sha256": "050459e07f47de7448f5d2762d557b8cea6f0d4add5a1da1ff11cfedf2a44cc3",
+    "identical_bytes": false,
+    "reference_pages": 8,
+    "built_pages": 8,
+    "identical_rendering": false,
+    "dpi": 144,
+    "pages": [
+      {
+        "page": 1,
+        "changed_pixels": 104271,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 2,
+        "changed_pixels": 26743,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 3,
+        "changed_pixels": 31721,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 4,
+        "changed_pixels": 16050,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 5,
+        "changed_pixels": 26748,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 6,
+        "changed_pixels": 16959,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 7,
+        "changed_pixels": 47422,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 8,
+        "changed_pixels": 26786,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      }
+    ]
+  },
+  "declarative-2025": {
+    "reference_sha256": "c241b7b7868840e808e5b42187a74e27feb50a0562a65d8d8e23c811268b1661",
+    "built_sha256": "8a2a071eb7bbfa77cac8247794f56d2f5564342feb0379755e8012cc7b38da61",
+    "identical_bytes": false,
+    "reference_pages": 2,
+    "built_pages": 2,
+    "identical_rendering": false,
+    "dpi": 144,
+    "pages": [
+      {
+        "page": 1,
+        "changed_pixels": 29704,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      },
+      {
+        "page": 2,
+        "changed_pixels": 12276,
+        "total_pixels": 2005644,
+        "same_dimensions": true,
+        "same_pixels": false,
+        "same_extracted_text": false,
+        "same_normalized_word_characters": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+name: Build Kotlin papers
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      compare_publications:
+        description: Compare all 13 published PDF editions at 144 dpi
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: registry.gitlab.com/islandoftex/images/texlive:TL2025-historic
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the project and document tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-venv fonts-jetbrains-mono fonts-dejavu-core pandoc
+          python3 -m venv /tmp/litkt-env
+          /tmp/litkt-env/bin/pip install . nbformat pillow 'pymupdf>=1.24'
+          echo /tmp/litkt-env/bin >> "$GITHUB_PATH"
+      - name: Check lexers, tangling, and notebook format
+        run: |
+          python -m unittest discover -s tests -v
+          litkt -o build/examples examples/triangular.lkt examples/triangular.nkt
+          python -c "import nbformat as n; n.validate(n.read('build/examples/triangular.ipynb', as_version=4))"
+      - name: Build all manuscripts
+        run: python tools/build_papers.py
+      - name: Verify a second clean build produces identical PDF bytes
+        run: |
+          python tools/build_papers.py -o build/repeated
+          for pdf in build/papers/kotlin_*.pdf; do
+            cmp "$pdf" "build/repeated/${pdf##*/}"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotlin-publications
+          path: |
+            build/papers/*.pdf
+            build/examples/*
+          if-no-files-found: error
+      - name: Compare published PDFs
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_publications
+        run: python tools/compare_pdfs.py --fetch --output build/pdf-comparison.json --require pixels
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.compare_publications
+        with:
+          name: publication-comparison
+          path: build/pdf-comparison.json
