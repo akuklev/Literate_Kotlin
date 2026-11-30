@@ -1,0 +1,427 @@
+"""Lower the document's surface notation into stock Kotlin."""
+
+from dataclasses import dataclass, field
+import json
+import re
+import unicodedata
+from textwrap import dedent
+
+from pygments.token import Comment, Error, Keyword, Name, Number, String, Whitespace
+
+from .document import SourceError
+from .integers import BIG, IntegerTypes, numeric_literals
+from .lexers import MARKER_WORDS, PROPOSAL, WORD, interpolation_end, scan
+
+NATIVE = {"Int": BIG, "Int16": "Short", "Int32": "Int", "Int64": "Long", "def": "fun",
+          "·": "*", "⋅": "*", "≤": "<=", "≥": ">=", "≠": "!=", "¬": "!",
+          "∧": "&&", "∨": "||", "↦": "->", "→": "->", "≔": "="}
+SEMANTIC = {"structure", "establish", "given", "prove", "construct", "take"}
+HOLD = re.compile("\x00(\\d+)\x00")
+MATH_LETTER = r"[𝑎-𝑧ℎ]"
+FACTORS = re.compile(r"(?:[A-Z]|" + MATH_LETTER + r")[0-9₀-₉]*")
+
+
+@dataclass
+class Context:
+    defaults: dict = field(default_factory=dict)
+    functions: set = field(default_factory=set)
+    aliases: dict = field(default_factory=dict)
+    capitals: set = field(default_factory=set)
+    integers: IntegerTypes = field(default_factory=IntegerTypes)
+
+    def reserved_type(self, arg):
+        for (mode, word), typ in reversed(self.defaults.items()):
+            if ((not mode and re.fullmatch(re.escape(word) + r"\d*", arg)) or
+                (mode == "prefix" and re.match(re.escape(word) + r"(?:[A-Z_]|$)", arg)) or
+                (mode == "suffix" and (arg == word or arg.endswith(word.title()) or arg.endswith("_" + word)))):
+                return typ
+        return None
+
+
+def mathematical_name(name, capitals):
+    factors = FACTORS.findall(name)
+    if not factors or "".join(factors) != name:
+        return name
+    if len(factors) > 1 and any(x[0].isascii() and x[0] not in capitals for x in factors):
+        return name
+    return "*".join(unicodedata.normalize("NFKC", x) for x in factors)
+
+
+def quoted(s):
+    return json.dumps(s, ensure_ascii=False).replace("$", r"\$")
+
+
+def tidy(value, line, conventions):
+    first, _, remaining = value[1:].partition("\n")
+    body = "\n".join(x for x in (first.removeprefix(" "), dedent(remaining)) if x)
+    body = body.replace("\\\n", "")
+    out = ['"']
+    p = 0
+    while (start := body.find(r"\{", p)) >= 0:
+        out.append(quoted(body[p:start])[1:-1])
+        end = interpolation_end(body, start + 2)
+        if end <= start + 2 or body[end-1] != "}":
+            raise SourceError(line, "unclosed interpolation in a tidy string")
+        out.extend(("${", lower(body[start+2:end-1], line, conventions), "}"))
+        p = end
+    return "".join(out) + quoted(body[p:])[1:]
+
+
+def template(value, line, conventions):
+    pattern = r"\$\{" if value.startswith('"""') else r"\\.|\$\{"
+    parts, start = [], 0
+    for opening in re.finditer(pattern, value):
+        if opening.start() < start or opening[0] != "${":
+            continue
+        end = interpolation_end(value, opening.end())
+        if end <= opening.end() or value[end-1] != "}":
+            raise SourceError(line, "unclosed string interpolation")
+        parts.append(value[start:opening.end()])
+        parts.append(lower(value[opening.end():end-1], line + value[:opening.end()].count("\n"), conventions))
+        start = end - 1
+    return "".join(parts) + value[start:]
+
+
+def reserve_defaults(code, conventions, line):
+    for spec in code.removeprefix("reserve ").split(","):
+        m = re.fullmatch(r"\s*(?:(prefix|suffix)\s+)?(" + WORD + r")\s*:\s*(.+?)\s*", spec)
+        if not m:
+            raise SourceError(line, "expected reserve name : Type")
+        conventions.defaults[(m[1], m[2])] = m[3]
+
+
+def signature(code, conventions):
+    """Use top-level commas so commas in generic types and defaults survive."""
+    m = re.search(r"\bfun\s+(?:<[^>]+>\s*)?[^()=]*\(", code)
+    if not m:
+        return code
+    start = p = m.end()
+    level = 0
+    params = []
+    while p < len(code):
+        c = code[p]
+        if c in "(<[{" and not code.startswith("<=", p):
+            level += 1
+        elif c == ")" and level == 0 or c == "," and level == 0:
+            arg = code[start:p].strip()
+            grouped = re.fullmatch(r"((?:" + WORD + r" +)+" + WORD + r")\s*:\s*(.+)", arg)
+            if grouped and not any(w in {"vararg", "val", "var", "noinline", "crossinline", "override"}
+                                   for w in grouped[1].split()):
+                params.extend(w + ": " + grouped[2] for w in grouped[1].split())
+            else:
+                if re.fullmatch(WORD, arg) and (typ := conventions.reserved_type(arg)):
+                    arg += ": " + typ
+                params.append(arg)
+            if c == ")":
+                return code[:m.end()] + ", ".join(params) + code[p:]
+            start = p + 1
+        elif c in ")]}>" and level > 0:
+            level -= 1
+        p += 1
+    return code
+
+
+def pipelines(s, opens_block):
+    # A space after the triangle is application. A touching name is a method.
+    s = re.sub(r"\s*▸(\?)?[ \t]+(::)?(" + WORD + r")",
+               lambda m: ("?." if m[1] else ".") + "let { " + m[3] + "(it) }", s)
+    pattern = re.compile(r"\s*▸(\?)?(" + WORD + r")(\?)?")
+    def method(m):
+        suffix = s[m.end():].lstrip()
+        call = "" if suffix.startswith(("(", "{")) or (not suffix and opens_block) else "()"
+        return ("?." if m[1] else ".") + m[2] + ("OrNull" if m[3] else "") + call
+    return pattern.sub(method, s)
+
+
+# Work on tokens after strings and comments have been protected. Division needs
+# operand boundaries because Kotlin selects integer division for two Int values.
+MATH_TOK = re.compile(r"\x00\d+\x00|[^\W\d]\w*|\d[\w.]*|\?\.|//|[^\s]")
+
+
+def divisions(code, big):
+    tokens = [m[0] for m in MATH_TOK.finditer(code)]
+    spans = [m.span() for m in MATH_TOK.finditer(code)]
+    pairs = {}
+    stack = []
+    for i, t in enumerate(tokens):
+        if t in {"(", "["}:
+            stack.append(i)
+        elif t in {")", "]"} and stack:
+            pos = stack.pop()
+            pairs[i] = pos
+            pairs[pos] = i
+
+    def atom(i):
+        return tokens[i][0].isalnum() or tokens[i][0] in "_\x00"
+
+    def right(i):
+        while i < len(tokens) and tokens[i] in {"+", "-", "!"}:
+            i += 1
+        if i >= len(tokens):
+            return i - 1
+        i = pairs.get(i, i) if tokens[i] in {"(", "["} else i
+        while i + 1 < len(tokens):
+            if tokens[i+1] in {"(", "["} and i+1 in pairs:
+                i = pairs[i+1]
+            elif tokens[i+1] in {".", "?."} and i+2 < len(tokens):
+                i += 2
+            else:
+                break
+        return i
+
+    def left(i):
+        while i >= 0:
+            if tokens[i] in {")", "]"} and i in pairs:
+                i = pairs[i]
+                if i and atom(i-1) and tokens[i-1] not in {"return", "else", "throw"}:
+                    i -= 1
+                    continue
+            if i >= 2 and tokens[i-1] in {".", "?."}:
+                i -= 2
+                continue
+            if i and tokens[i-1] in {"+", "-"} and (i == 1 or
+                    tokens[i-2] in {"=", "(", "[", ",", "return", "+", "-", "*", "%", "/"}):
+                i -= 1
+            return i
+        return 0
+
+    # Work inside-out. Re-tokenize after replacing one expression so a chain's
+    # next left operand includes the preceding product, quotient or remainder.
+    for i, op in enumerate(tokens):
+        if op not in {"/", "//"} or i == 0 or i+1 == len(tokens):
+            continue
+        r = right(i+1)
+        rhs = code[spans[i+1][0]:spans[r][1]]
+        if op == "/" and not big:
+            code = code[:spans[i][0]] + "÷ (" + rhs + ").toDouble()" + code[spans[r][1]:]
+        else:
+            l = left(i-1)
+            while l >= 2 and tokens[l-1] in {"*", "%", "÷"}:
+                l = left(l-2)
+            lhs = code[spans[l][0]:spans[i-1][1]]
+            if op == "/":
+                expr = "(" + lhs + ").toDouble() ÷ (" + rhs + ").toDouble()"
+            elif big:
+                expr = ("(" + lhs + ").toBigDecimal().divide((" + rhs +
+                        ").toBigDecimal(), 0, java.math.RoundingMode.FLOOR).toBigIntegerExact()")
+            else:
+                expr = "(" + lhs + ").floorDiv(" + rhs + ")"
+            code = code[:spans[l][0]] + expr + code[spans[r][1]:]
+        return divisions(code, big)
+    return code.replace("÷", "/")
+
+
+def functional_notation(code, names):
+    # The parameter declaration supplies the arity information that distinguishes
+    # functional application from the ordinary Kotlin infix-call grammar.
+    arg_type = r"(?:\([^()]*\)|[^\W\d]\w*(?:<[^<>]*>)?\??)"
+    bindings = re.finditer(r"\b("+WORD+r")\s*:\s*("+arg_type+r")\s*->", code)
+    names.update(m[1] for m in bindings)
+    code = re.sub(r"(:\s*)("+WORD+r"(?:<[^<>]*>)?\??)(\s*->)", r"\1(\2)\3", code)
+    if not names:
+        return code
+    pattern = r"\b(" + "|".join(re.escape(name) for name in sorted(names)) + r")((?:[ \t]+(?:" + WORD + r"|\d+|\x00\d+\x00))+)"
+    def call(m):
+        args = m[2].split()
+        # These are infix/control-flow words, including Kotlin library infixes.
+        if any(a in MARKER_WORDS or a in {"and", "or", "to", "until", "downTo", "step"} for a in args):
+            return m[0]
+        return m[1] + "".join("(" + a + ")" for a in args)
+    return re.sub(pattern, call, code)
+
+
+def translate_line(line, conventions, names, opens_block, big):
+    operator_names = {"-": "minus", "- ": "unaryMinus", "+": "plus", "+ ": "unaryPlus",
+                      " --": "dec", " ++": "inc", "*": "times", "/": "div", "%": "rem"}
+    def reference(m):
+        spelling = m[1]
+        return "::" + operator_names[spelling] if spelling in operator_names else m[0]
+    line = re.sub(r"::\(([ +*/%\-]+)\)", reference, line)
+    line = pipelines(line, opens_block)
+    if opens_block:
+        line = re.sub(r"\s+fun\(([^()]*)\)\s*$",
+                      lambda m: " { " + m[1] + " ->" if m[1] else " {", line)
+    line = re.sub(r"(" + WORD + r")\[([^\[\]]+)\]\?", r"\1.getOrNull(\2)", line)
+    # Kotlin infix calls are already left-associative.
+    line = re.sub(r"‹(" + WORD + r")›", r"\1", line)
+    line = functional_notation(signature(line, conventions), names)
+    return divisions(line, big) if "/" in line else line
+
+
+def lower(source, first_line=1, conventions=None):
+    if "\x00" in source:
+        raise SourceError(first_line, "NUL in input")
+    conventions = Context() if conventions is None else conventions
+    if decl := re.match(r"@(?:def|fun)\s+(" + WORD + r")\s*\(", source):
+        conventions.functions.add(decl[1])
+    names = set(conventions.functions)
+    literals = []
+    def keep(value):
+        literals.append(value)
+        return f"\x00{len(literals)-1}\x00"
+
+    tokens = list(scan(source, True))
+    big_literals, big_domain = numeric_literals(tokens, conventions.integers, conventions.reserved_type)
+    capitals = conventions.capitals | {t.value for t in tokens if re.fullmatch("[A-Z]", t.value)}
+    if binding := re.match(r"@(?:val|var)\s+([A-Z])\b", source):
+        conventions.capitals.add(binding[1])
+    pieces = []
+    line_no = first_line
+    lines = [first_line]
+    prev = ""
+    flags = [False]  # one initializer/assignment flag per delimiter
+    groups = []
+    can_define_params = False
+    for i, t in enumerate(tokens):
+        v = t.value
+        kind = t.kind
+        next_line = line_no + v.count("\n")
+        if v.startswith("@") and kind in Keyword:
+            v = v[1:]
+        if kind == String.Other:
+            value = keep(tidy(v, line_no, conventions))
+            if prev == ":":
+                pieces.append(value)
+            elif prev == "=" or not prev:
+                pieces.append(value)
+            else:
+                pieces.extend(("(", value, ")"))
+        elif kind == Comment.Special:
+            if not v.endswith("-}"):
+                raise SourceError(line_no, "unclosed deletion comment")
+            pieces.append(" " if "\n" not in v else "\n" * v.count("\n"))
+        elif kind == Comment.Single:
+            pieces.append(keep("//" + v[1:]))
+        elif kind == String.Symbol:
+            pieces.append(keep(quoted(v[1:])))
+        elif v.startswith("`") and (m := re.search(
+                r"\b(?:val|var|class|interface|typealias)\s+(" + WORD + r")\s+$",
+                source[source.rfind("\n", 0, t.pos)+1:t.pos])):
+            alias = v[1:-1]
+            if re.fullmatch(WORD, alias):
+                conventions.aliases[alias] = m[1]
+            if pieces and pieces[-1].isspace():
+                pieces.pop()
+        elif kind == String.Double and "${" in v:
+            pieces.append(keep(template(v, line_no, conventions)))
+        elif kind in String or kind in Comment or v.startswith("`"):
+            pieces.append(keep(v))
+        elif kind in Whitespace:
+            pieces.append(v)
+            if "\n" in v:
+                if len(flags) == 1:
+                    flags[0] = False
+                    can_define_params = False
+                prev = ""
+        else:
+            if kind in Keyword and (v.rstrip("!?+") in PROPOSAL or v in SEMANTIC or
+                                     (v == "let" and prev not in {".", "?."})):
+                # Library calls can share a spelling with a soft keyword.
+                following = source[t.pos+len(t.value):].lstrip()
+                if not (v in {"join", "with", "let"} and following.startswith(("(", "{"))):
+                    raise SourceError(line_no, f"{v} requires an ordinary Kotlin implementation (@kotlin)")
+            if v == "data" and not re.match(r"\s+(class|object)\b", source[t.pos+len(t.value):]):
+                raise SourceError(line_no, "a proposed record requires an @kotlin implementation")
+            if kind == Error or (t.kind not in Name and v in {"≡", "∩", "△", "⌊", "⌋"}):
+                raise SourceError(line_no, f"no stock Kotlin spelling for {v!r}; supply @kotlin")
+            if v in {"fun", "def", "class", "constructor", "interface"}:
+                can_define_params = True
+            if v in {"val", "var", "fun", "def", "typealias", "set"}:
+                flags[-1] = True
+            if v in {"(", "[", "{"}:
+                group = "params" if v == "(" and can_define_params else (
+                    "call" if v == "(" and prev not in {"if", "when", "while", "for", ""} else v)
+                groups.append(group)
+                flags.append(group == "params")
+                if v == "(":
+                    can_define_params = False
+            elif v in {")", "]", "}"} and groups:
+                groups.pop()
+                flags.pop()
+            elif v == "," and groups:
+                flags[-1] = groups[-1] == "params"
+            elif v == ";":
+                flags[-1] = False
+            emitted = conventions.aliases.get(v, NATIVE.get(v, v))
+            if t.pos in big_literals:
+                emitted = keep(big_literals[t.pos])
+            if emitted == v and kind in Name:
+                emitted = mathematical_name(v, capitals)
+            if kind == Keyword.Type and v.endswith("?"):
+                emitted = NATIVE.get(v[:-1], v[:-1]) + "?"
+            if v == "set" and re.match(r"\s+" + WORD, source[t.pos+len(t.value):]):
+                emitted = keep("")
+            elif v == "=":
+                emitted = "=" if flags[-1] else "=="
+                flags[-1] = False
+            elif v == ":" and groups and groups[-1] == "call" and i and tokens[i-1].kind in Name:
+                emitted = " ="
+            elif kind in Name and i and tokens[i-1].kind in Number:
+                emitted = "*" + emitted
+            pieces.append(emitted)
+        # Opaque literals occupy one layout position even when they span several lines.
+        added = pieces[-1].count("\n") if pieces else 0
+        if added:
+            lines.extend(range(next_line - added + 1, next_line + 1))
+        if kind not in Whitespace and kind not in Comment:
+            prev = v
+        line_no = next_line
+
+    def restore(s):
+        return HOLD.sub(lambda m: literals[int(m[1])], s)
+
+    prepared = "".join(pieces).split("\n")
+    # Split off end comments before adding braces, so a line comment cannot swallow one.
+    records = []
+    for index, row in enumerate(prepared):
+        if not row.strip():
+            continue
+        no = lines[min(index, len(lines)-1)]
+        leading = row[:len(row)-len(row.lstrip())]
+        if "\t" in leading:
+            raise SourceError(no, "use spaces for off-side indentation")
+        code = row.strip()
+        comment = ""
+        m = re.search(r"(\x00\d+\x00)$", code)
+        if m and restore(m[0]).startswith("//"):
+            comment = restore(m[0])
+            code = code[:m.start()].rstrip()
+        if code.startswith("reserve "):
+            reserve_defaults(code, conventions, no)
+            continue
+        if re.search(r"^init\s+" + WORD + r"\s*\(|<\s*this\s+|:\s*const\s+|^value\s+data\s+class|<\[", code):
+            raise SourceError(no, "this declaration requires an ordinary Kotlin implementation (@kotlin)")
+        records.append((len(leading), code, comment, no))
+
+    output = []
+    frames = [(0, False)]
+    last_code = None
+    last_pos = None
+    for indent, code, comment, no in records:
+        if not code:
+            output.append(" " * indent + comment)
+            continue
+        while len(frames) > 1 and indent < frames[-1][0]:
+            depth, implicit = frames.pop()
+            if implicit:
+                output.append(" " * (depth - 2) + "}")
+        if re.fullmatch(r"■(?:\s+.*)?", code):
+            last_code = None
+            continue
+        if indent == frames[-1][0] + 2 and last_code is not None:
+            implicit = not last_code.endswith(("{", "->", "(", "[", "=", ",", "+", "&&", "||"))
+            frames.append((indent, implicit))
+            if implicit:
+                old_indent, old_code, old_comment = last_pos
+                tail = translate_line(old_code, conventions, names, True, big_domain)
+                opener = "" if tail.endswith(("->", "{")) else " {"
+                output[last_index] = " " * old_indent + restore(tail) + opener + old_comment
+        suffix = "  " + comment if comment else ""
+        last_pos = (indent, code, suffix)
+        last_index = len(output)
+        last_code = code
+        output.append(" " * indent + restore(translate_line(code, conventions, names, False, big_domain)).lstrip() + suffix)
+    for depth, implicit in reversed(frames[1:]):
+        if implicit:
+            output.append(" " * (depth - 2) + "}")
+    return "\n".join(output)

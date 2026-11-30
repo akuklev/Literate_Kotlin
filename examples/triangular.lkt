@@ -1,0 +1,14 @@
+# Triangular numbers
+
+The sum of the first $n$ positive integers is $n(n+1)/2$.
+
+@def triangular(n : Int32) : Int32 = n·(n + 1) // 2
+
+@def main()
+  for (n in 1..4)
+    println~ T(\{n}) = \{triangular(n)}
+
+The fourth triangular number is a small executable example.
+
+@run triangular(4)
+@expect 10

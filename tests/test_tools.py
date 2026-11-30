@@ -1,9 +1,17 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from pygments.lexers import get_lexer_by_name, get_lexer_for_filename
 from pygments.token import Comment, Error, Keyword, Name, Operator, String
 
+from literate_kotlin.cli import convert, notebook
+from literate_kotlin.document import SourceError, blocks, parts
 from literate_kotlin.lexers import ExtendedKotlinLexer, LiterateKotlinLexer
+from literate_kotlin.tangle import Context, lower
 
 
 class Lexing(unittest.TestCase):
@@ -51,6 +59,103 @@ class Lexing(unittest.TestCase):
         for ext in ("lkt", "nkt"):
             doc = get_lexer_for_filename("paper." + ext)
             self.check_tokens(doc, "# Example\n\n@def f() = true\n", {"@def": Keyword})
+
+
+class Extraction(unittest.TestCase):
+    def test_layout_and_literals(self):
+        code = '@def main()\n  if (2 ≤ 3)  # why\n    println~ yes ∧ no\n  else\n    println("a ≠ b")'
+        result = lower(code)
+        self.assertIn("if (2 <= 3) {  // why", result)
+        self.assertIn('println("yes ∧ no")', result)
+        self.assertIn('println("a ≠ b")', result)
+        self.assertEqual(result.count("{"), result.count("}"))
+
+    def test_continuations_end_marks_and_tidy_strings(self):
+        src = '@def f(x : Int32,\n       y : Int32)\n  if (x = y)\n    println~\n      $3: \\{x}\n      done\n  ■ if\n  return x +\n   y'
+        result = lower(src)
+        self.assertIn('y : Int) {', result)
+        self.assertIn('if (x == y)', result)
+        self.assertIn(r'println("\$3: ${x}\ndone")', result)
+        self.assertIn('return x +\n   y', result)
+        self.assertNotIn('■', result)
+
+    def test_sugar(self):
+        self.assertEqual(lower("@def eq(x y : Int32) = x = y"), "fun eq(x: Int, y: Int) = x == y")
+        self.assertEqual(lower("@val x = xs ▸filter { it ≥ 0 } ▸first?"), "val x = xs.filter { it >= 0 }.firstOrNull()")
+        self.assertEqual(lower("@val y = x ▸ f ▸? g"), "val y = x.let { f(it) }?.let { g(it) }")
+        self.assertIn(".floorDiv(2)", lower("@val n = -3 // 2"))
+        self.assertIn(".toDouble()", lower("@val n = 3 / 2"))
+        self.assertEqual(lower("@val v = f(x: 3)"), "val v = f(x = 3)")
+        self.assertEqual(lower("@val one = 1 {- {- nested -} + 2 -}").strip(), "val one = 1")
+
+    def test_reserved_parameters(self):
+        conventions = Context()
+        lower("@reserve m : Int32, prefix n : Int32, suffix count : Int64", conventions=conventions)
+        s = lower("@def f(m2, nUsers, itemCount) = m2 + nUsers + itemCount", conventions=conventions)
+        self.assertIn("m2: Int, nUsers: Int, itemCount: Long", s)
+
+    def test_mathematical_integers_and_string_interpolation(self):
+        domain = Context()
+        lower("@reserve n : Int", conventions=domain)
+        self.assertIn("n: java.math.BigInteger", lower("@def succ(n) = n + 1", conventions=domain))
+        self.assertIn("BigInteger.ONE", lower("@def succ(n) = n + 1", conventions=domain))
+        self.assertIn('succ(java.math.BigInteger("42"))', lower("@val y = succ(42)", conventions=domain))
+        self.assertIn("RoundingMode.FLOOR", lower("@def half(n : Int) = n // 2"))
+        self.assertEqual(lower('@val s = "x=${2·3}"'), 'val s = "x=${2*3}"')
+        self.assertEqual(lower(r'@val s = "\${2·3}"'), r'val s = "\${2·3}"')
+
+    def test_notebook(self):
+        src = "An example\n\n```kotlin\n@run displayedOnly()\n```\n\n@def inc(n : Int32) = n + 1\n\n@run(collapsed: true, autoexec: false) `Once`:\n  inc(2)\n@expect 3\n"
+        self.assertEqual("".join(b.text for b in blocks(src)), src)
+        nb = notebook(parts(src))
+        self.assertEqual([c["cell_type"] for c in nb["cells"]], ["markdown", "code", "code"])
+        cell = nb["cells"][-1]
+        self.assertTrue(cell["metadata"]["collapsed"])
+        self.assertEqual(cell["metadata"]["name"], "Once")
+        self.assertFalse(cell["metadata"]["literate_kotlin"]["autoexec"])
+        self.assertEqual(cell["outputs"], [])
+        self.assertIn("else -> 3", "".join(cell["source"]))
+        self.assertIn("check(actual == expected)", "".join(cell["source"]))
+        self.assertEqual(nb["metadata"]["kernelspec"]["name"], "kotlin")
+        self.assertEqual(nb, notebook(parts(src)))
+
+    def test_preserves_notebook_bindings_and_use_site_annotations(self):
+        n = notebook(parts("@run\n  val x = 3\n  x + 1\n@expect 4\n@run x\n"))
+        self.assertTrue("".join(n["cells"][0]["source"]).startswith("val x = 3\nrun {"))
+        self.assertEqual(lower('@file:JvmName("Demo")'), '@file:JvmName("Demo")')
+
+    def test_functional_notation_and_aliases(self):
+        c = Context()
+        self.assertEqual(lower("@def apply(f : Int32 -> Int32, x : Int32) = f x", conventions=c),
+                         "fun apply(f : (Int) -> Int, x : Int) = f(x)")
+        self.assertEqual(lower("@val n `element count` = 2"), "val n = 2")
+        self.assertEqual(lower("@typealias Count `ℂ` = Int32", conventions=c), "typealias Count = Int")
+        self.assertEqual(lower("@val count : ℂ = 3", conventions=c), "val count : Count = 3")
+        self.assertEqual(lower("@val f = Int32::(- )"), "val f = Int::unaryMinus")
+        self.assertEqual(lower("@def product(𝑥 𝑦 : Double) = 𝑥𝑦"), "fun product(x: Double, y: Double) = x*y")
+
+    def test_no_silent_semantic_erasure(self):
+        with self.assertRaisesRegex(SourceError, "query"):
+            lower("@query fun Person.parent = anyOf(mother, father)")
+        with TemporaryDirectory() as t:
+            p = Path(t) / "sample.lkt"
+            p.write_text("Text\n@query fun values()\n@kotlin\n  fun values() = sequenceOf(1, 2)\n")
+            kt, md = convert(p, Path(t), extract_only=True)
+            self.assertEqual(kt.read_text(), "fun values() = sequenceOf(1, 2)\n")
+            self.assertIn("@query", md.read_text())
+            self.assertNotIn("sequenceOf", md.read_text())
+            p.write_text("\n\n@query fun values()\n")
+            result = subprocess.run([sys.executable, "-m", "literate_kotlin.cli", str(p), "--extract-only"],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("sample.lkt:3:", result.stderr)
+            self.assertIn("sequenceOf", kt.read_text())
+
+    def test_invalid_expectation(self):
+        with self.assertRaisesRegex(SourceError, "@run"):
+            notebook(parts("@expect 3\n"))
+        with self.assertRaisesRegex(SourceError, "boolean"):
+            notebook(parts("@run(collapsed: maybe) 42\n"))
 
 
 if __name__ == "__main__":
