@@ -1,0 +1,1376 @@
+{
+  "sources": {
+    "purity.tex": "0269837a2f5d526a192b37a32597b5b2d0617c312e5627f6efe1cfa8cd6013c0",
+    "objects.tex": "7b0f0c9f7fb8b48699484c7c3fefaebad3c5399ac0d772cbf4a7944681bc7c62",
+    "startup.tex": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
+    "meta.tex": "221c8aeee1665cf02440d774f935cab8548ca4e5a3e424da18f8465cc9d601f1",
+    "verse.tex": "bbc35110832107e44890c2e103d9f511f50ed9c4fc5dd4b1d69f21353198960e",
+    "typeclasses.tex": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
+    "literate.tex": "bf11816202618a94af7306dfcb7685911b5b413709ee4483b5c4f5851fb6e23b",
+    "academic.tex": "aa35e91963ff36074ae122d4ea09c93ee35d15584ad58244f1b6bdd09f52badb",
+    "families.tex": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
+    "indexed.tex": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
+    "distributed.tex": "f1570a86c249550745cc8ac54b3bedf4dc39a0b333b67bcd70f966d7c573205e",
+    "declarative.tex": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
+    "lifecycle-safety.tex": "2f4dda3cf3668ed1e0bb8dc111e70d2ddae4b4019da431cc8e71730338427c94",
+    "lifecycles.tex": "488c3a531248de76ca22fe74a158ce9421c9a5856d0f8bad6fc07ecfd4b91c1d",
+    "common-syntax.tex": "6e4f6059fafd70878842ac265d07f08e2066e6d8fb8d93acf77f61743f393b28",
+    "deps.tex": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
+    "confinement.tex": "f5f52ad9008255d6417f96cec380dc22edf2b68ac41e4d8d870d7178e3aa5383",
+    "objects-nominal.tex": "1e29952d4d9738c11e95963f0d002d71f10a6de290bcaf4020a58a6ff4c20a0f"
+  },
+  "protected_names": [
+    "Alexander Kuklev",
+    "Radboud University Nijmegen",
+    "Software Science",
+    "JetBrains Research",
+    "Ivan Kylchik",
+    "Florian Freitag",
+    "Oleg Babichev",
+    "Donald Knuth",
+    "Nils Anders Danielsson",
+    "Ulf Norell",
+    "Ross Tate",
+    "Tunahan Pınar",
+    "Kotlin",
+    "Literate Kotlin",
+    "Academic Kotlin",
+    "Declarative Kotlin",
+    "Java",
+    "JVM",
+    "OpenJDK",
+    "Project Valhalla",
+    "Exposed",
+    "Hibernate",
+    "Jupyter",
+    "Markdown",
+    "Pandoc",
+    "TeX",
+    "LaTeX",
+    "METAFONT",
+    "Arend",
+    "Agda",
+    "Scala",
+    "Coq",
+    "Lean",
+    "Isabelle",
+    "Fortress",
+    "Julia",
+    "Python",
+    "Haskell",
+    "Prolog",
+    "Datalog",
+    "Verse",
+    "Rust",
+    "OxCaml",
+    "SQL",
+    "CSS",
+    "HTML",
+    "YAML",
+    "JSON",
+    "PL/I",
+    "C#",
+    "GitHub",
+    "VHDL",
+    "Unicode",
+    "APRIL",
+    "Kotlin Tour",
+    "Curry",
+    "LISP",
+    "P Language",
+    "N Lehmann",
+    "A Geller",
+    "N Vazou",
+    "R Jhala",
+    "Pierre de Fermat",
+    "Diophantus",
+    "Pythagoras",
+    "S4",
+    "JSR 430",
+    "Kuklev",
+    "Kylchik",
+    "Freitag",
+    "Babichev",
+    "Knuth",
+    "Danielsson",
+    "Norell",
+    "Tate",
+    "Pınar",
+    "Lehmann",
+    "Geller",
+    "Vazou",
+    "Jhala",
+    "Fermat",
+    "Taanensen",
+    "Olaf Taanensen",
+    "John Doe",
+    "OpenJDK Project Valhalla",
+    "Distributed Kotlin",
+    "JPA",
+    "JetBrains",
+    "Euclidean",
+    "Greek",
+    "Answer Set Programming",
+    "Liquid Types for Rust"
+  ],
+  "protected_terms": [
+    "algebraic data types",
+    "algebraic data type",
+    "type class",
+    "type classes",
+    "typeclass",
+    "typeclasses",
+    "type provider",
+    "type providers",
+    "type families",
+    "scope confinement",
+    "structured confinement",
+    "structured concurrency",
+    "principal reference",
+    "principal references",
+    "non-principal",
+    "borrow",
+    "borrowed",
+    "borrowing",
+    "mode",
+    "modes",
+    "modal",
+    "modality",
+    "lifecycle",
+    "lifecycles",
+    "stage",
+    "stages",
+    "state",
+    "states",
+    "state transition",
+    "continuation",
+    "continuations",
+    "path-dependent",
+    "inplace",
+    "higher-kinded",
+    "subtyping",
+    "supertype",
+    "supertypes",
+    "subtype",
+    "subtypes",
+    "subrecords",
+    "type-level",
+    "type member",
+    "type members",
+    "join",
+    "joins",
+    "query",
+    "queries",
+    "solver",
+    "solvers",
+    "pure",
+    "purity",
+    "relative purity",
+    "self-contained",
+    "entangled",
+    "entanglement",
+    "indeterminate",
+    "indeterminates",
+    "off-side rule",
+    "backticks",
+    "type inference",
+    "smart casts",
+    "coroutine",
+    "coroutines",
+    "coroutine scope",
+    "receiver",
+    "receivers",
+    "multiplicity",
+    "polymorphism",
+    "covariant",
+    "monoid",
+    "monoidal",
+    "rig",
+    "algebra",
+    "algebras",
+    "equality",
+    "equivalence",
+    "alpha-conversion",
+    "typability",
+    "substitution",
+    "prefix",
+    "suffix",
+    "infix",
+    "postfix",
+    "mixfix",
+    "operator",
+    "operators",
+    "overloading",
+    "juxtaposition",
+    "unification",
+    "pattern matching",
+    "diagonalization",
+    "fiber",
+    "functor",
+    "index",
+    "indices",
+    "fresh",
+    "bound",
+    "token",
+    "tokens",
+    "notation",
+    "notations",
+    "sigil",
+    "sigils",
+    "suspending",
+    "suspend",
+    "explicitly",
+    "transitive",
+    "generative",
+    "introspectable",
+    "traceable",
+    "non-blocking",
+    "lock-free",
+    "lexical",
+    "receiver scope",
+    "field",
+    "string",
+    "alias",
+    "aliases",
+    "ASCII",
+    "DAG",
+    "DAGs",
+    "Main",
+    "CallsInPlace",
+    "CoroutineScope",
+    "non-unique",
+    "unique",
+    "path",
+    "argument",
+    "arguments",
+    "principal",
+    "immediate",
+    "lazy",
+    "type-safe",
+    "tupled",
+    "tabstop",
+    "once",
+    "nonempty",
+    "can",
+    "may",
+    "must",
+    "might",
+    "exactly",
+    "always",
+    "sometimes",
+    "polyphonic",
+    "erasable",
+    "mixin",
+    "mixins",
+    "surveyable",
+    "finalizable",
+    "typestate",
+    "typestates",
+    "inaccessible",
+    "flow-sensitive typing",
+    "one-shot",
+    "single-shot",
+    "statically",
+    "compile-time",
+    "arity",
+    "polymorphic",
+    "instance definitions",
+    "instance definition",
+    "non-principal references",
+    "Capture Checking",
+    "structurally modified"
+  ],
+  "results": {
+    "D-7ab3962a5887415108ec": {
+      "receipt": "D-7ab3962a5887415108ec",
+      "provider": "DeepL Write",
+      "input_id": "7ab3962a5887415108ec",
+      "input": "Here, PROTECTED1X1 is not bound inside PROTECTED1X2 itself but rather inside the surrounding coroutine scope.",
+      "returned_output": "In this case, PROTECTED1X1 is not bound within the scope of PROTECTED1X2 itself, but within the surrounding coroutine scope instead."
+    },
+    "D-41e3e619197caa32f4ec": {
+      "receipt": "D-41e3e619197caa32f4ec",
+      "provider": "DeepL Write",
+      "input_id": "41e3e619197caa32f4ec",
+      "input": "Object-bound return types allow capturing arguments inside freshly created objects:",
+      "returned_output": "Object-bound return types enable the capture of arguments within newly created objects."
+    },
+    "D-0ff58382ebd870bc7409": {
+      "receipt": "D-0ff58382ebd870bc7409",
+      "provider": "DeepL Write",
+      "input_id": "0ff58382ebd870bc7409",
+      "input": "Let us consider the following piece of code:",
+      "returned_output": "Consider the following piece of code:"
+    },
+    "D-1cf9ae15fffa9cab7539": {
+      "receipt": "D-1cf9ae15fffa9cab7539",
+      "provider": "DeepL Write",
+      "input_id": "1cf9ae15fffa9cab7539",
+      "input": "Kotlin type system, as it stands, does not reflect the fact that object members may become unavailable after certain actions, or for the duration of certain actions:",
+      "returned_output": "The Kotlin type system does not currently reflect the fact that object members may become unavailable after or during certain actions."
+    },
+    "D-45b6ba61ff30aefe1b05": {
+      "receipt": "D-45b6ba61ff30aefe1b05",
+      "provider": "DeepL Write",
+      "input_id": "45b6ba61ff30aefe1b05",
+      "input": "In many cases, parallel initialization and finalization would be beneficial:",
+      "returned_output": "Parallel initialisation and finalisation would often be beneficial."
+    },
+    "D-071e6085fb124362b576": {
+      "receipt": "D-071e6085fb124362b576",
+      "provider": "DeepL Write",
+      "input_id": "071e6085fb124362b576",
+      "input": "Kotlin uses scope-based resource management, but does not enforce resource confinement:",
+      "returned_output": "Although Kotlin uses scope-based resource management, it does not enforce resource confinement."
+    },
+    "D-19757051cc591f9d88ac": {
+      "receipt": "D-19757051cc591f9d88ac",
+      "provider": "DeepL Write",
+      "input_id": "19757051cc591f9d88ac",
+      "input": "We propose an extension to the Kotlin type system and flow-sensitive typing mechanism providing static control over resource lifecycles. Our contribution is threefold:",
+      "returned_output": "We propose an extension to the Kotlin type system and flow-sensitive typing mechanism that provides static control over resource lifecycles. Our contribution has three key aspects:"
+    },
+    "D-26ed62d6b0107b40ea22": {
+      "receipt": "D-26ed62d6b0107b40ea22",
+      "provider": "DeepL Write",
+      "input_id": "26ed62d6b0107b40ea22",
+      "input": "To showcase the issue, let us consider a byte buffer that can be cleared, filled, and iterated:",
+      "returned_output": "To illustrate the issue, consider a byte buffer that can be cleared, filled and iterated over."
+    },
+    "D-8b74d401f6cabff657e2": {
+      "receipt": "D-8b74d401f6cabff657e2",
+      "provider": "DeepL Write",
+      "input_id": "8b74d401f6cabff657e2",
+      "input": "Interaction with external services or components often requires describing formats twice:",
+      "returned_output": "Interacting with external services or components often requires formats to be described twice."
+    },
+    "D-6c1425d0a1d7c0031fed": {
+      "receipt": "D-6c1425d0a1d7c0031fed",
+      "provider": "DeepL Write",
+      "input_id": "6c1425d0a1d7c0031fed",
+      "input": "Sticking to typographic standards in scientific publishing and adopting confusion-reducing approaches from Python could make Kotlin more approachable for a wider audience.",
+      "returned_output": "Adopting typographic standards from scientific publishing and confusion-reducing approaches from Python could make Kotlin more accessible to a wider audience."
+    },
+    "D-4008043d942aee2b914b": {
+      "receipt": "D-4008043d942aee2b914b",
+      "provider": "DeepL Write",
+      "input_id": "4008043d942aee2b914b",
+      "input": "generic definition = parametrically polymorphic definition",
+      "returned_output": "Generic definition = parametrically polymorphic definition."
+    },
+    "D-83cfebedbb91d674b783": {
+      "receipt": "D-83cfebedbb91d674b783",
+      "provider": "DeepL Write",
+      "input_id": "83cfebedbb91d674b783",
+      "input": "Consider the usual inductive definition of natural numbers:",
+      "returned_output": "Consider the standard inductive definition of the natural numbers."
+    },
+    "D-0ddda924abf8dd30d9ca": {
+      "receipt": "D-0ddda924abf8dd30d9ca",
+      "provider": "DeepL Write",
+      "input_id": "0ddda924abf8dd30d9ca",
+      "input": "initialization happens in an uncontrolled manner.",
+      "returned_output": "Initialisation occurs in an uncontrolled manner."
+    },
+    "D-0da09f9c3c75aaec844e": {
+      "receipt": "D-0da09f9c3c75aaec844e",
+      "provider": "DeepL Write",
+      "input_id": "0da09f9c3c75aaec844e",
+      "input": "Type classes are perfectly suited to express mathematical structures, e.g.",
+      "returned_output": "Type classes are ideal for expressing mathematical structures. For example:"
+    },
+    "D-3dd7a706dc57eb75899c": {
+      "receipt": "D-3dd7a706dc57eb75899c",
+      "provider": "DeepL Write",
+      "input_id": "3dd7a706dc57eb75899c",
+      "input": "A join block is a simultaneous definition of one-shot coroutines with a common body:",
+      "returned_output": "A join block simultaneously defines one-shot coroutines with a shared body."
+    },
+    "D-2f58658090f00e198458": {
+      "receipt": "D-2f58658090f00e198458",
+      "provider": "DeepL Write",
+      "input_id": "2f58658090f00e198458",
+      "input": "For better syntactical support of mathematical structures, we can allow renaming their fields on the call site:",
+      "returned_output": "To provide better syntactic support for mathematical structures, we can allow the fields to be renamed at the call site."
+    },
+    "D-f2533b8db732c76c0c7c": {
+      "receipt": "D-f2533b8db732c76c0c7c",
+      "provider": "DeepL Write",
+      "input_id": "f2533b8db732c76c0c7c",
+      "input": "The above join block is roughly equivalent to:",
+      "returned_output": "The above join block is roughly equivalent to the following:"
+    },
+    "D-f83189a7a6d4d33fc02a": {
+      "receipt": "D-f83189a7a6d4d33fc02a",
+      "provider": "DeepL Write",
+      "input_id": "f83189a7a6d4d33fc02a",
+      "input": "Using PROTECTED1X1 as field a modifier",
+      "returned_output": "Use PROTECTED1X1 as a field modifier."
+    },
+    "D-5742e648ad62ef2b3110": {
+      "receipt": "D-5742e648ad62ef2b3110",
+      "provider": "DeepL Write",
+      "input_id": "5742e648ad62ef2b3110",
+      "input": "Intended usage looks like this:",
+      "returned_output": "The intended usage looks like this:"
+    },
+    "D-f315e6e12e3e46954b6c": {
+      "receipt": "D-f315e6e12e3e46954b6c",
+      "provider": "DeepL Write",
+      "input_id": "f315e6e12e3e46954b6c",
+      "input": "To give an example, let us consider a definition of a promise:",
+      "returned_output": "For example, consider the following definition of a promise:"
+    },
+    "D-8cf5d011c42ec3a93551": {
+      "receipt": "D-8cf5d011c42ec3a93551",
+      "provider": "DeepL Write",
+      "input_id": "8cf5d011c42ec3a93551",
+      "input": "The same annotation applied to an entire class carries a different meaning — it requires all its instances to be finalized, as desirable for objects that hold resources:",
+      "returned_output": "The same annotation applied to an entire class has a different meaning — it requires all its instances to be finalised, which is desirable for objects that hold resources."
+    },
+    "D-bf537e246f7fab35b476": {
+      "receipt": "D-bf537e246f7fab35b476",
+      "provider": "DeepL Write",
+      "input_id": "bf537e246f7fab35b476",
+      "input": "Example 3. Staged builders",
+      "returned_output": "Example 3: Staged builders"
+    },
+    "D-93825546a4a0da583a18": {
+      "receipt": "D-93825546a4a0da583a18",
+      "provider": "DeepL Write",
+      "input_id": "93825546a4a0da583a18",
+      "input": "Kotlin relies on scope-based resource management, but does not enforce scope confinement:",
+      "returned_output": "Although Kotlin relies on scope-based resource management, it does not enforce scope confinement."
+    },
+    "D-6d877ece134140321d65": {
+      "receipt": "D-6d877ece134140321d65",
+      "provider": "DeepL Write",
+      "input_id": "6d877ece134140321d65",
+      "input": "Kotlin type system, as it stands, does not reflect the fact that object members may become unavailable after certain actions, or for the duration of certain actions. For instance, closeable resources cannot be accessed after being closed and mutable collections cannot be mutated while being iterated. Structured confinement opens the way to represent that at type level.",
+      "returned_output": "The Kotlin type system does not currently reflect the fact that object members may become unavailable after or during certain actions. For example, closeable resources cannot be accessed after they have been closed, and mutable collections cannot be mutated while they are being iterated. Structured confinement enables this to be represented at the type level."
+    },
+    "D-6370690d6e3229017a0e": {
+      "receipt": "D-6370690d6e3229017a0e",
+      "provider": "DeepL Write",
+      "input_id": "6370690d6e3229017a0e",
+      "input": "Freely interleaving the code and accompanying text, without fencing, is the perfect fit for literate programming. The very same file can be either fed into a Kotlin compiler to produce a binary or into a Markdown/TeX processor to produce an expository paper.",
+      "returned_output": "The ability to freely interleave code and accompanying text without fencing is the perfect fit for literate programming. The same file can be fed into either a Kotlin compiler to produce a binary or a Markdown/TeX processor to produce an expository paper."
+    },
+    "D-d2d53c7631a1f24ecf95": {
+      "receipt": "D-d2d53c7631a1f24ecf95",
+      "provider": "DeepL Write",
+      "input_id": "d2d53c7631a1f24ecf95",
+      "input": "Save for comments, quoted tokens and literals, brackets must be balanced.",
+      "returned_output": "With the exception of comments, quoted tokens and literals, brackets must be balanced."
+    },
+    "D-b4ede8d4bd802a10696c": {
+      "receipt": "D-b4ede8d4bd802a10696c",
+      "provider": "DeepL Write",
+      "input_id": "b4ede8d4bd802a10696c",
+      "input": "Now we can define lifetimes analogously to PROTECTED1X1 above:",
+      "returned_output": "We can now define lifetimes in a similar way to PROTECTED1X1 above."
+    },
+    "D-ea3a3a1723dfc6a686c6": {
+      "receipt": "D-ea3a3a1723dfc6a686c6",
+      "provider": "DeepL Write",
+      "input_id": "ea3a3a1723dfc6a686c6",
+      "input": "Quite often, independent resources are being initialized and finalized sequentially:",
+      "returned_output": "Often, independent resources are initialised and finalised sequentially."
+    },
+    "D-67459872308fd9720406": {
+      "receipt": "D-67459872308fd9720406",
+      "provider": "DeepL Write",
+      "input_id": "67459872308fd9720406",
+      "input": "This form of confinement can be expressed using member classes/interfaces.",
+      "returned_output": "This form of confinement can be represented by member classes or interfaces."
+    },
+    "D-fbca4d6c758d90b0f3a1": {
+      "receipt": "D-fbca4d6c758d90b0f3a1",
+      "provider": "DeepL Write",
+      "input_id": "fbca4d6c758d90b0f3a1",
+      "input": "And that’s how one implements parallel resource initialization and finalization:",
+      "returned_output": "This is how one implements parallel resource initialisation and finalisation:"
+    },
+    "D-aeabc2ca51da626714c0": {
+      "receipt": "D-aeabc2ca51da626714c0",
+      "provider": "DeepL Write",
+      "input_id": "aeabc2ca51da626714c0",
+      "input": "Kotlin has inner classes.",
+      "returned_output": "Kotlin supports inner classes."
+    },
+    "D-9bfdd899d75bd22e87c8": {
+      "receipt": "D-9bfdd899d75bd22e87c8",
+      "provider": "DeepL Write",
+      "input_id": "9bfdd899d75bd22e87c8",
+      "input": "For a more concise implicit form, the syntax already existing in Kotlin for type parameters is perfectly suitable:",
+      "returned_output": "The existing Kotlin syntax for type parameters is perfectly suitable for a more concise implicit form."
+    },
+    "D-2b89d0a4123ba137de12": {
+      "receipt": "D-2b89d0a4123ba137de12",
+      "provider": "DeepL Write",
+      "input_id": "2b89d0a4123ba137de12",
+      "input": "Now we can finally explain the solution to the problem we presented in the beginning:",
+      "returned_output": "We can now finally explain the solution to the problem we presented at the beginning."
+    },
+    "D-4d30a4cd483d4ea821c0": {
+      "receipt": "D-4d30a4cd483d4ea821c0",
+      "provider": "DeepL Write",
+      "input_id": "4d30a4cd483d4ea821c0",
+      "input": "Resource management also involves dealing with external services and components. The most straightforward way is to frame external services and components as global singletons:",
+      "returned_output": "Resource management also involves dealing with external services and components. The most straightforward approach is to treat these as global singletons."
+    },
+    "D-a4929750ef09b1fd03ae": {
+      "receipt": "D-a4929750ef09b1fd03ae",
+      "provider": "DeepL Write",
+      "input_id": "a4929750ef09b1fd03ae",
+      "input": "These issues are solved by introducing the application class which initialises necessary singletons in the right order according to their dependencies (which may include simultaneous initialisation) and interconnects them. We believe that the language should provide a specialised syntax to make this approach a drop-in replacement for the naïve one with no syntactic penalty, e.g.",
+      "returned_output": "These issues are resolved by introducing the application class, which initialises the necessary singletons in the correct order according to their dependencies (which may include simultaneous initialisation) and connects them. We believe that the language should provide specialised syntax to enable this approach to be used as a drop-in replacement for the naïve approach, with no syntactic penalty. For example:"
+    },
+    "G-2": {
+      "receipt": "G-2",
+      "provider": "Grazie",
+      "input_id": "199a6213e8a13b5cb428",
+      "input": "Inner types of confined types are also confined. Thus if we make the type of the launched jobs an inner type, we can allow coroutines to capture confined objects and use non-local returns and jumps:",
+      "inspection": "GrazieInspection",
+      "message": "A comma may be missing after the conjunctive/linking adverb 'Thus'.",
+      "start": 49,
+      "end": 53,
+      "matched": "Thus",
+      "replacement": "Thus,"
+    },
+    "G-18": {
+      "receipt": "G-18",
+      "provider": "Grazie",
+      "input_id": "a396429a61b4b3d7b8b5",
+      "input": "The single (PROTECTED1X1), double (PROTECTED1X2) or repeated double quotes introduce a legacy string literal spanning until the matching quote or quote sequence appears. Single quote starts a literal only if it appears after a whitespace, newline or a prefix token. Otherwise it can be a part of the token (PROTECTED1X3).",
+      "inspection": "GrazieInspection",
+      "message": "A comma may be missing after the conjunctive/linking adverb 'Otherwise'.",
+      "start": 266,
+      "end": 275,
+      "matched": "Otherwise",
+      "replacement": "Otherwise,"
+    },
+    "G-29": {
+      "receipt": "G-29",
+      "provider": "Grazie",
+      "input_id": "75be9e59022073a2ebd9",
+      "input": "A common syntax framework should strive for maximal flexibility, so we'll take guidance from Agda. Like many languages, besides closed identifiers, Agda supports user-defined prefix (PROTECTED1X1), postfix (PROTECTED1X2) and infix (PROTECTED1X3) operators with flexible precedence relations (arbitrary DAGs). The novelity of Agda is to allow them to have inner argument \"places\": one can define the floor function PROTECTED1X4, the \"prefix\" operator PROTECTED1X5, the \"postfix\" sequence subscripting operator: PROTECTED1X6 and the infix typing relation PROTECTED1X7. This approach can still be extended by allowing \"infix\" operators to have distinct left and right precedence, and by allowing user-specified composition schemes for same-precedence infix operator chain like PROTECTED1X8. This approach easily manages even the notoriously complex METAFONT-like notation for curves:PROTECTED1X9 PROTECTED1X10 --- Defines a linePROTECTED1X11 PROTECTED1X12 --- Defines a trianglePROTECTED1X13 PROTECTED1X14 --- Defines a circle through a, b and cPROTECTED1X15 With this extensions and inherent support for multiline, end-of-line and inline literals, the Agdaesque approach to parsing (see \"Parsing Mixfix Operators\" by Nils Anders Danielsson and Ulf Norell) seems to cover the needs of most sophisticated linear mathematical notations and all computer-processed languages known to the autors, even the most obscure ones[^2].",
+      "inspection": "GrazieInspection",
+      "message": "The singular determiner 'this' may not agree with the plural noun 'extensions'. Did you mean 'these'?",
+      "start": 1061,
+      "end": 1065,
+      "matched": "this",
+      "replacement": "these"
+    },
+    "G-34": {
+      "receipt": "G-34",
+      "provider": "Grazie",
+      "input_id": "dca838bce31dc01a2de0",
+      "input": "The starting point of our approach is the observation that Korlin readily provides a mechanism for confining things inside of a particular scope with inner types of anonymous objects:",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'inside'.",
+      "start": 116,
+      "end": 125,
+      "matched": "inside of",
+      "replacement": "inside"
+    },
+    "G-39": {
+      "receipt": "G-39",
+      "provider": "Grazie",
+      "input_id": "7a3a17d4a4152bcd334e",
+      "input": "Inner types of unnamed scopes are confined inside those scopes in the sense that they cannot be mentioned outside. Methods of such types that do not override methods declared in non-confined supertypes nor are invoked from such methods are also confined inside those scopes in the sense that they cannot be invoked from outside. Fields that are not declared in non-confined supertypes and are not being retrieved in non-confined methods are also confined inside those scopes in the sense that they cannot be retrieved from outside. Note that if PROTECTED1X1 is confined inside of the scope PROTECTED1X2, so are all its subtypes, inner types, and types parametrized by it such as PROTECTED1X3. If PROTECTED1X4 cannot be mentioned outside PROTECTED1X5, fields of the type PROTECTED1X6, PROTECTED1X7, etc. can only appear as confined fields inside classes confined inside PROTECTED1X8. That is, confined objects can be captured only by objects and functions confined in the same (or narrower) scope. These types also can appear as argument and return types only for functions confined inside. Therefore, objects of such types also cannot be returned or passed as arguments to non-confined functions without upcasting to a non-confined supertype. We obtain a complete guarantee that these objects do not leak non-upcasted.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'inside'.",
+      "start": 570,
+      "end": 579,
+      "matched": "inside of",
+      "replacement": "inside"
+    },
+    "G-43": {
+      "receipt": "G-43",
+      "provider": "Grazie",
+      "input_id": "d53b9145de0c05acc5a5",
+      "input": "In Kotlin, we can only have local variables of primitive types. Objects are dynamically allocated and only removed by GC after they become inaccessible. With our new machinery we can emulate local variables of non-primitive immutable types by enforcing inaccessibility outside of the scope. In analogy to coroutine scopes, we can introduce heaps with PROTECTED1X1 closely resembling PROTECTED1X2:",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 269,
+      "end": 279,
+      "matched": "outside of",
+      "replacement": "outside"
+    },
+    "G-46": {
+      "receipt": "G-46",
+      "provider": "Grazie",
+      "input_id": "f3150519753052579b67",
+      "input": "When it comes to academic and educational use, implicit definitions help to keep code as close to the text as possible, or to provide straightforward equivalents for intricate algorithms so as to elucidate all subtleties and catch all the bugs while establishing the equivalencePROTECTED1X1.",
+      "inspection": "GrazieStyle",
+      "message": "'So as to' expresses purpose and is used in formal texts. Consider using 'to'.",
+      "start": 187,
+      "end": 195,
+      "matched": "so as to",
+      "replacement": "to"
+    },
+    "G-50": {
+      "receipt": "G-50",
+      "provider": "Grazie",
+      "input_id": "6b7cffafa042dba6e63d",
+      "input": "Invoking a finish method should require a non-borrowed principal reference: when you borrow something, you’re not supposed to destroy it. Since an object’s finalization cannot happen inside of the scope where this object was borrowed, we can have non-principal references of finalizable types inside such scopes, which is essential for type-safe concurrency.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'inside'.",
+      "start": 183,
+      "end": 192,
+      "matched": "inside of",
+      "replacement": "inside"
+    },
+    "G-54": {
+      "receipt": "G-54",
+      "provider": "Grazie",
+      "input_id": "15a68d5154913f513ae7",
+      "input": "Let us showcase what can be achieved using the introduced mechanisms. In Kotlin, we can only have local variables of primitive types, while objects are dynamically allocated and garbage-collected. With our new machinery, we can emulate local variables of non-primitive types by enforcing inaccessibility outside of the variable scopes closely resembling coroutine scopes from above.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 304,
+      "end": 314,
+      "matched": "outside of",
+      "replacement": "outside"
+    },
+    "G-55": {
+      "receipt": "G-55",
+      "provider": "Grazie",
+      "input_id": "db2f0c4ea262258dbb22",
+      "input": "Finally, it is important to briefly explain how the proposed notation interacts with the preexisting modifiers. Staged classes can also be declared abstract, open, or sealed, with inheritance working as expected. We leave details outside of the scope of the present memo. However, we wanted to highlight that non-abstract staged classes are allowed to have abstract members if they are implemented in all stages. The stages in their own right are also allowed to have abstract members. Methods and constructors finishing at such stages must provide their implementations using PROTECTED1X1-blocks shown in more detail in the Heap example below.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 230,
+      "end": 240,
+      "matched": "outside of",
+      "replacement": "outside"
+    },
+    "G-62": {
+      "receipt": "G-62",
+      "provider": "Grazie",
+      "input_id": "b1d11171984acf73a382",
+      "input": "Finally, it is important to briefly explain how the proposed notation interacts with the preexisting modifiers. Staged classes can also be declared abstract, open, or sealed, with inheritance working properly. We leave details outside of the scope of the present memoPROTECTED1X1. However, we wanted to highlight that non-abstract staged classes are allowed to have abstract members if they are implemented in all stages. The stages in their own right are also allowed to have abstract members. Methods and constructors finishing at such stages must provide their implementations using PROTECTED1X2-blocks shown in more detail in the Heap example in section 2.3 below.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 227,
+      "end": 237,
+      "matched": "outside of",
+      "replacement": "outside"
+    },
+    "G-64": {
+      "receipt": "G-64",
+      "provider": "Grazie",
+      "input_id": "74f68a01797b13a24a32",
+      "input": "Kotlin supports inner classes whose constructors receive the host object: PROTECTED1X1, but the types of the resulting instances can be written as if they were not inner, but merely nested classes: PROTECTED1X2. A better approach, pioneered by Scala, treats their types as members of the host object itself: PROTECTED1X3, a *path-dependent type*. This way it is impossible to refer to the inner type PROTECTED1X4 outside of the scope where PROTECTED1X5 is available. Declaring a variable of such a type or casting a value PROTECTED1X6 obviously requires PROTECTED1X7 (which should be respected by type inference and smart casts). If PROTECTED1X8 is a confined object, it is impossible to expose an object of its inner type PROTECTED1X9 beyond the scope of PROTECTED1X10 without upcasting to an external base type such as PROTECTED1X11, which makes PROTECTED1X12-specific members inaccessible without reflection unless exposed by overridden base type members. Thus, we can safely allow such members to refer to the confined objects from the scope of PROTECTED1X13, which turns out to be sufficient to reconcile borrowing with structured concurrency and a broad variety of other use cases.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 413,
+      "end": 423,
+      "matched": "outside of",
+      "replacement": "outside"
+    },
+    "G-66": {
+      "receipt": "G-66",
+      "provider": "Grazie",
+      "input_id": "8f1f4131ff30781be551",
+      "input": "Having developed an approach to staged objects, we propose to expand the capabilities of coroutines accordingly. We suggest using labeled blocks (PROTECTED1X1) in coroutines as runtime-introspectable execution stages. If the job PROTECTED1X2 is currently running inside of the labeled block PROTECTED1X3, we want PROTECTED1X4 to hold. The hierarchy of nested block labels autogenerate a corresponding interface hierarchy. Stages may also carry additional data:",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'inside'.",
+      "start": 263,
+      "end": 272,
+      "matched": "inside of",
+      "replacement": "inside"
+    },
+    "G-67": {
+      "receipt": "G-67",
+      "provider": "Grazie",
+      "input_id": "6314c1889046edb66ed5",
+      "input": "This form of confinement can be expressed using member classes and interfaces. Kotlin features their half-hearted form, the inner classes. Their constructors PROTECTED1X1 are members of the host object, but the classes themselves are not PROTECTED1X2, but rather PROTECTED1X3. If we correct this and limit type inference and smart casts to reachable types, expressions of the type PROTECTED1X4 can never appear outside of the scope where PROTECTED1X5 is available.",
+      "inspection": "GrazieStyle",
+      "message": "This phrase is redundant. Consider using 'outside'.",
+      "start": 411,
+      "end": 421,
+      "matched": "outside of",
+      "replacement": "outside"
+    }
+  },
+  "passages": [
+    {
+      "id": "W001",
+      "source": "objects.tex",
+      "first_line": 105,
+      "last_line": 105,
+      "passage_sha256": "cd74225b86e8b92555053ee2e99b90419b2c3f999a3740c1f6b70adb581656af",
+      "service_evidence": [
+        {
+          "receipt": "D-7ab3962a5887415108ec",
+          "original_passage": "objects:4443"
+        }
+      ]
+    },
+    {
+      "id": "W002",
+      "source": "objects.tex",
+      "first_line": 158,
+      "last_line": 158,
+      "passage_sha256": "41e3e619197caa32f4ec921040a93703f7e295235172a985d4ecd403c641eec0",
+      "service_evidence": [
+        {
+          "receipt": "D-41e3e619197caa32f4ec",
+          "original_passage": "objects:6911"
+        }
+      ]
+    },
+    {
+      "id": "W003",
+      "source": "objects.tex",
+      "first_line": 198,
+      "last_line": 198,
+      "passage_sha256": "0ff58382ebd870bc74097e497103d0c9170965d72afc4d6cee87f23b096950a3",
+      "service_evidence": [
+        {
+          "receipt": "D-0ff58382ebd870bc7409",
+          "original_passage": "objects:8343"
+        }
+      ]
+    },
+    {
+      "id": "W004",
+      "source": "objects.tex",
+      "first_line": 214,
+      "last_line": 215,
+      "passage_sha256": "d6f670f2e13917f5befa1483be9c2adcdbfbb32d3aacd499f99165478e167301",
+      "service_evidence": [
+        {
+          "receipt": "D-1cf9ae15fffa9cab7539",
+          "original_passage": "objects:8821"
+        }
+      ]
+    },
+    {
+      "id": "W005",
+      "source": "objects.tex",
+      "first_line": 446,
+      "last_line": 446,
+      "passage_sha256": "45b6ba61ff30aefe1b05e71164e4d8487349b8e5eb504966e38c23d5cd475254",
+      "service_evidence": [
+        {
+          "receipt": "D-45b6ba61ff30aefe1b05",
+          "original_passage": "objects:18607"
+        }
+      ]
+    },
+    {
+      "id": "W006",
+      "source": "startup.tex",
+      "first_line": 27,
+      "last_line": 27,
+      "passage_sha256": "86cd14db1dc75a739167942fc4211ea2f9ec19e1736a6881d561a2cacb5fd6c1",
+      "service_evidence": [
+        {
+          "receipt": "D-0ddda924abf8dd30d9ca",
+          "original_passage": "startup:1174"
+        }
+      ]
+    },
+    {
+      "id": "W007",
+      "source": "meta.tex",
+      "first_line": 21,
+      "last_line": 21,
+      "passage_sha256": "8b74d401f6cabff657e22a0d1dc6b154686b22fb3b53c01c96f7440baa09b7b6",
+      "service_evidence": [
+        {
+          "receipt": "D-8b74d401f6cabff657e2",
+          "original_passage": "meta:1140"
+        }
+      ]
+    },
+    {
+      "id": "W008",
+      "source": "meta.tex",
+      "first_line": 55,
+      "last_line": 55,
+      "passage_sha256": "5742e648ad62ef2b311022f920c66ae8915776714c52160779e7ae62f0ddb4cf",
+      "service_evidence": [
+        {
+          "receipt": "D-5742e648ad62ef2b3110",
+          "original_passage": "meta:3080"
+        }
+      ]
+    },
+    {
+      "id": "W009",
+      "source": "typeclasses.tex",
+      "first_line": 81,
+      "last_line": 81,
+      "passage_sha256": "0da09f9c3c75aaec844e702b086aa5ac24c6fd3e7815e07a8f87c4bb8a459606",
+      "service_evidence": [
+        {
+          "receipt": "D-0da09f9c3c75aaec844e",
+          "original_passage": "typeclasses:2614"
+        }
+      ]
+    },
+    {
+      "id": "W010",
+      "source": "typeclasses.tex",
+      "first_line": 93,
+      "last_line": 94,
+      "passage_sha256": "86ff30724e1f4fbbb59f1ed9e3c6560bbd756fff66b2e7243f1dc8eb6350766f",
+      "service_evidence": [
+        {
+          "receipt": "D-2f58658090f00e198458",
+          "original_passage": "typeclasses:2943"
+        }
+      ]
+    },
+    {
+      "id": "W011",
+      "source": "typeclasses.tex",
+      "first_line": 101,
+      "last_line": 101,
+      "passage_sha256": "d175a2b2569cb2e214f088b861d7ef29f6ce444262f874017d7d0b8322260835",
+      "service_evidence": [
+        {
+          "receipt": "D-f83189a7a6d4d33fc02a",
+          "original_passage": "typeclasses:3183"
+        }
+      ]
+    },
+    {
+      "id": "W012",
+      "source": "literate.tex",
+      "first_line": 18,
+      "last_line": 18,
+      "passage_sha256": "6c1425d0a1d7c0031fed55bafe5994c9baea0ae58efdaeea84b1c7638dbc298b",
+      "service_evidence": [
+        {
+          "receipt": "D-6c1425d0a1d7c0031fed",
+          "original_passage": "literate:1126"
+        }
+      ]
+    },
+    {
+      "id": "W013",
+      "source": "literate.tex",
+      "first_line": 105,
+      "last_line": 105,
+      "passage_sha256": "6370690d6e3229017a0e19861aae929a3df9eada1fb592fd17add72f3695c4ac",
+      "service_evidence": [
+        {
+          "receipt": "D-6370690d6e3229017a0e",
+          "original_passage": "literate:8858"
+        }
+      ]
+    },
+    {
+      "id": "W014",
+      "source": "families.tex",
+      "first_line": 46,
+      "last_line": 46,
+      "passage_sha256": "83cfebedbb91d674b783760f05ecece0eb36a52220eaa8a5cc774c803f4df240",
+      "service_evidence": [
+        {
+          "receipt": "D-83cfebedbb91d674b783",
+          "original_passage": "families:1968"
+        }
+      ]
+    },
+    {
+      "id": "W015",
+      "source": "indexed.tex",
+      "first_line": 20,
+      "last_line": 20,
+      "passage_sha256": "4008043d942aee2b914bb6860a369d9aa12506c01013194d75912057b6df9a98",
+      "service_evidence": [
+        {
+          "receipt": "D-4008043d942aee2b914b",
+          "original_passage": "indexed:796"
+        }
+      ]
+    },
+    {
+      "id": "W016",
+      "source": "distributed.tex",
+      "first_line": 15,
+      "last_line": 15,
+      "passage_sha256": "4d84b4c1f8fbb08cc722a827352785957d00dd6d9712405153018083fecfd111",
+      "service_evidence": [
+        {
+          "receipt": "G-66",
+          "original_passage": "distributed:873"
+        }
+      ]
+    },
+    {
+      "id": "W017",
+      "source": "distributed.tex",
+      "first_line": 68,
+      "last_line": 68,
+      "passage_sha256": "3dd7a706dc57eb75899c7f23c2754145a8fbdc995e97cc8909a24c5605ff4395",
+      "service_evidence": [
+        {
+          "receipt": "D-3dd7a706dc57eb75899c",
+          "original_passage": "distributed:3225"
+        }
+      ]
+    },
+    {
+      "id": "W018",
+      "source": "distributed.tex",
+      "first_line": 87,
+      "last_line": 87,
+      "passage_sha256": "f2533b8db732c76c0c7cce2e6af8fadd36d5fd57d14a76651afaa9d64a9a5c50",
+      "service_evidence": [
+        {
+          "receipt": "D-f2533b8db732c76c0c7c",
+          "original_passage": "distributed:3579"
+        }
+      ]
+    },
+    {
+      "id": "W019",
+      "source": "distributed.tex",
+      "first_line": 110,
+      "last_line": 110,
+      "passage_sha256": "f315e6e12e3e46954b6c1b8b53f25bfd256590632a7d29a73cb1713662f3799d",
+      "service_evidence": [
+        {
+          "receipt": "D-f315e6e12e3e46954b6c",
+          "original_passage": "distributed:4472"
+        }
+      ]
+    },
+    {
+      "id": "W020",
+      "source": "declarative.tex",
+      "first_line": 68,
+      "last_line": 69,
+      "passage_sha256": "5c93e400be5cfd06114457a454d206376df62f9fbc37161c87c73a7fe6a71ad6",
+      "service_evidence": [
+        {
+          "receipt": "G-46",
+          "original_passage": "declarative:7004"
+        }
+      ]
+    },
+    {
+      "id": "W021",
+      "source": "lifecycle-safety.tex",
+      "first_line": 15,
+      "last_line": 15,
+      "passage_sha256": "26ed62d6b0107b40ea22b30bdb1e5f0be93e36cd6c89f545a338732e9c7ed866",
+      "service_evidence": [
+        {
+          "receipt": "D-26ed62d6b0107b40ea22",
+          "original_passage": "lifecycle-safety:605"
+        }
+      ]
+    },
+    {
+      "id": "W022",
+      "source": "lifecycle-safety.tex",
+      "first_line": 79,
+      "last_line": 79,
+      "passage_sha256": "8cf5d011c42ec3a93551a511674d614641a3591ec859b5fd66670ca0aff63604",
+      "service_evidence": [
+        {
+          "receipt": "D-8cf5d011c42ec3a93551",
+          "original_passage": "lifecycle-safety:4776"
+        }
+      ]
+    },
+    {
+      "id": "W023",
+      "source": "lifecycle-safety.tex",
+      "first_line": 132,
+      "last_line": 132,
+      "passage_sha256": "32f6146fc55a447cde45b7dc08fbc059a5d9b6ab94b16353dc670d1ea7e9d5d1",
+      "service_evidence": [
+        {
+          "receipt": "G-62",
+          "original_passage": "lifecycle-safety:9641"
+        }
+      ]
+    },
+    {
+      "id": "W024",
+      "source": "lifecycle-safety.tex",
+      "first_line": 157,
+      "last_line": 157,
+      "passage_sha256": "dca838bce31dc01a2de015764d1cccd5a24f6d6299ce788738f3f5db790eb103",
+      "service_evidence": [
+        {
+          "receipt": "G-34",
+          "original_passage": "lifecycle-safety:12621"
+        }
+      ]
+    },
+    {
+      "id": "W025",
+      "source": "lifecycle-safety.tex",
+      "first_line": 173,
+      "last_line": 173,
+      "passage_sha256": "378973132af5a3bcd4d5663edd1cf23e45f02f969521b5b469e2559b3e8ecf8f",
+      "service_evidence": [
+        {
+          "receipt": "G-39",
+          "original_passage": "lifecycle-safety:13378"
+        }
+      ]
+    },
+    {
+      "id": "W026",
+      "source": "lifecycle-safety.tex",
+      "first_line": 227,
+      "last_line": 227,
+      "passage_sha256": "199a6213e8a13b5cb4288adb3e91d4a432e07b96a07b1a98d784a0da166f004f",
+      "service_evidence": [
+        {
+          "receipt": "G-2",
+          "original_passage": "lifecycle-safety:16867"
+        }
+      ]
+    },
+    {
+      "id": "W027",
+      "source": "lifecycle-safety.tex",
+      "first_line": 250,
+      "last_line": 250,
+      "passage_sha256": "9bfdd899d75bd22e87c8383fd20ca7138b0432bc5233671708c85f364b8ff1aa",
+      "service_evidence": [
+        {
+          "receipt": "D-9bfdd899d75bd22e87c8",
+          "original_passage": "lifecycle-safety:17738"
+        }
+      ]
+    },
+    {
+      "id": "W028",
+      "source": "lifecycle-safety.tex",
+      "first_line": 259,
+      "last_line": 259,
+      "passage_sha256": "2b89d0a4123ba137de12fe7e84f6e58691127188b35fc274d0d8776b699898b0",
+      "service_evidence": [
+        {
+          "receipt": "D-2b89d0a4123ba137de12",
+          "original_passage": "lifecycle-safety:19132"
+        }
+      ]
+    },
+    {
+      "id": "W029",
+      "source": "lifecycle-safety.tex",
+      "first_line": 303,
+      "last_line": 303,
+      "passage_sha256": "825753d37dbc756c619a391f7824c6bbb529d3934a3889236f2adaeb4a725d90",
+      "service_evidence": [
+        {
+          "receipt": "G-43",
+          "original_passage": "lifecycle-safety:22506"
+        }
+      ]
+    },
+    {
+      "id": "W030",
+      "source": "lifecycle-safety.tex",
+      "first_line": 360,
+      "last_line": 360,
+      "passage_sha256": "4d30a4cd483d4ea821c06a80635bb230b19eb06af120244a77651d4ce7edc2a4",
+      "service_evidence": [
+        {
+          "receipt": "D-4d30a4cd483d4ea821c0",
+          "original_passage": "lifecycle-safety:25300"
+        }
+      ]
+    },
+    {
+      "id": "W031",
+      "source": "lifecycle-safety.tex",
+      "first_line": 368,
+      "last_line": 368,
+      "passage_sha256": "86cd14db1dc75a739167942fc4211ea2f9ec19e1736a6881d561a2cacb5fd6c1",
+      "service_evidence": [
+        {
+          "receipt": "D-0ddda924abf8dd30d9ca",
+          "original_passage": "lifecycle-safety:25914"
+        }
+      ]
+    },
+    {
+      "id": "W032",
+      "source": "lifecycle-safety.tex",
+      "first_line": 370,
+      "last_line": 370,
+      "passage_sha256": "a4929750ef09b1fd03ae17211bb32d95577ee3f9c2b1fc872c6e6707fa5d9d2e",
+      "service_evidence": [
+        {
+          "receipt": "D-a4929750ef09b1fd03ae",
+          "original_passage": "lifecycle-safety:25965"
+        }
+      ]
+    },
+    {
+      "id": "W033",
+      "source": "lifecycles.tex",
+      "first_line": 85,
+      "last_line": 85,
+      "passage_sha256": "3295cf3caa7ef56e8cc5159cf83b4cbbf0876b4257bfbb894ffc72c59db76d2c",
+      "service_evidence": [
+        {
+          "receipt": "D-bf537e246f7fab35b476",
+          "original_passage": "lifecycles:2295"
+        }
+      ]
+    },
+    {
+      "id": "W034",
+      "source": "lifecycles.tex",
+      "first_line": 115,
+      "last_line": 115,
+      "passage_sha256": "93825546a4a0da583a18fc1d52e43b649301ba8516b5cfb250ecc9134ba16117",
+      "service_evidence": [
+        {
+          "receipt": "D-93825546a4a0da583a18",
+          "original_passage": "lifecycles:3137"
+        }
+      ]
+    },
+    {
+      "id": "W035",
+      "source": "lifecycles.tex",
+      "first_line": 258,
+      "last_line": 258,
+      "passage_sha256": "2219da2fbf25a264509d2de4a0701a42e8a02928d135a3f05e68e5fd365305f4",
+      "service_evidence": [
+        {
+          "receipt": "D-67459872308fd9720406",
+          "original_passage": "lifecycles:6888"
+        }
+      ]
+    },
+    {
+      "id": "W036",
+      "source": "lifecycles.tex",
+      "first_line": 259,
+      "last_line": 259,
+      "passage_sha256": "f109f1ac3107a420a53b513b008764c957e0d285a5a6c0d6d8e585133699a795",
+      "service_evidence": [
+        {
+          "receipt": "D-aeabc2ca51da626714c0",
+          "original_passage": "lifecycles:6977"
+        }
+      ]
+    },
+    {
+      "id": "W037",
+      "source": "common-syntax.tex",
+      "first_line": 146,
+      "last_line": 146,
+      "passage_sha256": "8e796b3841c83d7e8b53fdc05b8ff88097c5b645a30c60caa274ac77fb0a68a9",
+      "service_evidence": [
+        {
+          "receipt": "D-d2d53c7631a1f24ecf95",
+          "original_passage": "common-syntax:9402"
+        }
+      ]
+    },
+    {
+      "id": "W038",
+      "source": "common-syntax.tex",
+      "first_line": 171,
+      "last_line": 171,
+      "passage_sha256": "1129d3b4dcdce8bbd9b14d50706c6bf3afce4b581d97507b6e28b21caad860a6",
+      "service_evidence": [
+        {
+          "receipt": "G-18",
+          "original_passage": "common-syntax:11376"
+        }
+      ]
+    },
+    {
+      "id": "W039",
+      "source": "common-syntax.tex",
+      "first_line": 177,
+      "last_line": 181,
+      "passage_sha256": "618f3f65beb22cef398019135fb63966c9745bab0223c335e4a4249733a5afce",
+      "service_evidence": [
+        {
+          "receipt": "G-29",
+          "original_passage": "common-syntax:11794"
+        }
+      ]
+    },
+    {
+      "id": "W040",
+      "source": "confinement.tex",
+      "first_line": 18,
+      "last_line": 18,
+      "passage_sha256": "071e6085fb124362b5761b92561f7876ecd1dfb4649bff8083cfde40cb4a2b14",
+      "service_evidence": [
+        {
+          "receipt": "D-071e6085fb124362b576",
+          "original_passage": "confinement:664"
+        }
+      ]
+    },
+    {
+      "id": "W041",
+      "source": "confinement.tex",
+      "first_line": 57,
+      "last_line": 68,
+      "passage_sha256": "7c82aef01eaf6ebe030f1b29f589949b589e7bc403021438efcbbb9bec2c5ac5",
+      "service_evidence": [
+        {
+          "receipt": "G-64",
+          "original_passage": "confinement:2284"
+        }
+      ]
+    },
+    {
+      "id": "W042",
+      "source": "confinement.tex",
+      "first_line": 245,
+      "last_line": 248,
+      "passage_sha256": "57b4245662afd263307cb03f997217c73fcf5aa171f29ca508c6a1a015d727f2",
+      "service_evidence": [
+        {
+          "receipt": "G-50",
+          "original_passage": "confinement:10735"
+        }
+      ]
+    },
+    {
+      "id": "W043",
+      "source": "confinement.tex",
+      "first_line": 327,
+      "last_line": 333,
+      "passage_sha256": "66ede1499f1be9c1c5a6ea15828fe68f7d0afd9099d321e63f5a79e9369a87ad",
+      "service_evidence": [
+        {
+          "receipt": "G-55",
+          "original_passage": "confinement:15400"
+        }
+      ]
+    },
+    {
+      "id": "W044",
+      "source": "confinement.tex",
+      "first_line": 339,
+      "last_line": 342,
+      "passage_sha256": "b49506d7b2cdaacfe12cbd4e2b49308d71caf06b95e3671c65ac0c91d568bbb9",
+      "service_evidence": [
+        {
+          "receipt": "G-54",
+          "original_passage": "confinement:16095"
+        }
+      ]
+    },
+    {
+      "id": "W045",
+      "source": "objects-nominal.tex",
+      "first_line": 18,
+      "last_line": 19,
+      "passage_sha256": "b41f2956132261a419f5a14fca026147b04cec0d883d91467177050ae83be1bc",
+      "service_evidence": [
+        {
+          "receipt": "D-19757051cc591f9d88ac",
+          "original_passage": "objects-nominal:667"
+        }
+      ]
+    },
+    {
+      "id": "W046",
+      "source": "objects-nominal.tex",
+      "first_line": 81,
+      "last_line": 81,
+      "passage_sha256": "93825546a4a0da583a18fc1d52e43b649301ba8516b5cfb250ecc9134ba16117",
+      "service_evidence": [
+        {
+          "receipt": "D-93825546a4a0da583a18",
+          "original_passage": "objects-nominal:3037"
+        }
+      ]
+    },
+    {
+      "id": "W047",
+      "source": "objects-nominal.tex",
+      "first_line": 135,
+      "last_line": 139,
+      "passage_sha256": "badac9d3427f356dd8244ad14b2b968cec7982a185bd08273b42f03876dec281",
+      "service_evidence": [
+        {
+          "receipt": "G-67",
+          "original_passage": "objects-nominal:5527"
+        }
+      ]
+    },
+    {
+      "id": "W048",
+      "source": "objects-nominal.tex",
+      "first_line": 220,
+      "last_line": 223,
+      "passage_sha256": "5f1a25682207f0a3a9f858e81129f87ed7440cde7209e4db7e469729f7acbcae",
+      "service_evidence": [
+        {
+          "receipt": "D-6d877ece134140321d65",
+          "original_passage": "objects-nominal:9852"
+        }
+      ]
+    },
+    {
+      "id": "W049",
+      "source": "objects-nominal.tex",
+      "first_line": 334,
+      "last_line": 334,
+      "passage_sha256": "e85b93e4777043b540db3b94193322df0b54f7f1ae4a4763b7dbfe5b9ef08e45",
+      "service_evidence": [
+        {
+          "receipt": "D-b4ede8d4bd802a10696c",
+          "original_passage": "objects-nominal:15588"
+        }
+      ]
+    },
+    {
+      "id": "W050",
+      "source": "objects-nominal.tex",
+      "first_line": 366,
+      "last_line": 366,
+      "passage_sha256": "ea3a3a1723dfc6a686c6cb977711b32cdc06b79a20fe6c4e7b9e6d0c980af08d",
+      "service_evidence": [
+        {
+          "receipt": "D-ea3a3a1723dfc6a686c6",
+          "original_passage": "objects-nominal:16404"
+        }
+      ]
+    },
+    {
+      "id": "W051",
+      "source": "objects-nominal.tex",
+      "first_line": 376,
+      "last_line": 376,
+      "passage_sha256": "45b6ba61ff30aefe1b05e71164e4d8487349b8e5eb504966e38c23d5cd475254",
+      "service_evidence": [
+        {
+          "receipt": "D-45b6ba61ff30aefe1b05",
+          "original_passage": "objects-nominal:16556"
+        }
+      ]
+    },
+    {
+      "id": "W052",
+      "source": "objects-nominal.tex",
+      "first_line": 405,
+      "last_line": 405,
+      "passage_sha256": "fbca4d6c758d90b0f3a1458b29e387b20d1f80f0d70984e7c86c080ec481143b",
+      "service_evidence": [
+        {
+          "receipt": "D-fbca4d6c758d90b0f3a1",
+          "original_passage": "objects-nominal:17167"
+        }
+      ]
+    }
+  ]
+}

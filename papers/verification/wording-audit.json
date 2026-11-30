@@ -1,0 +1,189 @@
+{
+  "collection": {
+    "source_passages": 676,
+    "distinct_protected_inputs": 601,
+    "grazie_engine": "Rider 2026.2.3.1, JetBrains Grazie 262.10968.170 (IDE inspections)",
+    "grazie_distinct_inputs": 601,
+    "grazie_findings": {
+      "GrazieInspection": 31,
+      "GrazieStyle": 38,
+      "SpellCheckingInspection": 68
+    },
+    "deepl_engine": "DeepL Write, British English, dedicated browser tab",
+    "deepl_source_matched": 589,
+    "deepl_unmatched": 12,
+    "deepl_changed_placeholders": 28,
+    "deepl_placeholder_preserving": 561
+  },
+  "original_filter": {
+    "('DeepL Write', 'protected-content')": 30,
+    "('DeepL Write', 'technical-edit-span')": 161,
+    "('DeepL Write', 'technical-terminology')": 218,
+    "('DeepL Write', 'ambiguous-source-edit')": 9,
+    "('DeepL Write', 'unchanged')": 27,
+    "('DeepL Write', 'retained')": 147,
+    "('DeepL Write', 'no-safe-prose-edits')": 56,
+    "('DeepL Write', 'protected-source-span')": 9,
+    "('DeepL Write', 'proper-name')": 5,
+    "('Grazie IDE', 'no-safe-prose-edits')": 4
+  },
+  "final_filter": {
+    "DeepL Write: excluded in editorial review": 108,
+    "DeepL Write: passed": 38,
+    "DeepL Write: full-line alignment": 1,
+    "Grazie: no applicable explicit replacement in the remaining text": 120,
+    "Grazie IDE: passed": 14,
+    "Grazie: unverified inspection range": 3
+  },
+  "pending_passages_by_provider": {
+    "DeepL Write": 38,
+    "Grazie": 14
+  },
+  "fine_print": "Collection counts refer to the immutable input to the services. Final counts are source occurrences. Grazie findings may lack replacement text. Rejected proposals and previous editorial edits are not approvals.",
+  "documents": {
+    "purity.tex": {
+      "source_sha256": "0269837a2f5d526a192b37a32597b5b2d0617c312e5627f6efe1cfa8cd6013c0",
+      "distinct_inputs": 13,
+      "deepl_matched": 13,
+      "retained_mechanical": 0,
+      "withdrawn": 8,
+      "pending": 0
+    },
+    "objects.tex": {
+      "source_sha256": "7b0f0c9f7fb8b48699484c7c3fefaebad3c5399ac0d772cbf4a7944681bc7c62",
+      "distinct_inputs": 71,
+      "deepl_matched": 70,
+      "retained_mechanical": 0,
+      "withdrawn": 12,
+      "pending": 5
+    },
+    "startup.tex": {
+      "source_sha256": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
+      "distinct_inputs": 9,
+      "deepl_matched": 9,
+      "retained_mechanical": 0,
+      "withdrawn": 3,
+      "pending": 1
+    },
+    "meta.tex": {
+      "source_sha256": "221c8aeee1665cf02440d774f935cab8548ca4e5a3e424da18f8465cc9d601f1",
+      "distinct_inputs": 21,
+      "deepl_matched": 21,
+      "retained_mechanical": 0,
+      "withdrawn": 7,
+      "pending": 2
+    },
+    "verse.tex": {
+      "source_sha256": "bbc35110832107e44890c2e103d9f511f50ed9c4fc5dd4b1d69f21353198960e",
+      "distinct_inputs": 12,
+      "deepl_matched": 12,
+      "retained_mechanical": 0,
+      "withdrawn": 3,
+      "pending": 0
+    },
+    "typeclasses.tex": {
+      "source_sha256": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
+      "distinct_inputs": 17,
+      "deepl_matched": 17,
+      "retained_mechanical": 0,
+      "withdrawn": 13,
+      "pending": 3
+    },
+    "literate.tex": {
+      "source_sha256": "bf11816202618a94af7306dfcb7685911b5b413709ee4483b5c4f5851fb6e23b",
+      "distinct_inputs": 40,
+      "deepl_matched": 40,
+      "retained_mechanical": 1,
+      "withdrawn": 30,
+      "pending": 2
+    },
+    "academic.tex": {
+      "source_sha256": "aa35e91963ff36074ae122d4ea09c93ee35d15584ad58244f1b6bdd09f52badb",
+      "distinct_inputs": 32,
+      "deepl_matched": 31,
+      "retained_mechanical": 1,
+      "withdrawn": 17,
+      "pending": 0
+    },
+    "families.tex": {
+      "source_sha256": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
+      "distinct_inputs": 13,
+      "deepl_matched": 13,
+      "retained_mechanical": 0,
+      "withdrawn": 9,
+      "pending": 1
+    },
+    "indexed.tex": {
+      "source_sha256": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
+      "distinct_inputs": 4,
+      "deepl_matched": 4,
+      "retained_mechanical": 0,
+      "withdrawn": 6,
+      "pending": 1
+    },
+    "distributed.tex": {
+      "source_sha256": "f1570a86c249550745cc8ac54b3bedf4dc39a0b333b67bcd70f966d7c573205e",
+      "distinct_inputs": 23,
+      "deepl_matched": 22,
+      "retained_mechanical": 2,
+      "withdrawn": 12,
+      "pending": 4
+    },
+    "declarative.tex": {
+      "source_sha256": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
+      "distinct_inputs": 26,
+      "deepl_matched": 26,
+      "retained_mechanical": 0,
+      "withdrawn": 9,
+      "pending": 1
+    },
+    "lifecycle-safety.tex": {
+      "source_sha256": "2f4dda3cf3668ed1e0bb8dc111e70d2ddae4b4019da431cc8e71730338427c94",
+      "distinct_inputs": 88,
+      "deepl_matched": 85,
+      "retained_mechanical": 0,
+      "withdrawn": 28,
+      "pending": 12
+    },
+    "lifecycles.tex": {
+      "source_sha256": "488c3a531248de76ca22fe74a158ce9421c9a5856d0f8bad6fc07ecfd4b91c1d",
+      "distinct_inputs": 67,
+      "deepl_matched": 66,
+      "retained_mechanical": 0,
+      "withdrawn": 15,
+      "pending": 4
+    },
+    "common-syntax.tex": {
+      "source_sha256": "6e4f6059fafd70878842ac265d07f08e2066e6d8fb8d93acf77f61743f393b28",
+      "distinct_inputs": 94,
+      "deepl_matched": 91,
+      "retained_mechanical": 22,
+      "withdrawn": 93,
+      "pending": 3
+    },
+    "deps.tex": {
+      "source_sha256": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
+      "distinct_inputs": 7,
+      "deepl_matched": 7,
+      "retained_mechanical": 0,
+      "withdrawn": 5,
+      "pending": 0
+    },
+    "confinement.tex": {
+      "source_sha256": "f5f52ad9008255d6417f96cec380dc22edf2b68ac41e4d8d870d7178e3aa5383",
+      "distinct_inputs": 46,
+      "deepl_matched": 45,
+      "retained_mechanical": 1,
+      "withdrawn": 12,
+      "pending": 5
+    },
+    "objects-nominal.tex": {
+      "source_sha256": "1e29952d4d9738c11e95963f0d002d71f10a6de290bcaf4020a58a6ff4c20a0f",
+      "distinct_inputs": 74,
+      "deepl_matched": 71,
+      "retained_mechanical": 1,
+      "withdrawn": 19,
+      "pending": 8
+    }
+  }
+}

@@ -1,0 +1,4102 @@
+{
+  "counts": {
+    "previously_applied": 329,
+    "retained_mechanical": 28,
+    "withdrawn": 301
+  },
+  "coordinates": "Current line and column are one-based Unicode character positions. Original offsets are zero-based on the collection source. The previous pass label is historical. Verified provider attributions for pending suggestions are in wording-evidence.json.",
+  "manuscripts": {
+    "purity.tex": {
+      "collection_source_sha256": "0269837a2f5d526a192b37a32597b5b2d0617c312e5627f6efe1cfa8cd6013c0",
+      "baseline_with_current_highlighting_sha256": "0269837a2f5d526a192b37a32597b5b2d0617c312e5627f6efe1cfa8cd6013c0",
+      "withdrawn_edition_source_sha256": "798d9382bc6ac0a73aabe49f7a73f44a04c109d8361d733e0c43bede7b058f9e",
+      "current_source_sha256": "0269837a2f5d526a192b37a32597b5b2d0617c312e5627f6efe1cfa8cd6013c0",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 14,
+          "current_column": 1,
+          "original_offset": 507,
+          "original_text": "We propose a Kotlin extension properly introducing such objects into the language.",
+          "previous_replacement": "We propose extending Kotlin with such objects.",
+          "current_text": "We propose a Kotlin extension properly introducing such objects into the language.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 26,
+          "current_column": 14,
+          "original_offset": 1230,
+          "original_text": "function purity on the type level",
+          "previous_replacement": "function purity at the type level",
+          "current_text": "function purity on the type level",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 29,
+          "current_column": 1,
+          "original_offset": 1441,
+          "original_text": "We also may optimize performance",
+          "previous_replacement": "We may also optimize performance",
+          "current_text": "We also may optimize performance",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 34,
+          "current_column": 5,
+          "original_offset": 1634,
+          "original_text": "self-contained functions always can be executed",
+          "previous_replacement": "self-contained functions can always be executed",
+          "current_text": "self-contained functions always can be executed",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 38,
+          "current_column": 1,
+          "original_offset": 1882,
+          "original_text": "implemented by Ivan Kylchik and Florian Freitag].",
+          "previous_replacement": "implemented by Ivan Kylchik and Florian Freitag.]",
+          "current_text": "implemented by Ivan Kylchik and Florian Freitag].",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 42,
+          "current_column": 1,
+          "original_offset": 1969,
+          "original_text": "Let us use `data` keyword",
+          "previous_replacement": "Let us use the `data` keyword",
+          "current_text": "Let us use `data` keyword",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 43,
+          "current_column": 39,
+          "original_offset": 2108,
+          "original_text": "(hence, `val` keyword can be omitted)",
+          "previous_replacement": "(so the `val` keyword can be omitted)",
+          "current_text": "(hence, `val` keyword can be omitted)",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 44,
+          "current_column": 1,
+          "original_offset": 2168,
+          "original_text": "As opposed to usual data classes,",
+          "previous_replacement": "Unlike ordinary data classes,",
+          "current_text": "As opposed to usual data classes,",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "objects.tex": {
+      "collection_source_sha256": "08d3f2e182020a359cd8317ac4fa0181eddb681ac24705cac3c3b90a76b2664a",
+      "baseline_with_current_highlighting_sha256": "7b0f0c9f7fb8b48699484c7c3fefaebad3c5399ac0d772cbf4a7944681bc7c62",
+      "withdrawn_edition_source_sha256": "78583baef3bc7439e66448479ac2019a2b88bfea7d1bac6e3deeba57ced2b89b",
+      "current_source_sha256": "7b0f0c9f7fb8b48699484c7c3fefaebad3c5399ac0d772cbf4a7944681bc7c62",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 13,
+          "current_column": 1,
+          "original_offset": 497,
+          "original_text": "We devise a mechanism addressing these issues in a manner compatible with and inspired by structured concurrency.",
+          "previous_replacement": "We address these issues with a mechanism inspired by structured concurrency and compatible with it.",
+          "current_text": "We devise a mechanism addressing these issues in a manner compatible with and inspired by structured concurrency.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 1,
+          "original_offset": 714,
+          "original_text": "but lays more focus on shifting the burden",
+          "previous_replacement": "but places greater emphasis on shifting the burden",
+          "current_text": "but lays more focus on shifting the burden",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 20,
+          "current_column": 1,
+          "original_offset": 902,
+          "original_text": "providing",
+          "previous_replacement": "that provides",
+          "current_text": "providing",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 71,
+          "current_column": 101,
+          "original_offset": 3200,
+          "original_text": "inside\nwithout ever leaking it outside.",
+          "previous_replacement": "locally and\nnever let it escape.",
+          "current_text": "inside\nwithout ever leaking it outside.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 107,
+          "current_column": 1,
+          "original_offset": 4545,
+          "original_text": "Knowing if a parameter leaks the receiving scope is crucial not only for parameters",
+          "previous_replacement": "Knowing whether a parameter escapes the receiving scope matters for more than just parameters",
+          "current_text": "Knowing if a parameter leaks the receiving scope is crucial not only for parameters",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 158,
+          "current_column": 53,
+          "original_offset": 6963,
+          "original_text": "inside freshly created objects",
+          "previous_replacement": "in newly created objects",
+          "current_text": "inside freshly created objects",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 175,
+          "current_column": 1,
+          "original_offset": 7685,
+          "original_text": "We still want to be able to return such an object, yet stripped of lazily loaded properties.",
+          "previous_replacement": "We still want to return such an object with its lazily loaded properties removed.",
+          "current_text": "We still want to be able to return such an object, yet stripped of lazily loaded properties.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 198,
+          "current_column": 1,
+          "original_offset": 8343,
+          "original_text": "Let us consider",
+          "previous_replacement": "Consider",
+          "current_text": "Let us consider",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 235,
+          "current_column": 1,
+          "original_offset": 9894,
+          "original_text": "Whenever pass a modal object",
+          "previous_replacement": "Whenever we pass a modal object",
+          "current_text": "Whenever pass a modal object",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 446,
+          "current_column": 1,
+          "original_offset": 18607,
+          "original_text": "In many cases, parallel",
+          "previous_replacement": "Parallel",
+          "current_text": "In many cases, parallel",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 446,
+          "current_column": 63,
+          "original_offset": 18669,
+          "original_text": "",
+          "previous_replacement": "often ",
+          "current_text": "",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 519,
+          "current_column": 1,
+          "original_offset": 20766,
+          "original_text": "Practicality of our proposal has to be evaluated",
+          "previous_replacement": "We need to evaluate the practicality of our proposal",
+          "current_text": "Practicality of our proposal has to be evaluated",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "startup.tex": {
+      "collection_source_sha256": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
+      "baseline_with_current_highlighting_sha256": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
+      "withdrawn_edition_source_sha256": "1059488fe3e5639f806b2241964f9ee806b9dbd02fb6e4dde5bdbb4b0b404c95",
+      "current_source_sha256": "43c2e6b5b6e4ac02ab8074061df05c2d0468bf9db4077087b73dc5e0d8d28d3c",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 138,
+          "original_offset": 403,
+          "original_text": "allows",
+          "previous_replacement": "would allow",
+          "current_text": "allows",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 27,
+          "current_column": 3,
+          "original_offset": 1174,
+          "original_text": "initialization happens in an uncontrolled manner",
+          "previous_replacement": "initialization order is uncontrolled",
+          "current_text": "initialization happens in an uncontrolled manner",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 45,
+          "current_column": 80,
+          "original_offset": 1835,
+          "original_text": "with default values which allows overriding them if necessary.",
+          "previous_replacement": "with default values. Callers can override these defaults when necessary.",
+          "current_text": "with default values which allows overriding them if necessary.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "meta.tex": {
+      "collection_source_sha256": "19131829ba5a7f4ba72845da5031cd494c53ae34715e272874e76b153eb7e028",
+      "baseline_with_current_highlighting_sha256": "221c8aeee1665cf02440d774f935cab8548ca4e5a3e424da18f8465cc9d601f1",
+      "withdrawn_edition_source_sha256": "e4f185cc08d5ae1f21fe47620eb9fb97107e615b5263fea1e00b9ec71043d8c5",
+      "current_source_sha256": "221c8aeee1665cf02440d774f935cab8548ca4e5a3e424da18f8465cc9d601f1",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 25,
+          "current_column": 1,
+          "original_offset": 1405,
+          "original_text": "Redundancy of this kind is not only inconvenient, but also error-prone: the formats on both sides must be meticulously kept synchronized.",
+          "previous_replacement": "Maintaining two descriptions is inconvenient and error-prone because they must stay synchronized.",
+          "current_text": "Redundancy of this kind is not only inconvenient, but also error-prone: the formats on both sides must be meticulously kept synchronized.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 27,
+          "current_column": 61,
+          "original_offset": 1925,
+          "original_text": "which is presently essentially untyped",
+          "previous_replacement": "whose signature places almost no constraints on its arguments",
+          "current_text": "which is presently essentially untyped",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 32,
+          "current_column": 1,
+          "original_offset": 2041,
+          "original_text": "A better, type-provider based definition",
+          "previous_replacement": "A definition using a type provider",
+          "current_text": "A better, type-provider based definition",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 55,
+          "current_column": 1,
+          "original_offset": 3080,
+          "original_text": "Intended",
+          "previous_replacement": "The intended",
+          "current_text": "Intended",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 79,
+          "current_column": 1,
+          "original_offset": 4014,
+          "original_text": "Besides this, another significant advantage is the ability to synthesize",
+          "previous_replacement": "Another advantage is that we can synthesize",
+          "current_text": "Besides this, another significant advantage is the ability to synthesize",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 79,
+          "current_column": 184,
+          "original_offset": 4197,
+          "original_text": "We want to specially thank Oleg Babichev from Exposed team for valuable comments.",
+          "previous_replacement": "We thank Oleg Babichev of the Exposed team for his valuable comments.",
+          "current_text": "We want to specially thank Oleg Babichev from Exposed team for valuable comments.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 89,
+          "current_column": 1,
+          "original_offset": 4857,
+          "original_text": "Type providers facilitate significant boilerplate reduction and type safety improvements, as well as enable precomputed inlineable methods for optimal performance.",
+          "previous_replacement": "Type providers reduce boilerplate and improve type safety. They also allow methods to be precomputed and inlined for performance.",
+          "current_text": "Type providers facilitate significant boilerplate reduction and type safety improvements, as well as enable precomputed inlineable methods for optimal performance.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "verse.tex": {
+      "collection_source_sha256": "e7061faecdc0520fc285299db76f761c12271a8e85d756f49e0cc2c4e1579221",
+      "baseline_with_current_highlighting_sha256": "bbc35110832107e44890c2e103d9f511f50ed9c4fc5dd4b1d69f21353198960e",
+      "withdrawn_edition_source_sha256": "8952b60ba07ecc24c5e5bfef853aba9c5403b487b064da5ac25d7bb9ee187396",
+      "current_source_sha256": "bbc35110832107e44890c2e103d9f511f50ed9c4fc5dd4b1d69f21353198960e",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 168,
+          "original_offset": 1064,
+          "original_text": "queries describe what's _a_ value for given arguments",
+          "previous_replacement": "queries describe what counts as _a_ value for those arguments",
+          "current_text": "queries describe what's _a_ value for given arguments",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 46,
+          "current_column": 114,
+          "original_offset": 2948,
+          "original_text": "(0, ±1, ±2,..)",
+          "previous_replacement": "(0, ±1, ±2, …)",
+          "current_text": "(0, ±1, ±2,..)",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 47,
+          "current_column": 275,
+          "original_offset": 3271,
+          "original_text": "databases and -streams",
+          "previous_replacement": "databases and data streams",
+          "current_text": "databases and -streams",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "typeclasses.tex": {
+      "collection_source_sha256": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
+      "baseline_with_current_highlighting_sha256": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
+      "withdrawn_edition_source_sha256": "e06c45237553520fc83a9ad69c0214d7fdf10384d459f6a2b9968aacdc57a18b",
+      "current_source_sha256": "8478b28d2ff9c85b058e5df16c9b151eb3256cc0f9d2a69af3bffa80bcb7efd7",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 1,
+          "original_offset": 415,
+          "original_text": "It works well if we only need functions that require only one argument of the said type.",
+          "previous_replacement": "This works well when each function takes just one argument of that type.",
+          "current_text": "It works well if we only need functions that require only one argument of the said type.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 26,
+          "current_column": 1,
+          "original_offset": 739,
+          "original_text": "We use somewhat problematic recursive inheritance for mimicking self-types and",
+          "previous_replacement": "This uses recursive inheritance to mimic self-types. We also",
+          "current_text": "We use somewhat problematic recursive inheritance for mimicking self-types and",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 44,
+          "current_column": 1,
+          "original_offset": 1460,
+          "original_text": "We use the `this` to mark",
+          "previous_replacement": "We use `this` to mark",
+          "current_text": "We use the `this` to mark",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 52,
+          "current_column": 1,
+          "original_offset": 1824,
+          "original_text": "Using this machinery we can",
+          "previous_replacement": "With this machinery, we can",
+          "current_text": "Using this machinery we can",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 64,
+          "current_column": 1,
+          "original_offset": 2124,
+          "original_text": "With higher-kinded parameters we can",
+          "previous_replacement": "With higher-kinded parameters, we can",
+          "current_text": "With higher-kinded parameters we can",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 75,
+          "current_column": 1,
+          "original_offset": 2403,
+          "original_text": "Kotlin approach to operators",
+          "previous_replacement": "Kotlin’s approach to operators",
+          "current_text": "Kotlin approach to operators",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 81,
+          "current_column": 18,
+          "original_offset": 2631,
+          "original_text": "perfectly suited to express",
+          "previous_replacement": "ideal for expressing",
+          "current_text": "perfectly suited to express",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 93,
+          "current_column": 1,
+          "original_offset": 2943,
+          "original_text": "For better syntactical support of mathematical structures,",
+          "previous_replacement": "To make the notation for mathematical structures easier to use,",
+          "current_text": "For better syntactical support of mathematical structures,",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 94,
+          "current_column": 36,
+          "original_offset": 3037,
+          "original_text": "on the call site",
+          "previous_replacement": "at the call site",
+          "current_text": "on the call site",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 101,
+          "current_column": 16,
+          "original_offset": 3196,
+          "original_text": "as field a modifier",
+          "previous_replacement": "as a field modifier",
+          "current_text": "as field a modifier",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 107,
+          "current_column": 1,
+          "original_offset": 3413,
+          "original_text": "Similar to",
+          "previous_replacement": "As with",
+          "current_text": "Similar to",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 107,
+          "current_column": 16,
+          "original_offset": 3428,
+          "original_text": "usage",
+          "previous_replacement": "use",
+          "current_text": "usage",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 107,
+          "current_column": 49,
+          "original_offset": 3461,
+          "original_text": "enable",
+          "previous_replacement": "use",
+          "current_text": "enable",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        }
+      ]
+    },
+    "literate.tex": {
+      "collection_source_sha256": "246c7f414b5ad34ca6ab651f3f268fe7779065ba1deafb6a35d26cba73c4a42f",
+      "baseline_with_current_highlighting_sha256": "246c7f414b5ad34ca6ab651f3f268fe7779065ba1deafb6a35d26cba73c4a42f",
+      "withdrawn_edition_source_sha256": "568a703b311f066f1c6b5043b7c9548a80b639cfa8d8eb7b6503d6df4cf20fea",
+      "current_source_sha256": "bf11816202618a94af7306dfcb7685911b5b413709ee4483b5c4f5851fb6e23b",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 13,
+          "current_column": 1,
+          "original_offset": 537,
+          "original_text": "These applications are very peculiar as they favor readability of carefully written code above everything else. When writing a research paper or an educational tutorial, it is quite common to spend days polishing code snippets for optimal readability, conciseness, and typographic perfection.",
+          "previous_replacement": "In papers and tutorials, authors often spend days refining a few lines of code. Readability, concision and typography take priority.",
+          "current_text": "These applications are very peculiar as they favor readability of carefully written code above everything else. When writing a research paper or an educational tutorial, it is quite common to spend days polishing code snippets for optimal readability, conciseness, and typographic perfection.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 13,
+          "current_column": 294,
+          "original_offset": 830,
+          "original_text": "We propose a series of adjustments mostly limited to the syntax and default behavior\nto allow for perfectly polished code and seamless interleaving of code and text. Literate Kotlin, as we currently call it, can be seen as an alternative front-end to the same underlying language.",
+          "previous_replacement": "Most of our changes concern syntax and defaults. They let authors interleave code\nand prose, using Literate Kotlin as an alternative front end to the same language.",
+          "current_text": "We propose a series of adjustments mostly limited to the syntax and default behavior\nto allow for perfectly polished code and seamless interleaving of code and text. Literate Kotlin, as we currently call it, can be seen as an alternative front-end to the same underlying language.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 18,
+          "current_column": 1,
+          "original_offset": 1126,
+          "original_text": "Sticking to",
+          "previous_replacement": "Adopting",
+          "current_text": "Sticking to",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 18,
+          "current_column": 35,
+          "original_offset": 1160,
+          "original_text": "in",
+          "previous_replacement": "from",
+          "current_text": "in",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 18,
+          "current_column": 64,
+          "original_offset": 1189,
+          "original_text": "adopting",
+          "previous_replacement": "",
+          "current_text": "adopting",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 18,
+          "current_column": 138,
+          "original_offset": 1263,
+          "original_text": "approachable for",
+          "previous_replacement": "accessible to",
+          "current_text": "approachable for",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 27,
+          "current_column": 1,
+          "original_offset": 2787,
+          "original_text": "We propose to fix the block indentation to two whitespaces once and for all,",
+          "previous_replacement": "We propose fixing block indentation at two spaces,",
+          "current_text": "We propose to fix the block indentation to two whitespaces once and for all,",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 27,
+          "current_column": 78,
+          "original_offset": 2864,
+          "original_text": "while a line of any other positive indent",
+          "previous_replacement": "while a line with any other positive indentation",
+          "current_text": "while a line of any other positive indent",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 37,
+          "current_column": 32,
+          "original_offset": 3150,
+          "original_text": "visual reading aid for consequent dedents",
+          "previous_replacement": "a visual aid for successive dedents",
+          "current_text": "visual reading aid for consequent dedents",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 50,
+          "current_column": 357,
+          "original_offset": 3966,
+          "original_text": "of the line the literal starts",
+          "previous_replacement": "of the line where the literal starts",
+          "current_text": "of the line the literal starts",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 50,
+          "current_column": 514,
+          "original_offset": 4123,
+          "original_text": "and formated interpolation",
+          "previous_replacement": "and formatted interpolation",
+          "current_text": "and formated interpolation",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 66,
+          "current_column": 125,
+          "original_offset": 4584,
+          "original_text": "alpha-numeric",
+          "previous_replacement": "alphanumeric",
+          "current_text": "alpha-numeric",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 69,
+          "current_column": 104,
+          "original_offset": 4770,
+          "original_text": "functional style application",
+          "previous_replacement": "functional-style application",
+          "current_text": "functional style application",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 69,
+          "current_column": 364,
+          "original_offset": 5030,
+          "original_text": "that takes full advantage of the usual method invocation syntax",
+          "previous_replacement": "which take full advantage of the usual method invocation syntax",
+          "current_text": "that takes full advantage of the usual method invocation syntax",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 89,
+          "current_column": 1,
+          "original_offset": 6188,
+          "original_text": "A combination of above features",
+          "previous_replacement": "Combining the features above",
+          "current_text": "A combination of above features",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 97,
+          "current_column": 1,
+          "original_offset": 6524,
+          "original_text": "We do not only aim at making Kotlin suitable for writing perfectly looking and perfectly readable code snippets, but also for literate programming, the only known technique to produce genuinely maintainable and thoroughly auditable software.",
+          "previous_replacement": "We aim to support both polished code examples and literate programming, the only technique we know for producing software that is maintainable and thoroughly auditable.",
+          "current_text": "We do not only aim at making Kotlin suitable for writing perfectly looking and perfectly readable code snippets, but also for literate programming, the only known technique to produce genuinely maintainable and thoroughly auditable software.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 97,
+          "current_column": 460,
+          "original_offset": 6983,
+          "original_text": "The ultimate result should be the expository paper, which carefully walks through all the subtleties of the source code, explaining the ideas, and documenting the reasoning behind certain decisions. It is, at the same time, both an essay interspersed with code snippets and a source code interleaved by accompanying text.",
+          "previous_replacement": "The paper is the finished work. It combines the source code with a detailed account of the ideas and decisions behind it, so it can be read as either an essay or a program.",
+          "current_text": "The ultimate result should be the expository paper, which carefully walks through all the subtleties of the source code, explaining the ideas, and documenting the reasoning behind certain decisions. It is, at the same time, both an essay interspersed with code snippets and a source code interleaved by accompanying text.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 103,
+          "current_column": 502,
+          "original_offset": 8792,
+          "original_text": "the golden standard for writing technical and scientific papers",
+          "previous_replacement": "the gold standard for writing technical and scientific papers",
+          "current_text": "the golden standard for writing technical and scientific papers",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 105,
+          "current_column": 119,
+          "original_offset": 8976,
+          "original_text": "very",
+          "previous_replacement": "",
+          "current_text": "very",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 105,
+          "current_column": 141,
+          "original_offset": 8998,
+          "original_text": "either",
+          "previous_replacement": "",
+          "current_text": "either",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 105,
+          "current_column": 157,
+          "original_offset": 9014,
+          "original_text": "",
+          "previous_replacement": "either ",
+          "current_text": "",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 105,
+          "current_column": 198,
+          "original_offset": 9055,
+          "original_text": "into",
+          "previous_replacement": "",
+          "current_text": "into",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 120,
+          "current_column": 1,
+          "original_offset": 10071,
+          "original_text": "For envs like",
+          "previous_replacement": "For environments such as",
+          "current_text": "For envs like",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 120,
+          "current_column": 175,
+          "original_offset": 10245,
+          "original_text": "(e.g ",
+          "previous_replacement": "(e.g. ",
+          "current_text": "(e.g. ",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 135,
+          "current_column": 1,
+          "original_offset": 11350,
+          "original_text": "LaTeX-commands and environments",
+          "previous_replacement": "LaTeX commands and environments",
+          "current_text": "LaTeX-commands and environments",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 135,
+          "current_column": 142,
+          "original_offset": 11491,
+          "original_text": "that can be then rendered by any of the respective frameworks",
+          "previous_replacement": "that can then be rendered by frameworks",
+          "current_text": "that can be then rendered by any of the respective frameworks",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 135,
+          "current_column": 512,
+          "original_offset": 11861,
+          "original_text": "Eventually, we hope to develop a documentation generator that turns Literate Kotlin into interactive online documentation with interactive code snippets, similar to the",
+          "previous_replacement": "We hope to generate online documentation with interactive code examples similar to the",
+          "current_text": "Eventually, we hope to develop a documentation generator that turns Literate Kotlin into interactive online documentation with interactive code snippets, similar to the",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 139,
+          "current_column": 154,
+          "original_offset": 12288,
+          "original_text": "illustrate usages of the code being explained",
+          "previous_replacement": "illustrate how to use the code",
+          "current_text": "illustrate usages of the code being explained",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 139,
+          "current_column": 418,
+          "original_offset": 12552,
+          "original_text": "Jypyter",
+          "previous_replacement": "Jupyter",
+          "current_text": "Jypyter",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 155,
+          "current_column": 1,
+          "original_offset": 12904,
+          "original_text": "We have outlined the vision and rationale behind Literate Kotlin, a variant of Kotlin tailored for literate programming, academic, and educational use. By addressing the limitations of Kotlin in its current form, we aim to bridge the gap between the language's inherent strengths and the specific needs of educational and research contexts.",
+          "previous_replacement": "Literate Kotlin adapts Kotlin for literate programming, research and teaching. Its syntax is intended to make examples easy to read in a paper or tutorial.",
+          "current_text": "We have outlined the vision and rationale behind Literate Kotlin, a variant of Kotlin tailored for literate programming, academic, and educational use. By addressing the limitations of Kotlin in its current form, we aim to bridge the gap between the language's inherent strengths and the specific needs of educational and research contexts.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 157,
+          "current_column": 1,
+          "original_offset": 13246,
+          "original_text": "This memo is the first in a series dedicated to Literate Kotlin. The proposals presented here have been deliberately selected to maintain full bi-convertibility with the original Kotlin, and we believe they are sufficient to make it best suited for literate programming and a viable alternative for those who currently rely on pseudocode or other languages for illustrative purposes. We are confident that these efforts will not only benefit the academic community but also contribute to the broader Kotlin ecosystem by promoting a more versatile and expressive language.",
+          "previous_replacement": "This is the first memo in a series on Literate Kotlin. We chose these changes to preserve conversion in both directions with ordinary Kotlin. We believe they make Kotlin suitable for literate programming and offer authors an alternative to pseudocode or other languages for illustrations. We expect this work to make Kotlin more versatile for researchers and the wider Kotlin community.",
+          "current_text": "This memo is the first in a series dedicated to Literate Kotlin. The proposals presented here have been deliberately selected to maintain full bi-convertibility with the original Kotlin, and we believe they are sufficient to make it best suited for literate programming and a viable alternative for those who currently rely on pseudocode or other languages for illustrative purposes. We are confident that these efforts will not only benefit the academic community but also contribute to the broader Kotlin ecosystem by promoting a more versatile and expressive language.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "academic.tex": {
+      "collection_source_sha256": "f2073e450198507584338dfac93503d702006070ccb80955e05c4a9554233be5",
+      "baseline_with_current_highlighting_sha256": "387e58bea4b7eb3efd287a6bdc3717de71b6fc1459bf0731e7cb180476ff02f5",
+      "withdrawn_edition_source_sha256": "edfbcd3e14d851a59401fff86d4c5c0b6d545b5541b45215dc0c705fb45c829c",
+      "current_source_sha256": "aa35e91963ff36074ae122d4ea09c93ee35d15584ad58244f1b6bdd09f52badb",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 1,
+          "original_offset": 249,
+          "original_text": "Modified form of",
+          "previous_replacement": "A modified form of",
+          "current_text": "Modified form of",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 13,
+          "current_column": 1,
+          "original_offset": 445,
+          "original_text": "These applications require dedicated extensions, we'll outline in this memo.",
+          "previous_replacement": "These applications require dedicated extensions, which we outline in this memo.",
+          "current_text": "These applications require dedicated extensions, we'll outline in this memo.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 14,
+          "current_column": 1,
+          "original_offset": 522,
+          "original_text": "High abuse potential makes some of them undesirable for a general-purpose programming language,",
+          "previous_replacement": "Some extensions could easily be misused in a general-purpose language,",
+          "current_text": "High abuse potential makes some of them undesirable for a general-purpose programming language,",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 19,
+          "current_column": 1,
+          "original_offset": 704,
+          "original_text": "In academic applications, the signatures of functions and polymorphic types get quite convoluted.\nFor reasonable readability, it is essential to keep them as short as possible.",
+          "previous_replacement": "In academic work, function and polymorphic type signatures can be hard to read.\nWe keep them short",
+          "current_text": "In academic applications, the signatures of functions and polymorphic types get quite convoluted.\nFor reasonable readability, it is essential to keep them as short as possible.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 21,
+          "current_column": 1,
+          "original_offset": 881,
+          "original_text": "Significant improvements can be achieved with space-separated lists of variables sharing the same type",
+          "previous_replacement": "by listing variables of the same type together, separated by spaces,",
+          "current_text": "Significant improvements can be achieved with space-separated lists of variables sharing the same type",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 25,
+          "current_column": 1,
+          "original_offset": 1033,
+          "original_text": "and name-based default type conventions:",
+          "previous_replacement": "and by assigning default types according to naming conventions:",
+          "current_text": "and name-based default type conventions:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 29,
+          "current_column": 1,
+          "original_offset": 1149,
+          "original_text": "With this declaration, all identifiers reading",
+          "previous_replacement": "With this declaration, identifiers spelled",
+          "current_text": "With this declaration, all identifiers reading",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 70,
+          "current_column": 1,
+          "original_offset": 2725,
+          "original_text": "Note that operators can have parameters,\ne.g. the indexed access operator",
+          "previous_replacement": "Operators can have parameters. For\nexample, the indexed access operator",
+          "current_text": "Note that operators can have parameters,\ne.g. the indexed access operator",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 71,
+          "current_column": 86,
+          "original_offset": 2851,
+          "original_text": ")` .",
+          "previous_replacement": ")`.",
+          "current_text": ")`.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 74,
+          "current_column": 1,
+          "original_offset": 3007,
+          "original_text": "Parsing techniques developed for the Agda programming language allow handling such operators.",
+          "previous_replacement": "Parsing techniques developed for Agda can handle these operators.",
+          "current_text": "Parsing techniques developed for the Agda programming language allow handling such operators.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 90,
+          "current_column": 1,
+          "original_offset": 3812,
+          "original_text": "We propose to specify the tightness of operators by annotations extending the",
+          "previous_replacement": "We propose specifying operator tightness with annotations that extend the",
+          "current_text": "We propose to specify the tightness of operators by annotations extending the",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 119,
+          "current_column": 80,
+          "original_offset": 5539,
+          "original_text": "described by",
+          "previous_replacement": "expressed as",
+          "current_text": "described by",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 121,
+          "current_column": 1,
+          "original_offset": 5607,
+          "original_text": "so supporting the widest possible class of them is highly desirable for a language used in academia.",
+          "previous_replacement": "so an academic language should support as many of them as possible.",
+          "current_text": "so supporting the widest possible class of them is highly desirable for a language used in academia.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 150,
+          "current_column": 1,
+          "original_offset": 7510,
+          "original_text": "which leads to quite intricate cases, which can be illustrated on the rig (semiring, ring without negation) example:",
+          "previous_replacement": "as the example of a rig (a semiring, or ring without negation) illustrates:",
+          "current_text": "which leads to quite intricate cases, which can be illustrated on the rig (semiring, ring without negation) example:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 159,
+          "current_column": 3,
+          "original_offset": 7908,
+          "original_text": "We can define the class of modules over a given rig, and define",
+          "previous_replacement": "We can define the class of modules over a rig and then define",
+          "current_text": "We can define the class of modules over a given rig, and define",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 159,
+          "current_column": 309,
+          "original_offset": 8214,
+          "original_text": "should be ideally reflected by subtyping",
+          "previous_replacement": "should ideally be reflected by subtyping",
+          "current_text": "should be ideally reflected by subtyping",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 175,
+          "current_column": 31,
+          "original_offset": 8742,
+          "original_text": "the mathematic convention",
+          "previous_replacement": "the mathematical convention",
+          "current_text": "the mathematic convention",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 181,
+          "current_column": 24,
+          "original_offset": 8962,
+          "original_text": "should be still treated as part of",
+          "previous_replacement": "should still be treated as part of",
+          "current_text": "should be still treated as part of",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "families.tex": {
+      "collection_source_sha256": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
+      "baseline_with_current_highlighting_sha256": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
+      "withdrawn_edition_source_sha256": "3686c56b825bf6abd920e33207e45d5338e16fabd694556b586272de185860e2",
+      "current_source_sha256": "04c6f4cb2834cc96ec4f00749d165d1a2947776e666d987ff1fdc79a0717f723",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 1,
+          "original_offset": 328,
+          "original_text": "Let us use `data` keyword",
+          "previous_replacement": "Let us use the `data` keyword",
+          "current_text": "Let us use `data` keyword",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 140,
+          "original_offset": 467,
+          "original_text": "(hence, `val` keyword can be omitted)",
+          "previous_replacement": "(so the `val` keyword can be omitted)",
+          "current_text": "(hence, `val` keyword can be omitted)",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 16,
+          "current_column": 1,
+          "original_offset": 527,
+          "original_text": "As opposed to usual data classes,",
+          "previous_replacement": "Unlike ordinary data classes,",
+          "current_text": "As opposed to usual data classes,",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 46,
+          "current_column": 14,
+          "original_offset": 1981,
+          "original_text": "usual",
+          "previous_replacement": "standard",
+          "current_text": "usual",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 46,
+          "current_column": 44,
+          "original_offset": 2011,
+          "original_text": "",
+          "previous_replacement": "the ",
+          "current_text": "",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 53,
+          "current_column": 48,
+          "original_offset": 2209,
+          "original_text": "Presently, we only can define",
+          "previous_replacement": "At present, we can only define",
+          "current_text": "Presently, we only can define",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 54,
+          "current_column": 40,
+          "original_offset": 2287,
+          "original_text": "For the definition of integers we need to allow",
+          "previous_replacement": "To define integers, we need to allow",
+          "current_text": "For the definition of integers we need to allow",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 60,
+          "current_column": 56,
+          "original_offset": 2479,
+          "original_text": "All in all, with only two definitions",
+          "previous_replacement": "With only two definitions,",
+          "current_text": "All in all, with only two definitions",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 61,
+          "current_column": 1,
+          "original_offset": 2517,
+          "original_text": "we obtain four with proper definitional subtyping relations",
+          "previous_replacement": "we obtain four types with proper definitional subtyping relations",
+          "current_text": "we obtain four with proper definitional subtyping relations",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "indexed.tex": {
+      "collection_source_sha256": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
+      "baseline_with_current_highlighting_sha256": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
+      "withdrawn_edition_source_sha256": "7213a3a13bb0e682859442b29b16a505b28f3c05c467a4dc3a33cbfb66df806c",
+      "current_source_sha256": "e824025f8ea1570e221bbe8670e8fae60664b436c04c9a865d30293b3f24aba9",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 14,
+          "current_column": 1,
+          "original_offset": 306,
+          "original_text": "There is a fine difference",
+          "previous_replacement": "There is a subtle distinction",
+          "current_text": "There is a fine difference",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 14,
+          "current_column": 63,
+          "original_offset": 368,
+          "original_text": "$_i$ something “for each i : T” and “for all i : T”",
+          "previous_replacement": "$_i$ “for each i : T” and doing so “for all i : T”",
+          "current_text": "$_i$ something “for each i : T” and “for all i : T”",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 9,
+          "original_offset": 505,
+          "original_text": "while in the latter case we have an object `p` itself",
+          "previous_replacement": "while in the latter case `p` itself is an object",
+          "current_text": "while in the latter case we have an object `p` itself",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 127,
+          "original_offset": 623,
+          "original_text": "If we have `p` we can",
+          "previous_replacement": "If we have `p`, we can",
+          "current_text": "If we have `p` we can",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 17,
+          "current_column": 1,
+          "original_offset": 715,
+          "original_text": "external quantification (for each/every) and internal quantification (for all)",
+          "previous_replacement": "The former is external quantification (“for each” or “for every”). The latter is internal quantification (“for all”).",
+          "current_text": "external quantification (for each/every) and internal quantification (for all)",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 20,
+          "current_column": 1,
+          "original_offset": 796,
+          "original_text": "generic definition = parametrically polymorphic definition",
+          "previous_replacement": "A generic definition is a parametrically polymorphic definition.",
+          "current_text": "generic definition = parametrically polymorphic definition",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "distributed.tex": {
+      "collection_source_sha256": "3a7e8dbdbc8e9c11f37d942125aca6b09ac98bda819f34b8792137252810d6d5",
+      "baseline_with_current_highlighting_sha256": "3a7e8dbdbc8e9c11f37d942125aca6b09ac98bda819f34b8792137252810d6d5",
+      "withdrawn_edition_source_sha256": "575319b14eb26aa2cd87cdb2cb3b554531899801d6f398cc8356ce36d65eb42e",
+      "current_source_sha256": "f1570a86c249550745cc8ac54b3bedf4dc39a0b333b67bcd70f966d7c573205e",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 251,
+          "original_offset": 1123,
+          "original_text": "running inside of the labeled block",
+          "previous_replacement": "running inside the labeled block",
+          "current_text": "running inside of the labeled block",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 370,
+          "original_offset": 1242,
+          "original_text": "The hierarchy of nested block labels autogenerate",
+          "previous_replacement": "The hierarchy of nested block labels automatically generates",
+          "current_text": "The hierarchy of nested block labels autogenerate",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 56,
+          "current_column": 1,
+          "original_offset": 2219,
+          "original_text": "Inside coroutines we want",
+          "previous_replacement": "Inside coroutines, we want",
+          "current_text": "Inside coroutines we want",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 56,
+          "current_column": 55,
+          "original_offset": 2273,
+          "original_text": "invokations",
+          "previous_replacement": "invocations",
+          "current_text": "invocations",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 64,
+          "current_column": 263,
+          "original_offset": 2930,
+          "original_text": "For best termination chances and best performance",
+          "previous_replacement": "To improve the chances of termination and get the best performance",
+          "current_text": "For best termination chances and best performance",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 64,
+          "current_column": 520,
+          "original_offset": 3187,
+          "original_text": "which is terminating.",
+          "previous_replacement": "which terminates.",
+          "current_text": "which is terminating.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 68,
+          "current_column": 14,
+          "original_offset": 3238,
+          "original_text": "is a simultaneous definition of",
+          "previous_replacement": "simultaneously defines",
+          "current_text": "is a simultaneous definition of",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 68,
+          "current_column": 73,
+          "original_offset": 3297,
+          "original_text": "common body:",
+          "previous_replacement": "shared body.",
+          "current_text": "common body:",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 87,
+          "current_column": 44,
+          "original_offset": 3622,
+          "original_text": "to:",
+          "previous_replacement": "to the following:",
+          "current_text": "to:",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 110,
+          "current_column": 1,
+          "original_offset": 4472,
+          "original_text": "To give an",
+          "previous_replacement": "For",
+          "current_text": "To give an",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 110,
+          "current_column": 21,
+          "original_offset": 4492,
+          "original_text": "let us",
+          "previous_replacement": "",
+          "current_text": "let us",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 110,
+          "current_column": 37,
+          "original_offset": 4508,
+          "original_text": "a",
+          "previous_replacement": "the following",
+          "current_text": "a",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 175,
+          "current_column": 3,
+          "original_offset": 6281,
+          "original_text": "Async",
+          "previous_replacement": "Asynchronous",
+          "current_text": "Async",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 177,
+          "current_column": 136,
+          "original_offset": 6529,
+          "original_text": "flegded",
+          "previous_replacement": "fledged",
+          "current_text": "fledged",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        }
+      ]
+    },
+    "declarative.tex": {
+      "collection_source_sha256": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
+      "baseline_with_current_highlighting_sha256": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
+      "withdrawn_edition_source_sha256": "436b1c4bd4dd5423003504e759ec4dc439d5b8bb18229e11d70a34cd18ca99fb",
+      "current_source_sha256": "774b8d8235767277c8293c8587dda20e7ddebf7b3b8e731355d52c1e25f4d2f1",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 321,
+          "original_offset": 610,
+          "original_text": "Literage Kotlin",
+          "previous_replacement": "Literate Kotlin",
+          "current_text": "Literage Kotlin",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 581,
+          "original_offset": 870,
+          "original_text": "while already limited support extends the query language",
+          "previous_replacement": "while even limited support extends the query language",
+          "current_text": "while already limited support extends the query language",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 80,
+          "original_offset": 1081,
+          "original_text": "described by",
+          "previous_replacement": "expressed as",
+          "current_text": "described by",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 32,
+          "current_column": 129,
+          "original_offset": 2725,
+          "original_text": "with first-class notion of queries",
+          "previous_replacement": "with a first-class notion of queries",
+          "current_text": "with first-class notion of queries",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 32,
+          "current_column": 222,
+          "original_offset": 2818,
+          "original_text": "queries describe what's _a_ value for given arguments",
+          "previous_replacement": "queries describe what counts as _a_ value for those arguments",
+          "current_text": "queries describe what's _a_ value for given arguments",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 55,
+          "current_column": 126,
+          "original_offset": 4913,
+          "original_text": "(0, ±1, ±2,..)",
+          "previous_replacement": "(0, ±1, ±2, …)",
+          "current_text": "(0, ±1, ±2,..)",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 60,
+          "current_column": 129,
+          "original_offset": 5860,
+          "original_text": "databases and -streams",
+          "previous_replacement": "databases and data streams",
+          "current_text": "databases and -streams",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 64,
+          "current_column": 1,
+          "original_offset": 6236,
+          "original_text": "By leveraging declarative programming, we can substantially improve the expressivity of Kotlin and extend its capabilities to a whole new level.",
+          "previous_replacement": "Declarative programming can make Kotlin considerably more expressive.",
+          "current_text": "By leveraging declarative programming, we can substantially improve the expressivity of Kotlin and extend its capabilities to a whole new level.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 66,
+          "current_column": 84,
+          "original_offset": 6701,
+          "original_text": "dramatically reduce the code in size and complexity",
+          "previous_replacement": "greatly reduce the size and complexity of the code",
+          "current_text": "dramatically reduce the code in size and complexity",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "lifecycle-safety.tex": {
+      "collection_source_sha256": "c759193bdc287842a49db4b6ed8b543c60e90f9d8b435111853d666847089f6a",
+      "baseline_with_current_highlighting_sha256": "2f4dda3cf3668ed1e0bb8dc111e70d2ddae4b4019da431cc8e71730338427c94",
+      "withdrawn_edition_source_sha256": "adf49ff6a4704992b1e14d422b05a0efcc06304faff671ff8eccb0f39021a875",
+      "current_source_sha256": "2f4dda3cf3668ed1e0bb8dc111e70d2ddae4b4019da431cc8e71730338427c94",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 4,
+          "original_offset": 608,
+          "original_text": "showcase",
+          "previous_replacement": "illustrate",
+          "current_text": "showcase",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 24,
+          "original_offset": 628,
+          "original_text": "let us",
+          "previous_replacement": "",
+          "current_text": "let us",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 75,
+          "original_offset": 679,
+          "original_text": "filled,",
+          "previous_replacement": "filled",
+          "current_text": "filled,",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 87,
+          "original_offset": 691,
+          "original_text": "iterated:",
+          "previous_replacement": "iterated over.",
+          "current_text": "iterated:",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 79,
+          "current_column": 48,
+          "original_offset": 4823,
+          "original_text": "carries",
+          "previous_replacement": "has",
+          "current_text": "carries",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 79,
+          "current_column": 125,
+          "original_offset": 4900,
+          "original_text": "as",
+          "previous_replacement": "which is",
+          "current_text": "as",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 113,
+          "current_column": 1,
+          "original_offset": 6630,
+          "original_text": "Both methods are transition methods, that is they",
+          "previous_replacement": "Both methods are transition methods. In other words, they",
+          "current_text": "Both methods are transition methods, that is they",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 113,
+          "current_column": 194,
+          "original_offset": 6823,
+          "original_text": "the method does not only finish the stage it belongs to, but also",
+          "previous_replacement": "the method finishes its current stage and",
+          "current_text": "the method does not only finish the stage it belongs to, but also",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 113,
+          "current_column": 493,
+          "original_offset": 7122,
+          "original_text": "but the non-stage specific members inherited from `Tag` remain available",
+          "previous_replacement": "but members inherited from `Tag` that are not stage-specific remain available",
+          "current_text": "but the non-stage specific members inherited from `Tag` remain available",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 132,
+          "current_column": 1,
+          "original_offset": 9641,
+          "original_text": "Finally, it is important to briefly explain how the proposed notation interacts with the preexisting modifiers.",
+          "previous_replacement": "The proposed notation also interacts with existing modifiers.",
+          "current_text": "Finally, it is important to briefly explain how the proposed notation interacts with the preexisting modifiers.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 148,
+          "current_column": 1,
+          "original_offset": 12329,
+          "original_text": "In all of these cases including the",
+          "previous_replacement": "In all of these cases, including the",
+          "current_text": "In all of these cases including the",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 148,
+          "current_column": 47,
+          "original_offset": 12375,
+          "original_text": "one, the reference being passed",
+          "previous_replacement": "case, the reference being passed",
+          "current_text": "one, the reference being passed",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 154,
+          "current_column": 1,
+          "original_offset": 12498,
+          "original_text": "The key feature generalize inner classes to type members, allow",
+          "previous_replacement": "This feature generalizes inner classes to type members and allows",
+          "current_text": "The key feature generalize inner classes to type members, allow",
+          "previous_pass_label": [
+            "Editorial correction of subject–verb agreement identified by DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 157,
+          "current_column": 1,
+          "original_offset": 12621,
+          "original_text": "The starting point of our",
+          "previous_replacement": "Our",
+          "current_text": "The starting point of our",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 157,
+          "current_column": 36,
+          "original_offset": 12656,
+          "original_text": "is",
+          "previous_replacement": "begins with",
+          "current_text": "is",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 157,
+          "current_column": 60,
+          "original_offset": 12680,
+          "original_text": "Korlin",
+          "previous_replacement": "Kotlin",
+          "current_text": "Korlin",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 166,
+          "current_column": 88,
+          "original_offset": 13030,
+          "original_text": "and we also cannot cast",
+          "previous_replacement": "and we cannot cast",
+          "current_text": "and we also cannot cast",
+          "previous_pass_label": [
+            "Grazie grammar finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 227,
+          "current_column": 50,
+          "original_offset": 16916,
+          "original_text": "Thus if we make",
+          "previous_replacement": "Thus, if we make",
+          "current_text": "Thus if we make",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 250,
+          "current_column": 1,
+          "original_offset": 17738,
+          "original_text": "For a more concise implicit form, the",
+          "previous_replacement": "The existing Kotlin",
+          "current_text": "For a more concise implicit form, the",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 250,
+          "current_column": 46,
+          "original_offset": 17783,
+          "original_text": "already existing in Kotlin",
+          "previous_replacement": "",
+          "current_text": "already existing in Kotlin",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 250,
+          "current_column": 106,
+          "original_offset": 17843,
+          "original_text": "suitable:",
+          "previous_replacement": "suitable for a more concise implicit form.",
+          "current_text": "suitable:",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 351,
+          "current_column": 20,
+          "original_offset": 24740,
+          "original_text": "tell what we achieved wrt staged objects and stage-aware references: now we can do bla, bla, and bla",
+          "previous_replacement": "Summarize what staged objects and stage-aware references allow the programmer to do.",
+          "current_text": "tell what we achieved wrt staged objects and stage-aware references: now we can do bla, bla, and bla",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 360,
+          "current_column": 107,
+          "original_offset": 25406,
+          "original_text": "way",
+          "previous_replacement": "approach",
+          "current_text": "way",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 360,
+          "current_column": 117,
+          "original_offset": 25416,
+          "original_text": "frame external services and components",
+          "previous_replacement": "treat these",
+          "current_text": "frame external services and components",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 365,
+          "current_column": 1,
+          "original_offset": 25580,
+          "original_text": "Global singletons are visible to each other and initialized when first used, so no dependency injection is required. While this approach is unbeatably concise, it has serious drawbacks:",
+          "previous_replacement": "Global singletons see one another and are initialized on first use without dependency injection. This concise approach has three drawbacks:",
+          "current_text": "Global singletons are visible to each other and initialized when first used, so no dependency injection is required. While this approach is unbeatably concise, it has serious drawbacks:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 368,
+          "current_column": 18,
+          "original_offset": 25929,
+          "original_text": "happens",
+          "previous_replacement": "occurs",
+          "current_text": "happens",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 370,
+          "current_column": 1,
+          "original_offset": 25965,
+          "original_text": "These issues are solved by introducing the application class which initialises necessary singletons in the right order according to their dependencies (which may include simultaneous initialisation) and interconnects them. We believe that the language should provide a specialised syntax to make this approach a drop-in replacement for the naïve one with no syntactic penalty, e.g.",
+          "previous_replacement": "An application class can initialise and connect the singletons in dependency order, initialising independent ones together. We propose a syntax that makes this approach as concise as the naïve one:",
+          "current_text": "These issues are solved by introducing the application class which initialises necessary singletons in the right order according to their dependencies (which may include simultaneous initialisation) and interconnects them. We believe that the language should provide a specialised syntax to make this approach a drop-in replacement for the naïve one with no syntactic penalty, e.g.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 409,
+          "current_column": 1,
+          "original_offset": 27355,
+          "original_text": "We also want to allow declaring a constructor of an application class as",
+          "previous_replacement": "We also propose allowing an application constructor to serve as",
+          "current_text": "We also want to allow declaring a constructor of an application class as",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "lifecycles.tex": {
+      "collection_source_sha256": "2fefb5c1cedb4182735d22f1fe032cdbd1543fe815e6722644be86be217ef4c8",
+      "baseline_with_current_highlighting_sha256": "488c3a531248de76ca22fe74a158ce9421c9a5856d0f8bad6fc07ecfd4b91c1d",
+      "withdrawn_edition_source_sha256": "890859d044eab9a7c85176071287c9eb0dc3031586219aebe2e0e1e0bf6502c1",
+      "current_source_sha256": "488c3a531248de76ca22fe74a158ce9421c9a5856d0f8bad6fc07ecfd4b91c1d",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 42,
+          "current_column": 27,
+          "original_offset": 1179,
+          "original_text": "",
+          "previous_replacement": "that confines references ",
+          "current_text": "",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 42,
+          "current_column": 30,
+          "original_offset": 1182,
+          "original_text": "confine references inside",
+          "previous_replacement": "",
+          "current_text": "confine references inside",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 64,
+          "current_column": 24,
+          "original_offset": 1776,
+          "original_text": "Example 2. Mutual exclusion",
+          "previous_replacement": "Example 2: Mutual exclusion",
+          "current_text": "Example 2. Mutual exclusion",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 85,
+          "current_column": 32,
+          "original_offset": 2303,
+          "original_text": "3.",
+          "previous_replacement": "3:",
+          "current_text": "3.",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 132,
+          "current_column": 65,
+          "original_offset": 3689,
+          "original_text": "which allows declaring that a parameter lambda is invoked in place",
+          "previous_replacement": "which lets a function declare that it invokes a lambda parameter in place",
+          "current_text": "which allows declaring that a parameter lambda is invoked in place",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 148,
+          "current_column": 66,
+          "original_offset": 4105,
+          "original_text": "limiting invocation multiplicity.",
+          "previous_replacement": "a limit on invocation multiplicity.",
+          "current_text": "limiting invocation multiplicity.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 151,
+          "current_column": 1,
+          "original_offset": 4160,
+          "original_text": "Being essential for lifecycle-safety checking, it also belongs to the signature:",
+          "previous_replacement": "This limit matters for lifecycle-safety checking, so it also belongs in the signature.",
+          "current_text": "Being essential for lifecycle-safety checking, it also belongs to the signature:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 179,
+          "current_column": 5,
+          "original_offset": 5023,
+          "original_text": "In fact, inplace arguments can be only",
+          "previous_replacement": "Inplace arguments can only be",
+          "current_text": "In fact, inplace arguments can be only",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 225,
+          "current_column": 42,
+          "original_offset": 5902,
+          "original_text": "launch 99 jobs populating it by",
+          "previous_replacement": "launch 99 jobs that write",
+          "current_text": "launch 99 jobs populating it by",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 225,
+          "current_column": 124,
+          "original_offset": 5984,
+          "original_text": "after a random delay, and add",
+          "previous_replacement": "to it after a random delay, and add",
+          "current_text": "after a random delay, and add",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 225,
+          "current_column": 190,
+          "original_offset": 6050,
+          "original_text": "when they're all done.",
+          "previous_replacement": "when all the jobs have finished.",
+          "current_text": "when they're all done.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 259,
+          "current_column": 22,
+          "original_offset": 6984,
+          "original_text": "has",
+          "previous_replacement": "supports",
+          "current_text": "has",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 342,
+          "current_column": 51,
+          "original_offset": 9527,
+          "original_text": "used solely for type checking and it can only be used",
+          "previous_replacement": "used solely for type checking. It can only appear",
+          "current_text": "used solely for type checking and it can only be used",
+          "previous_pass_label": [
+            "Grazie grammar finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 377,
+          "current_column": 1,
+          "original_offset": 10630,
+          "original_text": "Type members were first introduced into mainstream programming by Scala, and had a pretty bad reputation ever since.",
+          "previous_replacement": "Scala introduced type members into mainstream programming, and they have had a poor reputation ever since.",
+          "current_text": "Type members were first introduced into mainstream programming by Scala, and had a pretty bad reputation ever since.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 388,
+          "current_column": 1,
+          "original_offset": 11471,
+          "original_text": "It does not only reduce the mental burden, but is also more future-proof",
+          "previous_replacement": "This restriction reduces the mental burden and makes the design more future-proof",
+          "current_text": "It does not only reduce the mental burden, but is also more future-proof",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "common-syntax.tex": {
+      "collection_source_sha256": "aa464fcb0ed799b9f0f04684846ba7774e18585e5d33e481cc19704e77c0bb8f",
+      "baseline_with_current_highlighting_sha256": "a3f7ef492f07524a6666aeed4833797532b9f4cbff7599133fae458bbd9e4ef2",
+      "withdrawn_edition_source_sha256": "ede4d5c5ae64c26a6886e4ab546ba46f9ec9cd64a6dc38e6186639b9aa334603",
+      "current_source_sha256": "6e4f6059fafd70878842ac265d07f08e2066e6d8fb8d93acf77f61743f393b28",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 7,
+          "current_column": 26,
+          "original_offset": 438,
+          "original_text": "on par by making use of",
+          "previous_replacement": "on a par by using",
+          "current_text": "on par by making use of",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 9,
+          "current_column": 84,
+          "original_offset": 590,
+          "original_text": "we propose it as freshness sigil",
+          "previous_replacement": "we propose it as a freshness sigil",
+          "current_text": "we propose it as freshness sigil",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 127,
+          "original_offset": 832,
+          "original_text": "unicode",
+          "previous_replacement": "Unicode",
+          "current_text": "unicode",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 152,
+          "original_offset": 857,
+          "original_text": "greek",
+          "previous_replacement": "Greek",
+          "current_text": "greek",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 15,
+          "current_column": 22,
+          "original_offset": 1089,
+          "original_text": "(Markdown sub-),",
+          "previous_replacement": "(Markdown subscript),",
+          "current_text": "(Markdown sub-),",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 16,
+          "current_column": 23,
+          "original_offset": 1130,
+          "original_text": "(and superscript),",
+          "previous_replacement": "(Markdown superscript),",
+          "current_text": "(and superscript),",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 20,
+          "current_column": 12,
+          "original_offset": 1275,
+          "original_text": "using italics for single-letter identifiers",
+          "previous_replacement": "italicizing single-letter identifiers",
+          "current_text": "using italics for single-letter identifiers",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 20,
+          "current_column": 60,
+          "original_offset": 1323,
+          "original_text": "removing whitespaces between them whenever multiplication is meant",
+          "previous_replacement": "removing the spaces between them when they denote multiplication",
+          "current_text": "removing whitespaces between them whenever multiplication is meant",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 20,
+          "current_column": 337,
+          "original_offset": 1600,
+          "original_text": "unicode",
+          "previous_replacement": "Unicode",
+          "current_text": "unicode",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 22,
+          "current_column": 3,
+          "original_offset": 1665,
+          "original_text": "Treating Text and Code on par",
+          "previous_replacement": "Treating Text and Code on a Par",
+          "current_text": "Treating Text and Code on par",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 24,
+          "current_column": 124,
+          "original_offset": 1819,
+          "original_text": "Sources became public, rising an incentive",
+          "previous_replacement": "Public sources created an incentive",
+          "current_text": "Sources became public, rising an incentive",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 24,
+          "current_column": 385,
+          "original_offset": 2080,
+          "original_text": "unicode",
+          "previous_replacement": "Unicode",
+          "current_text": "unicode",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 26,
+          "current_column": 154,
+          "original_offset": 2512,
+          "original_text": "usually has adhere",
+          "previous_replacement": "usually has to adhere",
+          "current_text": "usually has adhere",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 26,
+          "current_column": 453,
+          "original_offset": 2811,
+          "original_text": "i. e.",
+          "previous_replacement": "i.e.",
+          "current_text": "i.e.",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 94,
+          "current_column": 1,
+          "original_offset": 5531,
+          "original_text": "Off-side rule (also known as significant indentation) used as in",
+          "previous_replacement": "The off-side rule (also known as significant indentation), as used in",
+          "current_text": "Off-side rule (also known as significant indentation) used as in",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 94,
+          "current_column": 91,
+          "original_offset": 5621,
+          "original_text": "and many other languages allows structuring code blocks",
+          "previous_replacement": "and many other languages, allows code blocks to be structured",
+          "current_text": "and many other languages allows structuring code blocks",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 94,
+          "current_column": 188,
+          "original_offset": 5718,
+          "original_text": "overlooked that off-side rule",
+          "previous_replacement": "overlooked that the off-side rule",
+          "current_text": "overlooked that off-side rule",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 94,
+          "current_column": 315,
+          "original_offset": 5845,
+          "original_text": "a variant of off-side rule that (1) explicitly allows such possibility",
+          "previous_replacement": "a variant of the off-side rule that (1) explicitly allows such embedding",
+          "current_text": "a variant of off-side rule that (1) explicitly allows such possibility",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 98,
+          "current_column": 149,
+          "original_offset": 6248,
+          "original_text": "emtpy",
+          "previous_replacement": "empty",
+          "current_text": "empty",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 100,
+          "current_column": 38,
+          "original_offset": 6507,
+          "original_text": "Nested block is a sequence of lines with indentation base",
+          "previous_replacement": "A nested block is a sequence of lines with an indentation base",
+          "current_text": "Nested block is a sequence of lines with indentation base",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 100,
+          "current_column": 163,
+          "original_offset": 6632,
+          "original_text": "immedeately",
+          "previous_replacement": "immediately",
+          "current_text": "immediately",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 101,
+          "current_column": 3,
+          "original_offset": 6772,
+          "original_text": "Empty lines above a block belong to the block, empty lines below don't.",
+          "previous_replacement": "Empty lines above a block belong to it. Empty lines below it do not.",
+          "current_text": "Empty lines above a block belong to the block, empty lines below don't.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 118,
+          "current_column": 398,
+          "original_offset": 7777,
+          "original_text": "to subordinate handler accordingly",
+          "previous_replacement": "to the appropriate subordinate handler",
+          "current_text": "to subordinate handler accordingly",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 128,
+          "current_column": 159,
+          "original_offset": 8269,
+          "original_text": "i. e.",
+          "previous_replacement": "i.e.",
+          "current_text": "i.e.",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 136,
+          "current_column": 158,
+          "original_offset": 8559,
+          "original_text": "can implement elastic tabstop algorithm",
+          "previous_replacement": "can implement the elastic tabstop algorithm",
+          "current_text": "can implement elastic tabstop algorithm",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 140,
+          "current_column": 1,
+          "original_offset": 8718,
+          "original_text": "Lexical structure of a language defines",
+          "previous_replacement": "The lexical structure of a language defines",
+          "current_text": "Lexical structure of a language defines",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 140,
+          "current_column": 265,
+          "original_offset": 8982,
+          "original_text": "i. e.",
+          "previous_replacement": "i.e.",
+          "current_text": "i.e.",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 148,
+          "current_column": 119,
+          "original_offset": 9595,
+          "original_text": "unicode",
+          "previous_replacement": "Unicode",
+          "current_text": "unicode",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 150,
+          "current_column": 339,
+          "original_offset": 9997,
+          "original_text": "tokenizaion",
+          "previous_replacement": "tokenization",
+          "current_text": "tokenizaion",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 152,
+          "current_column": 133,
+          "original_offset": 10163,
+          "original_text": "immediatelly",
+          "previous_replacement": "immediately",
+          "current_text": "immediately",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 152,
+          "current_column": 389,
+          "original_offset": 10420,
+          "original_text": "keepeng",
+          "previous_replacement": "keeping",
+          "current_text": "keeping",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 163,
+          "current_column": 129,
+          "original_offset": 11210,
+          "original_text": "immediatelly",
+          "previous_replacement": "immediately",
+          "current_text": "immediately",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 163,
+          "current_column": 141,
+          "original_offset": 11223,
+          "original_text": "preceeding",
+          "previous_replacement": "preceding",
+          "current_text": "preceding",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 171,
+          "current_column": 251,
+          "original_offset": 11624,
+          "original_text": "Otherwise it can be",
+          "previous_replacement": "Otherwise, it can be",
+          "current_text": "Otherwise it can be",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 177,
+          "current_column": 289,
+          "original_offset": 12082,
+          "original_text": "The novelity of Agda",
+          "previous_replacement": "The novelty of Agda",
+          "current_text": "The novelity of Agda",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 181,
+          "current_column": 1,
+          "original_offset": 12808,
+          "original_text": "With this extensions",
+          "previous_replacement": "With these extensions",
+          "current_text": "With this extensions",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 181,
+          "current_column": 326,
+          "original_offset": 13133,
+          "original_text": "autors",
+          "previous_replacement": "authors",
+          "current_text": "authors",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 183,
+          "current_column": 1,
+          "original_offset": 13174,
+          "original_text": "Note that such flexible approach",
+          "previous_replacement": "Such a flexible approach",
+          "current_text": "Note that such flexible approach",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 183,
+          "current_column": 69,
+          "original_offset": 13242,
+          "original_text": "can be often parsed",
+          "previous_replacement": "can often be parsed",
+          "current_text": "can be often parsed",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 183,
+          "current_column": 89,
+          "original_offset": 13262,
+          "original_text": "ambigously",
+          "previous_replacement": "ambiguously",
+          "current_text": "ambiguously",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 183,
+          "current_column": 298,
+          "original_offset": 13470,
+          "original_text": "All possible interpretations of the expression undergo a typechecking attempt, and only those that do survive.",
+          "previous_replacement": "The typechecker tries every interpretation and retains those that typecheck.",
+          "current_text": "All possible interpretations of the expression undergo a typechecking attempt, and only those that do survive.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 183,
+          "current_column": 468,
+          "original_offset": 13640,
+          "original_text": "parsing fails providing the user with information about ambiguities which the user has to eliminate.",
+          "previous_replacement": "parsing fails and reports the ambiguities the user must resolve.",
+          "current_text": "parsing fails providing the user with information about ambiguities which the user has to eliminate.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 183,
+          "current_column": 598,
+          "original_offset": 13770,
+          "original_text": "a dynamically typed language though:",
+          "previous_replacement": "a dynamically typed language, though:",
+          "current_text": "a dynamically typed language though:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 185,
+          "current_column": 1,
+          "original_offset": 13922,
+          "original_text": "In order to",
+          "previous_replacement": "To",
+          "current_text": "In order to",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 185,
+          "current_column": 79,
+          "original_offset": 14000,
+          "original_text": "fix",
+          "previous_replacement": "establish",
+          "current_text": "fix",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 185,
+          "current_column": 88,
+          "original_offset": 14009,
+          "original_text": "standard",
+          "previous_replacement": "standards",
+          "current_text": "standard",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 187,
+          "current_column": 3,
+          "original_offset": 14045,
+          "original_text": "Context of a scope is",
+          "previous_replacement": "The context of a scope is",
+          "current_text": "Context of a scope is",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 189,
+          "current_column": 70,
+          "original_offset": 14226,
+          "original_text": "acting like identity",
+          "previous_replacement": "acting as the identity",
+          "current_text": "acting like identity",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 191,
+          "current_column": 3,
+          "original_offset": 14561,
+          "original_text": "The most simple kind of operators are nullary closed operators, they are also called simple identifiers.",
+          "previous_replacement": "The simplest operators are nullary closed operators, also called simple identifiers.",
+          "current_text": "The most simple kind of operators are nullary closed operators, they are also called simple identifiers.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 191,
+          "current_column": 108,
+          "original_offset": 14666,
+          "original_text": "A space separated sequence of identifiers is called application chain",
+          "previous_replacement": "A space-separated sequence of identifiers is called an application chain",
+          "current_text": "A space separated sequence of identifiers is called application chain",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 193,
+          "current_column": 13,
+          "original_offset": 14831,
+          "original_text": "operators may bind tighter than application, in particular the",
+          "previous_replacement": "operators may bind more tightly than application. In particular, the",
+          "current_text": "operators may bind tighter than application, in particular the",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 195,
+          "current_column": 282,
+          "original_offset": 15246,
+          "original_text": "(Should be rendered boldface without the hash sigil).",
+          "previous_replacement": "These should be rendered in boldface without the hash sigil.",
+          "current_text": "(Should be rendered boldface without the hash sigil).",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 197,
+          "current_column": 74,
+          "original_offset": 15374,
+          "original_text": "to turn every operator into identifier, allowing to write any expression as application chain",
+          "previous_replacement": "to turn any operator into an identifier, so any expression can be written as an application chain",
+          "current_text": "to turn every operator into identifier, allowing to write any expression as application chain",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 199,
+          "current_column": 28,
+          "original_offset": 15687,
+          "original_text": "should be work as follows: Whenever",
+          "previous_replacement": "should work as follows. Whenever",
+          "current_text": "should be work as follows: Whenever",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 199,
+          "current_column": 108,
+          "original_offset": 15767,
+          "original_text": "infered",
+          "previous_replacement": "inferred",
+          "current_text": "inferred",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 199,
+          "current_column": 142,
+          "original_offset": 15800,
+          "original_text": "with single constructor of",
+          "previous_replacement": "with a single constructor of",
+          "current_text": "with single constructor of",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 199,
+          "current_column": 222,
+          "original_offset": 15880,
+          "original_text": "as application of the constructor",
+          "previous_replacement": "as an application of the constructor",
+          "current_text": "as application of the constructor",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 199,
+          "current_column": 538,
+          "original_offset": 16196,
+          "original_text": "analoguously",
+          "previous_replacement": "analogously",
+          "current_text": "analogously",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 201,
+          "current_column": 224,
+          "original_offset": 16478,
+          "original_text": "for the maximally tupled form should be introduced",
+          "previous_replacement": "for the maximally tupled form",
+          "current_text": "for the maximally tupled form should be introduced",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 207,
+          "current_column": 78,
+          "original_offset": 16671,
+          "original_text": "the absence of whitespace between name and opening parenthesis",
+          "previous_replacement": "the absence of whitespace between the name and the opening parenthesis",
+          "current_text": "the absence of whitespace between name and opening parenthesis",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 207,
+          "current_column": 143,
+          "original_offset": 16736,
+          "original_text": "In particular the pair constructor",
+          "previous_replacement": "In particular, the pair constructor",
+          "current_text": "In particular the pair constructor",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 209,
+          "current_column": 182,
+          "original_offset": 17148,
+          "original_text": "relaton",
+          "previous_replacement": "relation",
+          "current_text": "relaton",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 211,
+          "current_column": 3,
+          "original_offset": 17176,
+          "original_text": "Operator signature can provide",
+          "previous_replacement": "An operator signature can provide",
+          "current_text": "Operator signature can provide",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 227,
+          "current_column": 184,
+          "original_offset": 18095,
+          "original_text": "asynchronious",
+          "previous_replacement": "asynchronous",
+          "current_text": "asynchronous",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 227,
+          "current_column": 197,
+          "original_offset": 18109,
+          "original_text": "execition",
+          "previous_replacement": "execution",
+          "current_text": "execution",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 674,
+          "original_offset": 18995,
+          "original_text": "are also allowed limit the context",
+          "previous_replacement": "are also allowed to limit the context",
+          "current_text": "are also allowed limit the context",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 1041,
+          "original_offset": 19362,
+          "original_text": "within possibilities of ambient typechecker",
+          "previous_replacement": "within the limits of the ambient typechecker",
+          "current_text": "within possibilities of ambient typechecker",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 1133,
+          "original_offset": 19454,
+          "original_text": "This allows to embed really special DSL such as language for",
+          "previous_replacement": "This allows us to embed specialized languages for",
+          "current_text": "This allows to embed really special DSL such as language for",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 1194,
+          "original_offset": 19515,
+          "original_text": "FGPA programming",
+          "previous_replacement": "FPGA programming",
+          "current_text": "FGPA programming",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 1321,
+          "original_offset": 19642,
+          "original_text": "euclidean",
+          "previous_replacement": "Euclidean",
+          "current_text": "euclidean",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 238,
+          "current_column": 1418,
+          "original_offset": 19739,
+          "original_text": "so that value from the outside world can be injected",
+          "previous_replacement": "so that values from the outside world can be injected",
+          "current_text": "so that value from the outside world can be injected",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 240,
+          "current_column": 578,
+          "original_offset": 20400,
+          "original_text": "languades",
+          "previous_replacement": "languages",
+          "current_text": "languages",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 244,
+          "current_column": 3,
+          "original_offset": 21112,
+          "original_text": "Some literals can be also made into patterns.",
+          "previous_replacement": "Some literals can also serve as patterns.",
+          "current_text": "Some literals can be also made into patterns.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 257,
+          "current_column": 3,
+          "original_offset": 21685,
+          "original_text": "Freshness sigil should be rendered",
+          "previous_replacement": "The freshness sigil should be rendered",
+          "current_text": "Freshness sigil should be rendered",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 257,
+          "current_column": 41,
+          "original_offset": 21723,
+          "original_text": "underlining",
+          "previous_replacement": "an underline",
+          "current_text": "underlining",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 259,
+          "current_column": 3,
+          "original_offset": 21774,
+          "original_text": "A special type of patterns are the",
+          "previous_replacement": "One special class of patterns consists of",
+          "current_text": "A special type of patterns are the",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 259,
+          "current_column": 38,
+          "original_offset": 21809,
+          "original_text": "tupple",
+          "previous_replacement": "tuple",
+          "current_text": "tupple",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 275,
+          "current_column": 3,
+          "original_offset": 23344,
+          "original_text": "Note, that binders",
+          "previous_replacement": "Note that binders",
+          "current_text": "Note, that binders",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 275,
+          "current_column": 63,
+          "original_offset": 23404,
+          "original_text": "i. e.",
+          "previous_replacement": "i.e.",
+          "current_text": "i.e.",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 275,
+          "current_column": 150,
+          "original_offset": 23492,
+          "original_text": "in all scopes they are used",
+          "previous_replacement": "in all scopes where they are used",
+          "current_text": "in all scopes they are used",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 277,
+          "current_column": 3,
+          "original_offset": 23612,
+          "original_text": "For special mathematical notations arglist",
+          "previous_replacement": "For special mathematical notations, the argument list",
+          "current_text": "For special mathematical notations arglist",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 277,
+          "current_column": 46,
+          "original_offset": 23655,
+          "original_text": "can be contain",
+          "previous_replacement": "can contain",
+          "current_text": "can be contain",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 277,
+          "current_column": 294,
+          "original_offset": 23903,
+          "original_text": "aditional",
+          "previous_replacement": "additional",
+          "current_text": "additional",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 277,
+          "current_column": 366,
+          "original_offset": 23974,
+          "original_text": "a boolean expression containing",
+          "previous_replacement": "a Boolean expression containing",
+          "current_text": "a boolean expression containing",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 277,
+          "current_column": 427,
+          "original_offset": 24035,
+          "original_text": "types of which are known in advance",
+          "previous_replacement": "whose types are known in advance",
+          "current_text": "types of which are known in advance",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 279,
+          "current_column": 42,
+          "original_offset": 24114,
+          "original_text": "i. e.",
+          "previous_replacement": "i.e.",
+          "current_text": "i.e.",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 279,
+          "current_column": 120,
+          "original_offset": 24193,
+          "original_text": "It means expression",
+          "previous_replacement": "This means that the expression",
+          "current_text": "It means expression",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 279,
+          "current_column": 166,
+          "original_offset": 24239,
+          "original_text": "in a context extended by namespace",
+          "previous_replacement": "in a context extended by the namespace",
+          "current_text": "in a context extended by namespace",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 279,
+          "current_column": 264,
+          "original_offset": 24337,
+          "original_text": "omited",
+          "previous_replacement": "omitted",
+          "current_text": "omitted",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 279,
+          "current_column": 273,
+          "original_offset": 24345,
+          "original_text": "For infix operators there is a special notation",
+          "previous_replacement": "For infix operators, there is a special notation",
+          "current_text": "For infix operators there is a special notation",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 279,
+          "current_column": 429,
+          "original_offset": 24501,
+          "original_text": "In the case, the namespace was already imported",
+          "previous_replacement": "If the namespace has already been imported",
+          "current_text": "In the case, the namespace was already imported",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 279,
+          "current_column": 505,
+          "original_offset": 24577,
+          "original_text": "can be used as prefix with",
+          "previous_replacement": "can be used as a prefix with",
+          "current_text": "can be used as prefix with",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 281,
+          "current_column": 162,
+          "original_offset": 24967,
+          "original_text": "uniquelly",
+          "previous_replacement": "uniquely",
+          "current_text": "uniquely",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 281,
+          "current_column": 427,
+          "original_offset": 25233,
+          "original_text": "It's instantiation can be postponed",
+          "previous_replacement": "Its instantiation can be postponed",
+          "current_text": "It's instantiation can be postponed",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 283,
+          "current_column": 22,
+          "original_offset": 25364,
+          "original_text": "can have either eager or weak",
+          "previous_replacement": "can have either an eager or a weak",
+          "current_text": "can have either eager or weak",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 283,
+          "current_column": 52,
+          "original_offset": 25394,
+          "original_text": "insertment",
+          "previous_replacement": "insertion",
+          "current_text": "insertment",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 289,
+          "current_column": 36,
+          "original_offset": 25812,
+          "original_text": "Arend language",
+          "previous_replacement": "the Arend language",
+          "current_text": "Arend language",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 289,
+          "current_column": 99,
+          "original_offset": 25875,
+          "original_text": "indeed just restatement of existing syntax",
+          "previous_replacement": "a restatement of the existing syntax",
+          "current_text": "indeed just restatement of existing syntax",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 289,
+          "current_column": 194,
+          "original_offset": 25970,
+          "original_text": "Arend' native",
+          "previous_replacement": "Arend’s native",
+          "current_text": "Arend' native",
+          "previous_pass_label": [
+            "Grazie grammar finding"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 322,
+          "current_column": 101,
+          "original_offset": 26312,
+          "original_text": "and thus the whole file the content of the given module",
+          "previous_replacement": "so that the whole file is the body of the module",
+          "current_text": "and thus the whole file the content of the given module",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 397,
+          "current_column": 1,
+          "original_offset": 28518,
+          "original_text": "Note however, that due to availability",
+          "previous_replacement": "Note, however, that due to the availability",
+          "current_text": "Note however, that due to availability",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 397,
+          "current_column": 103,
+          "original_offset": 28620,
+          "original_text": "large fraction of (maybe even all)",
+          "previous_replacement": "a large fraction of (perhaps even all)",
+          "current_text": "large fraction of (maybe even all)",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 399,
+          "current_column": 1,
+          "original_offset": 28767,
+          "original_text": "The novelity of Arend are conditions",
+          "previous_replacement": "Arend’s novelty lies in its conditions",
+          "current_text": "The novelity of Arend are conditions",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 399,
+          "current_column": 150,
+          "original_offset": 28916,
+          "original_text": "with optional argument listing",
+          "previous_replacement": "with an optional argument listing",
+          "current_text": "with optional argument listing",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 425,
+          "current_column": 130,
+          "original_offset": 29439,
+          "original_text": "annotaton",
+          "previous_replacement": "annotation",
+          "current_text": "annotaton",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 425,
+          "current_column": 147,
+          "original_offset": 29456,
+          "original_text": "the so called classifying field",
+          "previous_replacement": "the so-called classifying field",
+          "current_text": "the so called classifying field",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 427,
+          "current_column": 1,
+          "original_offset": 29639,
+          "original_text": "For instance definitions we propose to use the name of the class as the keyword",
+          "previous_replacement": "In an instance definition, we propose using the class name as the keyword",
+          "current_text": "For instance definitions we propose to use the name of the class as the keyword",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 437,
+          "current_column": 1,
+          "original_offset": 29803,
+          "original_text": "Syntax for ",
+          "previous_replacement": "The syntax for ",
+          "current_text": "Syntax for ",
+          "previous_pass_label": [
+            "Editorial correction of subject–verb agreement identified by DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 437,
+          "current_column": 12,
+          "original_offset": 29814,
+          "original_text": "coersions",
+          "previous_replacement": "coercions",
+          "current_text": "coersions",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 437,
+          "current_column": 21,
+          "original_offset": 29823,
+          "original_text": ", level enforcement and syntax for expressions remain the same mutatis mutandis.",
+          "previous_replacement": ", level enforcement and expressions remains the same, mutatis mutandis.",
+          "current_text": ", level enforcement and syntax for expressions remain the same mutatis mutandis.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 439,
+          "current_column": 12,
+          "original_offset": 29916,
+          "original_text": "new definitional keyword",
+          "previous_replacement": "a new definitional keyword",
+          "current_text": "new definitional keyword",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 446,
+          "current_column": 49,
+          "original_offset": 30252,
+          "original_text": "coersions",
+          "previous_replacement": "coercions",
+          "current_text": "coersions",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 458,
+          "current_column": 7,
+          "original_offset": 30766,
+          "original_text": "Unicode subscripts parentheses",
+          "previous_replacement": "Unicode subscript parentheses",
+          "current_text": "Unicode subscripts parentheses",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 458,
+          "current_column": 222,
+          "original_offset": 30981,
+          "original_text": "parentesis",
+          "previous_replacement": "parenthesis",
+          "current_text": "parenthesis",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 458,
+          "current_column": 235,
+          "original_offset": 30993,
+          "original_text": "subscript one is not a suffix operator",
+          "previous_replacement": "the subscript opening parenthesis is not a suffix operator",
+          "current_text": "subscript one is not a suffix operator",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "deps.tex": {
+      "collection_source_sha256": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
+      "baseline_with_current_highlighting_sha256": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
+      "withdrawn_edition_source_sha256": "4d4b296c57cb80e15cb28c336cecb40ee064888d1818c6856096cfa706eff024",
+      "current_source_sha256": "cdec2e84d122176644d5b8b8250eb3275f65343a1396557d45ac98f0ee7761a8",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 11,
+          "current_column": 1,
+          "original_offset": 254,
+          "original_text": "External services and components can be framed global singletons like this:",
+          "previous_replacement": "Global singletons can represent external services and components.",
+          "current_text": "External services and components can be framed global singletons like this:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 18,
+          "current_column": 36,
+          "original_offset": 559,
+          "original_text": "With this approach we have no boilerplate code whatsoever,\nbut it has many drawbacks:",
+          "previous_replacement": "This approach eliminates boilerplate,\nbut it has several drawbacks:",
+          "current_text": "With this approach we have no boilerplate code whatsoever,\nbut it has many drawbacks:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 21,
+          "current_column": 62,
+          "original_offset": 707,
+          "original_text": "command line arguments",
+          "previous_replacement": "command-line arguments",
+          "current_text": "command line arguments",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 25,
+          "current_column": 68,
+          "original_offset": 891,
+          "original_text": "initialises necessary singletons",
+          "previous_replacement": "initialises the necessary singletons",
+          "current_text": "initialises necessary singletons",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 84,
+          "current_column": 1,
+          "original_offset": 2249,
+          "original_text": "// Inspired by Resource::Silo by",
+          "previous_replacement": "The syntax draws on Resource::Silo by",
+          "current_text": "// Inspired by Resource::Silo by",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    },
+    "confinement.tex": {
+      "collection_source_sha256": "d96123e66150c7aaf1768c1e1c63a029793e28d1d85e96d133c233461e506110",
+      "baseline_with_current_highlighting_sha256": "d96123e66150c7aaf1768c1e1c63a029793e28d1d85e96d133c233461e506110",
+      "withdrawn_edition_source_sha256": "bd3d61ca95712e9045f5fb1319f6f8c7d1d1782d264aaf0a4c738ab8fe261ab5",
+      "current_source_sha256": "f5f52ad9008255d6417f96cec380dc22edf2b68ac41e4d8d870d7178e3aa5383",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 95,
+          "current_column": 28,
+          "original_offset": 4334,
+          "original_text": "polymoprhic",
+          "previous_replacement": "polymorphic",
+          "current_text": "polymoprhic",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 103,
+          "current_column": 91,
+          "original_offset": 4597,
+          "original_text": "required",
+          "previous_replacement": "specified",
+          "current_text": "required",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 146,
+          "current_column": 42,
+          "original_offset": 6197,
+          "original_text": "overhead-free analogs of Java synchronized methods",
+          "previous_replacement": "overhead-free counterparts of Java’s synchronized methods",
+          "current_text": "overhead-free analogs of Java synchronized methods",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 289,
+          "current_column": 1,
+          "original_offset": 12979,
+          "original_text": "Both methods are transition methods, that is they",
+          "previous_replacement": "Both methods are transition methods. In other words, they",
+          "current_text": "Both methods are transition methods, that is they",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 291,
+          "current_column": 1,
+          "original_offset": 13167,
+          "original_text": "the method does not only finish the stage it belongs to, but also",
+          "previous_replacement": "the method finishes its current stage and",
+          "current_text": "the method does not only finish the stage it belongs to, but also",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 291,
+          "current_column": 67,
+          "original_offset": 13233,
+          "original_text": "subsitutes",
+          "previous_replacement": "substitutes",
+          "current_text": "substitutes",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 291,
+          "current_column": 79,
+          "original_offset": 13244,
+          "original_text": "it by the stage",
+          "previous_replacement": "the stage",
+          "current_text": "it by the stage",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 292,
+          "current_column": 1,
+          "original_offset": 13260,
+          "original_text": "`AwaitsBody` after execution",
+          "previous_replacement": "`AwaitsBody` for it after execution",
+          "current_text": "`AwaitsBody` after execution",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 292,
+          "current_column": 46,
+          "original_offset": 13305,
+          "original_text": "simply finishes the stage it belongs to leaving the bare",
+          "previous_replacement": "finishes its current stage, leaving the bare",
+          "current_text": "simply finishes the stage it belongs to leaving the bare",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 293,
+          "current_column": 8,
+          "original_offset": 13369,
+          "original_text": "object which only provides non-stage specific members inherited from `Tag`",
+          "previous_replacement": "object with only those members inherited from `Tag` that are not stage-specific",
+          "current_text": "object which only provides non-stage specific members inherited from `Tag`",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 309,
+          "current_column": 43,
+          "original_offset": 13944,
+          "original_text": "can be also used",
+          "previous_replacement": "can also be used",
+          "current_text": "can be also used",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 370,
+          "current_column": 50,
+          "original_offset": 17123,
+          "original_text": "bit",
+          "previous_replacement": "little",
+          "current_text": "bit",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 370,
+          "current_column": 59,
+          "original_offset": 17132,
+          "original_text": "hustle,",
+          "previous_replacement": "effort,",
+          "current_text": "hustle,",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        }
+      ]
+    },
+    "objects-nominal.tex": {
+      "collection_source_sha256": "ed5719389907bd39074b3b2563fd01ac792a25ab3daadef9dff4af40f8d0f94f",
+      "baseline_with_current_highlighting_sha256": "03f14e875fc1d7987788672a194eeb2982d9f54c9586d5c90ab14690e3adcbc2",
+      "withdrawn_edition_source_sha256": "14f914070ba6585632ed9f3c0dd4bad626627243d0338a3e9339136fa212e859",
+      "current_source_sha256": "1e29952d4d9738c11e95963f0d002d71f10a6de290bcaf4020a58a6ff4c20a0f",
+      "edits": [
+        {
+          "status": "withdrawn",
+          "current_line": 19,
+          "current_column": 1,
+          "original_offset": 753,
+          "original_text": "providing",
+          "previous_replacement": "that provides",
+          "current_text": "providing",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 92,
+          "current_column": 1,
+          "original_offset": 3433,
+          "original_text": "Kotlin already provides a contract called",
+          "previous_replacement": "Kotlin provides the contract",
+          "current_text": "Kotlin already provides a contract called",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 92,
+          "current_column": 58,
+          "original_offset": 3490,
+          "original_text": "which allows declaring that a parameter\nlambda is invoked in place",
+          "previous_replacement": "which lets a function declare that it\ninvokes a lambda parameter in place",
+          "current_text": "which allows declaring that a parameter\nlambda is invoked in place",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 112,
+          "current_column": 39,
+          "original_offset": 4546,
+          "original_text": "In fact, inplace arguments can be used only for method\ninvocations",
+          "previous_replacement": "We can use inplace arguments only for method\ninvocations",
+          "current_text": "In fact, inplace arguments can be used only for method\ninvocations",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 113,
+          "current_column": 50,
+          "original_offset": 4650,
+          "original_text": "or passed on as inplace arguments. We rule out",
+          "previous_replacement": "or pass them on as inplace arguments. This rules out",
+          "current_text": "or passed on as inplace arguments. We rule out",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 114,
+          "current_column": 35,
+          "original_offset": 4731,
+          "original_text": "as desired, but unfortunately, we also rule out concurrency:",
+          "previous_replacement": "as intended, but also rules out concurrency:",
+          "current_text": "as desired, but unfortunately, we also rule out concurrency:",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 132,
+          "current_column": 34,
+          "original_offset": 5373,
+          "original_text": "The invocation `it.println(…)` is still safe because it does not\noutlive the enclosing `coroutineScope`. But how can we make the compiler see this fact?",
+          "previous_replacement": "The call to `it.println(…)` is safe because the literal stays within the enclosing `coroutineScope`. How can the compiler check this?",
+          "current_text": "The invocation `it.println(…)` is still safe because it does not\noutlive the enclosing `coroutineScope`. But how can we make the compiler see this fact?",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 135,
+          "current_column": 1,
+          "original_offset": 5527,
+          "original_text": "This form of confinement can be expressed using member classes and interfaces. Kotlin features\ntheir half-hearted form, the inner classes.",
+          "previous_replacement": "Member classes and interfaces can express this confinement. Kotlin’s inner classes provide\npartial support.",
+          "current_text": "This form of confinement can be expressed using member classes and interfaces. Kotlin features\ntheir half-hearted form, the inner classes.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 141,
+          "current_column": 1,
+          "original_offset": 5998,
+          "original_text": "Now if",
+          "previous_replacement": "Now, if",
+          "current_text": "Now if",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 150,
+          "current_column": 37,
+          "original_offset": 6607,
+          "original_text": "the",
+          "previous_replacement": "",
+          "current_text": "the",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 185,
+          "current_column": 50,
+          "original_offset": 7911,
+          "original_text": "used solely for type checking and it can only be\nused",
+          "previous_replacement": "used solely for type checking. It can only\nappear",
+          "current_text": "used solely for type checking and it can only be\nused",
+          "previous_pass_label": [
+            "Grazie grammar finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 203,
+          "current_column": 1,
+          "original_offset": 8677,
+          "original_text": "Type members were first introduced into mainstream programming by Scala, and had a pretty\nbad reputation ever since.",
+          "previous_replacement": "Scala introduced type members into mainstream programming, and they have had a poor\nreputation ever since.",
+          "current_text": "Type members were first introduced into mainstream programming by Scala, and had a pretty\nbad reputation ever since.",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 211,
+          "current_column": 29,
+          "original_offset": 9411,
+          "original_text": "It does not only reduce the mental burden, but is also more\nfuture-proof",
+          "previous_replacement": "This restriction reduces the mental burden and makes the\ndesign more future-proof",
+          "current_text": "It does not only reduce the mental burden, but is also more\nfuture-proof",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        },
+        {
+          "status": "retained-mechanical",
+          "current_line": 265,
+          "current_column": 43,
+          "original_offset": 12470,
+          "original_text": "refernce",
+          "previous_replacement": "reference",
+          "current_text": "reference",
+          "previous_pass_label": [
+            "Grazie spelling finding; correction reviewed in context"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 366,
+          "current_column": 1,
+          "original_offset": 16404,
+          "original_text": "Quite often,",
+          "previous_replacement": "Often,",
+          "current_text": "Quite often,",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 366,
+          "current_column": 40,
+          "original_offset": 16443,
+          "original_text": "being",
+          "previous_replacement": "",
+          "current_text": "being",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 376,
+          "current_column": 1,
+          "original_offset": 16556,
+          "original_text": "In many cases, parallel",
+          "previous_replacement": "Parallel",
+          "current_text": "In many cases, parallel",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 376,
+          "current_column": 63,
+          "original_offset": 16618,
+          "original_text": "",
+          "previous_replacement": "often ",
+          "current_text": "",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 405,
+          "current_column": 1,
+          "original_offset": 17167,
+          "original_text": "And that’s",
+          "previous_replacement": "This is",
+          "current_text": "And that’s",
+          "previous_pass_label": [
+            "DeepL Write"
+          ]
+        },
+        {
+          "status": "withdrawn",
+          "current_line": 538,
+          "current_column": 13,
+          "original_offset": 23019,
+          "original_text": "can be also used",
+          "previous_replacement": "can also be used",
+          "current_text": "can be also used",
+          "previous_pass_label": [
+            "Editorial review"
+          ]
+        }
+      ]
+    }
+  }
+}
