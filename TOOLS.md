@@ -92,7 +92,9 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
 
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
 
-Use `=` for assignment and comparison. In `val matches = x = y`, the first `=` initializes `matches` and the second compares `x` with `y`.
+Use `=` for assignment and equality. Parenthesize an equality used as the right-hand side of a binding, reassignment, or expression-bodied definition. In `val isEqual = (a = b)`, the outer `=` initializes the variable and the inner `=` compares the operands. A condition already has parentheses, as in `if (a = b)`.
+
+In a function type, the arrow touches the closing parenthesis of the parameter list. Write `(X)-> Y` or `(X)→ Y`. The same spacing applies to a receiver type such as `Rows.()→ Unit`.
 
 Group related tests in a `requirements module`. The extractor emits an internal Kotlin class and annotates each `def test` method with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
 

@@ -140,7 +140,7 @@ The test prints a tree.
 
     def test_forward_record_fields_in_file_order(self):
         source = """@def make() = Batch(listOf("item"), 0)
-@def full(b : Batch<String>, n : Nat) = n = b.items.size
+@def full(b : Batch<String>, n : Nat) = (n = b.items.size)
 @def score(x : Int32) = x
 @def before() = score(0)
 

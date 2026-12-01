@@ -210,12 +210,12 @@ class Extraction(unittest.TestCase):
 
     def test_computed_def_and_function_modifiers(self):
         expected = {"@def now=clock()": "val now get() =clock()",
-                    "@def matched ≔ x = y": "val matched get() = x == y",
+                    "@def matched ≔ (x = y)": "val matched get() = (x == y)",
                     "@def now() = clock()": "fun now() = clock()",
                     "@val snapshot = clock()": "val snapshot = clock()",
                     "@def override count : Nat = 0": "override val count : Nat get() = Nat.ZERO",
-                    "@def String.test : (String) -> Boolean = { it = this }":
-                        "val String.test : (String) -> Boolean get() = { it == this }",
+                    "@def String.test : (String)-> Boolean = { it = this }":
+                        "val String.test : (String)-> Boolean get() = { it == this }",
                     "@def override operator Box.get(i : Int32) = i": "override operator fun Box.get(i : Int) = i",
                     "@def infix Box.matches(x : Box) = x": "infix fun Box.matches(x : Box) = x",
                     '@def label =~ def override get()': 'val label get() = "def override get()"'}
@@ -294,13 +294,50 @@ class Extraction(unittest.TestCase):
         self.assertNotIn('■', result)
 
     def test_sugar(self):
-        self.assertEqual(lower("@def eq(x y : Int32) = x = y"), "fun eq(x: Int, y: Int) = x == y")
+        self.assertEqual(lower("@def eq(x y : Int32) = (x = y)"), "fun eq(x: Int, y: Int) = (x == y)")
         self.assertEqual(lower("@val x = xs ▸filter { it ≥ 0 } ▸first?"), "val x = xs.filter { it >= 0 }.firstOrNull()")
         self.assertEqual(lower("@val y = x ▸ f ▸? g"), "val y = x.let { f(it) }?.let { g(it) }")
         self.assertIn(".floorDiv(2)", lower("@val n = -3 // 2"))
         self.assertIn(".toDouble()", lower("@val n = 3 / 2"))
         self.assertEqual(lower("@val v = f(x: 3)"), "val v = f(x = 3)")
         self.assertEqual(lower("@val one = 1 {- {- nested -} + 2 -}").strip(), "val one = 1")
+
+    def test_equality_on_the_right_of_a_binding(self):
+        for head in ("@val isEqual =", "@var flag : Boolean =", "@set flag =", "@def same() =", "@def same ≔"):
+            with self.subTest(head=head):
+                self.assertIn("= (a == b)", lower(head + " (a = b)"))
+                for rhs in ("a = b", "(a) = b", "f(a) = g(b)"):
+                    with self.assertRaisesRegex(SourceError, "parenthesize an equality"):
+                        lower(head + " " + rhs)
+        self.assertIn("ok : Boolean = (a == b)", lower("@def f(ok : Boolean = (a = b)) = ok"))
+        with self.assertRaisesRegex(SourceError, "parenthesize an equality"):
+            lower("@def f(ok : Boolean = a = b) = ok")
+        for code, line in [("@val flag =\n  a = b", 21),
+                           ("@def run()\n  val flag = a = b", 21),
+                           ("@def run() {\n  val flag = call<A, B>() = other\n}", 21),
+                           ("@val flag = f(x)\n ▸next = other", 21)]:
+            with self.assertRaisesRegex(SourceError, "parenthesize an equality") as error:
+                lower(code, first_line=20)
+            self.assertEqual(error.exception.line, line)
+        self.assertIn("if (a == b) f(a == c) else false", lower("@val x = if (a = b) f(a = c) else false"))
+        self.assertIn('val label = "a = b"', lower('@val label =~ a = b'))
+        self.assertIn("val x = a\n  b == c", lower("@def f() {\n  val x = a\n  b = c\n}"))
+
+    def test_function_type_arrow_spacing(self):
+        for arrow in ("->", "→"):
+            s = f"@def group(body : Rows.(){arrow} Unit) = body()"
+            self.assertIn("Rows.()-> Unit", lower(s))
+            self.assertIn("(A, B)-> C", lower(f"@typealias PairFn = (A, B) {arrow} C"))
+            self.assertIn("Rows.()-> Unit", lower(s.replace("Rows.()", "Rows.() ")))
+        self.assertEqual(lower("@typealias Chain = ((A) -> B) -> (C) -> D"), "typealias Chain = ((A)-> B)-> (C)-> D")
+        self.assertIn("listOf<(A)-> B>()", lower("@val f = listOf<(A) -> B>()"))
+        self.assertIn("(cb: (A)-> B)-> C", lower("@def apply(f : (cb: (A) -> B) -> C) = run(f)"))
+        for arrow in ("->", "↦"):
+            self.assertIn("ready(x) -> true", lower(f"@def pick() = when\n  ready(x) {arrow} true"))
+            self.assertIn("is (A) -> call(k = 1)", lower(f"@def pick(x : K) = when (x)\n  is (A) {arrow} call(k: 1)"))
+        self.assertIn("(x, y) -> x", lower("@val first = { (x, y) -> x }"))
+        self.assertIn('"() -> X"', lower('@val sample = "() -> X"'))
+        self.assertIn("f(k = 1)", lower("@val ok = x < f(k: 1) && y > (z)"))
 
     def test_offside_when_arms_and_fold(self):
         source = ("@def size(xs : List<String>) = when (xs.size)\n"
@@ -512,7 +549,7 @@ class Extraction(unittest.TestCase):
     def test_functional_notation_and_aliases(self):
         c = Context()
         self.assertEqual(lower("@def apply(f : Int32 -> Int32, x : Int32) = f x", conventions=c),
-                         "fun apply(f : (Int) -> Int, x : Int) = f(x)")
+                         "fun apply(f : (Int)-> Int, x : Int) = f(x)")
         self.assertEqual(lower("@val n `element count` = 2"), "val n = 2")
         self.assertEqual(lower("@typealias Count `ℂ` = Int32", conventions=c), "typealias Count = Int")
         self.assertEqual(lower("@val count : ℂ = 3", conventions=c), "val count : Count = 3")

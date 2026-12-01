@@ -21,6 +21,9 @@ SEMANTIC = {"structure", "establish", "given", "prove", "construct", "take"}
 HOLD = re.compile("\x00(\\d+)\x00")
 MATH_LETTER = r"[𝑎-𝑧ℎ]"
 FACTORS = re.compile(r"(?:[A-Z]|" + MATH_LETTER + r")[0-9₀-₉]*")
+ASSIGNMENT = {"=", "≔", "+=", "-=", "*=", "/=", "%="}
+CONTINUATION = ASSIGNMENT | {"+", "-", "*", "/", "//", "%", ".", "?.", "▸", "▸?", "?:", "∧", "∨", "&&", "||",
+                             "<", "≤", ">=", "<=", "≥", "≠", "!=", "==", "↦", "->", "→"}
 
 
 @dataclass
@@ -221,10 +224,11 @@ def divisions(code, big):
 def functional_notation(code, names):
     # The parameter declaration supplies the arity information that distinguishes
     # functional application from the ordinary Kotlin infix-call grammar.
-    arg_type = r"(?:\([^()]*\)|[^\W\d]\w*(?:<[^<>]*>)?\??)"
+    type_name = WORD + r"(?:<[^<>]*>)?\??"
+    arg_type = rf"(?:\([^()]*\)|{type_name})"
     bindings = re.finditer(r"\b("+WORD+r")\s*:\s*("+arg_type+r")\s*->", code)
     names.update(m[1] for m in bindings)
-    code = re.sub(r"(:\s*)("+WORD+r"(?:<[^<>]*>)?\??)(\s*->)", r"\1(\2)\3", code)
+    code = re.sub(r"(:\s*)("+type_name+r")[ \t]*->", r"\1(\2)->", code)
     if not names:
         return code
     pattern = r"\b(" + "|".join(re.escape(name) for name in sorted(names)) + r")((?:[ \t]+(?:" + WORD + r"|\d+|\x00\d+\x00))+)"
@@ -301,6 +305,29 @@ def expand_definitions(source):
     return source
 
 
+def type_argument_brackets(tokens):
+    """Pair angles at the same delimiter depth. Mark those followed by a call or trailing lambda."""
+    starts, scopes = {}, [[]]
+    following = ""
+    for token in reversed(tokens):
+        if token.kind in Whitespace or token.kind in Comment:
+            continue
+        word = token.value
+        if word in {")", "]", "}"}:
+            scopes.append([])
+        elif word in {"(", "[", "{"} and len(scopes) > 1:
+            scopes.pop()
+        elif word == ">":
+            scopes[-1].append(following in {"(", "{"})
+        elif word == "<" and scopes[-1]:
+            starts[token.pos] = scopes[-1].pop()
+        elif (word in {"=", "≔", ";", "↦", "&&", "||", "∧", "∨", "+", "-", "==", "!="}
+              or (token.kind in Name and following == "(")):
+            scopes[-1].clear()
+        following = word
+    return starts
+
+
 def lower(source, first_line=1, conventions=None):
     if "\x00" in source:
         raise SourceError(first_line, "NUL in input")
@@ -318,6 +345,7 @@ def lower(source, first_line=1, conventions=None):
     constructors, source, singletons = record_headers(source, first_line, conventions.record_families,
                                                       conventions.jvm_records, conventions.record_overrides)
     tokens = list(scan(source, True))
+    type_arguments = type_argument_brackets(tokens) if "<" in source else {}
     big_literals, big_domain = numeric_literals(tokens, conventions.integers, conventions.reserved_type)
     big_literals.update(natural_literals(source, tokens, conventions.naturals, constructors, singletons,
                                          jvm_sizes=conventions.jvm_records))
@@ -328,7 +356,9 @@ def lower(source, first_line=1, conventions=None):
     line_no = first_line
     lines = [first_line]
     prev, prev_piece = "", 0
-    flags = [False]  # one initializer/assignment flag per delimiter
+    binding = [None]  # Per delimiter: ordinary expression, binding or typealias head, or right-hand side.
+    continues_rhs = False
+    in_type = False
     groups = []
     closed_call = None
     can_define_params = False
@@ -390,8 +420,13 @@ def lower(source, first_line=1, conventions=None):
         elif kind in Whitespace:
             pieces.append(v)
             if "\n" in v:
-                if len(flags) == 1:
-                    flags[0] = False
+                if not groups or groups[-1][0] == "{":
+                    continued = continues_rhs or source.startswith(("=", ".", "?.", "▸"), t.pos + len(v))
+                    if binding[-1] != "rhs" or not continued:
+                        binding[-1] = None
+                    if prev not in {":", "→", "->", ","} and not continued:
+                        in_type = False
+                if not groups:
                     can_define_params = False
                 prev = ""
         else:
@@ -407,24 +442,35 @@ def lower(source, first_line=1, conventions=None):
                 raise SourceError(line_no, f"no stock Kotlin spelling for {v!r}; supply @kotlin")
             if t.pos in constructors or v in {"fun", "def", "class", "constructor", "interface"}:
                 can_define_params = True
-            if v in {"val", "var", "fun", "def", "typealias", "set"}:
-                flags[-1] = True
-            if v in {"(", "[", "{"}:
-                group = "params" if v == "(" and can_define_params else (
-                    "call" if v == "(" and prev not in {"if", "when", "while", "for", ""} else v)
-                groups.append((group, prev, prev_piece, len(pieces)))
-                flags.append(group == "params")
+            if v == "typealias" and kind in Keyword:
+                binding[-1] = "alias"
+            elif kind in Keyword and v in {"val", "var", "fun", "def", "set"}:
+                binding[-1] = "head"
+            elif v in {"if", "when", "try"} and binding[-1] == "rhs":
+                binding[-1] = None  # The branches have their own expressions.
+            if v in {"(", "[", "{"} or (t.pos in type_arguments and (in_type or type_arguments[t.pos])):
+                group = v
                 if v == "(":
+                    if can_define_params:
+                        group = "params"
+                    elif in_type:
+                        group = "type"
+                    elif prev not in {"if", "when", "while", "for", ""}:
+                        group = "call"
                     can_define_params = False
-            elif v in {")", "]", "}"} and groups:
-                group, callee, callee_piece, opening = groups.pop()
+                groups.append((group, prev, prev_piece, len(pieces), in_type))
+                in_type = group in {"type", "<"}
+                binding.append("head" if group == "params" else None)
+            elif groups and (v in {")", "]", "}"} or (v == ">" and groups[-1][0] == "<")):
+                group, callee, callee_piece, opening, in_type = groups.pop()
                 takes_string = group == "call" or (group == "params" and callee == "fun")
                 closed_call = (callee, callee_piece, opening, len(pieces)) if v == ")" and takes_string else None
-                flags.pop()
+                binding.pop()
             elif v == "," and groups:
-                flags[-1] = groups[-1][0] == "params"
+                binding[-1] = "head" if groups[-1][0] == "params" else None
             elif v == ";":
-                flags[-1] = False
+                binding[-1] = None
+                in_type = False
             emitted = conventions.aliases.get(v, NATIVE.get(v, v))
             if t.pos in big_literals:
                 emitted = keep(big_literals[t.pos])
@@ -434,13 +480,24 @@ def lower(source, first_line=1, conventions=None):
                 emitted = NATIVE.get(v[:-1], v[:-1]) + "?"
             if v == "set" and re.match(r"\s+" + WORD, source[t.pos+len(t.value):]):
                 emitted = keep("")
+            elif v == "=" and binding[-1] == "rhs":
+                raise SourceError(line_no, "parenthesize an equality on the right-hand side, as in val isEqual = (a = b)")
+            elif v == "≔" or (binding[-1] in {"head", "alias"} and v in ASSIGNMENT):
+                in_type = binding[-1] == "alias"
+                binding[-1] = "rhs"
             elif v == "=":
-                emitted = "=" if flags[-1] else "=="
-                flags[-1] = False
-            elif v == ":" and groups and groups[-1][0] == "call" and i and tokens[i-1].kind in Name:
-                emitted = " ="
+                in_type = False
+                emitted = "=="
+            elif v == ":":
+                in_type = not (groups and groups[-1][0] == "call" and i and tokens[i-1].kind in Name)
+                if not in_type:
+                    emitted = " ="
             elif kind in Name and i and tokens[i-1].kind in Number:
                 emitted = "*" + emitted
+            if (v == "→" or (v == "->" and in_type)) and prev == ")" and pieces[-1].strip(" \t") == "":
+                pieces[-1] = ""
+            if v in {"↦", "∧", "∨", "&&", "||", "?:", "+", "-", "/", "%", "==", "!=", "≠", "≤", "≥", "<=", ">="}:
+                in_type = False
             pieces.append(emitted)
         # Opaque literals occupy one layout position even when they span several lines.
         added = pieces[-1].count("\n") if pieces else 0
@@ -448,6 +505,7 @@ def lower(source, first_line=1, conventions=None):
             lines.extend(range(next_line - added + 1, next_line + 1))
         if kind not in Whitespace and kind not in Comment:
             prev, prev_piece = v, piece
+            continues_rhs = v in CONTINUATION
         line_no = next_line
 
     def restore(s):
