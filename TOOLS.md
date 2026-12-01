@@ -24,7 +24,7 @@ The lexers distinguish contextual keywords from identifiers. In `file.open()` th
 
 ## Package-first paper headers
 
-Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors, with the ISO 8601 date and optional commit hash on the right in the same monospace font. The repository URL appears in a footnote on the title. The Markdown edition keeps the fields as front matter.
+Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors. On the right, the ISO 8601 date is followed by one space and seven positions for the commit hash in the same monospace font. Those positions stay blank when the hash is unavailable. The repository URL appears in an unmarked footnote. The Markdown edition keeps the fields as front matter.
 
 ```text
 @package example.arithmetic

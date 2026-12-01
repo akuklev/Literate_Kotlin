@@ -91,11 +91,11 @@ def author_lines(authors):
 
 def title_layout(revision):
     stamp = revision.date
-    if revision.commit:
-        short = r"\texttt{" + revision.commit[:10] + "}"
-        if revision.url:
+    if stamp:
+        short = revision.commit[:7] or r"\hphantom{0000000}"
+        if revision.commit and revision.url:
             short = r"\href{" + escape(revision.url) + "}{" + short + "}"
-        stamp += r"\enspace " + short
+        stamp += r"\texttt{\space " + short + "}"
     return r"""\providecommand{\LiterateTitleHeader}{}
 \newsavebox{\LiterateRevisionBox}
 \makeatletter
@@ -139,10 +139,11 @@ def title_page(fields, package, revision):
     footnote = ""
     if url:
         before += r"\urldef\LiterateSource\url{" + url + "}\n"
-        footnote = r"\thanks{\LiterateSource}"
+        # The title uses footnote symbols. Index zero is unmarked and consumes no author number.
+        footnote = r"\footnotetext[0]{\LiterateSource}"
     before += (r"\newcommand{\LiterateTitleHeader}{\LiterateTitleRow{\usebox{\LiteratePackageBox}}"
-               r"{\usebox{\LiterateRevisionBox}}}" + "\n" + title_layout(revision) +
-               r"\title{" + title + footnote + "}\n" + r"\author{" + byline + "}\n" +
+               r"{\usebox{\LiterateRevisionBox}}" + footnote + "}\n" + title_layout(revision) +
+               r"\title{" + title + "}\n" + r"\author{" + byline + "}\n" +
                r"\AtBeginDocument{\hypersetup{pdftitle={" + title + "},pdfauthor={" + metadata + "}}}\n")
     # Both cells use the preamble's Verbatim environment, including its typeface, size and baseline.
     def code_box(name, width, body):

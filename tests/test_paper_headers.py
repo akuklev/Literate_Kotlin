@@ -56,16 +56,25 @@ class PaperHeaders(unittest.TestCase):
         self.assertEqual(fields["lualatex"], "https://example.org/_layout_.tex")
         self.assertEqual(fields["author"][0]["M. A."]["email"], "_a_@example.org")
         before, opening = title_page(fields, "demo.paper", Revision("2024-12-31"))
-        self.assertIn(r"\thanks{\LiterateSource}", before)
+        self.assertIn(r"\footnotetext[0]{\LiterateSource}", before)
         self.assertIn(r"\LiterateTitleRow{\usebox{\LiteratePackageBox}}{\usebox{\LiterateRevisionBox}}", before)
         self.assertIn(r"\LiterateRightDate{}", opening)
         no_source, _ = title_page({**fields, "source": ""}, "demo.paper", Revision("2024-12-31"))
-        self.assertNotIn(r"\thanks{\LiterateSource}", no_source)
-        self.assertIn(r"\date{2024-12-31}", before)
+        self.assertNotIn(r"\footnotetext[0]", no_source)
+        self.assertIn(r"\date{2024-12-31\texttt{\space \hphantom{0000000}}}", before)
+        self.assertIn(r"\title{A \& B: 100\% of \$x\$}", before)
         self.assertIn(fields["source"], before)
-        self.assertIn(r"A \& B: 100\% of \$x\$", before)
         self.assertIn(r"First place · Second place\textLF{}GPT6 · OpenAI", before)
         self.assertIn(highlighted("package demo.paper", "literate-kotlin"), opening)
+
+    def test_revision_shows_seven_digits_and_links_to_the_full_commit(self):
+        commit = "89abcde0123456789abcde0123456789abcde012"
+        url = "https://example.org/project/commit/" + commit
+        fields = {"title": "Example"}
+        linked, _ = title_page(fields, "demo", Revision("2024-12-31", commit, url))
+        plain, _ = title_page(fields, "demo", Revision("2024-12-31", commit))
+        self.assertIn(r"\texttt{\space \href{" + url + "}{89abcde}}", linked)
+        self.assertIn(r"\texttt{\space 89abcde}", plain)
 
     def test_relative_preamble_and_remote_formats(self):
         with TemporaryDirectory() as name:
