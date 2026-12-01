@@ -62,6 +62,16 @@ class Lexing(unittest.TestCase):
             "matches": Name.Function, "size": Name.Variable})
         self.check_tokens(LiterateKotlinLexer(), "def operator() = 0", {"operator": Name.Function})
 
+    def test_module_and_test_are_contextual(self):
+        lexer = LiterateKotlinLexer()
+        self.check_tokens(lexer, "module demo.paper", {"module": Keyword.Declaration, "demo": Name.Namespace})
+        self.check_tokens(lexer, "@internal module Checks\n  def test `an escaped name`() = Unit", {
+            "module": Keyword.Declaration, "Checks": Name.Class, "test": Keyword.Declaration,
+            "`an escaped name`": Name.Function})
+        self.check_tokens(lexer, "val module = box.test()\ndef test() = module", {
+            "module": Name.Variable, "test": Name.Attribute})
+        self.check_tokens(lexer, "def test() = Unit", {"test": Name.Function})
+
     def test_registered_lexers(self):
         self.assertIsInstance(get_lexer_by_name("xkt"), ExtendedKotlinLexer)
         self.assertIsInstance(get_lexer_by_name("academic-kotlin"), LiterateKotlinLexer)
@@ -209,6 +219,19 @@ class Extraction(unittest.TestCase):
         for source, code in expected.items():
             with self.subTest(source=source):
                 self.assertEqual(lower(source), code)
+
+    def test_module_and_test_methods(self):
+        source = ("@internal module Checks\n  def test first() = Unit\n"
+                  "  def test `a second case`() = Unit\n  def test() = Unit")
+        expected = ("internal class Checks {\n  @kotlin.test.Test fun first() = Unit\n"
+                    "  @kotlin.test.Test fun `a second case`() = Unit\n  fun test() = Unit\n}")
+        for targeting_jvm in (False, True):
+            self.assertEqual(lower(source, conventions=Context(jvm_records=targeting_jvm)), expected)
+        self.assertEqual(lower("@def test first() = Unit"), "@kotlin.test.Test fun first() = Unit")
+        self.assertEqual(lower('@val module = "def test"'), 'val module = "def test"')
+        annotation = "@kotlin.test.Test"
+        self.assertEqual(parts(annotation)[0][0].kind, "code")
+        self.assertEqual(lower(annotation), annotation)
 
     def test_value_records_and_deferred_alternatives(self):
         from literate_kotlin.tangle import Context

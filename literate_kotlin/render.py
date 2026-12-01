@@ -51,8 +51,8 @@ def highlighted(code, language):
 def markdown(parts, *, typeset=False, source_dir=".", sources=None):
     chunks = []
     if len(parts) > 1 and parts[1][0].kind == "header":
-        package = parts[0][0].text.split(maxsplit=1)[1].strip()
-        chunks.append("---\npackage: " + json.dumps(package, ensure_ascii=False) + "\n" +
+        keyword, name = parts[0][0].text.strip().removeprefix("@").split(maxsplit=1)
+        chunks.append("---\n" + keyword + ": " + json.dumps(name, ensure_ascii=False) + "\n" +
                       parts[1][0].text.rstrip() + "\n---\n\n")
         parts = parts[2:]
     sources = Sources(source_dir) if sources is None else sources
@@ -73,7 +73,7 @@ def markdown(parts, *, typeset=False, source_dir=".", sources=None):
                         chunks.append(panel)
                     else:
                         index, code = previous
-                        match = re.search(r"\b(package|import|def|fun|data|class|val)\s+([\w.]+)", code)
+                        match = re.search(r"\b(package|module|import|def(?:\s+test)?|fun|data|class|val)\s+([\w.]+)", code)
                         title = ("Imports" if match and match[1] == "import" else
                                  match[2] if match else "Kotlin")
                         listing = chunks[index]

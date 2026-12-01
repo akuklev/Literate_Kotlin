@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from literate_kotlin.cli import convert
+from literate_kotlin.cli import convert, notebook
 from literate_kotlin.document import parts
 from literate_kotlin.paper import paper_metadata, preamble, title_page
 from literate_kotlin.render import highlighted
@@ -28,6 +28,23 @@ lualatex: https://example.org/_layout_.tex
 
 
 class PaperHeaders(unittest.TestCase):
+    def test_file_module_in_papers_and_notebooks(self):
+        body = "\n# Body\n\n@val answer = 42\n"
+        for marker in ("", "@"):
+            declaration = marker + "module demo.paper\n"
+            with self.subTest(marker=marker), TemporaryDirectory() as name:
+                root = Path(name)
+                paper = root / "example.lkt"
+                for metadata in ("", HEADER):
+                    paper.write_text(declaration + metadata + body)
+                    convert(paper, root, extract_only=True)
+                    self.assertEqual((root / "example.kt").read_text(), "package demo.paper\n\nval answer = 42\n")
+                    if metadata:
+                        self.assertIn('module: "demo.paper"\n' + HEADER, (root / "example.md").read_text())
+                cells = notebook(parts(declaration + body, paper=False))["cells"]
+                self.assertEqual(cells[0]["source"], ["package demo.paper"])
+        self.assertEqual(parts("```text\nmodule demo.paper\n```")[0][0].kind, "prose")
+
     def test_tangle_keeps_package_and_markdown_keeps_header_offline(self):
         with TemporaryDirectory() as name:
             root = Path(name)
@@ -66,6 +83,8 @@ class PaperHeaders(unittest.TestCase):
         self.assertIn(fields["source"], before)
         self.assertIn(r"First place · Second place\textLF{}GPT6 · OpenAI", before)
         self.assertIn(highlighted("package demo.paper", "literate-kotlin"), opening)
+        _, opening = title_page(fields, "demo.paper", Revision("2024-12-31"), keyword="module")
+        self.assertIn(highlighted("module demo.paper", "literate-kotlin"), opening)
 
     def test_revision_shows_seven_digits_and_links_to_the_full_commit(self):
         commit = "89abcde0123456789abcde0123456789abcde012"

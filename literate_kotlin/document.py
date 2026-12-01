@@ -6,7 +6,7 @@ from textwrap import dedent
 
 from pygments.token import Comment, Whitespace
 
-from .lexers import scan
+from .lexers import FILE_MODULE, scan
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 DIRECTIVE = re.compile(r"^@([^\W\d]\w*)")
@@ -59,11 +59,14 @@ class Block:
 def blocks(source, *, paper=True):
     lines = source.splitlines(keepends=True)
     i = 0
-    # A package followed immediately by paper metadata is both code and a title-page header.
-    if (paper and len(lines) > 1 and re.fullmatch(r"@package[ \t]+[^\r\n]+\s*", lines[0])
-            and re.match(r"(title|source|author|date|lualatex):(?:\s|$)", lines[1])):
+    # A file module is code even without paper metadata or an @ marker.
+    module = bool(lines and FILE_MODULE.fullmatch(lines[0].rstrip("\r\n")))
+    header = (paper and len(lines) > 1 and (module or re.fullmatch(r"@package[ \t]+[^\r\n]+\s*", lines[0]))
+              and re.match(r"(title|source|author|date|lualatex):(?:\s|$)", lines[1]))
+    if module or header:
         yield Block("code", lines[0], 1)
         i = 1
+    if header:
         while i < len(lines) and (lines[i].startswith((" ", "\t", "- ")) or
                                   re.match(r"[\w-]+:(?:\s|$)", lines[i])):
             i += 1
@@ -72,7 +75,7 @@ def blocks(source, *, paper=True):
         start = i
         head = DIRECTIVE.match(lines[i])
         if head:
-            kind = head[1] if head[1] in SPECIAL else "code"
+            kind = head[1] if head[1] in SPECIAL and lines[i][head.end():head.end()+1] != "." else "code"
             i += 1
             while i < len(lines) and (not lines[i].strip() or lines[i][0] in " \t"):
                 i += 1

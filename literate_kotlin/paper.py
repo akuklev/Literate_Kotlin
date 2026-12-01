@@ -1,4 +1,4 @@
-"""Weave a package-first manuscript with its own LuaLaTeX preamble or format."""
+"""Weave a manuscript with its own LuaLaTeX preamble or format."""
 import hashlib
 import json
 from pathlib import Path
@@ -117,7 +117,7 @@ def title_layout(revision):
 """ + r"\AtBeginDocument{\date{" + stamp + "}}\n"
 
 
-def title_page(fields, package, revision):
+def title_page(fields, package, revision, *, keyword="package"):
     authors = fields.get("author", [])
     if not isinstance(authors, list):
         raise ValueError("author must be a list of name records")
@@ -126,7 +126,7 @@ def title_page(fields, package, revision):
     source = fields.get("source", "")
     # \urldef preserves percent escapes, query strings and fragments in the title footnote.
     url = source.replace("{", "%7B").replace("}", "%7D")
-    package_code = highlighted("package " + package, "literate-kotlin")
+    package_code = highlighted(keyword + " " + package, "literate-kotlin")
     before = r"""\RequirePackage{xcolor,fvextra,hyperref,xurl}
 \providecommand{\orcidlink}[1]{\href{https://orcid.org/#1}{\textsuperscript{iD}}}
 \providecommand{\LiterateTitleRow}[2]{\noindent\makebox[\linewidth][l]{#1\hfill#2}\par\smallskip}
@@ -168,8 +168,8 @@ def weave(entries, tex, source_dir, *, manuscript=None):
     if len(entries) > 1 and entries[1][0].kind == "header":
         fields = paper_metadata(entries[1][0].text, tex.parent)
         layout, fmt, directory = preamble(fields["lualatex"], source_dir, tex.parent)
-        package = entries[0][0].text.split(maxsplit=1)[1].strip()
-        before, opening = title_page(fields, package, revision)
+        keyword, package = entries[0][0].text.strip().removeprefix("@").split(maxsplit=1)
+        before, opening = title_page(fields, package, revision, keyword=keyword)
         body = markdown(entries[2:], typeset=True, source_dir=source_dir)
         body = latex(body, tex.parent, source_dir, standalone=False)
         text = "\n".join((layout, before, FORMAT.get_style_defs(), opening, body, r"\end{document}", ""))

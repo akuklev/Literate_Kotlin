@@ -22,12 +22,12 @@ Stock `.kt` and `.kts` files retain the standard Pygments lexer by default. Sele
 
 The lexers distinguish contextual keywords from identifiers. In `file.open()` the receiver `file` is an ordinary name. In `@file:JvmName` it belongs to an annotation target. Likewise, `join` introduces a pattern in `join fun` and can also name a function. The paper builder uses these same token rules for code spans and listings. [Manuscript syntax](papers/README.md#inline-code)
 
-## Package-first paper headers
+## File modules and paper headers
 
-Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors. On the right, the ISO 8601 date is followed by one space and seven positions for the commit hash in the same monospace font. Those positions stay blank when the hash is unavailable. The repository URL appears in an unmarked footnote. The Markdown edition keeps the fields as front matter.
+Start a paper with its module declaration and a YAML mapping. The first line can also stand alone in a paper or notebook. The extractor emits the corresponding Kotlin package. The PDF prints the original declaration on the left in the listing’s font and syntax colors. On the right, the ISO 8601 date is followed by one space and seven positions for the commit hash in the same monospace font. Those positions stay blank when the hash is unavailable. The repository URL appears in an unmarked footnote. The Markdown edition keeps the fields as front matter. Existing papers with an `@package` header retain their package title and metadata.
 
 ```text
-@package example.arithmetic
+module example.arithmetic
 title: An arithmetic checker
 source: https://example.org/arithmetic
 author:
@@ -68,6 +68,14 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
 ```
 
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
+
+Group related tests in an `internal module`. Each `def test` method becomes a Kotlin function annotated with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
+
+```text
+@internal module ArithmeticTest
+  def test addition()
+    check(2 + 3 == 5)
+```
 
 For `lesson.lkt`, the default build writes `lesson.kt`, a fenced Markdown edition `lesson.md`, a standalone LaTeX edition `lesson.tex`, and `lesson.pdf`. PDF compilation needs Pandoc, latexmk and LuaLaTeX with the usual LaTeX packages including TikZ, fontspec, and fancyvrb. The generated TeX contains its own Pygments definitions. Relative TeX assets are resolved from the source directory during compilation. Use `--extract-only` to produce the Kotlin and Markdown editions with Python alone. The document build understands Markdown math, `%newpage`-style commands, indented `%tikzpicture` environments and `:::Figure[hb] Caption` blocks.
 

@@ -291,9 +291,11 @@ def expand_definitions(source):
         elif j == i + 1:
             continue
         # Replace just the keywords, preserving intervening whitespace, comments and the @.
-        words = [t.value for t in tokens[i+1:j]] + ["val" if kind == Name.Variable else "fun"]
+        words = ["@kotlin.test.Test" if t.value == "test" else t.value for t in tokens[i+1:j]]
+        words.append("val" if kind == Name.Variable else "fun")
         for t, word in zip(tokens[i:j], words):
-            edits.append((t.pos, t.pos + len(t.value), ("@" if t.value.startswith("@") else "") + word))
+            mark = "@" if t.value.startswith("@") and not word.startswith("@") else ""
+            edits.append((t.pos, t.pos + len(t.value), mark + word))
     for start, end, text in sorted(edits, reverse=True):
         source = source[:start] + text + source[end:]
     return source
@@ -337,6 +339,8 @@ def lower(source, first_line=1, conventions=None):
         next_line = line_no + v.count("\n")
         if v.startswith("@") and kind in Keyword:
             v = v[1:]
+        if v == "module" and kind in Keyword:
+            v = "class" if prev == "internal" else "package"
         if kind == String.Other:
             value = keep(tidy(v, line_no, conventions))
             if prev == ")" and closed_call:

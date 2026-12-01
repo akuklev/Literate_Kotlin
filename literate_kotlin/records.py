@@ -32,7 +32,7 @@ def collect_overrides(entries):
 
 def scoped_displays(code):
     """Lower class-local record printers without changing the records' own toString."""
-    if "override fun" not in code or not re.match(r"^class +" + WORD + r" *\{", code):
+    if "override fun" not in code or not re.match(r"^(?:internal +)?class +" + WORD + r" *\{", code):
         return code
     printer = "recordText"
     while printer in code:

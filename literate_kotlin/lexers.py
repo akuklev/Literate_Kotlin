@@ -109,7 +109,8 @@ def tidy_end(s, i):
 ANNOTATION_TARGETS = set("file field property get set receiver param setparam delegate all".split())
 MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
-DEF_MODIFIERS = {"operator", "infix", "override"}
+FILE_MODULE = re.compile(rf"@?module[ \t]+(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*[ \t]*")
+DEF_MODIFIERS = {"operator", "infix", "override", "test"}
 HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
 HEADER_SPACE = re.compile(r"(?:\s+|/\*[\s\S]*?\*/)*")
 DECLARATION_FOLLOWS = re.compile(r"(?:[?!]\s*)?(?:" + "|".join(sorted(DECL | MOD | PROPOSAL)) + r")\b")
@@ -132,6 +133,8 @@ def declaration_name(source, start, definition=False):
                 break
             if IDENT.fullmatch(word):
                 end = HEADER_SPACE.match(source, token.end()).end()
+                if definition and word in DEF_MODIFIERS and IDENT.match(source, end):
+                    continue
                 if definition and source.startswith(("=", "≔", ":"), end):
                     return token.start(), Name.Variable
                 if end == len(source) or source.startswith(("(", "=", "{", ":", "`"), end):
@@ -148,6 +151,8 @@ def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
         return Name.Attribute
     if prev in {"val", "var"}:
         return Name.Variable
+    if literate and word == "module" and prev in {"", "internal"} and IDENT.match(tail.lstrip(" \t")):
+        return Keyword.Declaration
     if prev in {"class", "interface", "object", "structure", "typealias", "data"} and word not in DECL | MOD:
         return Name.Class
     if word in DECL or (literate and word == "def"):
@@ -235,7 +240,8 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
             end = m.end()
             if m[1] in ANNOTATION_TARGETS and s[end:].lstrip().startswith(":"):
                 kind = Name.Decorator
-            elif literate and (i == 0 or s[i-1] == "\n") and m[1] in MARKER_WORDS and s[end:end+1] != ":":
+            elif (literate and (i == 0 or s[i-1] == "\n") and s[end:end+1] not in {":", "."}
+                  and (m[1] in MARKER_WORDS or (m[1] == "module" and FILE_MODULE.match(s, i)))):
                 kind = Keyword.Declaration
             elif prev in {"return", "break", "continue", "using", "modal", "this", "super"}:
                 kind = Name.Label
@@ -258,8 +264,12 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
                             accessor_end = s.find("\n", marker)
                             if accessor_end < 0:
                                 accessor_end = len(s)
-                kind = (declared_kind if i == declared_name else
-                        word_kind(word, prev, tail, literate, accessor=accessor, in_accessor=i < accessor_end))
+                if i == declared_name:
+                    kind = declared_kind
+                elif literate and word == "test" and i < declared_name and (prev == "def" or prev in DEF_MODIFIERS):
+                    kind = Keyword.Declaration
+                else:
+                    kind = word_kind(word, prev, tail, literate, accessor=accessor, in_accessor=i < accessor_end)
                 if kind in Name and s[end:end+1] == "@" and not AT_NAME.match(s, end):
                     end += 1
                     kind = Name.Label
@@ -285,6 +295,9 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
         yield Token(i, kind, value)
         if kind in Keyword and value.lstrip("@") in {"fun", "def"}:
             declared_name, declared_kind = declaration_name(s, end, value.lstrip("@") == "def")
+        elif kind in Keyword and value.lstrip("@") == "module":
+            declared_name = HEADER_SPACE.match(s, end).end()
+            declared_kind = Name.Class if prev == "internal" else Name.Namespace
         if kind not in Whitespace and kind not in Comment:
             prev = value.removeprefix("@") if kind in Keyword else value
         i = end
