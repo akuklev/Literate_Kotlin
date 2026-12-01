@@ -27,11 +27,12 @@ PREAMBLE = r"""\documentclass{article}
 \newcommand{\ListingFont}{\normalfont\ttfamily\footnotesize\color[gray]{.38}}
 \newlength{\RevisionWidth}
 \settowidth{\RevisionWidth}{{\ListingFont 0000-00-00 0000000\quad}}
-\fancyhead[L]{\ListingFont\maxsizebox{\dimexpr\headwidth-\RevisionWidth\relax}{!}{@caption@}}
-\fancyhead[R]{\ListingFont @revision@}
+\newcommand{\ListingLeft}[1]{\ListingFont\maxsizebox{\dimexpr\headwidth-\RevisionWidth\relax}{!}{#1}}
 \NewMarkClass{source-first}
 \NewMarkClass{source-last}
-\fancyfoot[L]{\ListingFont Lines \FirstMark{source-first}:\LastMark{source-last}}
+\fancyhead[L]{\ListingLeft{Listing of \ListingPath:\FirstMark{source-first}-\LastMark{source-last}}}
+\fancyhead[R]{\ListingFont\ListingRevision}
+\fancyfoot[L]{\ListingLeft{\ListingOrigin}}
 \fancyfoot[R]{\ListingFont Page \thepage/\pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \newcommand{\ShowLine}[1]{\expandafter\def\csname SourceLine#1\endcsname{}}
@@ -59,12 +60,12 @@ def listing_tex(source, filename, revision=Revision("")):
     tokens = KotlinDocumentLexer().get_tokens_unprocessed(source)
     colored = format_tokens(((Text if k in Escape else k, v) for _, k, v in tokens), FORMAT)
     lines = source.removesuffix("\n").split("\n")
-    caption = "Listing of " + escape(filename)
+    origin_link = ""
     if PAPER_MODULE.fullmatch(lines[0].rstrip()):
         origin = next((value for _, _, key, value in opening_fields(lines) if key == "origin"), "")
         if origin:
             url = escape(origin)
-            caption += r" (\href{" + url + "}{" + url + "})"
+            origin_link = r"\href{" + url + "}{" + url + "}"
     styled = colored.removesuffix("\n").split("\n")
     selected, body = [], []
     first = 1
@@ -81,7 +82,10 @@ def listing_tex(source, filename, revision=Revision("")):
         if blank or i == len(lines):
             body.extend((r"\end{Verbatim}", rf"\EndBlock{{{first}}}{{{i}}}"))
             first = i + 1
-    return "\n".join((PREAMBLE.replace("@revision@", revision_stamp(revision)).replace("@caption@", caption),
+    return "\n".join((PREAMBLE,
+                      r"\newcommand{\ListingPath}{" + escape(filename) + "}",
+                      r"\newcommand{\ListingRevision}{" + revision_stamp(revision) + "}",
+                      r"\newcommand{\ListingOrigin}{" + origin_link + "}",
                       FORMAT.get_style_defs(), *selected, r"\begin{document}",
                       r"\VerbatimPygments{\PYG}{\PYG}", *body, r"\end{document}", ""))
 

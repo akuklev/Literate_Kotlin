@@ -97,10 +97,9 @@ class SourceListing(unittest.TestCase):
                 self.assertGreater(pdf[0].rect.height, 842)
                 for page in pdf:
                     text = page.get_text()
-                    self.assertIn("Listing of example.lkt", text)
                     self.assertIn(date, text)
                     self.assertIn(f"Page {page.number + 1}/{len(pdf)}", text.splitlines())
-                    first, end = map(int, re.search(r"^Lines (\d+):(\d+)$", text, re.M).groups())
+                    first, end = map(int, re.search(r"^Listing of example\.lkt:(\d+)-(\d+)$", text, re.M).groups())
                     self.assertEqual(first, last + 1)
                     last = end
                     spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b
@@ -122,7 +121,7 @@ class SourceListing(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git") and shutil.which("lualatex") and shutil.which("latexmk")
                          and find_spec("pymupdf"), "requires Git, LuaLaTeX, latexmk and PyMuPDF")
-    def test_listing_header_shows_repository_path_origin_and_revision(self):
+    def test_listing_path_and_range_in_header_and_origin_in_footer(self):
         import pymupdf
 
         origin = "https://example.org/a_b?q=two%20words&n=2#source"
@@ -138,11 +137,17 @@ class SourceListing(unittest.TestCase):
             with pymupdf.open(result) as pdf:
                 page = pdf[0]
                 text = page.get_text().splitlines()
-                self.assertIn(f"Listing of notes/long_example.lkt ({origin})", text)
+                header = "Listing of notes/long_example.lkt:1-5"
+                self.assertIn(header, text)
                 self.assertIn("2026-12-01 d9cd7ef", text)
-                self.assertIn("Lines 1:5", text)
+                self.assertIn(origin, text)
                 self.assertIn("Page 1/1", text)
-                self.assertEqual({link.get("uri") for link in page.get_links()}, {origin, revision.url})
+                links = {link["uri"]: link["from"] for link in page.get_links()}
+                self.assertEqual(set(links), {origin, revision.url})
+                title = page.search_for(header)[0]
+                self.assertLess(title.y1, page.rect.height * 0.1)
+                self.assertAlmostEqual(links[origin].x0, title.x0, delta=2)
+                self.assertGreater(links[origin].y0, page.rect.height * 0.9)
 
     @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
                          "requires LuaLaTeX, latexmk and PyMuPDF")
