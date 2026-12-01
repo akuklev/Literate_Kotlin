@@ -82,7 +82,7 @@ def overlays(prose):
             if not re.fullmatch(LANGUAGE, language):
                 raise ValueError("collapsedOverlay needs a language, a source reference or a language fence")
         yield "".join(lines[start:i])
-        yield Overlay(language, body)
+        yield Overlay("wat" if language == "Wasm" else language, body)
         start = end
     yield "".join(lines[start:])
 

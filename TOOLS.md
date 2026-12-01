@@ -90,7 +90,7 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
   greet("Kotlin")
 ```
 
-Place `%compiled[wat]` after a Kotlin listing to attach its WebAssembly translation. Indent the explanation and its `%source[wat]{file:first-last}` references under the directive. The language in brackets selects the target language displayed in the panel.
+Place `%compiled[Wasm]` after a Kotlin listing to attach its WebAssembly translation. Indent the explanation and its `%source[wat]{file:first-last}` references under the directive. Here `Wasm` names the compilation target and `wat` selects WebAssembly Text Format for the imported code.
 
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
 

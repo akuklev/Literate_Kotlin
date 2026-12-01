@@ -17,20 +17,20 @@ class CompiledPanels(unittest.TestCase):
             source = root / "example.lkt"
             source.write_text("""@def first() = 1
 
-%compiled[wat]
+%compiled[Wasm]
   The last line first.
 
   %source[wat]{module.wat:3-3}
 
 @def second() = 2
 
-%compiled[wat]
+%compiled[Wasm]
   %source[wat]{module.wat:1-3}
 
 A literal example:
 
 ~~~~text
-%compiled[wat]
+%compiled[Wasm]
   %source[wat]{no-such-file:0-77}
 ~~~~
 """)
@@ -62,7 +62,7 @@ A literal example:
                 sources.complete("wat")
 
     def test_inline_fence_and_explicit_language(self):
-        sample = "%compiled[wat]\n  ~~~~text\n  %source[wat]{absent:5-8}\n  ~~~~\n"
+        sample = "%compiled[Wasm]\n  ~~~~text\n  %source[wat]{absent:5-8}\n  ~~~~\n"
         md = markdown(parts(sample))
         self.assertIn("<summary>Wasm 🔍</summary>", md)
         self.assertIn("%source[wat]{absent:5-8}", md)
@@ -78,7 +78,7 @@ A literal example:
 
     def test_archived_panels_render_with_the_same_language(self):
         body = "\n  ~~~~wat\n  (module)\n  ~~~~\n"
-        expected = markdown(parts("%compiled[wat]" + body))
-        for old in ("%collapsedOverlay", "%collapsedOverlay[wat]"):
+        expected = markdown(parts("%compiled[Wasm]" + body))
+        for old in ("%compiled[wat]", "%collapsedOverlay", "%collapsedOverlay[wat]"):
             with self.subTest(old=old):
                 self.assertEqual(markdown(parts(old + body)), expected)
