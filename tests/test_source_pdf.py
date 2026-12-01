@@ -1,13 +1,17 @@
 import re
 import shutil
+import subprocess
 import unittest
+from datetime import datetime
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from pygments.lexers import get_lexer_for_filename
 from pygments.token import Comment, Generic, Keyword, Name, Number, String
 
+from literate_kotlin.revision import Revision
 from literate_kotlin.source_pdf import listing_tex, write_source_pdf
 
 
@@ -85,25 +89,60 @@ class SourceListing(unittest.TestCase):
             root = Path(name)
             source = root / "example.lkt"
             source.write_text("\n".join(lines))
+            date = datetime.fromtimestamp(source.stat().st_mtime).date().isoformat()
             with pymupdf.open(write_source_pdf(source, root)) as pdf:
                 numbered, markers = [], []
+                last = 0
                 self.assertGreater(len(pdf), 1)
                 self.assertGreater(pdf[0].rect.height, 842)
                 for page in pdf:
+                    text = page.get_text()
+                    self.assertIn("Listing of example.lkt", text)
+                    self.assertIn(date, text)
+                    self.assertIn(f"Page {page.number + 1}/{len(pdf)}", text.splitlines())
+                    first, end = map(int, re.search(r"^Lines (\d+):(\d+)$", text, re.M).groups())
+                    self.assertEqual(first, last + 1)
+                    last = end
                     spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b
                              for line in b["lines"] for s in line["spans"]]
                     numbered += [int(s["text"]) for s in spans if s["color"] == 0xa6a6a6 and s["size"] < 7
                                  and s["text"].strip().isdigit()]
-                    found = [int(x) for x in re.findall(r"mark(\d+)", page.get_text())]
+                    found = [int(x) for x in re.findall(r"mark(\d+)", text)]
+                    self.assertEqual(found, [i for i in range(first, end + 1) if lines[i - 1]])
                     if markers:
                         self.assertFalse(lines[found[0]-2].strip())
                     markers += found
                     for span in spans:
                         self.assertTrue(page.rect.contains(pymupdf.Rect(span["bbox"])), span["text"])
                 self.assertEqual(markers, [i for i, line in enumerate(lines, 1) if line])
+                self.assertEqual(last, len(lines))
                 expected = [i for i, line in enumerate(lines, 1)
                             if i == 1 or (i % 5 == 0 and line) or not lines[i-2]]
                 self.assertEqual(numbered, expected)
+
+    @unittest.skipUnless(shutil.which("git") and shutil.which("lualatex") and shutil.which("latexmk")
+                         and find_spec("pymupdf"), "requires Git, LuaLaTeX, latexmk and PyMuPDF")
+    def test_listing_header_shows_repository_path_origin_and_revision(self):
+        import pymupdf
+
+        origin = "https://example.org/a_b?q=two%20words&n=2#source"
+        revision = Revision("2026-12-01", "d9cd7ef0123456789", "https://example.org/commit/d9cd7ef0123456789")
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            subprocess.run(["git", "init", "-q", root], check=True)
+            source = root / "notes" / "long_example.lkt"
+            source.parent.mkdir()
+            source.write_text(f"@module notes.example\n\n@origin {origin}\n\n@val answer = 42\n")
+            with patch("literate_kotlin.source_pdf.manuscript_revision", return_value=revision):
+                result = write_source_pdf(source, root)
+            with pymupdf.open(result) as pdf:
+                page = pdf[0]
+                text = page.get_text().splitlines()
+                self.assertIn(f"Listing of notes/long_example.lkt ({origin})", text)
+                self.assertIn("2026-12-01 d9cd7ef", text)
+                self.assertIn("Lines 1:5", text)
+                self.assertIn("Page 1/1", text)
+                self.assertEqual({link.get("uri") for link in page.get_links()}, {origin, revision.url})
 
     @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
                          "requires LuaLaTeX, latexmk and PyMuPDF")

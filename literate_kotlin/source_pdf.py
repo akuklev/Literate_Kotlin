@@ -5,22 +5,34 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from pygments import format as format_tokens
-from pygments.formatters.latex import LatexFormatter, escape_tex
+from pygments.formatters.latex import LatexFormatter
 from pygments.token import Escape, Text
 
-from .lexers import KotlinDocumentLexer
+from .document import opening_fields
+from .lexers import KotlinDocumentLexer, PAPER_MODULE
+from .paper import escape, revision_stamp
 from .render import LiterateKotlinStyle, compile_pdf
+from .revision import Revision, git, manuscript_revision
 
 FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle, nowrap=True)
 PREAMBLE = r"""\documentclass{article}
 \usepackage[paperwidth=210mm,paperheight={\dimexpr297mm+@extra@sp\relax},
-  left=14mm,right=14mm,top=18mm,bottom=15mm,headheight=12pt,headsep=6pt]{geometry}
+  left=14mm,right=14mm,top=18mm,bottom=15mm,headheight=12pt,headsep=6pt,footskip=16pt]{geometry}
 \usepackage{fontspec,xcolor,fvextra,fancyhdr,adjustbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lastpage}
 \directlua{luaotfload.add_fallback("lktmath", {"Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
 \setmonofont{DejaVu Sans Mono}[RawFeature={-tlig,fallback=lktmath}]
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\ttfamily\small\color[gray]{.38}@filename@}
-\fancyhead[R]{\ttfamily\footnotesize\color[gray]{.50}\thepage}
+\newcommand{\ListingFont}{\normalfont\ttfamily\footnotesize\color[gray]{.38}}
+\newlength{\RevisionWidth}
+\settowidth{\RevisionWidth}{{\ListingFont 0000-00-00 0000000\quad}}
+\fancyhead[L]{\ListingFont\maxsizebox{\dimexpr\headwidth-\RevisionWidth\relax}{!}{@caption@}}
+\fancyhead[R]{\ListingFont @revision@}
+\NewMarkClass{source-first}
+\NewMarkClass{source-last}
+\fancyfoot[L]{\ListingFont Lines \FirstMark{source-first}:\LastMark{source-last}}
+\fancyfoot[R]{\ListingFont Page \thepage/\pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \newcommand{\ShowLine}[1]{\expandafter\def\csname SourceLine#1\endcsname{}}
 \newcommand{\SourceNumberFont}{\ttfamily\fontsize{6.5}{7}\selectfont}
@@ -35,17 +47,24 @@ PREAMBLE = r"""\documentclass{article}
   listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}
 \newbox\SourceBlock
 \newcommand{\BeginBlock}{\setbox\SourceBlock=\vbox\bgroup}
-\newcommand{\EndBlock}{\egroup
+\newcommand{\EndBlock}[2]{\egroup
   \ifdim\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip\relax>\textheight
     \typeout{LKT extra sp: \number\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip-\textheight\relax}\fi
-  \nointerlineskip\box\SourceBlock\penalty0}
+  \nointerlineskip\box\SourceBlock
+  \InsertMark{source-first}{#1}\InsertMark{source-last}{#2}\penalty0}
 """
 
 
-def listing_tex(source, filename):
+def listing_tex(source, filename, revision=Revision("")):
     tokens = KotlinDocumentLexer().get_tokens_unprocessed(source)
     colored = format_tokens(((Text if k in Escape else k, v) for _, k, v in tokens), FORMAT)
     lines = source.removesuffix("\n").split("\n")
+    caption = "Listing of " + escape(filename)
+    if PAPER_MODULE.fullmatch(lines[0].rstrip()):
+        origin = next((value for _, _, key, value in opening_fields(lines) if key == "origin"), "")
+        if origin:
+            url = escape(origin)
+            caption += r" (\href{" + url + "}{" + url + "})"
     styled = colored.removesuffix("\n").split("\n")
     selected, body = [], []
     first = 1
@@ -60,9 +79,9 @@ def listing_tex(source, filename):
             marked = r"\SourceRow{" + marked + "}"
         body.append(marked)
         if blank or i == len(lines):
-            body.extend((r"\end{Verbatim}", r"\EndBlock"))
+            body.extend((r"\end{Verbatim}", rf"\EndBlock{{{first}}}{{{i}}}"))
             first = i + 1
-    return "\n".join((PREAMBLE.replace("@filename@", escape_tex(filename, "PYG")),
+    return "\n".join((PREAMBLE.replace("@revision@", revision_stamp(revision)).replace("@caption@", caption),
                       FORMAT.get_style_defs(), *selected, r"\begin{document}",
                       r"\VerbatimPygments{\PYG}{\PYG}", *body, r"\end{document}", ""))
 
@@ -71,7 +90,9 @@ def write_source_pdf(path, directory):
     if path.suffix not in {".lkt", ".nkt"}:
         raise ValueError("expected a .lkt or .nkt source")
     source = path.read_text(encoding="utf-8-sig")
-    document = listing_tex(source, path.name)
+    manuscript = path.resolve()
+    prefix = git(manuscript.parent, "rev-parse", "--show-prefix") or ""
+    document = listing_tex(source, prefix + manuscript.name, manuscript_revision(manuscript))
     directory.mkdir(parents=True, exist_ok=True)
     destination = directory / (path.stem + "-source.pdf")
     with TemporaryDirectory(dir=directory) as tmp:

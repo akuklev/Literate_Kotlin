@@ -91,13 +91,17 @@ def author_lines(authors):
     return r" \and ".join(printed), r"\textLF{}".join(metadata)
 
 
-def title_layout(revision):
+def revision_stamp(revision):
     stamp = revision.date
     if stamp:
         short = revision.commit[:7] or r"\hphantom{0000000}"
         if revision.commit and revision.url:
             short = r"\href{" + escape(revision.url) + "}{" + short + "}"
         stamp += r"\texttt{\space " + short + "}"
+    return stamp
+
+
+def title_layout(revision):
     return r"""\providecommand{\LiterateTitleHeader}{}
 \newsavebox{\LiterateRevisionBox}
 \makeatletter
@@ -116,7 +120,7 @@ def title_layout(revision):
 \makeatother
 \let\maketitle\LiterateMakeTitle
 \DeclareDocumentEnvironment{abstract}{}{\small\begin{quote}}{\end{quote}}
-""" + r"\AtBeginDocument{\date{" + stamp + "}}\n"
+""" + r"\AtBeginDocument{\date{" + revision_stamp(revision) + "}}\n"
 
 
 def title_page(fields, package, revision, *, keyword="package"):
