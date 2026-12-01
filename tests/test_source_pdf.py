@@ -78,6 +78,48 @@ class SourceListing(unittest.TestCase):
             self.assertEqual(re.findall(r"\\begin\{Verbatim\}\[firstnumber=(\d+)\]", tex), ["1", "2", "3", "6"])
         self.assertIn(r"\ShowLine{1}", listing_tex("", "empty.lkt"))
 
+    def test_headings_block_openers_and_closers_keep_their_contents(self):
+        source = ("Preamble\nTwo lines.\n\n# Chapter\n\n## Details\n\n\nFirst sentence.\n\n"
+                  "Second sentence.\nThird sentence.\n\nPenultimate sentence.\n\nLast sentence.\n\n"
+                  "Next section\n------------\n\n@def example()\n\n  first()\n\n  next()\n\n"
+                  "@val answer = 42\n\n%compiled[Wasm]\n\n  An immediate constant.\n\n"
+                  "~~~~sh\n\n# shell comment\n\necho ok\n\n~~~~\n\n"
+                  ":::Note\n\nOne paragraph.\n\nAnother paragraph.\n\n:::\n\nFinal text.\nTwo final lines.")
+        lines = source.splitlines()
+        tex = listing_tex(source, "x.lkt")
+        ends = list(map(int, re.findall(r"^\\EndBlock\{\d+\}\{(\d+)\}", tex, re.M)))
+
+        def block(row):
+            return next(end for end in ends if end >= lines.index(row) + 1)
+
+        for group in (("# Chapter", "## Details", "First sentence.", "Second sentence."),
+                      ("Penultimate sentence.", "Last sentence."),
+                      ("Next section", "------------", "@def example()", "  first()"),
+                      ("@val answer = 42", "%compiled[Wasm]", "  An immediate constant."),
+                      ("~~~~sh", "# shell comment"), ("echo ok", "~~~~"),
+                      (":::Note", "One paragraph."), ("Another paragraph.", ":::")):
+            self.assertEqual(len({block(row) for row in group}), 1, group)
+        self.assertNotEqual(block("# shell comment"), block("echo ok"))
+        self.assertNotEqual(block("  first()"), block("  next()"))
+
+    @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
+                         "requires LuaLaTeX, latexmk and PyMuPDF")
+    def test_pdf_moves_chained_headings_with_the_first_two_body_lines(self):
+        import pymupdf
+
+        lines = [f"lead {n}" for n in range(1, 61)]
+        lines += ["", "# Chapter", "", "## Section", " \t", "First paragraph.", "",
+                  "Second paragraph.", "Another line.", "", "Last paragraph."]
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "example.lkt"
+            source.write_text("\n".join(lines))
+            with pymupdf.open(write_source_pdf(source, root)) as pdf:
+                self.assertEqual(len(pdf), 2)
+                self.assertIn("example.lkt:1-61", pdf[0].get_text())
+                for row in ("# Chapter", "## Section", "First paragraph.", "Second paragraph."):
+                    self.assertIn(row, pdf[1].get_text())
+
     @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
                          "requires LuaLaTeX, latexmk and PyMuPDF")
     def test_pdf_labels_wrapping_and_breaks(self):

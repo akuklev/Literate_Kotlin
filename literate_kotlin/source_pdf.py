@@ -1,6 +1,7 @@
 """Print the literal manuscript, with sparse line numbers and breaks at blank lines."""
 import os
 import re
+from itertools import groupby, pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,8 +9,9 @@ from pygments import format as format_tokens
 from pygments.formatters.latex import LatexFormatter
 from pygments.token import Escape, Text
 
-from .document import opening_fields
+from .document import blocks, code_fences, opening_fields
 from .lexers import KotlinDocumentLexer, PAPER_MODULE
+from .overlays import COMPILED, LEGACY_OVERLAY
 from .paper import escape, revision_stamp
 from .render import LiterateKotlinStyle, compile_pdf
 from .revision import Revision, git, manuscript_revision
@@ -56,6 +58,58 @@ PREAMBLE = r"""\documentclass{article}
 """
 
 
+def page_breaks(source, lines):
+    """Return the one-based blank rows after which a page may end."""
+    headings, keep_next, keep_previous = set(), set(), set()
+    single_declarations = set()
+    for block in blocks(source):
+        if block.kind == "code" and len(block.text.splitlines()) == 1:
+            single_declarations.add(block.line)
+        if block.kind != "prose":
+            continue
+        first = block.line
+        for language, body, original in code_fences(block.text):
+            rows = original.splitlines()
+            if language is not None:
+                keep_next.add(first)
+                if len(rows) == len(body.splitlines()) + 2:
+                    keep_previous.add(first + len(rows) - 1)
+            else:
+                for n, row in enumerate(rows, first):
+                    if re.match(r" {0,3}#{1,6}(?:[ \t]|$)", row):
+                        headings.add(n)
+                    elif (n > first and lines[n-2].strip()
+                          and re.fullmatch(r" {0,3}(?:=+|-+)[ \t]*", row)):
+                        headings.update((n-1, n))
+                    elif div := re.fullmatch(r" {0,3}:{3,}(.*)", row):
+                        (keep_next if div[1].strip() else keep_previous).add(n)
+            first += len(rows)
+
+    written = [n for n, line in enumerate(lines, 1) if line.strip()]
+    keep_next.update(headings)
+    for is_heading, section in groupby(written, key=headings.__contains__):
+        if not is_heading:
+            body = list(section)
+            if len(body) >= 2:
+                keep_next.add(body[0])
+                keep_previous.add(body[-1])
+
+    def indent(n):
+        row = lines[n-1].expandtabs()
+        return len(row) - len(row.lstrip())
+
+    breaks = {n for n, line in enumerate(lines, 1) if not line.strip()}
+    for left, right in pairwise(written):
+        if right == left + 1:
+            continue
+        row = lines[right-1]
+        overlay = left in single_declarations and (COMPILED.fullmatch(row) or LEGACY_OVERLAY.fullmatch(row))
+        if (overlay or left in keep_next or right in keep_previous or indent(right) > indent(left)
+                or re.fullmatch(r"[])}]+[,;]?", row.strip())):
+            breaks.difference_update(range(left + 1, right))
+    return breaks
+
+
 def listing_tex(source, filename, revision=Revision("")):
     tokens = KotlinDocumentLexer().get_tokens_unprocessed(source)
     colored = format_tokens(((Text if k in Escape else k, v) for _, k, v in tokens), FORMAT)
@@ -67,11 +121,12 @@ def listing_tex(source, filename, revision=Revision("")):
             url = escape(origin)
             origin_link = r"\href{" + url + "}{" + url + "}"
     styled = colored.removesuffix("\n").split("\n")
+    breaks = page_breaks(source, lines)
     selected, body = [], []
     first = 1
     for i, (line, marked) in enumerate(zip(lines, styled, strict=True), 1):
         blank = not line.strip()
-        if i == first or (i % 5 == 0 and not blank):
+        if i == 1 or not lines[i-2].strip() or (i % 5 == 0 and not blank):
             selected.append(r"\ShowLine{" + str(i) + "}")
         if i == first:
             body.extend((r"\BeginBlock", rf"\begin{{Verbatim}}[firstnumber={i}]"))
@@ -79,7 +134,7 @@ def listing_tex(source, filename, revision=Revision("")):
         if not blank and len(line.expandtabs()) <= 90:
             marked = r"\SourceRow{" + marked + "}"
         body.append(marked)
-        if blank or i == len(lines):
+        if i in breaks or i == len(lines):
             body.extend((r"\end{Verbatim}", rf"\EndBlock{{{first}}}{{{i}}}"))
             first = i + 1
     return "\n".join((PREAMBLE,
@@ -107,7 +162,7 @@ def write_source_pdf(path, directory):
             compile_pdf(tex, work)
             return tex.with_suffix(".log").read_text(errors="replace")
         log = build(0)
-        # A long run without a blank line needs taller paper at the same type size.
+        # An indivisible group taller than A4 needs taller paper at the same type size.
         if excess := re.findall(r"^LKT extra sp: (\d+)", log, re.M):
             log = build(max(map(int, excess)) + 65536)
         if problem := re.search(r"^(?:LKT extra sp:|Overfull \\[hv]box).*", log, re.M):
