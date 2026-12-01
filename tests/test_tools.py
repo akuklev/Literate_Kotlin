@@ -214,7 +214,7 @@ class Extraction(unittest.TestCase):
                     "@def now() = clock()": "fun now() = clock()",
                     "@val snapshot = clock()": "val snapshot = clock()",
                     "@def override count : Nat = 0": "override val count : Nat get() = Nat.ZERO",
-                    "@def String.test : (String) -> Boolean = { it == this }":
+                    "@def String.test : (String) -> Boolean = { it = this }":
                         "val String.test : (String) -> Boolean get() = { it == this }",
                     "@def override operator Box.get(i : Int32) = i": "override operator fun Box.get(i : Int) = i",
                     "@def infix Box.matches(x : Box) = x": "infix fun Box.matches(x : Box) = x",
@@ -436,7 +436,7 @@ class Extraction(unittest.TestCase):
             lower("@def level(n : Nat) = n", conventions=ctx)
             src = ("@def example(xs : PersistentList<String>, r : Row, k : Nat)\n"
                    "  val d = xs.size\n  val bound : Nat = r.items.size\n"
-                   "  check(k == r.items.size)\n  check(xs.size ≠ k)\n"
+                   "  check(k = r.items.size)\n  check(xs.size ≠ k)\n"
                    "  level(xs.size)\n  level(d)\n  xs.subList(0, d)")
             code = lower(src, conventions=ctx)
             for value in ("r.items.size", "xs.size", "d"):
@@ -456,13 +456,13 @@ class Extraction(unittest.TestCase):
         lower("@def level(n : Nat) = n", conventions=ctx)
         code = lower("@def sample(r : Result, xs : List<String>, n : Nat)\n"
                      "  level(r.size)\n  xs.subList(0, xs.size)\n"
-                     "  check(n + xs.size == n)\n  check(n == n + xs.size)", conventions=ctx)
+                     "  check(n + xs.size = n)\n  check(n = n + xs.size)", conventions=ctx)
         self.assertNotIn("Nat(", code)
         shadow = lower("@def f(xs : List<String>, n : Nat)\n"
-                       "  if (true)\n    val n = 2\n    check(n == xs.size)", conventions=ctx)
+                       "  if (true)\n    val n = 2\n    check(n = xs.size)", conventions=ctx)
         self.assertIn("n == xs.size", shadow)
         shadow = lower("@def f(xs : List<String>, n : Nat)\n"
-                       "  xs.indices.forEach { n ↦ check(n == xs.size) }", conventions=ctx)
+                       "  xs.indices.forEach { n ↦ check(n = xs.size) }", conventions=ctx)
         self.assertIn("n == xs.size", shadow)
 
     def test_receiver_call_before_type_test(self):

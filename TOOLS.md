@@ -72,12 +72,14 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
 
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
 
+Use `=` for assignment and comparison. In `val matches = x = y`, the first `=` initializes `matches` and the second compares `x` with `y`.
+
 Group related tests in a `requirements module`. The extractor emits an internal Kotlin class and annotates each `def test` method with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
 
 ```text
 @requirements module ArithmeticTest
   def test addition()
-    check(2 + 3 == 5)
+    check(2 + 3 = 5)
 ```
 
 For `lesson.lkt`, the default build writes `lesson.kt`, a fenced Markdown edition `lesson.md`, a standalone LaTeX edition `lesson.tex`, and `lesson.pdf`. PDF compilation needs Pandoc, latexmk and LuaLaTeX with the usual LaTeX packages including TikZ, fontspec, and fancyvrb. The generated TeX contains its own Pygments definitions. Relative TeX assets are resolved from the source directory during compilation. Use `--extract-only` to produce the Kotlin and Markdown editions with Python alone. The document build understands Markdown math, `%newpage`-style commands, indented `%tikzpicture` environments and `:::Figure[hb] Caption` blocks.
