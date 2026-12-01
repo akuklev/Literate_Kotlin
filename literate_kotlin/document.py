@@ -4,9 +4,43 @@ from dataclasses import dataclass
 import re
 from textwrap import dedent
 
+from pygments.token import Comment, Whitespace
+
+from .lexers import scan
+
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 DIRECTIVE = re.compile(r"^@([^\W\d]\w*)")
 SPECIAL = {"run", "expect", "kotlin"}
+
+
+def align_header(source, rendered):
+    """Keep a hanging argument under the first one when a declaration prefix changes."""
+    header = r"^[^()\n=\"']*\( *(?=[^\s)])"
+    before, after = re.match(header, source), re.match(header, rendered)
+    if not before or not after or before.end() == after.end():
+        return rendered
+    original = " " * before.end()
+    if "\n" + original not in source:
+        return rendered
+    # Inspect separator tokens, so commas or newlines inside a literal are untouched.
+    opening = rendered.index("(")
+    depth, next_arg = 0, False
+    edits = []
+    for token in scan(rendered, True):
+        if token.pos < opening or token.kind in Whitespace or token.kind in Comment:
+            continue
+        if next_arg:
+            start = rendered.rfind("\n", 0, token.pos) + 1
+            if rendered[start:token.pos] == original:
+                edits.append(start)
+        word = token.value
+        next_arg = depth == 1 and word == ","
+        depth += (word in {"(", "[", "{"}) - (word in {")", "]", "}"})
+        if depth == 0:
+            break
+    for start in reversed(edits):
+        rendered = rendered[:start] + " " * after.end() + rendered[start + before.end():]
+    return rendered
 
 
 class SourceError(ValueError):
@@ -22,9 +56,18 @@ class Block:
     line: int
 
 
-def blocks(source):
+def blocks(source, *, paper=True):
     lines = source.splitlines(keepends=True)
     i = 0
+    # A package followed immediately by paper metadata is both code and a title-page header.
+    if (paper and len(lines) > 1 and re.fullmatch(r"@package[ \t]+[^\r\n]+\s*", lines[0])
+            and re.match(r"(title|source|author|date|lualatex):(?:\s|$)", lines[1])):
+        yield Block("code", lines[0], 1)
+        i = 1
+        while i < len(lines) and (lines[i].startswith((" ", "\t", "- ")) or
+                                  re.match(r"[\w-]+:(?:\s|$)", lines[i])):
+            i += 1
+        yield Block("header", "".join(lines[1:i]), 2)
     while i < len(lines):
         start = i
         head = DIRECTIVE.match(lines[i])
@@ -88,10 +131,10 @@ def fenced(source, language):
     return f"{delimiter}{language}\n{source.rstrip(chr(10))}\n{delimiter}\n"
 
 
-def parts(source):
+def parts(source, *, paper=True):
     """An optional @kotlin block supplies ordinary code for the preceding display."""
     result = []
-    for block in blocks(source):
+    for block in blocks(source, paper=paper):
         if block.kind != "kotlin":
             result.append((block, None))
             continue
@@ -104,4 +147,13 @@ def parts(source):
         if head or not body:
             raise SourceError(block.line, "@kotlin takes an indented ordinary Kotlin implementation")
         result[i] = result[i][0], body
-    return result
+    # Consecutive imports are one listing. Resolve per-declaration overrides first.
+    grouped = []
+    for block, implementation in result:
+        if (implementation is None and block.text.startswith("@import ") and grouped
+                and grouped[-1][1] is None and grouped[-1][0].text.startswith("@import ")):
+            previous = grouped[-1][0]
+            grouped[-1] = Block("code", previous.text + block.text, previous.line), None
+        else:
+            grouped.append((block, implementation))
+    return grouped

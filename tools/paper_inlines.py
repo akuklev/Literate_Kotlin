@@ -6,9 +6,9 @@ from pygments import highlight
 from pygments.formatters import LatexFormatter
 from pygments.lexers.special import TextLexer
 
-from literate_kotlin.render import LEXERS
+from literate_kotlin.render import LEXERS, LiterateKotlinStyle
 
-FORMAT = LatexFormatter(commandprefix="PYG", style="default", nowrap=True)
+FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle, nowrap=True)
 
 
 def beamer_spans(prose):

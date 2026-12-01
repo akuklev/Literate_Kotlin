@@ -60,6 +60,17 @@ class Lexing(unittest.TestCase):
             doc = get_lexer_for_filename("paper." + ext)
             self.check_tokens(doc, "# Example\n\n@def f() = true\n", {"@def": Keyword})
 
+    def test_trailing_tilde_string_style(self):
+        from literate_kotlin.render import FORMAT
+        code = 'error~ Bad input\nrequire(ok)~ Expected\n  a value for \\{item}\nval s = "quoted"\n'
+        self.check_tokens(LiterateKotlinLexer(), code, {
+            "~ Bad input": String.Other, "~ Expected\n  a value for ": String.Other,
+            "\\{": String.Interpol, "item": Name, "}": String.Interpol, '"quoted"': String.Double})
+        style = FORMAT.style.style_for_token
+        self.assertEqual(style(String.Other)["color"], style(String.Double)["color"])
+        self.assertNotEqual(style(String.Other)["color"], style(Keyword)["color"])
+        self.assertTrue(style(String.Other)["italic"])
+
     def test_contextual_identifiers_and_annotation_targets(self):
         for cls in (ExtendedKotlinLexer, LiterateKotlinLexer):
             lexer = cls()
@@ -125,6 +136,92 @@ class PaperInlines(unittest.TestCase):
 
 
 class Extraction(unittest.TestCase):
+    def test_singleton_data_sums(self):
+        for src, header in (
+            ("@data Binder { Lambda, Pi }", "enum class Binder { Lambda, Pi }"),
+            ("@data Part\n  A, B, C", "enum class Part {"),
+            ('@data Suit(symbol : String)\n  H("♥"), S("♠");\n  def label() = symbol',
+             "enum class Suit(val symbol : String) {"),
+        ):
+            with self.subTest(src=src):
+                self.assertTrue(lower(src).startswith("data "))
+                self.assertIn(header, lower(src, conventions=Context(jvm_records=True)))
+        self.assertIn("fun label() = symbol", lower(src, conventions=Context(jvm_records=True)))
+
+    def test_collection_import_is_opt_in(self):
+        from literate_kotlin.immutable import expand_defaults
+        directive = "import collections.immutable.Default.*"
+        quoted = '// ' + directive + '\nval s = """\n' + directive + '\n"""'
+        self.assertEqual(expand_defaults(quoted), (quoted, False))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "Example.lkt"
+            source.write_text("@" + directive + "\n\n@val xs = listOf(1) ▸map { it + 1 }\n")
+            plain = convert(source, root / "plain", True)
+            self.assertIn(directive, plain[0].read_text())
+            self.assertEqual(len(plain), 2)
+            stock = convert(source, root / "jvm", True, jvm_records=True)
+            code = stock[0].read_text()
+            self.assertNotIn(directive, code)
+            for name in ("ImmutableList as List", "kotlinx.collections.immutable.plus",
+                         "literate.kotlin.immutable.plus", "persistentMapOf as mapOf", "toPersistentSet as toSet",
+                         "mapPersistent as map", "xs = listOf(1).map"):
+                self.assertIn(name, code)
+            runtime = root / "jvm/runtime/LiterateImmutable.kt"
+            self.assertEqual(stock[-1], runtime)
+            self.assertIn("Iterable<T>.mapPersistent", runtime.read_text())
+            source.write_text("@val label = \"" + directive + "\"")
+            self.assertEqual(len(convert(source, root / "other", True, jvm_records=True)), 2)
+
+    def test_collection_import_in_notebooks(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            nkt = root / "Lists.nkt"
+            nkt.write_text("Text about import collections.immutable.Default.*\n\n"
+                           "@import collections.immutable.Default.*\n\n@run listOf(1, 2)\n")
+            out = convert(nkt, root / "jvm", True, jvm_records=True)
+            cells = json.loads(out[0].read_text())["cells"]
+            self.assertIn("collections.immutable.Default.*", "".join(cells[0]["source"]))
+            self.assertIn("ImmutableList as List", "".join(cells[1]["source"]))
+            self.assertEqual(out[-1].name, "LiterateImmutable.kt")
+
+    def test_value_records_and_deferred_alternatives(self):
+        from literate_kotlin.tangle import Context
+        family = "@data Term\n  Atom(rank : Nat, rest : List<Term> = emptyList()) : Term\n  ..."
+        later = "@data Next(term : Term, depth : Nat = 0) : Term\n  def visit() = Atom(0)"
+        for targeting_jvm in (False, True):
+            ctx = Context(jvm_records=targeting_jvm)
+            decl = lower(family, conventions=ctx)
+            extension = lower(later, conventions=ctx)
+            self.assertIn("Atom(Nat.ZERO)", extension)
+            self.assertIn("depth : Nat = Nat.ZERO", extension)
+            if targeting_jvm:
+                self.assertIn("sealed interface Term {", decl)
+                self.assertIn("data class Atom(val rank : Nat, val rest : List<Term> = emptyList()) : Term", decl)
+                self.assertNotIn("...", decl)
+                self.assertIn("data class Next(val term : Term,", extension)
+            else:
+                self.assertIn("data Term {", decl)
+                self.assertIn("  ...\n}", decl)
+                self.assertIn("data Next(term : Term,", extension)
+
+    def test_trailing_lambda_on_persistent_builder(self):
+        code = lower("@val xs = listOf<Item>() ▸mutate fun(rows)\n  rows.add(item)")
+        self.assertIn(".mutate { rows ->", code)
+
+    def test_closed_sums_and_position_of_ellipsis(self):
+        from literate_kotlin.tangle import Context
+        ctx = Context()
+        lower("@data Root\n  Leaf(value : Nat) : Root", conventions=ctx)
+        with self.assertRaisesRegex(SourceError, "trailing"):
+            lower("@data Late(x : Nat) : Root", conventions=ctx)
+        with self.assertRaisesRegex(SourceError, "last member"):
+            lower("@data Root\n  ...\n  Leaf(x : Nat) : Root")
+        src = "@data AdtList<out T>\n  Cons<T>(head : T, tail : AdtList<T>) : AdtList<T>\n  Nil : AdtList<Nothing>()"
+        projected = lower(src, conventions=Context(jvm_records=True))
+        self.assertIn("data object Nil : AdtList<Nothing>", projected)
+        self.assertNotIn("Nothing>()", projected)
+
     def test_layout_and_literals(self):
         code = '@def main()\n  if (2 ≤ 3)  # why\n    println~ yes ∧ no\n  else\n    println("a ≠ b")'
         result = lower(code)
@@ -150,6 +247,177 @@ class Extraction(unittest.TestCase):
         self.assertIn(".toDouble()", lower("@val n = 3 / 2"))
         self.assertEqual(lower("@val v = f(x: 3)"), "val v = f(x = 3)")
         self.assertEqual(lower("@val one = 1 {- {- nested -} + 2 -}").strip(), "val one = 1")
+
+    def test_offside_when_arms_and_fold(self):
+        source = ("@def size(xs : List<String>) = when (xs.size)\n"
+                  "  0 ↦ 0\n  else ↦\n"
+                  "    val head = xs[0]? ?: error~ Missing head\n"
+                  "    xs ▸fold(head.length) fun(n, x)\n      n +\n       x.length")
+        self.assertEqual(lower(source),
+                         'fun size(xs : List<String>) = when (xs.size) {\n  0 -> 0\n  else -> {\n'
+                         '    val head = xs.getOrNull(0) ?: error("Missing head")\n'
+                         '    xs.fold(head.length) { n, x ->\n      n +\n       x.length\n    }\n  }\n}')
+        explicit = '@val x = when {\n  ok ↦ xs.map { x ↦\n    x\n  }\n}'
+        self.assertEqual(lower(explicit), 'val x = when {\n  ok -> xs.map { x ->\n    x\n  }\n}')
+
+    def test_trailing_message_arguments(self):
+        self.assertEqual(lower('@val x = requireNotNull(xs[i]?)~ Missing value'),
+                         'val x = requireNotNull(xs.getOrNull(i)) { "Missing value" }')
+        self.assertEqual(lower(r'@def f() = require(ok(x))~ Unexpected \{name}'),
+                         'fun f() = require(ok(x)) { "Unexpected ${name}" }')
+        self.assertEqual(lower('@val x = write(f(x), g())~ message'),
+                         'val x = write(f(x), g(), "message")')
+        self.assertEqual(lower('@val x = write()~ message'), 'val x = write("message")')
+
+    def test_trailing_strings_as_lambda_results(self):
+        self.assertEqual(lower(r'@val slot = xs ▸fold("fzero") fun(i, _)~ (fsucc \{i})'),
+                         'val slot = xs.fold("fzero") { i, _ -> "(fsucc ${i})" }')
+        self.assertEqual(lower(r'@val rows = xs ▸map fun(x)~ \{x ▸name}'),
+                         'val rows = xs.map { x -> "${x.name()}" }')
+        self.assertEqual(lower('@val f = fun()~ done'), 'val f = { "done" }')
+        self.assertEqual(lower('@val f = fun (x)~ result'), 'val f = { x -> "result" }')
+        self.assertEqual(lower('@val f = fun((a, b))~\n' + r'  \{a}: \{b}'),
+                         'val f = { (a, b) -> "${a}: ${b}" }')
+
+    def test_trailing_strings_in_assignments_and_when_arms(self):
+        self.assertEqual(lower(r'@val module =~ \{family.reference}Catalogue'),
+                         'val module = "${family.reference}Catalogue"')
+        self.assertEqual(lower('@def tag(x : Boolean) = when (x)\n  true ↦~ yes\n  else ↦~ no'),
+                         'fun tag(x : Boolean) = when (x) {\n  true -> "yes"\n  else -> "no"\n}')
+
+    def test_tex_declaration_markers_and_kotlin_annotations(self):
+        from literate_kotlin.render import markdown
+        source = ('@file:JvmName("Example")\n\n@Deprecated("old")\n@def f() = 0\n'
+                  '\n@class Tests\n  @Test\n  def check() = Unit\n'
+                  '\n```literate-kotlin\n@def verbatim() = 1\n```\n')
+        edition = markdown(parts(source), typeset=True)
+        for wanted in ('@file:JvmName', '@Deprecated', 'def f()', 'class Tests', '  @Test', '@def verbatim'):
+            self.assertIn(wanted, edition)
+        for directive in ('@def f()', '@class Tests'):
+            self.assertNotIn(directive, edition)
+            self.assertIn(directive, markdown(parts(source)))
+
+    def test_adjacent_imports(self):
+        from literate_kotlin.render import markdown
+        src = "@import a.One\n@import b.Two\n\nAbout these imports.\n"
+        entries = parts(src)
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(lower(entries[0][0].text), "import a.One\nimport b.Two")
+        self.assertIn("@import a.One\n@import b.Two", markdown(entries))
+        self.assertIn("import a.One\nimport b.Two", markdown(entries, typeset=True))
+        replaced = parts(src.split("\n\n")[0] + "\n@kotlin\n  import c.Two\n")
+        self.assertEqual([impl for _, impl in replaced], [None, "import c.Two"])
+        separate = parts("@import a.One\n\n@import b.Two\n")
+        self.assertEqual(sum(block.kind == "code" for block, _ in separate), 2)
+
+    def test_hanging_parameters_follow_the_rendered_header(self):
+        from literate_kotlin.render import markdown
+        header = '@data Pair(left : String = "x,)",'
+        src = header + '\n' + ' ' * header.index('left') + 'right : String)\n  def get() = right'
+        editions = [src, markdown(parts(src), typeset=True), lower(src),
+                    lower(src, conventions=Context(jvm_records=True))]
+        for text in editions:
+            rows = text.splitlines()
+            left = next(row for row in rows if 'Pair(' in row)
+            right = next(row for row in rows if 'right : String)' in row)
+            self.assertEqual(left.index('left'), right.index('right'))
+            self.assertTrue(any(row.startswith(('  def get()', '  fun get()')) for row in rows))
+        self.assertIn('\n right : String)', lower(src.replace(' ' * header.index('left'), ' ')))
+
+    def test_integer_packs_and_callable_singletons(self):
+        src = ('@data Family(count : Nat)\n  A(2), B(3);\n'
+               '  operator def invoke(shape : Nat, vararg ranks : Int) = takeRanks(listOf(*ranks))')
+        for jvm in (False, True):
+            ctx = Context(jvm_records=jvm)
+            def kt(text):
+                return lower(text, conventions=ctx)
+            kt('@def takeRanks(xs : List<Nat>) = xs')
+            fixture = kt(src)
+            self.assertIn('A(Nat(2)), B(Nat(3))', fixture)
+            self.assertIn('ranks.asIterable().map(::Nat)' if jvm else 'listOf(*ranks)', fixture)
+            calls = kt('@def sample(n : Nat) = Family.B(0, n, -1, 18446744073709551617)')
+            number = 'n.value' if jvm else 'n'
+            self.assertIn(f'Family.B(Nat.ZERO, {number}, -java.math.BigInteger.ONE, '
+                          'java.math.BigInteger("18446744073709551617"))', calls)
+            self.assertIn('Other.B(0, 2)', kt('@val other = Other.B(0, 2)'))
+            self.assertIn('Family.A(Nat(1))', kt('@val empty = Family.A(1)'))
+            self.assertIn('listOf(*ranks)', kt('@def copy(ranks : Array<Nat>) = takeRanks(listOf(*ranks))'))
+            shadow = kt('@def scoped(vararg ranks : Int)\n  if (ok)\n'
+                        '    val ranks = other\n    takeRanks(listOf(*ranks))\n  takeRanks(listOf(*ranks))')
+            self.assertEqual(shadow.count('listOf(*ranks)'), 1 if jvm else 2)
+
+    def test_natural_ranges_and_nested_lists(self):
+        for target in (False, True):
+            ctx = Context(jvm_records=target)
+            xs = lower('@val samples = listOf<List<Nat>>(listOf(0, 2), listOf(3))', conventions=ctx)
+            self.assertIn('listOf(Nat.ZERO, Nat(2)), listOf(Nat(3))', xs)
+            source = ('@def loops(end : Nat)\n  for (k : Nat in 0..end) use(k)\n'
+                      '  for (k : Nat in 1..3) use(k)\n  for (k in 0..3) use(k)')
+            code = lower(source, conventions=ctx)
+            self.assertIn('Nat.ZERO..end', code)
+            self.assertIn('Nat(1)..Nat(3)', code)
+            self.assertIn('k in 0..3', code)
+
+    def test_natural_literals(self):
+        ctx = Context()
+        def kt(source):
+            return lower(source, conventions=ctx)
+        self.assertIn("Nat.ZERO", kt("@class Call(val depth : Nat = 0, val numbers : List<Nat>, val index : Int32)"))
+        self.assertIn("Call(Nat.ZERO, listOf(Nat.ZERO, Nat(1)), 0)",
+                      kt("@val c = Call(0, listOf(0, 1), 0)"))
+        self.assertIn("Call(ds[0], List(2) { Nat.ZERO }, 1)",
+                      kt("@val c = Call(ds[0], List(2) { 0 }, 1)"))
+        self.assertIn("if (ok) 0 else 1", kt("@val n = if (ok) 0 else 1"))
+        self.assertIn("-> Nat.ZERO", kt("@def level(k : Int32) : Nat = when (k)\n  0 ↦ 0\n  else ↦ other"))
+        self.assertIn("0 -> 0", kt("@def machine(k : Int32) = when (k)\n  0 ↦ 0\n  else ↦ 1"))
+        kt("@def add(x y : Nat) = x + y")
+        self.assertIn("add(Nat.ZERO, Nat(1))", kt("@val a = add(0, 1)"))
+        large = "9" * 5000
+        self.assertIn('BigInteger("' + large + '", 10)', kt("@val huge : Nat = " + large))
+
+    def test_natural_collection_sizes(self):
+        for jvm in (False, True):
+            ctx = Context(jvm_records=jvm)
+            lower("@data Row(items : List<String>)", conventions=ctx)
+            lower("@def level(n : Nat) = n", conventions=ctx)
+            src = ("@def example(xs : PersistentList<String>, r : Row, k : Nat)\n"
+                   "  val d = xs.size\n  val bound : Nat = r.items.size\n"
+                   "  check(k == r.items.size)\n  check(xs.size ≠ k)\n"
+                   "  level(xs.size)\n  level(d)\n  xs.subList(0, d)")
+            code = lower(src, conventions=ctx)
+            for value in ("r.items.size", "xs.size", "d"):
+                self.assertEqual(f"Nat({value})" in code, jvm)
+            self.assertIn("xs.subList(0, d)", code)
+            self.assertIn("val d = xs.size", code)
+            self.assertIn("k == " + ("Nat(r.items.size)" if jvm else "r.items.size"), code)
+            self.assertIn(("Nat(xs.size)" if jvm else "xs.size") + " != k", code)
+            self.assertIn("level(" + ("Nat(d)" if jvm else "d") + ")", code)
+            arm = lower("@def count(xs : Array<String>, ok : Boolean) : Nat = when (ok)\n"
+                        "  true ↦ xs.size\n  else ↦ 0", conventions=ctx)
+            self.assertIn("true -> " + ("Nat(xs.size)" if jvm else "xs.size"), arm)
+
+    def test_native_sizes_and_user_properties(self):
+        ctx = Context(jvm_records=True)
+        lower("@data Result(size : Nat)", conventions=ctx)
+        lower("@def level(n : Nat) = n", conventions=ctx)
+        code = lower("@def sample(r : Result, xs : List<String>, n : Nat)\n"
+                     "  level(r.size)\n  xs.subList(0, xs.size)\n"
+                     "  check(n + xs.size == n)\n  check(n == n + xs.size)", conventions=ctx)
+        self.assertNotIn("Nat(", code)
+        shadow = lower("@def f(xs : List<String>, n : Nat)\n"
+                       "  if (true)\n    val n = 2\n    check(n == xs.size)", conventions=ctx)
+        self.assertIn("n == xs.size", shadow)
+        shadow = lower("@def f(xs : List<String>, n : Nat)\n"
+                       "  xs.indices.forEach { n ↦ check(n == xs.size) }", conventions=ctx)
+        self.assertIn("n == xs.size", shadow)
+
+    def test_receiver_call_before_type_test(self):
+        ctx = Context()
+        lower("@def Value.inspect(context : List<Value> = emptyList()) : Value? = this", conventions=ctx)
+        self.assertEqual(lower("@def ok(x : Value) = require(x inspect is Sort)~ Type expected", conventions=ctx),
+                         'fun ok(x : Value) = require(x.inspect() is Sort) { "Type expected" }')
+        self.assertIn("return inspect is Sort",
+                      lower("@def unchanged(inspect : Any)\n  return inspect is Sort", conventions=ctx))
 
     def test_reserved_parameters(self):
         conventions = Context()

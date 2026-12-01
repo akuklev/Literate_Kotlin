@@ -145,7 +145,7 @@ def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
         return Name.Attribute
     if prev in {"val", "var"}:
         return Name.Variable
-    if prev in {"class", "interface", "object", "structure", "typealias"} and word not in DECL | MOD:
+    if prev in {"class", "interface", "object", "structure", "typealias", "data"} and word not in DECL | MOD:
         return Name.Class
     if word in DECL or (literate and word == "def"):
         return Keyword.Declaration

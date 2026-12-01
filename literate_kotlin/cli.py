@@ -12,9 +12,13 @@ from textwrap import indent
 from pygments.token import Comment, Whitespace
 
 from .lexers import scan
+from .immutable import RUNTIME, expand_defaults, runtime_source
 from .integers import BIG, INTEGER, big_literal
+from .naturals import file_record_types
 from .document import SourceError, directive_body, parts, run_cell
-from .render import compile_pdf, latex, markdown
+from .render import markdown
+from .paper import weave
+from .records import collect_overrides
 from .tangle import Context, lower
 
 
@@ -50,9 +54,9 @@ def checked_result(code, expected):
             comparison + ' { "Unexpected result: $actual" }\n}')
 
 
-def notebook(entries):
+def notebook(entries, *, jvm_records=False, project=None):
     cells = []
-    conventions = Context()
+    conventions = Context(jvm_records=jvm_records)
     last_run = None
     for b, implementation in entries:
         if b.kind == "prose":
@@ -97,6 +101,8 @@ def notebook(entries):
         last_run = cell if b.kind == "run" else None
     for idx, cell in enumerate(cells):
         cell.pop("_annotation", None)
+        if project and cell["cell_type"] == "code":
+            cell["source"] = project(cell["source"])
         digest = hashlib.sha256(cell["source"].encode()).hexdigest()[:12]
         cell["id"] = f"{idx}-{digest}"
         cell["source"] = cell["source"].splitlines(keepends=True)
@@ -106,39 +112,62 @@ def notebook(entries):
                          "language_info": {"name": "kotlin", "file_extension": ".kt"}}}
 
 
-def convert(path, output, extract_only=False):
+def convert(path, output, extract_only=False, *, jvm_records=False):
     if path.suffix not in {".lkt", ".nkt"}:
         raise ValueError("expected a .lkt or .nkt file")
-    entries = parts(path.read_text(encoding="utf-8-sig"))
+    entries = parts(path.read_text(encoding="utf-8-sig"), paper=path.suffix == ".lkt")
     output.mkdir(parents=True, exist_ok=True)
+    needs_runtime = False
+
+    def project(source):
+        nonlocal needs_runtime
+        if jvm_records:
+            source, used = expand_defaults(source)
+            needs_runtime |= used
+        return source
+
     with TemporaryDirectory(dir=output, prefix=".litkt-") as temp:
         work = Path(temp).resolve()
         base = path.stem
         if path.suffix == ".nkt":
             targets = [work / (base + ".ipynb")]
-            targets[0].write_text(json.dumps(notebook(entries), ensure_ascii=False, indent=1) + "\n",
+            targets[0].write_text(json.dumps(notebook(entries, jvm_records=jvm_records, project=project), ensure_ascii=False, indent=1) + "\n",
                                   encoding="utf-8")
         else:
-            conventions = Context()
+            conventions = Context(jvm_records=jvm_records, naturals=file_record_types(entries))
+            program = entries
+            if jvm_records:
+                program, conventions.record_overrides = collect_overrides(entries)
             code = []
-            for block, implementation in entries:
+            for block, implementation in program:
                 if block.kind == "code":
                     fragment = implementation if implementation is not None else lower(
                         block.text, block.line, conventions)
                     if fragment:
                         code.append(fragment)
+            if conventions.record_overrides:
+                owner, methods = next(iter(conventions.record_overrides.items()))
+                raise SourceError(methods[0][0], f"unknown value record {owner} for qualified override")
             kt, md, tex, pdf = (work / (base + suffix) for suffix in (".kt", ".md", ".tex", ".pdf"))
-            kt.write_text("\n\n".join(code) + ("\n" if code else ""), encoding="utf-8")
-            paper = markdown(entries)
+            kt.write_text(project("\n\n".join(code) + ("\n" if code else "")), encoding="utf-8")
+            paper = markdown(entries, source_dir=path.parent)
             md.write_text(paper, encoding="utf-8")
             targets = [kt, md]
             if not extract_only:
-                tex.write_text(latex(paper, work, path.parent), encoding="utf-8")
-                compile_pdf(tex, path.parent)
+                fmt = weave(entries, tex, path.parent)
                 targets += [tex, pdf]
-        for file in targets:
-            os.replace(file, output / file.name)
-        return [output / file.name for file in targets]
+                if fmt:
+                    targets.append(fmt)
+        if needs_runtime:
+            runtime = work / "runtime" / RUNTIME
+            runtime.parent.mkdir()
+            runtime.write_text(runtime_source(), encoding="utf-8")
+            targets.append(runtime)
+        destinations = [output / file.relative_to(work) for file in targets]
+        for file, dest in zip(targets, destinations):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(file, dest)
+        return destinations
 
 
 def main(argv=None):
@@ -147,6 +176,7 @@ def main(argv=None):
     parser.add_argument("-o", "--output-dir", type=Path, help="default: beside each source")
     parser.add_argument("--extract-only", action="store_true",
                         help="write .kt and .md without invoking Pandoc and LuaLaTeX")
+    parser.add_argument("--jvm-records", action="store_true", help="project value types and collection defaults to stock Kotlin")
     args = parser.parse_args(argv)
     destinations = set()
     for path in args.source:
@@ -157,7 +187,7 @@ def main(argv=None):
         destinations.add(key)
     for path in args.source:
         try:
-            for file in convert(path, args.output_dir or path.parent, args.extract_only):
+            for file in convert(path, args.output_dir or path.parent, args.extract_only, jvm_records=args.jvm_records):
                 print(file)
         except SourceError as e:
             parser.exit(1, f"{path}:{e.line}: {e}\n")

@@ -8,8 +8,10 @@ from textwrap import dedent
 
 from pygments.token import Comment, Error, Keyword, Name, Number, String, Whitespace
 
-from .document import SourceError
+from .document import SourceError, align_header
 from .integers import BIG, IntegerTypes, numeric_literals
+from .records import record_headers, scoped_displays
+from .naturals import NaturalTypes, natural_literals
 from .lexers import MARKER_WORDS, PROPOSAL, WORD, interpolation_end, scan
 
 NATIVE = {"Int": BIG, "Int16": "Short", "Int32": "Int", "Int64": "Long", "def": "fun",
@@ -28,6 +30,10 @@ class Context:
     aliases: dict = field(default_factory=dict)
     capitals: set = field(default_factory=set)
     integers: IntegerTypes = field(default_factory=IntegerTypes)
+    naturals: NaturalTypes = field(default_factory=NaturalTypes)
+    record_families: dict = field(default_factory=dict)
+    record_overrides: dict = field(default_factory=dict)
+    jvm_records: bool = False
 
     def reserved_type(self, arg):
         for (mode, word), typ in reversed(self.defaults.items()):
@@ -128,7 +134,8 @@ def pipelines(s, opens_block):
     pattern = re.compile(r"\s*▸(\?)?(" + WORD + r")(\?)?")
     def method(m):
         suffix = s[m.end():].lstrip()
-        call = "" if suffix.startswith(("(", "{")) or (not suffix and opens_block) else "()"
+        trailing_lambda = opens_block and (not suffix or re.match(r"fun\s*\(", suffix))
+        call = "" if suffix.startswith(("(", "{")) or trailing_lambda else "()"
         return ("?." if m[1] else ".") + m[2] + ("OrNull" if m[3] else "") + call
     return pattern.sub(method, s)
 
@@ -237,6 +244,10 @@ def translate_line(line, conventions, names, opens_block, big):
         spelling = m[1]
         return "::" + operator_names[spelling] if spelling in operator_names else m[0]
     line = re.sub(r"::\(([ +*/%\-]+)\)", reference, line)
+    if conventions.naturals.postfix:
+        methods = "|".join(map(re.escape, sorted(conventions.naturals.postfix)))
+        pattern = r"(" + WORD + r"|[)\]])[ \t]+(" + methods + r")(?=[ \t]+!?is\b)"
+        line = re.sub(pattern, lambda m: m[0] if m[1] in MARKER_WORDS else m[1] + "." + m[2] + "()", line)
     line = pipelines(line, opens_block)
     if opens_block:
         line = re.sub(r"\s+fun\(([^()]*)\)\s*$",
@@ -260,19 +271,26 @@ def lower(source, first_line=1, conventions=None):
         literals.append(value)
         return f"\x00{len(literals)-1}\x00"
 
+    original = source
+    constructors, source, singletons = record_headers(source, first_line, conventions.record_families,
+                                                      conventions.jvm_records, conventions.record_overrides)
     tokens = list(scan(source, True))
     big_literals, big_domain = numeric_literals(tokens, conventions.integers, conventions.reserved_type)
+    big_literals.update(natural_literals(source, tokens, conventions.naturals, constructors, singletons,
+                                         jvm_sizes=conventions.jvm_records))
     capitals = conventions.capitals | {t.value for t in tokens if re.fullmatch("[A-Z]", t.value)}
     if binding := re.match(r"@(?:val|var)\s+([A-Z])\b", source):
         conventions.capitals.add(binding[1])
     pieces = []
     line_no = first_line
     lines = [first_line]
-    prev = ""
+    prev, prev_piece = "", 0
     flags = [False]  # one initializer/assignment flag per delimiter
     groups = []
+    closed_call = None
     can_define_params = False
     for i, t in enumerate(tokens):
+        piece = len(pieces)
         v = t.value
         kind = t.kind
         next_line = line_no + v.count("\n")
@@ -280,9 +298,25 @@ def lower(source, first_line=1, conventions=None):
             v = v[1:]
         if kind == String.Other:
             value = keep(tidy(v, line_no, conventions))
-            if prev == ":":
-                pieces.append(value)
-            elif prev == "=" or not prev:
+            if prev == ")" and closed_call:
+                callee, callee_piece, opening, closing = closed_call
+                if callee == "fun":
+                    # The literal is the body of this anonymous function.
+                    pieces[callee_piece] = "{"
+                    pieces[opening] = " " if callee_piece + 1 == opening else ""
+                    params = "".join(pieces[opening+1:closing]).strip()
+                    pieces[closing] = " -> " if params else ""
+                    pieces.extend((value, " }"))
+                elif callee in {"require", "requireNotNull", "check", "checkNotNull"}:
+                    # Kotlin's preconditions take a lazy message.
+                    pieces.extend((" { ", value, " }"))
+                else:
+                    args = "".join(pieces[opening + 1:closing]).strip()
+                    separator = " " if args.endswith(",") else ", " if args else ""
+                    pieces[closing] = separator + value + ")"
+            elif prev in {"=", "≔", "↦", "->"}:
+                pieces.extend((" ", value))
+            elif prev == ":" or not prev:
                 pieces.append(value)
             else:
                 pieces.extend(("(", value, ")"))
@@ -320,26 +354,28 @@ def lower(source, first_line=1, conventions=None):
                 following = source[t.pos+len(t.value):].lstrip()
                 if not (v in {"join", "with", "let"} and following.startswith(("(", "{"))):
                     raise SourceError(line_no, f"{v} requires an ordinary Kotlin implementation (@kotlin)")
-            if kind in Keyword and v == "data" and not re.match(r"\s+(class|object)\b", source[t.pos+len(t.value):]):
+            if kind in Keyword and v == "data" and not constructors and not re.match(r"\s+(class|object)\b", source[t.pos+len(t.value):]):
                 raise SourceError(line_no, "a proposed record requires an @kotlin implementation")
             if kind == Error or (t.kind not in Name and v in {"≡", "∩", "△", "⌊", "⌋"}):
                 raise SourceError(line_no, f"no stock Kotlin spelling for {v!r}; supply @kotlin")
-            if v in {"fun", "def", "class", "constructor", "interface"}:
+            if t.pos in constructors or v in {"fun", "def", "class", "constructor", "interface"}:
                 can_define_params = True
             if v in {"val", "var", "fun", "def", "typealias", "set"}:
                 flags[-1] = True
             if v in {"(", "[", "{"}:
                 group = "params" if v == "(" and can_define_params else (
                     "call" if v == "(" and prev not in {"if", "when", "while", "for", ""} else v)
-                groups.append(group)
+                groups.append((group, prev, prev_piece, len(pieces)))
                 flags.append(group == "params")
                 if v == "(":
                     can_define_params = False
             elif v in {")", "]", "}"} and groups:
-                groups.pop()
+                group, callee, callee_piece, opening = groups.pop()
+                takes_string = group == "call" or (group == "params" and callee == "fun")
+                closed_call = (callee, callee_piece, opening, len(pieces)) if v == ")" and takes_string else None
                 flags.pop()
             elif v == "," and groups:
-                flags[-1] = groups[-1] == "params"
+                flags[-1] = groups[-1][0] == "params"
             elif v == ";":
                 flags[-1] = False
             emitted = conventions.aliases.get(v, NATIVE.get(v, v))
@@ -354,7 +390,7 @@ def lower(source, first_line=1, conventions=None):
             elif v == "=":
                 emitted = "=" if flags[-1] else "=="
                 flags[-1] = False
-            elif v == ":" and groups and groups[-1] == "call" and i and tokens[i-1].kind in Name:
+            elif v == ":" and groups and groups[-1][0] == "call" and i and tokens[i-1].kind in Name:
                 emitted = " ="
             elif kind in Name and i and tokens[i-1].kind in Number:
                 emitted = "*" + emitted
@@ -364,7 +400,7 @@ def lower(source, first_line=1, conventions=None):
         if added:
             lines.extend(range(next_line - added + 1, next_line + 1))
         if kind not in Whitespace and kind not in Comment:
-            prev = v
+            prev, prev_piece = v, piece
         line_no = next_line
 
     def restore(s):
@@ -394,7 +430,8 @@ def lower(source, first_line=1, conventions=None):
         records.append((len(leading), code, comment, no))
 
     output = []
-    frames = [(0, False)]
+    # Indentation, generated braces, and whether the body contains when entries.
+    frames = [(0, False, False)]
     last_code = None
     last_pos = None
     for indent, code, comment, no in records:
@@ -402,7 +439,7 @@ def lower(source, first_line=1, conventions=None):
             output.append(" " * indent + comment)
             continue
         while len(frames) > 1 and indent < frames[-1][0]:
-            depth, implicit = frames.pop()
+            depth, implicit, _ = frames.pop()
             if implicit:
                 output.append(" " * (depth - 2) + "}")
         if re.fullmatch(r"■(?:\s+.*)?", code):
@@ -410,18 +447,23 @@ def lower(source, first_line=1, conventions=None):
             continue
         if indent == frames[-1][0] + 2 and last_code is not None:
             implicit = not last_code.endswith(("{", "->", "(", "[", "=", ",", "+", "&&", "||"))
-            frames.append((indent, implicit))
+            when_arm = (frames[-1][2] and last_code.endswith("->")
+                        and last_code.count("{") == last_code.count("}"))
+            implicit = implicit or when_arm
+            when_body = bool(re.search(r"\bwhen(?:\s*\(.*\))?\s*\{?$", last_code))
+            frames.append((indent, implicit, when_body))
             if implicit:
                 old_indent, old_code, old_comment = last_pos
                 tail = translate_line(old_code, conventions, names, True, big_domain)
-                opener = "" if tail.endswith(("->", "{")) else " {"
+                opener = " {" if when_arm or not tail.endswith(("->", "{")) else ""
                 output[last_index] = " " * old_indent + restore(tail) + opener + old_comment
         suffix = "  " + comment if comment else ""
         last_pos = (indent, code, suffix)
         last_index = len(output)
         last_code = code
         output.append(" " * indent + restore(translate_line(code, conventions, names, False, big_domain)).lstrip() + suffix)
-    for depth, implicit in reversed(frames[1:]):
+    for depth, implicit, _ in reversed(frames[1:]):
         if implicit:
             output.append(" " * (depth - 2) + "}")
-    return "\n".join(output)
+    code = align_header(original, "\n".join(output))
+    return scoped_displays(code) if conventions.jvm_records else code

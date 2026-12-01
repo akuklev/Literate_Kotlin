@@ -19,3 +19,6 @@ literate-kotlin-document = "literate_kotlin.lexers:KotlinDocumentLexer"
 
 [tool.setuptools]
 packages = ["literate_kotlin"]
+
+[tool.setuptools.package-data]
+literate_kotlin = ["LiterateImmutable.kt"]

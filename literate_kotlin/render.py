@@ -1,23 +1,40 @@
 """Generate the Markdown edition and a standalone, highlighted LaTeX edition."""
 
 import os
+import json
 import re
 import subprocess
 from pathlib import Path
 from textwrap import dedent
 
 from pygments import highlight
+from pygments.styles.default import DefaultStyle
+from pygments.token import Keyword, String
 from pygments.formatters import LatexFormatter
 from pygments.lexers import get_lexer_by_name
+from pygments.lexer import inherit
+from pygments.lexers.webassembly import WatLexer
+from pygments.token import Name
 from pygments.lexers.special import TextLexer
 from pygments.util import ClassNotFound
 
-from .document import FENCE, fenced
-from .lexers import ExtendedKotlinLexer, KotlinDocumentLexer, LiterateKotlinLexer
+from .document import FENCE, align_header, fenced
+from .overlays import Overlay, Sources, overlays
+from .lexers import ExtendedKotlinLexer, KotlinDocumentLexer, LiterateKotlinLexer, scan
 
-FORMAT = LatexFormatter(commandprefix="PYG", style="default")
+class LiterateKotlinStyle(DefaultStyle):
+    styles = {**DefaultStyle.styles, String.Other: "italic " + DefaultStyle.styles[String]}
+
+
+FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle)
 LEXERS = {name: cls for cls in (ExtendedKotlinLexer, LiterateKotlinLexer, KotlinDocumentLexer)
           for name in cls.aliases}
+
+
+class ModuleLexer(WatLexer):
+    tokens = {"root": [(r"memory\.(copy|fill)\b", Name.Builtin), inherit]}
+
+LEXERS["wat"] = ModuleLexer
 
 
 def highlighted(code, language):
@@ -31,13 +48,53 @@ def highlighted(code, language):
     return highlight(code, lexer, FORMAT)
 
 
-def markdown(parts):
+def markdown(parts, *, typeset=False, source_dir=".", sources=None):
     chunks = []
+    if len(parts) > 1 and parts[1][0].kind == "header":
+        package = parts[0][0].text.split(maxsplit=1)[1].strip()
+        chunks.append("---\npackage: " + json.dumps(package, ensure_ascii=False) + "\n" +
+                      parts[1][0].text.rstrip() + "\n---\n\n")
+        parts = parts[2:]
+    sources = Sources(source_dir) if sources is None else sources
+    previous = None
     for block, _ in parts:
         if block.kind == "prose":
-            chunks.append(block.text)
+            for piece in overlays(block.text):
+                if not isinstance(piece, Overlay):
+                    chunks.append(sources.expand(piece) if "%source" in piece else piece)
+                    if piece.strip():
+                        previous = None
+                    continue
+                target = sources.expand(piece.body)
+                if typeset:
+                    panel = (f"\n%begin{{collapsedOverlay}}{{{piece.language}}}\n\n" + target +
+                             "\n%end{collapsedOverlay}\n\n")
+                    if previous is None:
+                        chunks.append(panel)
+                    else:
+                        index, code = previous
+                        match = re.search(r"\b(package|import|def|fun|data|class|val)\s+([\w.]+)", code)
+                        title = ("Imports" if match and match[1] == "import" else
+                                 match[2] if match else "Kotlin")
+                        listing = chunks[index]
+                        # Prepare the layer before a page break can separate its control from its code.
+                        chunks[index] = (f"\n%begin{{overlaySource}}{{{title}}}\n" + listing +
+                                         "\n%end{overlaySource}\n" + panel +
+                                         f"%begin{{overlayListing}}{{{piece.language}}}\n" + listing +
+                                         "\n%end{overlayListing}\n\n")
+                else:
+                    label = "Wasm" if piece.language.lower() == "wat" else piece.language.upper()
+                    chunks.extend(("\n<details>\n<summary>" + label + " 🔍</summary>\n\n",
+                                   target, "\n</details>\n\n"))
+                previous = None
         else:
-            chunks.append("\n" + fenced(block.text, "literate-kotlin") + "\n")
+            code = block.text
+            if typeset and block.kind == "code":
+                code = "".join(t.value.removeprefix("@") if t.kind in Keyword else t.value
+                               for t in scan(code, True))
+                code = align_header(block.text, code)
+            previous = (len(chunks), code) if block.kind == "code" else None
+            chunks.append("\n" + fenced(code, "literate-kotlin") + "\n")
     return "".join(chunks)
 
 
@@ -125,20 +182,22 @@ def run_command(args, cwd, **kwargs):
     return result.stdout
 
 
-def latex(md, work, source_dir):
+def latex(md, work, source_dir, *, standalone=True):
     chunks = []
     envs = []
     for language, body, _ in code_fences(md):
         chunks.append(hybrid(body, envs) if language is None else raw_tex(highlighted(body, language)))
     if envs:
         raise ValueError("unclosed Markdown environment " + envs[-1])
+    command = ["pandoc", "-f", "markdown+raw_tex+raw_attribute", "-t", "latex"]
+    if not standalone:
+        return run_command(command, source_dir, input="".join(chunks))
     header = work / "listing-header.tex"
     header.write_text(r"\usepackage{xcolor,fancyvrb,caption,tikz}" + "\n" + FORMAT.get_style_defs() +
                       "\n" + r"""\directlua{luaotfload.add_fallback("litktmath", {"Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
 \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[RawFeature={fallback=litktmath}]}{}""",
                       encoding="utf-8")
-    return run_command(["pandoc", "-f", "markdown+raw_tex+raw_attribute", "-t", "latex",
-                        "--standalone", "--include-in-header", str(header)], source_dir,
+    return run_command(command + ["--standalone", "--include-in-header", str(header)], source_dir,
                        input="".join(chunks))
 
 
@@ -152,10 +211,17 @@ def tex_environment(cache):
     return env
 
 
-def compile_pdf(tex, source_dir):
+def compile_pdf(tex, source_dir, *, fmt=None, preamble_dir=None):
     env = tex_environment(tex.parent / "tex-cache")
-    env["TEXINPUTS"] = str(source_dir.resolve()) + os.pathsep + env.get("TEXINPUTS", "")
-    run_command(["latexmk", "-lualatex", "-halt-on-error", "-interaction=nonstopmode", tex.name],
+    search = [str(source_dir.resolve())]
+    if preamble_dir is not None:
+        search.append(str(preamble_dir))
+    env["TEXINPUTS"] = os.pathsep.join([*search, env.get("TEXINPUTS", "")])
+    options = ["latexmk", "-lualatex"]
+    if fmt:
+        env["TEXFORMATS"] = str(tex.parent.resolve()) + os.pathsep + env.get("TEXFORMATS", "")
+        options.append(f"-lualatex=lualatex --fmt={fmt.stem} %O %S")
+    run_command(options + ["-halt-on-error", "-interaction=nonstopmode", tex.name],
                 tex.parent, env=env)
     log = tex.with_suffix(".log").read_text(errors="replace")
     if missing := re.search(r"^Missing character:.*", log, re.M):

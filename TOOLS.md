@@ -22,9 +22,41 @@ Stock `.kt` and `.kts` files retain the standard Pygments lexer by default. Sele
 
 The lexers distinguish contextual keywords from identifiers. In `file.open()` the receiver `file` is an ordinary name. In `@file:JvmName` it belongs to an annotation target. Likewise, `join` introduces a pattern in `join fun` and can also name a function. The paper builder uses these same token rules for code spans and listings. [Manuscript syntax](papers/README.md#inline-code)
 
+## Package-first paper headers
+
+Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors, with the source link on the right. The Markdown edition keeps the fields as front matter.
+
+```text
+@package example.arithmetic
+title: An arithmetic checker
+source: https://example.org/arithmetic
+author:
+- Ada Example:
+    email: ada@example.org
+    affiliation:
+    - Department of Mathematics
+date: November 30, 2026
+lualatex: layouts/preamble.tex
+```
+
+Give each author a separate name record. Its optional fields are `orcid`, `email` and a list of affiliations. The PDF preserves their order in the byline and puts each author's contact information on a separate line of document metadata.
+
+The `lualatex` value selects a complete UTF-8 preamble beginning with its document class, or a precompiled LuaLaTeX `.fmt` containing the preamble. Use a manuscript-relative path, an absolute path or an HTTP(S) URL. Local preambles can load files from their own directory. Set the page size, margins, text and mathematics fonts, and monospace listing font in the preamble. For example:
+
+```tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setmathfont{Latin Modern Math}
+\setmonofont{DejaVu Sans Mono}
+```
+
+`litkt --extract-only` produces Kotlin and Markdown offline. A PDF build reads the selected preamble. For a binary format it uses the matching LuaLaTeX engine and saves a content-named `.fmt` alongside the generated `.tex`. The first line of the TeX file names that format for subsequent builds with `lualatex --fmt=NAME`. A preamble may redefine `\LiterateTitleRow` (two arguments, package and link) with `\newcommand` to choose another title layout.
+
 ## Write and extract a document
 
-A top-level `@` introduces a declaration, directive or Kotlin annotation. Its indented lines belong to it, including across blank lines. Other text is the paper. Markdown fenced examples are displayed exactly where the author puts them. Only top-level directives outside such fences contribute executable code.
+A top-level `@` introduces a declaration, directive or Kotlin annotation. Its indented lines belong to it, including across blank lines. Other text is the paper. Markdown fenced examples are displayed exactly where the author puts them. Only top-level directives outside such fences contribute executable code. The TeX edition omits the declaration marker and preserves Kotlin annotations such as `@Test` and `@file:JvmName`. A parameter aligned under the first parameter stays aligned in the TeX and extracted Kotlin editions.
 
 ```literate-kotlin
 @def greet(name : String)
@@ -36,11 +68,53 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
 
 For `lesson.lkt`, the default build writes `lesson.kt`, a fenced Markdown edition `lesson.md`, a standalone LaTeX edition `lesson.tex`, and `lesson.pdf`. PDF compilation needs Pandoc, latexmk and LuaLaTeX with the usual LaTeX packages including TikZ, fontspec, and fancyvrb. The generated TeX contains its own Pygments definitions. Relative TeX assets are resolved from the source directory during compilation. Use `--extract-only` to produce the Kotlin and Markdown editions with Python alone. The document build understands Markdown math, `%newpage`-style commands, indented `%tikzpicture` environments and `:::Figure[hb] Caption` blocks.
 
-Two additional spaces open an off-side block. Other positive indents continue the current statement. `■` and labeled end marks close display regions. The tangler translates `def`, `set`, grouped parameters, `reserve` defaults, `Int16/32/64`, coefficients, comparisons, boolean operators, lambda arrows, named arguments, method and application pipelines, and the `OrNull` shorthands. Tidy literals support multiline text, escaped line breaks and `\{expression}` interpolation. Nested `{- … -}` deletions are omitted. Strings, escaped identifiers, and comments retain their contents.
+Two additional spaces open an off-side block. Other positive indents continue the current statement. `■` and labeled end marks close display regions. The tangler translates `def`, `set`, grouped parameters, `reserve` defaults, `Int16/32/64`, coefficients, comparisons, boolean operators, lambda arrows, named arguments, method and application pipelines, and the `OrNull` shorthands. Tidy literals support multiline text, escaped line breaks and `\{expression}` interpolation. A trailing literal after a call supplies its last argument. Standard Kotlin preconditions such as `require(ok)~ Expected a value` receive a lazy message. Nested `{- … -}` deletions are omitted. Strings, escaped identifiers, and comments retain their contents.
+
+In the PDF, text introduced by a trailing `~` uses the quoted-string color and an italic face. Interpolated expressions retain their code highlighting.
+
+Use `val label =~ Item \{n}` for an interpolated string initializer and `fun(x)~ Item \{x}` for a lambda that returns a string. For example, `xs ▸fold("z") fun(acc, x)~ (step \{acc} \{x})` prints a nested expression. A `when` arm can return its text directly with `else ↦~ unknown`.
+
+Adjacent `@import` directives form a single listing and adjacent native import lines. An empty line separates two groups. Before a type test, a parameterless receiver call can be written `x inspect is Kind` when the declared extension `inspect` takes no required arguments.
+
+A literal in a known `Nat` position uses the JVM natural-number type supplied by the project. Zero lowers to `Nat.ZERO`. Other natural literals use the `Nat(Int)` or `Nat(BigInteger)` constructor according to their magnitude. The tangler recognizes typed defaults, literal result arms of a `when` returning `Nat`, and literal arguments to known parameters, including elements of `listOf` and constant `List` initializers expected to have type `List<Nat>`. Machine indices retain their ordinary Kotlin literals.
+
+Collection sizes can be used directly as naturals. For example, if `xs` is a list and `takeLevel` accepts a `Nat`, write `takeLevel(xs.size)`. The JVM projection widens the size at a natural argument, result, binding or comparison, including a size named by a local `val`. A call such as `xs.subList(0, xs.size)` uses the native index type.
+
+In `for (i : Nat in 1..3)`, the endpoints are naturals. An explicit list element type such as `listOf<List<Nat>>` applies to nested list literals. An operator call on a qualified singleton such as `Family.A(1, 2)` uses the parameter types of its `invoke` method. When a function takes `vararg xs : Int` and passes `listOf(*xs)` to a `List<Nat>` parameter, the JVM projection builds one list and checks each integer with the supplied `Nat(BigInteger)` constructor. A known natural passed to a mathematical integer parameter supplies its underlying `BigInteger` through `.value`.
 
 On the JVM, explicit mathematical `Int` declarations use `java.math.BigInteger`. Integer literals in such expressions and in known mathematical-integer argument positions use the same type. For example, `def square(x : Int) = x·x` accepts `square(100000000000000000000)`. `Int16`, `Int32` and `Int64` use Kotlin's fixed-width types. Integer expressions with no known domain use stock Kotlin inference. Use explicit conversions for mixed domains and external APIs. `/` returns a `Double` and `//` rounds toward negative infinity. Mathematical juxtaposition such as `𝑥𝑦` in `def product(𝑥 𝑦 : Double) = 𝑥𝑦` emits ordinary Kotlin multiplication.
 
 The published Literate paper uses `#` after two spaces for a line comment. The repository's earlier ` — `, spaced backtick and `≔` spellings are also accepted.
+
+## Value records and algebraic data types
+
+A bare `data` declares a value record. Fields are immutable and may omit `val`. A sum lists its alternatives as direct members. A final `...` permits further alternatives to be declared later in the file.
+
+~~~text
+@data Term
+  Atom(rank : Nat) : Term
+  ...
+
+@data PairTerm(left : Term, right : Term) : Term
+~~~
+
+A closed sum of singletons uses comma-separated alternatives, as in `@data Binder { Lambda, Pi }`. Singletons can supply the fields declared on the enclosing type. A semicolon separates the alternatives from shared methods.
+
+~~~text
+@data Suit(symbol : String)
+  Hearts("♥"), Diamonds("♦"), Clubs("♣"), Spades("♠");
+  def label() = symbol
+~~~
+
+The default extraction retains the proposed `data` syntax. For JVM tests, `litkt --jvm-records --extract-only -o out file.lkt` translates singleton sums to enums in declaration order, other sums to sealed interfaces and their records to data classes or data objects. This translation checks the same method bodies on stock Kotlin. Hereditary immutability belongs to the proposed language. [Value types, pure functions, constant expressions](https://akuklev.github.io/kotlin/kotlin_purity.pdf)
+
+## Immutable collection defaults
+
+`@import collections.immutable.Default.*` brings the Kotlinx immutable collections into scope. `List`, `Set`, `Map` and `Collection` denote their immutable interfaces. Factories such as `listOf`, `emptySet` and `mapOf`, and conversions such as `toList`, build persistent collections. `Iterable.map` writes into a persistent list builder. The `PersistentList`, `PersistentSet` and `PersistentMap` interfaces also expose updates that share storage with the original collection.
+
+A `List<T>` with an empty default is written `xs : List<T> = listOf()`. Appending with `+` works on the immutable interface. Persistent vectors use their native append, and an immutable view shares its prefix while new elements accumulate in a persistent tail.
+
+The JVM extraction expands the import and writes `out/runtime/LiterateImmutable.kt` once per output directory. Compile this file with the extracted sources and `kotlinx-collections-immutable` on the classpath. For an extracted JVM notebook, put the compiled runtime and the collection library on the kernel classpath. [Kotlinx immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable)
 
 ## Keep a proposal and its implementation together
 
