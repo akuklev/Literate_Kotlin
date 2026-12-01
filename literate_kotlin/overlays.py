@@ -7,7 +7,8 @@ from textwrap import dedent
 from .document import FENCE, fenced
 
 LANGUAGE = r"[A-Za-z0-9_+-]+"
-OVERLAY = re.compile(r"%collapsedOverlay(?:\[(" + LANGUAGE + r")\])?[ \t]*")
+COMPILED = re.compile(r"%compiled\[(" + LANGUAGE + r")\][ \t]*")
+LEGACY_OVERLAY = re.compile(r"%collapsedOverlay(?:\[(" + LANGUAGE + r")\])?[ \t]*")
 SOURCE = re.compile(r"%source\[(" + LANGUAGE + r")\]\{([^{}\n]+):(\d+)-(\d+)\}[ \t]*")
 
 
@@ -59,7 +60,13 @@ def overlays(prose):
     lines = prose.splitlines(keepends=True)
     start = 0
     for i, text in outside_fences(lines):
-        if i < start or not (header := OVERLAY.fullmatch(text)):
+        if i < start:
+            continue
+        if re.match(r"%compiled\b", text):
+            header = COMPILED.fullmatch(text)
+            if not header:
+                raise ValueError(f"expected %compiled[language], got {text!r}")
+        elif not (header := LEGACY_OVERLAY.fullmatch(text)):
             continue
         end = i + 1
         while end < len(lines) and (not lines[end].strip() or lines[end].startswith((" ", "\t"))):
@@ -67,11 +74,13 @@ def overlays(prose):
         while end > i + 1 and not lines[end - 1].strip():
             end -= 1
         body = dedent("".join(lines[i+1:end]))
-        imports = [s for s in contents(body) if isinstance(s, Reference)]
-        fence = next((m for line in body.splitlines() if (m := FENCE.match(line))), None)
-        language = header[1] or (imports[0].language if imports else fence[2].strip() if fence else "")
-        if not re.fullmatch(LANGUAGE, language):
-            raise ValueError("collapsedOverlay needs a language, a source reference or a language fence")
+        language = header[1]
+        if not language:
+            imports = [s for s in contents(body) if isinstance(s, Reference)]
+            fence = next((m for line in body.splitlines() if (m := FENCE.match(line))), None)
+            language = imports[0].language if imports else fence[2].strip() if fence else ""
+            if not re.fullmatch(LANGUAGE, language):
+                raise ValueError("collapsedOverlay needs a language, a source reference or a language fence")
         yield "".join(lines[start:i])
         yield Overlay(language, body)
         start = end

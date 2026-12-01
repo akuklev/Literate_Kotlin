@@ -50,7 +50,7 @@ class SourceListing(unittest.TestCase):
         source = ("module example\ntitle: Source\nlualatex: nowhere.tex\n\n"
                   "# Section\n\nText $x+1$ and \\autocite{ref}.\n\n"
                   "@example module Checks\n  example sample() = error~ A message\n\n"
-                  "%collapsedOverlay\n  %source[wat]{never-open.wat:3-9}\n\n"
+                  "%compiled[wat]\n  %source[wat]{never-open.wat:3-9}\n\n"
                   "~~~~wat\n(memory.copy)\n~~~~~\n\n"
                   "```unknown\n@def example()\n```\n\n@kotlin\n  // ordinary Kotlin")
         lexer = get_lexer_for_filename("example.lkt")
@@ -64,9 +64,10 @@ class SourceListing(unittest.TestCase):
         kinds = {v: k for _, k, v in tokens}
         for word, kind in {"title": Name.Tag, "# Section": Generic.Heading, "1": Number,
                            "\\autocite": Keyword, "@example": Keyword, "example": Keyword, "~ A message": String.Other,
-                           "%source": Keyword, "never-open.wat": String, "9": Number,
+                           "%compiled": Keyword, "%source": Keyword, "never-open.wat": String, "9": Number,
                            "memory.copy": Name.Builtin, "// ordinary Kotlin": Comment}.items():
             self.assertIn(kinds[word], kind)
+        self.assertIn((source.index("%compiled[wat]") + len("%compiled["), Name.Label, "wat"), tokens)
         self.assertIn("@def example()\n", kinds)
 
     def test_number_selection_and_unbreakable_groups(self):

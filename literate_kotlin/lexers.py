@@ -376,6 +376,7 @@ class ManuscriptMarkdownLexer(MarkdownLexer):
             (r"(%source)(\[)([\w+-]+)(\]\{)([^{}\n]+?)(:)(\d+)(-)(\d+)(\})",
              bygroups(Keyword.Pseudo, Punctuation, Name.Label, Punctuation, String, Punctuation,
                       Number.Integer, Operator, Number.Integer, Punctuation)),
+            (r"(%compiled)(\[)([\w+-]+)(\])", bygroups(Keyword.Pseudo, Punctuation, Name.Label, Punctuation)),
             (r"(?<![\\\w])%[A-Za-z]+\*?", Keyword.Pseudo),
             (r"\\[A-Za-z@]+\*?", Keyword),
             (r"\$\$(?:\\.|(?!\$\$)[\s\S])*?\$\$|\$(?:\\.|[^$\\\n])+\$", using(TexLexer)),

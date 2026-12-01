@@ -8,7 +8,7 @@ from literate_kotlin.overlays import Sources
 from literate_kotlin.render import markdown
 
 
-class CollapsedOverlays(unittest.TestCase):
+class CompiledPanels(unittest.TestCase):
     def test_imports_display_in_manuscript_order_and_tangle_in_file_order(self):
         with TemporaryDirectory() as work:
             root = Path(work)
@@ -17,20 +17,20 @@ class CollapsedOverlays(unittest.TestCase):
             source = root / "example.lkt"
             source.write_text("""@def first() = 1
 
-%collapsedOverlay
+%compiled[wat]
   The last line first.
 
   %source[wat]{module.wat:3-3}
 
 @def second() = 2
 
-%collapsedOverlay
+%compiled[wat]
   %source[wat]{module.wat:1-3}
 
 A literal example:
 
 ~~~~text
-%collapsedOverlay
+%compiled[wat]
   %source[wat]{no-such-file:0-77}
 ~~~~
 """)
@@ -62,9 +62,23 @@ A literal example:
                 sources.complete("wat")
 
     def test_inline_fence_and_explicit_language(self):
-        sample = "%collapsedOverlay[wat]\n  ~~~~text\n  %source[wat]{absent:5-8}\n  ~~~~\n"
+        sample = "%compiled[wat]\n  ~~~~text\n  %source[wat]{absent:5-8}\n  ~~~~\n"
         md = markdown(parts(sample))
         self.assertIn("<summary>Wasm 🔍</summary>", md)
         self.assertIn("%source[wat]{absent:5-8}", md)
         self.assertNotIn("overlaySource", markdown(parts(sample), typeset=True))
         self.assertNotIn("overlayListing", markdown(parts(sample), typeset=True))
+
+    def test_compiled_tag_selects_the_panel_language(self):
+        body = "\n  ~~~~text\n  result\n  ~~~~\n"
+        self.assertIn("<summary>C++ 🔍</summary>", markdown(parts("%compiled[c++]" + body)))
+        for header in ("%compiled", "%compiled[]"):
+            with self.subTest(header=header), self.assertRaisesRegex(ValueError, "expected %compiled"):
+                markdown(parts(header + body))
+
+    def test_archived_panels_render_with_the_same_language(self):
+        body = "\n  ~~~~wat\n  (module)\n  ~~~~\n"
+        expected = markdown(parts("%compiled[wat]" + body))
+        for old in ("%collapsedOverlay", "%collapsedOverlay[wat]"):
+            with self.subTest(old=old):
+                self.assertEqual(markdown(parts(old + body)), expected)

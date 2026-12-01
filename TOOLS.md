@@ -90,6 +90,8 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
   greet("Kotlin")
 ```
 
+Place `%compiled[wat]` after a Kotlin listing to attach its WebAssembly translation. Indent the explanation and its `%source[wat]{file:first-last}` references under the directive. The language in brackets selects the target language displayed in the panel.
+
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
 
 Use `=` for assignment and equality. Parenthesize an equality used as the right-hand side of a binding, reassignment, or expression-bodied definition. In `val isEqual = (a = b)`, the outer `=` initializes the variable and the inner `=` compares the operands. A condition already has parentheses, as in `if (a = b)`.
