@@ -1,14 +1,17 @@
 import io
+import json
 import shutil
+import subprocess
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from literate_kotlin.cli import convert, notebook
 from literate_kotlin.document import parts, SourceError
-from literate_kotlin.paper import paper_metadata, preamble, title_page
-from literate_kotlin.render import highlighted
+from literate_kotlin.paper import paper_metadata, preamble, title_page, weave
+from literate_kotlin.render import filename_title, highlighted, markdown
 from literate_kotlin.revision import Revision
 
 HEADER = """title: 'A & B: 100% of $x$'
@@ -28,6 +31,73 @@ lualatex: https://example.org/_layout_.tex
 
 
 class PaperHeaders(unittest.TestCase):
+    def test_title_case_from_the_source_stem(self):
+        examples = {"ProofTerms": "Proof Terms", "checkProofTerms": "Check Proof Terms",
+                    "parseHTTP2Response": "Parse HTTP2 Response", "XML": "XML",
+                    "u\u0308berGraphen": "Über Graphen", "proof_terms-v2.notes": "Proof Terms V2 Notes"}
+        for stem, title in examples.items():
+            with self.subTest(stem=stem):
+                self.assertEqual(filename_title(Path("AnotherFolder") / (stem + ".lkt")), title)
+
+    def test_untitled_openings_extract_offline(self):
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "HTTPServerGuide.lkt"
+            for opening in ("@module demo.paper\n@author Ada <a@example.org>\n", "@module demo.paper\n",
+                            "@module demo.paper ``\n", "@package demo.paper\nlualatex: local.tex\n", ""):
+                with self.subTest(opening=opening):
+                    source.write_text(opening + "\n# Body\n\n@val answer = 42\n")
+                    with patch("subprocess.run", side_effect=AssertionError("expected offline extraction")):
+                        convert(source, root / "out", extract_only=True)
+                    article = (root / "out/HTTPServerGuide.md").read_text()
+                    self.assertEqual(article.count('title: "HTTP Server Guide"'), 1)
+                    self.assertIn("# Body", article)
+                    code = "package demo.paper\n\n" if opening else ""
+                    self.assertEqual((root / "out/HTTPServerGuide.kt").read_text(), code + "val answer = 42\n")
+                    if "@author" in opening:
+                        self.assertIn('email: "a@example.org"', article)
+
+    def test_markdown_front_matter_and_percent_titles(self):
+        source = Path("ProofTerms.lkt")
+        for opening in ("---\ntitle: \"An explicit title\"\n---\n", "% An explicit title\n% Ada\n",
+                        "---\nauthor: Ada\n\"title\": >\n  An explicit\n  title\n...\n"):
+            with self.subTest(opening=opening):
+                text = opening + "\n# Body\n"
+                self.assertEqual(markdown(parts(text), manuscript=source), text)
+        for opening in ("---\nauthor: Ada\n---\n", "---\ntitle: # to be filled in\nauthor: Ada\n---\n",
+                        "---\ntitle: ''\nauthor: Ada\n---\n", "---\ntitle: >-\nauthor: Ada\n---\n", "%\n% Ada\n"):
+            with self.subTest(opening=opening):
+                result = markdown(parts(opening + "\n# Body\n"), manuscript=source)
+                self.assertEqual(result.count("Proof Terms"), 1)
+                self.assertIn("Ada", result)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "requires Pandoc's Markdown reader")
+    def test_flow_style_front_matter_preserves_its_metadata(self):
+        for fields, expected in (("{author: Ada}", "Proof Terms"), ("{title: Authored, author: Ada}", "Authored")):
+            with self.subTest(fields=fields):
+                text = markdown(parts("---\n" + fields + "\n---\n\nBody"), manuscript=Path("ProofTerms.lkt"))
+                parsed = subprocess.check_output(["pandoc", "-f", "markdown", "-t", "json"], input=text, text=True)
+                meta = json.loads(parsed)["meta"]
+                self.assertEqual("".join(word.get("c", " ") for word in meta["title"]["c"]), expected)
+                self.assertEqual(meta["author"]["c"][0]["c"], "Ada")
+
+    @unittest.skipUnless(all(shutil.which(x) for x in ("pandoc", "lualatex", "latexmk")) and find_spec("pymupdf"),
+                         "requires Pandoc, LuaLaTeX, latexmk and PyMuPDF")
+    def test_woven_title_and_pdf_metadata_follow_the_input_filename(self):
+        import pymupdf
+
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            paper = root / "HTTPServerGuide.lkt"
+            paper.write_text("@module demo.paper\n@author Ada <a@example.org>\n\n# Parsing\n\n- One\n- Two\n")
+            tex = root / "different-output.tex"
+            weave(parts(paper.read_text()), tex, root, manuscript=paper)
+            self.assertIn(r"\title{HTTP Server Guide}", tex.read_text())
+            with pymupdf.open(tex.with_suffix(".pdf")) as pdf:
+                self.assertEqual(pdf.metadata["title"], "HTTP Server Guide")
+                self.assertIn("HTTP Server Guide", pdf[0].get_text())
+                self.assertIn("Ada", pdf[0].get_text())
+
     def test_titled_module_only_emits_the_package_and_preserves_body_lines(self):
         source = ("@module demo.paper `Counts: #1 & #2`\n\n@origin https://example.org/a_b#tag\n"
                   "\n@author A. Writer <a+one@example.org>\n\n@texstyle layouts/Paper style.tex\n"

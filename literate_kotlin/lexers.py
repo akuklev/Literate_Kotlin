@@ -116,7 +116,7 @@ MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
 MODULE_NAME = rf"(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*"
 FILE_MODULE = re.compile(rf"@?module[ \t]+{MODULE_NAME}[ \t]*")
-TITLED_MODULE = re.compile(rf"(@module)([ \t]+)(?P<name>{MODULE_NAME})([ \t]+)(?P<title>`[^`\r\n]+`)")
+PAPER_MODULE = re.compile(rf"(@?module)([ \t]+)(?P<name>{MODULE_NAME})(?:([ \t]+)(?P<title>`[^`\r\n]*`))?")
 REQUIREMENTS_MODULE = re.compile(r"(@?requirements)([ \t]+)(module)\b")
 DEF_MODIFIERS = {"operator", "infix", "override", "test"}
 HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
@@ -388,7 +388,7 @@ class ManuscriptMarkdownLexer(MarkdownLexer):
 
 class PaperOpeningLexer(RegexLexer):
     tokens = {"root": [
-        (TITLED_MODULE.pattern,
+        (PAPER_MODULE.pattern,
          bygroups(Keyword.Declaration, Whitespace, Name.Namespace, Whitespace, String.Backtick)),
         (r"^(@(?:origin|texstyle))([ \t]+)([^\r\n]+)", bygroups(Keyword.Declaration, Whitespace, String)),
         (r"^@author\b", Keyword.Declaration),

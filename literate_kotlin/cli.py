@@ -150,7 +150,7 @@ def convert(path, output, extract_only=False, *, jvm_records=False):
                 raise SourceError(methods[0][0], f"unknown value record {owner} for qualified override")
             kt, md, tex, pdf = (work / (base + suffix) for suffix in (".kt", ".md", ".tex", ".pdf"))
             kt.write_text(project("\n\n".join(code) + ("\n" if code else "")), encoding="utf-8")
-            paper = markdown(entries, source_dir=path.parent)
+            paper = markdown(entries, source_dir=path.parent, manuscript=path)
             md.write_text(paper, encoding="utf-8")
             targets = [kt, md]
             if not extract_only:

@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
 
 from .revision import Revision, manuscript_revision
-from .render import FORMAT, compile_pdf, highlighted, latex, markdown, run_command
+from .render import FORMAT, compile_pdf, highlighted, latex, markdown, run_command, title_metadata
 
 
 def paper_metadata(yaml, work):
@@ -20,6 +20,8 @@ def paper_metadata(yaml, work):
     fields = json.loads(run_command(["pandoc", "-f", "markdown", "-t", "plain", "--wrap=none",
                                      "--defaults", str(defaults), "--template", str(template)], work, input=""))
     for key in ("title", "lualatex"):
+        if key == "lualatex" and key not in fields:
+            continue
         if not isinstance(fields.get(key), str) or not fields[key].strip():
             raise ValueError(f"the paper header needs a {key} field")
     for key in ("source", "date"):
@@ -166,15 +168,20 @@ def weave(entries, tex, source_dir, *, manuscript=None):
     revision = manuscript_revision(source) if source.is_file() else Revision("")
     fmt = directory = None
     if len(entries) > 1 and entries[1][0].kind == "header":
-        fields = paper_metadata(entries[1][0].text, tex.parent)
-        layout, fmt, directory = preamble(fields["lualatex"], source_dir, tex.parent)
+        fields = paper_metadata(title_metadata(entries[1][0].text, source), tex.parent)
         keyword, package = entries[0][0].text.strip().removeprefix("@").split(maxsplit=1)
         before, opening = title_page(fields, package, revision, keyword=keyword)
         body = markdown(entries[2:], typeset=True, source_dir=source_dir)
-        body = latex(body, tex.parent, source_dir, standalone=False)
-        text = "\n".join((layout, before, FORMAT.get_style_defs(), opening, body, r"\end{document}", ""))
+        if "lualatex" in fields:
+            layout, fmt, directory = preamble(fields["lualatex"], source_dir, tex.parent)
+            body = latex(body, tex.parent, source_dir, standalone=False)
+            text = "\n".join((layout, before, FORMAT.get_style_defs(), opening, body, r"\end{document}", ""))
+        else:
+            # Keep Pandoc's body-dependent packages and put the module's title after its preamble.
+            layout, body = latex(body, tex.parent, source_dir).split(r"\begin{document}", 1)
+            text = "\n".join((layout, before, opening, body))
     else:
-        text = latex(markdown(entries, typeset=True, source_dir=source_dir), tex.parent, source_dir,
+        text = latex(markdown(entries, typeset=True, source_dir=source_dir, manuscript=source), tex.parent, source_dir,
                      title_header=title_layout(revision))
     tex.write_text(text, encoding="utf-8")
     compile_pdf(tex, source_dir, fmt=fmt, preamble_dir=directory)

@@ -27,7 +27,7 @@ The lexers distinguish contextual keywords from identifiers. In `file.open()` th
 
 ## File modules and paper headers
 
-Put the module name and the paper title on the first line. Enclose the title in backticks. Use `@origin` for the repository URL, `@author` for the byline and `@texstyle` for the LuaLaTeX preamble or format.
+Put the module name on the first line. An optional title follows in backticks. If you omit the title, the extractor splits the source filename into words and preserves acronyms. For example, `HTTPServerGuide.lkt` with the opening `@module example.server` is titled *HTTP Server Guide*. The same default applies to a manuscript that starts directly with prose. Use `@origin` for the repository URL, `@author` for the byline and `@texstyle` for a custom LuaLaTeX preamble or format.
 
 ```text
 @module example.arithmetic `An arithmetic checker`

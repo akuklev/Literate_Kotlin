@@ -7,7 +7,7 @@ from textwrap import dedent, indent
 
 from pygments.token import Comment, Whitespace
 
-from .lexers import FILE_MODULE, TITLED_MODULE, scan
+from .lexers import PAPER_MODULE, scan
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 DIRECTIVE = re.compile(r"^@([^\W\d]\w*)")
@@ -108,8 +108,9 @@ def author_record(label, rows, line):
 def opening_header(text):
     """Project the literal opening into a Kotlin declaration and Markdown front matter."""
     lines = text.splitlines()
-    module = TITLED_MODULE.fullmatch(lines[0].rstrip())
-    fields = {"title": quoted(module["title"][1:-1])}
+    module = PAPER_MODULE.fullmatch(lines[0].rstrip())
+    title = (module["title"] or "")[1:-1]
+    fields = {"title": quoted(title)} if title.strip() else {}
     for start, end, key, value in opening_fields(lines):
         if key == "author":
             authors = fields.setdefault("author", [])
@@ -134,29 +135,30 @@ def opening_header(text):
             yaml.append("author:\n" + "\n".join(value))
         else:
             yaml.append(f"{key}: {value}")
-    return Block("code", "@module " + module["name"] + "\n", 1), Block("header", "\n".join(yaml) + "\n", 2)
+    return Block("code", module[1] + " " + module["name"] + "\n", 1), Block("header", "\n".join(yaml) + "\n", 2)
 
 
 def blocks(source, *, paper=True):
     lines = source.splitlines(keepends=True)
     i = 0
     # A file module is code even without paper metadata or an @ marker.
-    module = bool(lines and FILE_MODULE.fullmatch(lines[0].rstrip("\r\n")))
-    header = (paper and len(lines) > 1 and (module or re.fullmatch(r"@package[ \t]+[^\r\n]+\s*", lines[0]))
+    first = lines[0].rstrip() if lines else ""
+    module = PAPER_MODULE.fullmatch(first)
+    legacy = (module and module["title"] is None) or re.fullmatch(r"@package[ \t]+.+", first)
+    header = (paper and len(lines) > 1 and legacy
               and re.match(r"(title|source|author|date|lualatex):(?:\s|$)", lines[1]))
-    if lines and TITLED_MODULE.fullmatch(lines[0].rstrip()):
-        i = 1
-        for _, end, _, _ in opening_fields(lines):
-            i = end
-        yield Block("opening", "".join(lines[:i]), 1)
-    elif module or header:
+    if header:
         yield Block("code", lines[0], 1)
         i = 1
-    if header:
         while i < len(lines) and (lines[i].startswith((" ", "\t", "- ")) or
                                   re.match(r"[\w-]+:(?:\s|$)", lines[i])):
             i += 1
         yield Block("header", "".join(lines[1:i]), 2)
+    elif module:
+        i = 1
+        for _, end, _, _ in opening_fields(lines):
+            i = end
+        yield Block("opening", "".join(lines[:i]), 1)
     while i < len(lines):
         start = i
         head = DIRECTIVE.match(lines[i])

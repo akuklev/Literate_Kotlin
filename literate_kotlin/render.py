@@ -4,6 +4,7 @@ import os
 import json
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 from textwrap import dedent
 
@@ -25,12 +26,67 @@ def highlighted(code, language):
     return highlight(code, lexer_for(language), FORMAT)
 
 
-def markdown(parts, *, typeset=False, source_dir=".", sources=None):
+def filename_title(manuscript):
+    """Split a manuscript stem at word boundaries, keeping acronyms such as HTTP together."""
+    stem = unicodedata.normalize("NFC", Path(manuscript).stem)
+    words = []
+    for word in re.findall(r"[^\s_.-]+", stem):
+        start = 0
+        for i in range(1, len(word)):
+            previous = word[i - 1]
+            if word[i].isupper() and (previous.islower() or previous.isdigit() or
+                                      (previous.isupper() and word[i + 1:i + 2].islower())):
+                words.append(word[start:i])
+                start = i
+        words.append(word[start:])
+    return " ".join(w[:1].title() + w[1:] for w in words) or stem
+
+
+def title_metadata(yaml, manuscript):
+    key = re.search(r"""(?m)^(?:title|"title"|'title')[ \t]*:(?=[ \t\n]|$)(.*)$""", yaml)
+    if key:
+        value = key[1].strip()
+        block = re.fullmatch(r"[|>][+\-\d]*(?:[ \t]+#.*)?", value)
+        if not value or value.startswith("#") or block:
+            # A YAML scalar may start on the next indented line.
+            rows = yaml[key.end():].splitlines()
+            following = next((s for s in rows if s.strip() and (block or not s.lstrip().startswith("#"))), "")
+            if following.startswith((" ", "\t")):
+                return yaml
+        elif not re.fullmatch(r"""(?:"[ \t]*"|'[ \t]*'|null|Null|NULL|~)(?:[ \t]+#.*)?""", value):
+            return yaml
+    title = "title: " + json.dumps(filename_title(manuscript), ensure_ascii=False)
+    if key:
+        return yaml[:key.start()] + title + yaml[key.end():]
+    return title + "\n" + yaml
+
+
+def titled_markdown(text, manuscript):
+    # Respect Pandoc titles in manuscripts that start directly with Markdown.
+    front = re.match(r"\A(?:[ \t]*\n)*---[ \t]*\n(.*?)(?:^---|^\.\.\.)[ \t]*(?:\n|$)", text, re.M | re.S)
+    if front:
+        first = next((s for s in front[1].splitlines() if s.strip() and not s.lstrip().startswith("#")), "")
+        if not first or re.match(r"""(?:[\w.-]+|"[^"]+"|'[^']+')[ \t]*:""", first):
+            return text[:front.start(1)] + title_metadata(front[1], manuscript) + text[front.end(1):]
+        # A separate default block leaves a flow-style YAML map intact. Pandoc gives the later map priority.
+    percent = re.match(r"\A%(?:[ \t]+([^\n]*))?(?=\n|$)", text)
+    if percent:
+        if (percent[1] or "").strip():
+            return text
+        return "% " + filename_title(manuscript) + text[percent.end():]
+    return "---\n" + title_metadata("", manuscript) + "---\n\n" + text
+
+
+def markdown(parts, *, typeset=False, source_dir=".", sources=None, manuscript=None):
     chunks = []
-    if len(parts) > 1 and parts[1][0].kind == "header":
+    structured = len(parts) > 1 and parts[1][0].kind == "header"
+    if structured:
         keyword, name = parts[0][0].text.strip().removeprefix("@").split(maxsplit=1)
+        metadata = parts[1][0].text
+        if manuscript is not None:
+            metadata = title_metadata(metadata, manuscript)
         chunks.append("---\n" + keyword + ": " + json.dumps(name, ensure_ascii=False) + "\n" +
-                      parts[1][0].text.rstrip() + "\n---\n\n")
+                      metadata.rstrip() + "\n---\n\n")
         parts = parts[2:]
     sources = Sources(source_dir) if sources is None else sources
     previous = None
@@ -72,7 +128,8 @@ def markdown(parts, *, typeset=False, source_dir=".", sources=None):
                 code = align_header(block.text, code)
             previous = (len(chunks), code) if block.kind == "code" else None
             chunks.append("\n" + fenced(code, "literate-kotlin") + "\n")
-    return "".join(chunks)
+    text = "".join(chunks)
+    return titled_markdown(text, manuscript) if manuscript is not None and not structured else text
 
 
 def raw_tex(tex):
