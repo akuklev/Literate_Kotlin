@@ -5,7 +5,7 @@ import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from pygments.lexer import Lexer, bygroups, inherit, using
+from pygments.lexer import Lexer, RegexLexer, bygroups, inherit, using
 from pygments.lexers import get_lexer_by_name
 from pygments.lexers.data import YamlLexer
 from pygments.lexers.markup import MarkdownLexer, TexLexer
@@ -114,7 +114,9 @@ def tidy_end(s, i):
 ANNOTATION_TARGETS = set("file field property get set receiver param setparam delegate all".split())
 MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
-FILE_MODULE = re.compile(rf"@?module[ \t]+(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*[ \t]*")
+MODULE_NAME = rf"(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*"
+FILE_MODULE = re.compile(rf"@?module[ \t]+{MODULE_NAME}[ \t]*")
+TITLED_MODULE = re.compile(rf"(@module)([ \t]+)(?P<name>{MODULE_NAME})([ \t]+)(?P<title>`[^`\r\n]+`)")
 REQUIREMENTS_MODULE = re.compile(r"(@?requirements)([ \t]+)(module)\b")
 DEF_MODIFIERS = {"operator", "infix", "override", "test"}
 HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
@@ -384,6 +386,18 @@ class ManuscriptMarkdownLexer(MarkdownLexer):
     }
 
 
+class PaperOpeningLexer(RegexLexer):
+    tokens = {"root": [
+        (TITLED_MODULE.pattern,
+         bygroups(Keyword.Declaration, Whitespace, Name.Namespace, Whitespace, String.Backtick)),
+        (r"^(@(?:origin|texstyle))([ \t]+)([^\r\n]+)", bygroups(Keyword.Declaration, Whitespace, String)),
+        (r"^@author\b", Keyword.Declaration),
+        (r"([ \t]*)(- )?([^<>\r\n]+?)([ \t]+)(<[^<>\s]+>)",
+         bygroups(Whitespace, Punctuation, Name, Whitespace, String)),
+        (r"[^\r\n]+", using(YamlLexer)), (r"\r?\n", Whitespace),
+    ]}
+
+
 class KotlinDocumentLexer(Lexer):
     name = "Literate Kotlin document"
     aliases = ["lkt", "nkt", "literate-kotlin-document"]
@@ -394,7 +408,9 @@ class KotlinDocumentLexer(Lexer):
 
         kotlin, prose = LiterateKotlinLexer(), ManuscriptMarkdownLexer()
         for block in blocks(text):
-            if block.kind == "header":
+            if block.kind == "opening":
+                yield PaperOpeningLexer(), block.text
+            elif block.kind == "header":
                 yield YamlLexer(), block.text
             elif block.kind == "kotlin":
                 header, newline, body = block.text.partition("\n")

@@ -12,6 +12,27 @@ from literate_kotlin.source_pdf import listing_tex, write_source_pdf
 
 
 class SourceListing(unittest.TestCase):
+    def test_opening_highlights_directives_title_and_authors_without_changing_the_source(self):
+        source = ("@module math.logic `Terms: 𝒰 and λ`\n\n@origin https://example.org/a_b\n\n"
+                  "@author\n- A. Writer:\n    affiliation: A, B\n- B. Writer <b@example.org>\n\n"
+                  "@texstyle layouts/preamble.tex\n\n@val model = 1")
+        for ending in ("\n", "\r\n"):
+            original = source.replace("\n", ending)
+            tokens = list(get_lexer_for_filename("example.lkt").get_tokens_unprocessed(original))
+            offset = 0
+            for pos, _, word in tokens:
+                self.assertEqual(pos, offset)
+                self.assertEqual(word, original[pos:pos+len(word)])
+                offset += len(word)
+            self.assertEqual(offset, len(original))
+            kinds = {v: k for _, k, v in tokens}
+            for word in ("@module", "@origin", "@author", "@texstyle", "@val"):
+                self.assertIn(kinds[word], Keyword.Declaration)
+            for word in ("`Terms: 𝒰 and λ`", "https://example.org/a_b", "<b@example.org>", "layouts/preamble.tex"):
+                self.assertIn(kinds[word], String)
+            self.assertIn(kinds["math.logic"], Name.Namespace)
+            self.assertIn(kinds["affiliation"], Name.Tag)
+
     def test_document_lexer_preserves_offsets_and_switches_languages(self):
         source = ("module example\ntitle: Source\nlualatex: nowhere.tex\n\n"
                   "# Section\n\nText $x+1$ and \\autocite{ref}.\n\n"

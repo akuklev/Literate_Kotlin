@@ -17,7 +17,7 @@ litkt --source-pdf -o build/examples examples/triangular.lkt
 | --- | --- |
 | `extended-kotlin`, `xkt` | Kotlin code plus the six proposals covering purity and records, lifecycles, startup, providers, queries and type classes. Also selected for `.xkt`. |
 | `literate-kotlin`, `academic-kotlin` | Code snippets including those proposals, off-side syntax, tidy strings, notebook directives, mathematical and proof notation. |
-| `lkt`, `nkt` | Complete documents. The lexer recognizes YAML metadata, Markdown and TeX, source directives, fenced languages and Kotlin declarations. Pygments selects it for either extension. |
+| `lkt`, `nkt` | Complete documents. The lexer recognizes paper directives, author metadata, Markdown and TeX, source directives, fenced languages and Kotlin declarations. Pygments selects it for either extension. |
 
 Stock `.kt` and `.kts` files retain the standard Pygments lexer by default. Select `-l extended-kotlin` for a proposal written in one of those files.
 
@@ -27,25 +27,45 @@ The lexers distinguish contextual keywords from identifiers. In `file.open()` th
 
 ## File modules and paper headers
 
-Start a paper with its module declaration and a YAML mapping. The first line can also stand alone in a paper or notebook. The extractor emits the corresponding Kotlin package. The PDF prints the original declaration on the left in the listing’s font and syntax colors. On the right, the ISO 8601 date is followed by one space and seven positions for the commit hash in the same monospace font. Those positions stay blank when the hash is unavailable. The repository URL appears in an unmarked footnote. The Markdown edition keeps the fields as front matter. Existing papers with an `@package` header retain their package title and metadata.
+Put the module name and the paper title on the first line. Enclose the title in backticks. Use `@origin` for the repository URL, `@author` for the byline and `@texstyle` for the LuaLaTeX preamble or format.
 
 ```text
-module example.arithmetic
-title: An arithmetic checker
-source: https://example.org/arithmetic
-author:
+@module example.arithmetic `An arithmetic checker`
+
+@origin https://example.org/arithmetic
+
+@author
 - Ada Example:
     email: ada@example.org
-    affiliation:
-    - Department of Mathematics
-lualatex: layouts/preamble.tex
+    affiliation: Department of Mathematics
+- Robin Example <robin@example.org>
+
+@texstyle layouts/preamble.tex
 ```
+
+A single author may follow `@author` directly. The optional fields are `orcid`, `email` and `affiliation`. Give one affiliation as a scalar or several as a list, in the order they should appear.
+
+```text
+@author Ada Example:
+  email: ada@example.org
+  affiliation:
+  - Department of Mathematics
+  - Institute of Logic
+```
+
+An author with just an email can use `@author Ada Example <ada@example.org>`. The same shorthand works for every entry in a list.
+
+```text
+@author
+- Ada Example <ada@example.org>
+- Robin Example <robin@example.org>
+```
+
+The extracted Kotlin begins with the corresponding package declaration. The Markdown edition carries the title, origin, author records and style in its YAML front matter. The PDF prints the highlighted module declaration and ISO 8601 date above the title, reserves seven positions after the date for the commit hash, and places the origin in an unmarked footnote. It preserves the byline order and gives each author a separate line of PDF metadata, including their affiliations and contact details. Papers and notebooks can still use a bare file module. Papers can also use the earlier module or `@package` declaration followed by a YAML mapping.
 
 When the tracked manuscript matches its upstream branch, the date and short hash identify the last commit that changed that file. The extractor reads the live branch tip, including updates beyond the local checkout. A public repository links the hash to the commit page when anonymous access is available. Modified, unpublished and untracked manuscripts use their filesystem modification date. The same fallback applies when the upstream cannot be reached. A detached checkout uses the remote’s default branch. The abstract follows the byline without a heading.
 
-Give each author a separate name record. Its optional fields are `orcid`, `email` and a list of affiliations. The PDF preserves their order in the byline and puts each author's contact information on a separate line of document metadata.
-
-The `lualatex` value selects a complete UTF-8 preamble beginning with its document class, or a precompiled LuaLaTeX `.fmt` containing the preamble. Use a manuscript-relative path, an absolute path or an HTTP(S) URL. Local preambles can load files from their own directory. Set the page size, margins, text and mathematics fonts, and monospace listing font in the preamble. For example:
+`@texstyle` selects a complete UTF-8 preamble beginning with its document class, or a precompiled LuaLaTeX `.fmt` containing the preamble. Use a manuscript-relative path, an absolute path or an HTTP(S) URL. Local preambles can load files from their own directory. Set the page size, margins, text and mathematics fonts, and monospace listing font in the preamble. For example:
 
 ```tex
 \documentclass[11pt,a4paper]{article}

@@ -1,15 +1,17 @@
 """Partition an off-side document without interpreting examples inside prose fences."""
 
 from dataclasses import dataclass
+import json
 import re
-from textwrap import dedent
+from textwrap import dedent, indent
 
 from pygments.token import Comment, Whitespace
 
-from .lexers import FILE_MODULE, scan
+from .lexers import FILE_MODULE, TITLED_MODULE, scan
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 DIRECTIVE = re.compile(r"^@([^\W\d]\w*)")
+PAPER_FIELD = re.compile(r"@(origin|author|texstyle)(?:[ \t]+([^\r\n]*))?")
 SPECIAL = {"run", "expect", "kotlin"}
 
 
@@ -56,6 +58,85 @@ class Block:
     line: int
 
 
+def opening_fields(lines):
+    """Yield each directive and its physical line range, excluding separating blanks."""
+    i = 1
+    while i < len(lines):
+        if not lines[i].strip():
+            i += 1
+            continue
+        match = PAPER_FIELD.fullmatch(lines[i].rstrip())
+        if not match:
+            break
+        start, key, value = i, match[1], (match[2] or "").strip()
+        i += 1
+        end = i
+        if key == "author" and (not value or value.endswith(":")):
+            while i < len(lines):
+                row = lines[i]
+                if row.strip():
+                    if not (row.startswith((" ", "\t")) or (not value and row.startswith("- "))):
+                        break
+                    end = i + 1
+                i += 1
+        yield start, end, key, value
+
+
+def quoted(text):
+    return json.dumps(text, ensure_ascii=False)  # A literal YAML scalar, including ':' and '#'.
+
+
+def author_record(label, rows, line):
+    fields = dedent("\n".join(rows)).strip("\n")
+    if label.endswith(":"):
+        name = label[:-1].rstrip()
+    else:
+        if fields.strip():
+            raise SourceError(line, "put a colon after an author name with subfields")
+        name = label
+        if "<" in label or ">" in label:
+            match = re.fullmatch(r"(.+?)\s+<([^<>\s@]+@[^<>\s@]+)>", label)
+            if not match:
+                raise SourceError(line, "expected an author name followed by <email>")
+            name, email = match.groups()
+            fields = "email: " + quoted(email)
+    if not name:
+        raise SourceError(line, "expected an author name")
+    return "- " + quoted(name) + ":" + ("\n" + indent(fields, "    ") if fields else " {}")
+
+
+def opening_header(text):
+    """Project the literal opening into a Kotlin declaration and Markdown front matter."""
+    lines = text.splitlines()
+    module = TITLED_MODULE.fullmatch(lines[0].rstrip())
+    fields = {"title": quoted(module["title"][1:-1])}
+    for start, end, key, value in opening_fields(lines):
+        if key == "author":
+            authors = fields.setdefault("author", [])
+            rows = lines[start + 1:end]
+            if value:
+                authors.append(author_record(value, rows, start + 1))
+            else:
+                rows = dedent("\n".join(rows)).splitlines()
+                items = [i for i, row in enumerate(rows) if row.startswith("- ")]
+                if not items or any(row.strip() for row in rows[:items[0]]):
+                    raise SourceError(start + 1, "expected an author name or a list of authors")
+                for i, stop in zip(items, items[1:] + [len(rows)]):
+                    authors.append(author_record(rows[i][2:].strip(), rows[i + 1:stop], start + i + 2))
+        else:
+            field = {"origin": "source", "texstyle": "lualatex"}[key]
+            if not value or field in fields:
+                raise SourceError(start + 1, f"expected one value for @{key}")
+            fields[field] = quoted(value)
+    yaml = []
+    for key, value in fields.items():
+        if key == "author":
+            yaml.append("author:\n" + "\n".join(value))
+        else:
+            yaml.append(f"{key}: {value}")
+    return Block("code", "@module " + module["name"] + "\n", 1), Block("header", "\n".join(yaml) + "\n", 2)
+
+
 def blocks(source, *, paper=True):
     lines = source.splitlines(keepends=True)
     i = 0
@@ -63,7 +144,12 @@ def blocks(source, *, paper=True):
     module = bool(lines and FILE_MODULE.fullmatch(lines[0].rstrip("\r\n")))
     header = (paper and len(lines) > 1 and (module or re.fullmatch(r"@package[ \t]+[^\r\n]+\s*", lines[0]))
               and re.match(r"(title|source|author|date|lualatex):(?:\s|$)", lines[1]))
-    if module or header:
+    if lines and TITLED_MODULE.fullmatch(lines[0].rstrip()):
+        i = 1
+        for _, end, _, _ in opening_fields(lines):
+            i = end
+        yield Block("opening", "".join(lines[:i]), 1)
+    elif module or header:
         yield Block("code", lines[0], 1)
         i = 1
     if header:
@@ -167,6 +253,12 @@ def parts(source, *, paper=True):
     """An optional @kotlin block supplies ordinary code for the preceding display."""
     result = []
     for block in blocks(source, paper=paper):
+        if block.kind == "opening":
+            declaration, header = opening_header(block.text)
+            result.append((declaration, None))
+            if paper:
+                result.append((header, None))
+            continue
         if block.kind != "kotlin":
             result.append((block, None))
             continue
