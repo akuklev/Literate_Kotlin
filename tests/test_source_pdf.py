@@ -45,7 +45,7 @@ class SourceListing(unittest.TestCase):
     def test_document_lexer_preserves_offsets_and_switches_languages(self):
         source = ("module example\ntitle: Source\nlualatex: nowhere.tex\n\n"
                   "# Section\n\nText $x+1$ and \\autocite{ref}.\n\n"
-                  "@requirements module Checks\n  def test sample() = error~ A message\n\n"
+                  "@example module Checks\n  example sample() = error~ A message\n\n"
                   "%collapsedOverlay\n  %source[wat]{never-open.wat:3-9}\n\n"
                   "~~~~wat\n(memory.copy)\n~~~~~\n\n"
                   "```unknown\n@def example()\n```\n\n@kotlin\n  // ordinary Kotlin")
@@ -59,7 +59,7 @@ class SourceListing(unittest.TestCase):
         self.assertEqual(end, len(source))
         kinds = {v: k for _, k, v in tokens}
         for word, kind in {"title": Name.Tag, "# Section": Generic.Heading, "1": Number,
-                           "\\autocite": Keyword, "@requirements": Keyword, "~ A message": String.Other,
+                           "\\autocite": Keyword, "@example": Keyword, "example": Keyword, "~ A message": String.Other,
                            "%source": Keyword, "never-open.wat": String, "9": Number,
                            "memory.copy": Name.Builtin, "// ordinary Kotlin": Comment}.items():
             self.assertIn(kinds[word], kind)

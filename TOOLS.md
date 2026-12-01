@@ -96,13 +96,24 @@ Use `=` for assignment and equality. Parenthesize an equality used as the right-
 
 In a function type, the arrow touches the closing parenthesis of the parameter list. Write `(X)-> Y` or `(X)→ Y`. The same spacing applies to a receiver type such as `Rows.()→ Unit`.
 
-Group related tests in a `requirements module`. The extractor emits an internal Kotlin class and annotates each `def test` method with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
+### Examples and proof obligations
+
+An `example module` groups executable specifications. An `example` can check a concrete case or state a requirement over nondeterministic inputs. In this example each call to `some_int()` may return any integer of the declared type. The guard supplies the assumption. The assertion must hold for every pair of choices satisfying it.
 
 ```text
-@requirements module ArithmeticTest
-  def test addition()
-    check(2 + 3 = 5)
+@example module Ordering
+  example minimum(some_int : ()-> Int32)
+    val x = some_int()
+    val y = some_int()
+    if (x ≤ y)
+      check(minOf(x, y) = x)
 ```
+
+In the Kotlin projection the caller supplies the choice function, so it can replay particular inputs. A parameter such as `some_x : Int32` can also name an arbitrary input directly. QuickCheck can search generated cases for a counterexample. A proof establishes the assertion for all admissible choices. QuickProof uses `nondet_*` and `qp_assume` to express this interpretation for C. [QuickCheck](https://github.com/nick8325/quickcheck) · [QuickProof](https://www.genproof.com/quickproof)
+
+The extractor emits an internal Kotlin class. A parameterless example receives the standard Kotlin test annotation. A parameterized example becomes a Kotlin function with its inputs and assumptions intact.
+
+### Building the document
 
 For `lesson.lkt`, the default build writes `lesson.kt`, a fenced Markdown edition `lesson.md`, a standalone LaTeX edition `lesson.tex`, and `lesson.pdf`. PDF compilation needs Pandoc, latexmk and LuaLaTeX with the usual LaTeX packages including TikZ, fontspec, and fancyvrb. The generated TeX contains its own Pygments definitions. Relative TeX assets are resolved from the source directory during compilation. Use `--extract-only` to produce the Kotlin and Markdown editions with Python alone. The document build understands Markdown math, `%newpage`-style commands, indented `%tikzpicture` environments and `:::Figure[hb] Caption` blocks.
 

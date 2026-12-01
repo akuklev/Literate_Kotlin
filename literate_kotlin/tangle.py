@@ -264,16 +264,23 @@ def translate_line(line, conventions, names, opens_block, big):
 
 
 def expand_definitions(source):
-    """Put def headers in Kotlin order before resolving records and operand types."""
-    if "def" not in source:
+    """Translate declaration headers before resolving records and operand types."""
+    if "def" not in source and "example" not in source:
         return source
     tokens = [t for t in scan(source, True) if t.kind not in Whitespace and t.kind not in Comment]
     indices = {t.pos: i for i, t in enumerate(tokens)}
     edits = []
     for i, token in enumerate(tokens):
-        if token.kind not in Keyword or token.value not in {"def", "@def"}:
+        if token.kind not in Keyword:
             continue
         end = token.pos + len(token.value)
+        if token.value in {"example", "@example"} and tokens[i+1].kind == Name.Function:
+            # A parameterized requirement stays callable with every admissible input.
+            nullary = [t.value for t in tokens[i+2:i+4]] == ["(", ")"]
+            edits.append((token.pos, end, "@kotlin.test.Test fun" if nullary else "fun"))
+            continue
+        if token.value not in {"def", "@def"}:
+            continue
         name, kind = declaration_name(source, end, definition=True)
         if name < 0:
             continue
@@ -295,7 +302,7 @@ def expand_definitions(source):
         elif j == i + 1:
             continue
         # Replace just the keywords, preserving intervening whitespace, comments and the @.
-        words = ["@kotlin.test.Test" if t.value == "test" else t.value for t in tokens[i+1:j]]
+        words = [t.value for t in tokens[i+1:j]]
         words.append("val" if kind == Name.Variable else "fun")
         for t, word in zip(tokens[i:j], words):
             mark = "@" if t.value.startswith("@") and not word.startswith("@") else ""
@@ -369,7 +376,7 @@ def lower(source, first_line=1, conventions=None):
         next_line = line_no + v.count("\n")
         if v.startswith("@") and kind in Keyword:
             v = v[1:]
-        if v == "requirements" and kind in Keyword:
+        if v == "example" and kind in Keyword:
             v = "internal"
         elif v == "module" and kind in Keyword:
             v = "class" if prev == "internal" else "package"

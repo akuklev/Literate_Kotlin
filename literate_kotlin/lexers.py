@@ -117,10 +117,10 @@ IDENT = re.compile(WORD + r"|`[^`\n]+`")
 MODULE_NAME = rf"(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*"
 FILE_MODULE = re.compile(rf"@?module[ \t]+{MODULE_NAME}[ \t]*")
 PAPER_MODULE = re.compile(rf"(@?module)([ \t]+)(?P<name>{MODULE_NAME})(?:([ \t]+)(?P<title>`[^`\r\n]*`))?")
-REQUIREMENTS_MODULE = re.compile(r"(@?requirements)([ \t]+)(module)\b")
-DEF_MODIFIERS = {"operator", "infix", "override", "test"}
+DEF_MODIFIERS = {"operator", "infix", "override"}
 HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
 HEADER_SPACE = re.compile(r"(?:\s+|/\*[\s\S]*?\*/)*")
+EXAMPLE_HEAD = re.compile(rf"(@?example)([ \t]+)(?:(module)([ \t]+)(?={IDENT.pattern})|(?={IDENT.pattern}{HEADER_SPACE.pattern}\())")
 DECLARATION_FOLLOWS = re.compile(r"(?:[?!]\s*)?(?:" + "|".join(sorted(DECL | MOD | PROPOSAL)) + r")\b")
 VALUE_CLASS = re.compile(r"(?:(?:" + "|".join(sorted(MOD - {"value"})) + r")\s+)*class\b")
 
@@ -218,14 +218,16 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
     while i < len(s):
         c = s[i]
         pair = s[i:i + 2]
-        if (literate and c in "@r" and (m := REQUIREMENTS_MODULE.match(s, i))
+        if (literate and c in "@e" and (m := EXAMPLE_HEAD.match(s, i))
                 and not s[s.rfind("\n", 0, i)+1:i].strip()):
             yield Token(i, Keyword.Declaration, m[1])
             yield Token(m.start(2), Whitespace, m[2])
-            yield Token(m.start(3), Keyword.Declaration, m[3])
+            if m[3]:
+                yield Token(m.start(3), Keyword.Declaration, m[3])
+                yield Token(m.start(4), Whitespace, m[4])
             i = m.end()
-            declared_name, declared_kind = HEADER_SPACE.match(s, i).end(), Name.Class
-            prev = "module"
+            declared_name, declared_kind = i, Name.Class if m[3] else Name.Function
+            prev = "module" if m[3] else "example"
             continue
         if pair == "/*" or (literate and pair == "{-"):
             end = nested_end(s, i, pair, "*/" if pair == "/*" else "-}")
@@ -283,8 +285,6 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
                                 accessor_end = len(s)
                 if i == declared_name:
                     kind = declared_kind
-                elif literate and word == "test" and i < declared_name and (prev == "def" or prev in DEF_MODIFIERS):
-                    kind = Keyword.Declaration
                 else:
                     kind = word_kind(word, prev, tail, literate, accessor=accessor, in_accessor=i < accessor_end)
                 if kind in Name and s[end:end+1] == "@" and not AT_NAME.match(s, end):

@@ -62,18 +62,17 @@ class Lexing(unittest.TestCase):
             "matches": Name.Function, "size": Name.Variable})
         self.check_tokens(LiterateKotlinLexer(), "def operator() = 0", {"operator": Name.Function})
 
-    def test_module_and_test_are_contextual(self):
+    def test_example_module_and_example_are_contextual(self):
         lexer = LiterateKotlinLexer()
         self.check_tokens(lexer, "module demo.paper", {"module": Keyword.Declaration, "demo": Name.Namespace})
         for marker in ("", "@"):
-            self.check_tokens(lexer, marker + "requirements module Checks\n  def test `an escaped name`() = Unit", {
-                marker + "requirements": Keyword.Declaration, "module": Keyword.Declaration,
-                "Checks": Name.Class, "test": Keyword.Declaration, "`an escaped name`": Name.Function})
-        self.check_tokens(lexer, "val requirements = rule.requirements", {"requirements": Name.Variable})
-        self.check_tokens(lexer, "@requirements(1)", {"@requirements": Name.Decorator})
-        self.check_tokens(lexer, "val module = box.test()\ndef test() = module", {
-            "module": Name.Variable, "test": Name.Attribute})
-        self.check_tokens(lexer, "def test() = Unit", {"test": Name.Function})
+            self.check_tokens(lexer, marker + "example module Checks\n  example `an escaped name`() = Unit", {
+                marker + "example": Keyword.Declaration, "module": Keyword.Declaration,
+                "Checks": Name.Class, "example": Keyword.Declaration, "`an escaped name`": Name.Function})
+        self.check_tokens(lexer, "val example = rule.example", {"example": Name.Variable})
+        self.check_tokens(lexer, "@example(1)", {"@example": Name.Decorator})
+        self.check_tokens(lexer, "val module = box.example()", {"module": Name.Variable, "example": Name.Attribute})
+        self.check_tokens(lexer, "def example() = Unit", {"example": Name.Function})
 
     def test_registered_lexers(self):
         self.assertIsInstance(get_lexer_by_name("xkt"), ExtendedKotlinLexer)
@@ -223,18 +222,25 @@ class Extraction(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(lower(source), code)
 
-    def test_module_and_test_methods(self):
-        source = ("@requirements module Checks\n  def test first() = Unit\n"
-                  "  def test `a second case`() = Unit\n  def test() = Unit")
+    def test_example_modules_and_quantified_requirements(self):
+        source = ("@example module Checks\n  example first() = Unit\n"
+                  "  example `a second case`() = Unit\n  def example() = Unit\n"
+                  "  example minimum(some_int : ()-> Int32)\n"
+                  "    val x = some_int()\n    val y = some_int()\n"
+                  "    if (x ≤ y)\n      check(minOf(x, y) = x)")
         expected = ("internal class Checks {\n  @kotlin.test.Test fun first() = Unit\n"
-                    "  @kotlin.test.Test fun `a second case`() = Unit\n  fun test() = Unit\n}")
+                    "  @kotlin.test.Test fun `a second case`() = Unit\n  fun example() = Unit\n"
+                    "  fun minimum(some_int : ()-> Int) {\n"
+                    "    val x = some_int()\n    val y = some_int()\n"
+                    "    if (x <= y) {\n      check(minOf(x, y) == x)\n    }\n  }\n}")
         for targeting_jvm in (False, True):
             self.assertEqual(lower(source, conventions=Context(jvm_records=targeting_jvm)), expected)
         self.assertEqual(lower(source.removeprefix("@")), expected)
-        self.assertEqual(lower('@val requirements = obj.requirements("requirements module")'),
-                         'val requirements = obj.requirements("requirements module")')
-        self.assertEqual(lower("@def test first() = Unit"), "@kotlin.test.Test fun first() = Unit")
-        self.assertEqual(lower('@val module = "def test"'), 'val module = "def test"')
+        self.assertEqual(lower('@val example = obj.example("example module")'),
+                         'val example = obj.example("example module")')
+        self.assertEqual(lower("@example first() = Unit"), "@kotlin.test.Test fun first() = Unit")
+        self.assertEqual(lower("@example module(some_x : Int32) = check(some_x = some_x)"),
+                         "fun module(some_x : Int) = check(some_x == some_x)")
         annotation = "@kotlin.test.Test"
         self.assertEqual(parts(annotation)[0][0].kind, "code")
         self.assertEqual(lower(annotation), annotation)

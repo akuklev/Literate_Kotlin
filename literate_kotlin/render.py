@@ -106,7 +106,7 @@ def markdown(parts, *, typeset=False, source_dir=".", sources=None, manuscript=N
                         chunks.append(panel)
                     else:
                         index, code = previous
-                        match = re.search(r"\b(package|module|import|def(?:\s+test)?|fun|data|class|val)\s+([\w.]+)", code)
+                        match = re.search(r"\b(package|module|import|example(?:\s+module)?|def|fun|data|class|val)\s+([\w.]+)", code)
                         title = ("Imports" if match and match[1] == "import" else
                                  match[2] if match else "Kotlin")
                         listing = chunks[index]
