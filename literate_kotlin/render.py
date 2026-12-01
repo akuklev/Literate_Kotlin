@@ -11,41 +11,18 @@ from pygments import highlight
 from pygments.styles.default import DefaultStyle
 from pygments.token import Keyword, String
 from pygments.formatters import LatexFormatter
-from pygments.lexers import get_lexer_by_name
-from pygments.lexer import inherit
-from pygments.lexers.webassembly import WatLexer
-from pygments.token import Name
-from pygments.lexers.special import TextLexer
-from pygments.util import ClassNotFound
 
-from .document import FENCE, align_header, fenced
+from .document import align_header, code_fences, fenced
 from .overlays import Overlay, Sources, overlays
-from .lexers import ExtendedKotlinLexer, KotlinDocumentLexer, LiterateKotlinLexer, scan
+from .lexers import LEXERS, lexer_for, scan
 
 class LiterateKotlinStyle(DefaultStyle):
     styles = {**DefaultStyle.styles, String.Other: "italic " + DefaultStyle.styles[String]}
 
 
 FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle)
-LEXERS = {name: cls for cls in (ExtendedKotlinLexer, LiterateKotlinLexer, KotlinDocumentLexer)
-          for name in cls.aliases}
-
-
-class ModuleLexer(WatLexer):
-    tokens = {"root": [(r"memory\.(copy|fill)\b", Name.Builtin), inherit]}
-
-LEXERS["wat"] = ModuleLexer
-
-
 def highlighted(code, language):
-    if language in LEXERS:
-        lexer = LEXERS[language]()
-    else:
-        try:
-            lexer = get_lexer_by_name(language)
-        except ClassNotFound:
-            lexer = TextLexer()
-    return highlight(code, lexer, FORMAT)
+    return highlight(code, lexer_for(language), FORMAT)
 
 
 def markdown(parts, *, typeset=False, source_dir=".", sources=None):
@@ -96,35 +73,6 @@ def markdown(parts, *, typeset=False, source_dir=".", sources=None):
             previous = (len(chunks), code) if block.kind == "code" else None
             chunks.append("\n" + fenced(code, "literate-kotlin") + "\n")
     return "".join(chunks)
-
-
-def code_fences(source):
-    """Yield (language, body, original) for fences, and (None, prose, prose) elsewhere."""
-    lines = source.splitlines(keepends=True)
-    start = i = 0
-    while i < len(lines):
-        m = FENCE.match(lines[i].rstrip("\r\n"))
-        if not m:
-            i += 1
-            continue
-        if i > start:
-            prose = "".join(lines[start:i])
-            yield None, prose, prose
-        fence, info = m.groups()
-        start = i
-        i += 1
-        close = re.compile(r"^ {0,3}" + fence[0] + "{" + str(len(fence)) + r",}[ \t]*$")
-        while i < len(lines) and not close.match(lines[i].rstrip("\r\n")):
-            i += 1
-        body = "".join(lines[start+1:i])
-        if i < len(lines):
-            i += 1
-        language = (info.strip().split() or ["text"])[0].strip(".{}")
-        yield language, body, "".join(lines[start:i])
-        start = i
-    if start < i:
-        prose = "".join(lines[start:])
-        yield None, prose, prose
 
 
 def raw_tex(tex):

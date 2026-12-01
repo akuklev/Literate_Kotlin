@@ -2,6 +2,8 @@
 
 The Pygments lexers, `.lkt` document builder and `.nkt` notebook extractor are available as one Python package. [Installation, examples and supported syntax](TOOLS.md)
 
+Print a highlighted source listing with `litkt --source-pdf lesson.lkt`. The PDF uses sparse line numbers and keeps each run of nonblank source lines on one page.
+
 In the current notation, `def area = width * height` computes a property on each access. A parameter list defines a function, and its modifiers follow `def`, as in `def operator invoke()`, `def infix matches(x : T)`, and `def override toString()`.
 
 A file can open with `module example.arithmetic`, which supplies its Kotlin package. Group tests in a `requirements module` and declare each method as `def test name()`.

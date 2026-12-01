@@ -5,9 +5,14 @@ import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from pygments.lexer import Lexer
-from pygments.lexers.markup import MarkdownLexer
-from pygments.token import Comment, Error, Keyword, Name, Number, Operator, Punctuation, String, Whitespace
+from pygments.lexer import Lexer, bygroups, inherit, using
+from pygments.lexers import get_lexer_by_name
+from pygments.lexers.data import YamlLexer
+from pygments.lexers.markup import MarkdownLexer, TexLexer
+from pygments.lexers.special import TextLexer
+from pygments.lexers.webassembly import WatLexer
+from pygments.token import Comment, Error, Keyword, Name, Number, Operator, Punctuation, String, Text, Whitespace
+from pygments.util import ClassNotFound
 
 DECL = set("class interface object fun val var typealias".split())
 MOD = set("""abstract actual annotation companion const context crossinline data enum expect
@@ -362,16 +367,76 @@ class LiterateKotlinLexer(ExtendedKotlinLexer):
     literate = True
 
 
+class ManuscriptMarkdownLexer(MarkdownLexer):
+    tokens = {
+        "root": [(r"^([ \t]*)(:::[\w-]*)", bygroups(Whitespace, Name.Tag)), inherit],
+        "inline": [
+            (r"(%source)(\[)([\w+-]+)(\]\{)([^{}\n]+?)(:)(\d+)(-)(\d+)(\})",
+             bygroups(Keyword.Pseudo, Punctuation, Name.Label, Punctuation, String, Punctuation,
+                      Number.Integer, Operator, Number.Integer, Punctuation)),
+            (r"(?<![\\\w])%[A-Za-z]+\*?", Keyword.Pseudo),
+            (r"\\[A-Za-z@]+\*?", Keyword),
+            (r"\$\$(?:\\.|(?!\$\$)[\s\S])*?\$\$|\$(?:\\.|[^$\\\n])+\$", using(TexLexer)),
+            # Stop ordinary words before adjacent math and TeX commands.
+            (r"[^\s`*_[\]$%\\~#@!]+(?=[$%\\])", Text),
+            inherit,
+        ],
+    }
+
+
 class KotlinDocumentLexer(Lexer):
     name = "Literate Kotlin document"
     aliases = ["lkt", "nkt", "literate-kotlin-document"]
     filenames = ["*.lkt", "*.nkt"]
 
+    def regions(self, text):
+        from .document import blocks, code_fences
+
+        kotlin, prose = LiterateKotlinLexer(), ManuscriptMarkdownLexer()
+        for block in blocks(text):
+            if block.kind == "header":
+                yield YamlLexer(), block.text
+            elif block.kind == "kotlin":
+                header, newline, body = block.text.partition("\n")
+                yield kotlin, header + newline
+                yield ExtendedKotlinLexer(), body
+            elif block.kind == "prose":
+                for language, body, original in code_fences(block.text):
+                    if language is None:
+                        yield prose, body
+                    else:
+                        opening = original.splitlines(keepends=True)[0]
+                        yield None, opening
+                        yield lexer_for(language), body
+                        yield None, original[len(opening) + len(body):]
+            else:
+                yield kotlin, block.text
+
     def get_tokens_unprocessed(self, text):
-        from .document import blocks
         offset = 0
-        for b in blocks(text):
-            lexer = MarkdownLexer() if b.kind == "prose" else LiterateKotlinLexer()
-            for pos, kind, value in lexer.get_tokens_unprocessed(b.text):
-                yield offset + pos, kind, value
-            offset += len(b.text)
+        for lexer, part in self.regions(text):
+            if lexer is None:
+                if part:
+                    yield offset, String.Delimiter, part
+            else:
+                for pos, kind, value in lexer.get_tokens_unprocessed(part):
+                    yield offset + pos, kind, value
+            offset += len(part)
+
+
+class ModuleLexer(WatLexer):
+    tokens = {"root": [(r"memory\.(copy|fill)\b", Name.Builtin), inherit]}
+
+
+LEXERS = {name: cls for cls in (ExtendedKotlinLexer, LiterateKotlinLexer, KotlinDocumentLexer)
+          for name in cls.aliases}
+LEXERS["wat"] = ModuleLexer
+
+
+def lexer_for(language):
+    if language in LEXERS:
+        return LEXERS[language]()
+    try:
+        return get_lexer_by_name(language)
+    except ClassNotFound:
+        return TextLexer()

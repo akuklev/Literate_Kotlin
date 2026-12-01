@@ -174,10 +174,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="+")
     parser.add_argument("-o", "--output-dir", type=Path, help="default: beside each source")
-    parser.add_argument("--extract-only", action="store_true",
-                        help="write .kt and .md without invoking Pandoc and LuaLaTeX")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--extract-only", action="store_true",
+                      help="write .kt and .md without invoking Pandoc and LuaLaTeX")
+    mode.add_argument("--source-pdf", action="store_true",
+                      help="print the highlighted manuscript with sparse source line numbers")
     parser.add_argument("--jvm-records", action="store_true", help="project value types and collection defaults to stock Kotlin")
     args = parser.parse_args(argv)
+    if args.source_pdf and args.jvm_records:
+        parser.error("--jvm-records selects a Kotlin projection and cannot accompany --source-pdf")
     destinations = set()
     for path in args.source:
         out = args.output_dir or path.parent
@@ -187,7 +192,12 @@ def main(argv=None):
         destinations.add(key)
     for path in args.source:
         try:
-            for file in convert(path, args.output_dir or path.parent, args.extract_only, jvm_records=args.jvm_records):
+            output = args.output_dir or path.parent
+            if args.source_pdf:
+                from .source_pdf import write_source_pdf
+                print(write_source_pdf(path, output))
+                continue
+            for file in convert(path, output, args.extract_only, jvm_records=args.jvm_records):
                 print(file)
         except SourceError as e:
             parser.exit(1, f"{path}:{e.line}: {e}\n")

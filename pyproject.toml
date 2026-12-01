@@ -17,6 +17,9 @@ extended-kotlin = "literate_kotlin.lexers:ExtendedKotlinLexer"
 literate-kotlin = "literate_kotlin.lexers:LiterateKotlinLexer"
 literate-kotlin-document = "literate_kotlin.lexers:KotlinDocumentLexer"
 
+[project.entry-points."pygments.styles"]
+literate-kotlin = "literate_kotlin.render:LiterateKotlinStyle"
+
 [tool.setuptools]
 packages = ["literate_kotlin"]
 

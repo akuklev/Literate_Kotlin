@@ -8,17 +8,20 @@ python3 -m venv .venv
 python -m pip install .
 pygmentize -l extended-kotlin -f html Example.kt
 pygmentize -l academic-kotlin -f latex snippet.txt
-pygmentize -f html examples/triangular.lkt
+pygmentize -f html -O full,style=literate-kotlin examples/triangular.lkt
 litkt -o build/examples examples/triangular.lkt examples/triangular.nkt
+litkt --source-pdf -o build/examples examples/triangular.lkt
 ```
 
 | Pygments name | Input |
 | --- | --- |
 | `extended-kotlin`, `xkt` | Kotlin code plus the six proposals covering purity and records, lifecycles, startup, providers, queries and type classes. Also selected for `.xkt`. |
 | `literate-kotlin`, `academic-kotlin` | Code snippets including those proposals, off-side syntax, tidy strings, notebook directives, mathematical and proof notation. |
-| `lkt`, `nkt` | Complete documents. Prose uses Markdown highlighting and executable blocks use the Literate Kotlin lexer. Selected automatically for both file extensions. |
+| `lkt`, `nkt` | Complete documents. The lexer recognizes YAML metadata, Markdown and TeX, source directives, fenced languages and Kotlin declarations. Pygments selects it for either extension. |
 
 Stock `.kt` and `.kts` files retain the standard Pygments lexer by default. Select `-l extended-kotlin` for a proposal written in one of those files.
+
+`litkt --source-pdf lesson.lkt` prints the literal file to `lesson-source.pdf` using LuaLaTeX, latexmk and DejaVu Sans Mono. The gutter shows line 1, each nonblank multiple of five and each line immediately following a blank. Whitespace-only lines count as blank. Long lines wrap under their original number. Page breaks fall on blank source lines. If an uninterrupted passage exceeds the height of A4, the listing uses taller paper at the same font size. Directives and paths appear exactly as written.
 
 The lexers distinguish contextual keywords from identifiers. In `file.open()` the receiver `file` is an ordinary name. In `@file:JvmName` it belongs to an annotation target. Likewise, `join` introduces a pattern in `join fun` and can also name a function. The paper builder uses these same token rules for code spans and listings. [Manuscript syntax](papers/README.md#inline-code)
 

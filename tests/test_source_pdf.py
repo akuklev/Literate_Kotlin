@@ -1,0 +1,76 @@
+import re
+import shutil
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from pygments.lexers import get_lexer_for_filename
+from pygments.token import Comment, Generic, Keyword, Name, Number, String
+
+from literate_kotlin.source_pdf import listing_tex, write_source_pdf
+
+
+class SourceListing(unittest.TestCase):
+    def test_document_lexer_preserves_offsets_and_switches_languages(self):
+        source = ("module example\ntitle: Source\nlualatex: nowhere.tex\n\n"
+                  "# Section\n\nText $x+1$ and \\autocite{ref}.\n\n"
+                  "@requirements module Checks\n  def test sample() = error~ A message\n\n"
+                  "%collapsedOverlay\n  %source[wat]{never-open.wat:3-9}\n\n"
+                  "~~~~wat\n(memory.copy)\n~~~~~\n\n"
+                  "```unknown\n@def example()\n```\n\n@kotlin\n  // ordinary Kotlin")
+        lexer = get_lexer_for_filename("example.lkt")
+        tokens = list(lexer.get_tokens_unprocessed(source))
+        end = 0
+        for offset, _, value in tokens:
+            self.assertEqual(offset, end)
+            self.assertEqual(value, source[offset:offset+len(value)])
+            end += len(value)
+        self.assertEqual(end, len(source))
+        kinds = {v: k for _, k, v in tokens}
+        for word, kind in {"title": Name.Tag, "# Section": Generic.Heading, "1": Number,
+                           "\\autocite": Keyword, "@requirements": Keyword, "~ A message": String.Other,
+                           "%source": Keyword, "never-open.wat": String, "9": Number,
+                           "memory.copy": Name.Builtin, "// ordinary Kotlin": Comment}.items():
+            self.assertIn(kinds[word], kind)
+        self.assertIn("@def example()\n", kinds)
+
+    def test_number_selection_and_unbreakable_groups(self):
+        source = "\n\nword\nword\n \t\nword\nword\nword\nword\nword\nlast"
+        for ending in ("", "\n"):
+            tex = listing_tex(source + ending, "x.lkt")
+            self.assertEqual(re.findall(r"^\\ShowLine\{(\d+)\}", tex, re.M), ["1", "2", "3", "6", "10"])
+            self.assertEqual(re.findall(r"\\begin\{Verbatim\}\[firstnumber=(\d+)\]", tex), ["1", "2", "3", "6"])
+        self.assertIn(r"\ShowLine{1}", listing_tex("", "empty.lkt"))
+
+    @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
+                         "requires LuaLaTeX, latexmk and PyMuPDF")
+    def test_pdf_labels_wrapping_and_breaks(self):
+        import pymupdf
+
+        # The middle run is taller than A4. Each marker must survive on one page.
+        lines = [f"mark{i:03}" if i not in (31, 32, 132) else "" for i in range(1, 161)]
+        lines[4] += " longtext" * 50
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "example.lkt"
+            source.write_text("\n".join(lines))
+            with pymupdf.open(write_source_pdf(source, root)) as pdf:
+                numbered, markers = [], []
+                self.assertGreater(len(pdf), 1)
+                self.assertGreater(pdf[0].rect.height, 842)
+                for page in pdf:
+                    spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b
+                             for line in b["lines"] for s in line["spans"]]
+                    numbered += [int(s["text"]) for s in spans if s["color"] == 0xa6a6a6 and s["size"] < 7
+                                 and s["text"].strip().isdigit()]
+                    found = [int(x) for x in re.findall(r"mark(\d+)", page.get_text())]
+                    if markers:
+                        self.assertFalse(lines[found[0]-2].strip())
+                    markers += found
+                    for span in spans:
+                        self.assertTrue(page.rect.contains(pymupdf.Rect(span["bbox"])), span["text"])
+                self.assertEqual(markers, [i for i, line in enumerate(lines, 1) if line])
+                expected = [i for i, line in enumerate(lines, 1)
+                            if i == 1 or (i % 5 == 0 and line) or not lines[i-2]]
+                self.assertEqual(numbered, expected)

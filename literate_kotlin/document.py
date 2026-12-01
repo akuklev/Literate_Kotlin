@@ -98,6 +98,35 @@ def blocks(source, *, paper=True):
         yield Block(kind, "".join(lines[start:i]), start + 1)
 
 
+def code_fences(source):
+    """Yield (language, body, original) for fences, and (None, prose, prose) elsewhere."""
+    lines = source.splitlines(keepends=True)
+    start = i = 0
+    while i < len(lines):
+        m = FENCE.match(lines[i].rstrip("\r\n"))
+        if not m:
+            i += 1
+            continue
+        if i > start:
+            prose = "".join(lines[start:i])
+            yield None, prose, prose
+        fence, info = m.groups()
+        start = i
+        i += 1
+        close = re.compile(r"^ {0,3}" + fence[0] + "{" + str(len(fence)) + r",}[ \t]*$")
+        while i < len(lines) and not close.match(lines[i].rstrip("\r\n")):
+            i += 1
+        body = "".join(lines[start+1:i])
+        if i < len(lines):
+            i += 1
+        language = (info.strip().split() or ["text"])[0].strip(".{}")
+        yield language, body, "".join(lines[start:i])
+        start = i
+    if start < i:
+        prose = "".join(lines[start:])
+        yield None, prose, prose
+
+
 def directive_body(b):
     head, _, tail = b.text.partition("\n")
     return head[len(b.kind)+1:].strip(), dedent(tail).rstrip()
