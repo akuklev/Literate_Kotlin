@@ -98,7 +98,7 @@ In a function type, the arrow touches the closing parenthesis of the parameter l
 
 ### Examples and proof obligations
 
-An `example module` groups executable specifications. An `example` can check a concrete case or state a requirement over nondeterministic inputs. In this example each call to `some_int()` may return any integer of the declared type. The guard supplies the assumption. The assertion must hold for every pair of choices satisfying it.
+An `example module` groups executable specifications. An `example` can check a concrete case or state a proof obligation over nondeterministic inputs. In this example each call to `some_int()` may return any integer of the declared type. The guard supplies the assumption. The assertion must hold for every pair of choices satisfying it.
 
 ```text
 @example module Ordering

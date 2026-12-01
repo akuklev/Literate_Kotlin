@@ -222,7 +222,7 @@ class Extraction(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(lower(source), code)
 
-    def test_example_modules_and_quantified_requirements(self):
+    def test_example_modules_and_quantified_obligations(self):
         source = ("@example module Checks\n  example first() = Unit\n"
                   "  example `a second case`() = Unit\n  def example() = Unit\n"
                   "  example minimum(some_int : ()-> Int32)\n"

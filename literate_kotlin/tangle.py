@@ -275,7 +275,7 @@ def expand_definitions(source):
             continue
         end = token.pos + len(token.value)
         if token.value in {"example", "@example"} and tokens[i+1].kind == Name.Function:
-            # A parameterized requirement stays callable with every admissible input.
+            # A parameterized example keeps the inputs of its proof obligation.
             nullary = [t.value for t in tokens[i+2:i+4]] == ["(", ")"]
             edits.append((token.pos, end, "@kotlin.test.Test fun" if nullary else "fun"))
             continue
