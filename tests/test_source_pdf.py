@@ -104,3 +104,36 @@ class SourceListing(unittest.TestCase):
                 expected = [i for i, line in enumerate(lines, 1)
                             if i == 1 or (i % 5 == 0 and line) or not lines[i-2]]
                 self.assertEqual(numbered, expected)
+
+    @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
+                         "requires LuaLaTeX, latexmk and PyMuPDF")
+    def test_ninety_columns_beside_four_digit_numbers(self):
+        import pymupdf
+
+        prefix = '@val sample = "'
+        probes = {1000: "W", 1005: "𝒰"}
+        lines = ["filler" if i % 20 else "" for i in range(1, 1006)]
+        for number, glyph in probes.items():
+            lines[number - 1] = prefix + glyph * (89 - len(prefix)) + '"'
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "width.lkt"
+            source.write_text("\n".join(lines))
+            with pymupdf.open(write_source_pdf(source, root)) as pdf:
+                seen = []
+                for page in pdf:
+                    spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b
+                             for line in b["lines"] for s in line["spans"]]
+                    for label in spans:
+                        if label["color"] != 0xa6a6a6 or label["text"] not in {"1000", "1005"}:
+                            continue
+                        number = int(label["text"])
+                        row = [s for s in spans if s["bbox"][0] > label["bbox"][2]
+                               and abs(s["origin"][1] - label["origin"][1]) < 0.1]
+                        self.assertEqual("".join(s["text"] for s in row), lines[number - 1])
+                        margin = 14 * 72 / 25.4
+                        self.assertGreaterEqual(label["bbox"][0], margin - 0.1)
+                        self.assertAlmostEqual(row[0]["bbox"][0] - label["bbox"][2], 7, delta=0.15)
+                        self.assertLessEqual(row[-1]["bbox"][2], page.rect.width - margin + 0.1)
+                        seen.append(number)
+                self.assertEqual(seen, list(probes))

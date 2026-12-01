@@ -14,8 +14,8 @@ from .render import LiterateKotlinStyle, compile_pdf
 FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle, nowrap=True)
 PREAMBLE = r"""\documentclass{article}
 \usepackage[paperwidth=210mm,paperheight={\dimexpr297mm+@extra@sp\relax},
-  left=20mm,right=14mm,top=18mm,bottom=15mm,headheight=12pt,headsep=6pt]{geometry}
-\usepackage{fontspec,xcolor,fvextra,fancyhdr}
+  left=14mm,right=14mm,top=18mm,bottom=15mm,headheight=12pt,headsep=6pt]{geometry}
+\usepackage{fontspec,xcolor,fvextra,fancyhdr,adjustbox}
 \directlua{luaotfload.add_fallback("lktmath", {"Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
 \setmonofont{DejaVu Sans Mono}[RawFeature={-tlig,fallback=lktmath}]
 \pagestyle{fancy}\fancyhf{}
@@ -23,9 +23,13 @@ PREAMBLE = r"""\documentclass{article}
 \fancyhead[R]{\ttfamily\footnotesize\color[gray]{.50}\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \newcommand{\ShowLine}[1]{\expandafter\def\csname SourceLine#1\endcsname{}}
+\newcommand{\SourceNumberFont}{\ttfamily\fontsize{6.5}{7}\selectfont}
+\newlength{\SourceGutter}
+\settowidth{\SourceGutter}{{\SourceNumberFont 0000}\hspace{7pt}}
+\newcommand{\SourceRow}[1]{\maxsizebox{\linewidth}{!}{#1}}
 \renewcommand{\theFancyVerbLine}{\ifcsname SourceLine\arabic{FancyVerbLine}\endcsname
-  {\ttfamily\fontsize{6.5}{7}\selectfont\color[gray]{.65}\arabic{FancyVerbLine}}\fi}
-\fvset{commandchars=\\\{\},numbers=left,numbersep=7pt,numberblanklines=true,
+  {\SourceNumberFont\color[gray]{.65}\arabic{FancyVerbLine}}\fi}
+\fvset{commandchars=\\\{\},xleftmargin=\SourceGutter,numbers=left,numbersep=7pt,numberblanklines=true,
   fontsize=\fontsize{9}{11.4}\selectfont,breaklines=true,breakanywhere=true,
   breaksymbolleft={},breaksymbolright={},breakindent=1em,
   listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}
@@ -51,6 +55,9 @@ def listing_tex(source, filename):
             selected.append(r"\ShowLine{" + str(i) + "}")
         if i == first:
             body.extend((r"\BeginBlock", rf"\begin{{Verbatim}}[firstnumber={i}]"))
+        # Fallback math glyphs can be wider than a monospaced cell.
+        if not blank and len(line.expandtabs()) <= 90:
+            marked = r"\SourceRow{" + marked + "}"
         body.append(marked)
         if blank or i == len(lines):
             body.extend((r"\end{Verbatim}", r"\EndBlock"))
