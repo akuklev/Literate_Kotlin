@@ -24,15 +24,15 @@ PREAMBLE = r"""\documentclass{article}
 \directlua{luaotfload.add_fallback("lktmath", {"Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
 \setmonofont{DejaVu Sans Mono}[RawFeature={-tlig,fallback=lktmath}]
 \pagestyle{fancy}\fancyhf{}
-\newcommand{\ListingFont}{\normalfont\ttfamily\footnotesize\color[gray]{.38}}
+\newcommand{\ListingFont}{\normalfont\footnotesize\color[gray]{.38}}
 \newlength{\RevisionWidth}
-\settowidth{\RevisionWidth}{{\ListingFont 0000-00-00 0000000\quad}}
+\settowidth{\RevisionWidth}{{\ListingFont\ttfamily 0000-00-00 0000000\quad}}
 \newcommand{\ListingLeft}[1]{\ListingFont\maxsizebox{\dimexpr\headwidth-\RevisionWidth\relax}{!}{#1}}
 \NewMarkClass{source-first}
 \NewMarkClass{source-last}
-\fancyhead[L]{\ListingLeft{Listing of \ListingPath:\FirstMark{source-first}-\LastMark{source-last}}}
-\fancyhead[R]{\ListingFont\ListingRevision}
-\fancyfoot[L]{\ListingLeft{\ListingOrigin}}
+\fancyhead[L]{\ListingLeft{Listing of \texttt{\ListingPath:\FirstMark{source-first}-\LastMark{source-last}}}}
+\fancyhead[R]{\ListingFont\ttfamily\ListingRevision}
+\fancyfoot[L]{\ListingLeft{\ttfamily\ListingOrigin}}
 \fancyfoot[R]{\ListingFont Page \thepage/\pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
 \newcommand{\ShowLine}[1]{\expandafter\def\csname SourceLine#1\endcsname{}}
