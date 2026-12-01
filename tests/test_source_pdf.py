@@ -149,13 +149,14 @@ class SourceListing(unittest.TestCase):
                 self.assertLess(title.y1, page.rect.height * 0.1)
                 self.assertAlmostEqual(links[origin].x0, title.x0, delta=2)
                 self.assertGreater(links[origin].y0, page.rect.height * 0.9)
-                for field, monospace in (("Listing of", False), ("notes/long_example.lkt:1-5", True),
-                                         ("2026-12-01 d9cd7ef", True), (origin, True), ("Page 1/1", False)):
+                for field in ("Listing of", "notes/long_example.lkt:1-5", "2026-12-01 d9cd7ef",
+                              origin, "Page 1/1"):
                     box = links[origin] if field == origin else page.search_for(field)[0]
                     blocks = page.get_text("dict", clip=box)["blocks"]
-                    fonts = {s["font"] for b in blocks for line in b["lines"] for s in line["spans"]}
-                    self.assertTrue(fonts, field)
-                    self.assertEqual({"Mono" in font for font in fonts}, {monospace}, field)
+                    fonts = {s["font"] for b in blocks for line in b["lines"]
+                             for s in line["spans"] if s["text"].strip()}
+                    expected = "DejaVuSansMono-Bold" if field == "Listing of" else "DejaVuSansMono"
+                    self.assertEqual(fonts, {expected}, field)
 
     @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
                          "requires LuaLaTeX, latexmk and PyMuPDF")
