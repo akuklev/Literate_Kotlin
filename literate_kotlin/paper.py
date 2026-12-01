@@ -99,14 +99,16 @@ def title_layout(revision):
     return r"""\providecommand{\LiterateTitleHeader}{}
 \newsavebox{\LiterateRevisionBox}
 \makeatletter
+\providecommand{\LiterateTitleLine}[1]{%
+  \sbox{\LiterateRevisionBox}{\normalfont\footnotesize\@date}%
+  \noindent\parbox[t]{\dimexpr\linewidth-\wd\LiterateRevisionBox-1em\relax}{\raggedright\LARGE #1\par}%
+  \hfill\usebox{\LiterateRevisionBox}\par\smallskip}
 \providecommand{\LiterateMakeTitle}{%
   \begingroup\raggedright\setlength{\parskip}{0pt}%
   \let\thanks\footnote\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
   \def\and{\unskip\hspace{1.2em}\ignorespaces}%
   \LiterateTitleHeader
-  \sbox{\LiterateRevisionBox}{\normalfont\footnotesize\@date}%
-  \noindent\parbox[t]{\dimexpr\linewidth-\wd\LiterateRevisionBox-1em\relax}{\raggedright\LARGE\@title\par}%
-  \hfill\usebox{\LiterateRevisionBox}\par\smallskip
+  \LiterateTitleLine{\@title}
   {\large\@author\par}
   \endgroup\setcounter{footnote}{0}\medskip}
 \makeatother
@@ -122,26 +124,38 @@ def title_page(fields, package, revision):
     byline, metadata = author_lines(authors)
     title = escape(fields["title"])
     source = fields.get("source", "")
-    # \urldef preserves percent escapes, query strings and fragments inside \title.
+    # \urldef preserves percent escapes, query strings and fragments in the title footnote.
     url = source.replace("{", "%7B").replace("}", "%7D")
     package_code = highlighted("package " + package, "literate-kotlin")
     before = r"""\RequirePackage{xcolor,fvextra,hyperref,xurl}
 \providecommand{\orcidlink}[1]{\href{https://orcid.org/#1}{\textsuperscript{iD}}}
-\providecommand{\LiterateTitleRow}[2]{%
-  \noindent\makebox[\linewidth][l]{#1\hfill
-    \begin{minipage}[t]{.54\linewidth}\raggedleft\normalfont\small #2\end{minipage}}\par\smallskip}
+\providecommand{\LiterateTitleRow}[2]{\noindent\makebox[\linewidth][l]{#1\hfill#2}\par\smallskip}
+\providecommand{\LiterateTitleLine}[1]{{\LARGE #1\par}\smallskip}
+\makeatletter
+\newcommand{\LiterateRightDate}{\makebox[\linewidth][r]{\@date}}
+\makeatother
 \newsavebox{\LiteratePackageBox}
 """
-    link = r"\LiterateSource" if url else ""
+    footnote = ""
     if url:
         before += r"\urldef\LiterateSource\url{" + url + "}\n"
-    before += (r"\newcommand{\LiterateTitleHeader}{\LiterateTitleRow{\usebox{\LiteratePackageBox}}{" + link + "}}\n" +
-               title_layout(revision) + r"\title{" + title + "}\n" + r"\author{" + byline + "}\n" +
+        footnote = r"\thanks{\LiterateSource}"
+    before += (r"\newcommand{\LiterateTitleHeader}{\LiterateTitleRow{\usebox{\LiteratePackageBox}}"
+               r"{\usebox{\LiterateRevisionBox}}}" + "\n" + title_layout(revision) +
+               r"\title{" + title + footnote + "}\n" + r"\author{" + byline + "}\n" +
                r"\AtBeginDocument{\hypersetup{pdftitle={" + title + "},pdfauthor={" + metadata + "}}}\n")
-    opening = (r"\begin{document}" + "\n" +
-               r"\begin{lrbox}{\LiteratePackageBox}\begin{minipage}[t]{.44\linewidth}" +
-               "\n" + r"\VerbatimPygments{\PYG}{\PYG}\fvset{breaklines,breakanywhere,breakautoindent=false,breaksymbolleft={}}" +
-               "\n" + package_code + r"\end{minipage}\end{lrbox}" + "\n" + r"\maketitle")
+    # Both cells use the preamble's Verbatim environment, including its typeface, size and baseline.
+    def code_box(name, width, body):
+        return (r"\begin{lrbox}{\Literate" + name + r"Box}\begin{minipage}[t]{" + width + r"\linewidth}" +
+                "\n" + r"\VerbatimPygments{\PYG}{\PYG}\fvset{breaklines,breakanywhere,breakautoindent=false,breaksymbolleft={}}" +
+                "\n" + body + r"\end{minipage}\end{lrbox}" + "\n")
+
+    date_code = r"""\begin{Verbatim}[commandchars=\\\{\}]
+\LiterateRightDate{}
+\end{Verbatim}
+"""
+    opening = (r"\begin{document}" + "\n" + code_box("Package", ".62", package_code) +
+               code_box("Revision", ".36", date_code) + r"\maketitle")
     return before, opening
 
 

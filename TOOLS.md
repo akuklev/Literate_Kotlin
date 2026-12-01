@@ -24,7 +24,7 @@ The lexers distinguish contextual keywords from identifiers. In `file.open()` th
 
 ## Package-first paper headers
 
-Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors, with the source link on the right. The Markdown edition keeps the fields as front matter.
+Start a paper with its Kotlin package and a YAML mapping. Put a blank line between the header and the body. The package enters the extracted Kotlin once. On the PDF title page it appears on the left in the listing's font and syntax colors, with the ISO 8601 date and optional commit hash on the right in the same monospace font. The repository URL appears in a footnote on the title. The Markdown edition keeps the fields as front matter.
 
 ```text
 @package example.arithmetic
@@ -38,7 +38,7 @@ author:
 lualatex: layouts/preamble.tex
 ```
 
-The title carries a small ISO 8601 date at its right. When the tracked manuscript matches its upstream branch, the date and short hash identify the last commit that changed that file. The extractor reads the live branch tip, including updates beyond the local checkout. A public repository links the hash to the commit page when anonymous access is available. Modified, unpublished and untracked manuscripts use their filesystem modification date. The same fallback applies when the upstream cannot be reached. A detached checkout uses the remote’s default branch. The abstract follows the byline without a heading.
+When the tracked manuscript matches its upstream branch, the date and short hash identify the last commit that changed that file. The extractor reads the live branch tip, including updates beyond the local checkout. A public repository links the hash to the commit page when anonymous access is available. Modified, unpublished and untracked manuscripts use their filesystem modification date. The same fallback applies when the upstream cannot be reached. A detached checkout uses the remote’s default branch. The abstract follows the byline without a heading.
 
 Give each author a separate name record. Its optional fields are `orcid`, `email` and a list of affiliations. The PDF preserves their order in the byline and puts each author's contact information on a separate line of document metadata.
 
@@ -53,7 +53,7 @@ The `lualatex` value selects a complete UTF-8 preamble beginning with its docume
 \setmonofont{DejaVu Sans Mono}
 ```
 
-`litkt --extract-only` produces Kotlin and Markdown offline. A PDF build reads the selected preamble. For a binary format it uses the matching LuaLaTeX engine and saves a content-named `.fmt` alongside the generated `.tex`. The first line of the TeX file names that format for subsequent builds with `lualatex --fmt=NAME`. A preamble may redefine `\LiterateTitleRow` (two arguments, package and link) with `\newcommand` to choose another title layout.
+`litkt --extract-only` produces Kotlin and Markdown offline. A PDF build reads the selected preamble. For a binary format it uses the matching LuaLaTeX engine and saves a content-named `.fmt` alongside the generated `.tex`. The first line of the TeX file names that format for subsequent builds with `lualatex --fmt=NAME`. A preamble may redefine `\LiterateTitleRow` (two arguments, the typeset package and revision) with `\newcommand` to choose another title layout.
 
 ## Write and extract a document
 
