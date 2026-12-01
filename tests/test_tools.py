@@ -394,6 +394,22 @@ class Extraction(unittest.TestCase):
             self.assertNotIn(directive, edition)
             self.assertIn(directive, markdown(parts(source)))
 
+    def test_dashes_in_package_names_and_imports(self):
+        context = Context()
+        for declaration in ("@module", "module", "@package", "package"):
+            self.assertEqual(lower(declaration + " pts-rk.point-free", conventions=context),
+                             "package ptsrk.pointfree")
+        for source, expected in (
+                ("@import wh-en.math.IntSet", "import `when`.math.IntSet"),
+                ("@import api.`Old-Object`.method", "import api.`Old-Object`.method"),
+                ("@import pts-rk.point-free.Term.*", "import ptsrk.pointfree.Term.*"),
+                ("@import lib-core.io-2.`read-file` as `my-read`", "import libcore.io2.`read-file` as `my-read`"),
+                ("@val x = lib-core.io-2.`read-file`(pts-rk.point-free.path)",
+                 "val x = libcore.io2.`read-file`(ptsrk.pointfree.path)"),
+                ("@val diff = a-b.x", "val diff = a-b.x"),
+                ('@val label = "pts-rk.point-free"', 'val label = "pts-rk.point-free"')):
+            self.assertEqual(lower(source, conventions=context), expected)
+
     def test_adjacent_imports(self):
         from literate_kotlin.render import markdown
         src = "@import a.One\n@import b.Two\n\nAbout these imports.\n"

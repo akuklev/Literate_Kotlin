@@ -17,11 +17,11 @@ from literate_kotlin.source_pdf import listing_tex, write_source_pdf
 
 class SourceListing(unittest.TestCase):
     def test_untitled_opening_keeps_its_literal_source(self):
-        source = "@module `when`.parser\n\n@author Ada <a@example.org>\n\n@val answer = 42\n"
+        source = "@module `when`.my-parser\n\n@author Ada <a@example.org>\n\n@val answer = 42\n"
         tokens = list(get_lexer_for_filename("ParseXML.lkt").get_tokens_unprocessed(source))
         self.assertEqual("".join(word for _, _, word in tokens), source)
         kinds = {word: token for _, token, word in tokens}
-        self.assertIn(kinds["`when`.parser"], Name.Namespace)
+        self.assertIn(kinds["`when`.my-parser"], Name.Namespace)
         self.assertIn(kinds["@author"], Keyword.Declaration)
         self.assertIn(kinds["<a@example.org>"], String)
 

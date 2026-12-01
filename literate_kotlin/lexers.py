@@ -114,7 +114,10 @@ def tidy_end(s, i):
 ANNOTATION_TARGETS = set("file field property get set receiver param setparam delegate all".split())
 MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
-MODULE_NAME = rf"(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*"
+MODULE_PART = re.compile(rf"(?:{WORD}(?:-+\w+)*|`[^`\r\n]+`)")
+MODULE_NAME = rf"{MODULE_PART.pattern}(?:\.{MODULE_PART.pattern})*"
+PACKAGE_PATH = re.compile(MODULE_NAME)
+IMPORT_PREFIX = re.compile(MODULE_NAME + r"(?=\.)")
 FILE_MODULE = re.compile(rf"@?module[ \t]+{MODULE_NAME}[ \t]*")
 PAPER_MODULE = re.compile(rf"(@?module)([ \t]+)(?P<name>{MODULE_NAME})(?:([ \t]+)(?P<title>`[^`\r\n]*`))?")
 DEF_MODIFIERS = {"operator", "infix", "override"}
@@ -210,10 +213,11 @@ def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
     return Name
 
 
-def scan(s: str, literate: bool) -> Iterator[Token]:
+def scan(s: str, literate: bool, namespaces: set[str] | None = None) -> Iterator[Token]:
     i = 0
     prev = ""
     declared_name, declared_kind = -1, Name.Function
+    namespace = None
     accessor_end = -1
     while i < len(s):
         c = s[i]
@@ -228,6 +232,24 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
             i = m.end()
             declared_name, declared_kind = i, Name.Class if m[3] else Name.Function
             prev = "module" if m[3] else "example"
+            continue
+        path = ""
+        if namespace and i == namespace.start():
+            path = namespace[0]
+        elif namespaces and prev not in MEMBER_ACCESS:
+            # A declared package can qualify a name in an expression such as math-lib.add.
+            path = max((name for name in namespaces if s.startswith(name + ".", i)), key=len, default="")
+        if path:
+            for part in MODULE_PART.finditer(path):
+                if part.start():
+                    yield Token(i + part.start() - 1, Punctuation, ".")
+                prefix = path[:part.end()]
+                # An imported Kotlin object can have a literal backticked name.
+                literal = prev == "import" and part[0].startswith("`") and prefix not in (namespaces or ())
+                yield Token(i + part.start(), Name.Variable if literal else Name.Namespace, part[0])
+                if namespaces is not None and not literal and "-" in part[0]:
+                    namespaces.add(prefix)
+            prev, i = path, i + len(path)
             continue
         if pair == "/*" or (literate and pair == "{-"):
             end = nested_end(s, i, pair, "*/" if pair == "/*" else "-}")
@@ -312,9 +334,14 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
         yield Token(i, kind, value)
         if kind in Keyword and value.lstrip("@") in {"fun", "def"}:
             declared_name, declared_kind = declaration_name(s, end, value.lstrip("@") == "def")
-        elif kind in Keyword and value.lstrip("@") == "module":
-            declared_name = HEADER_SPACE.match(s, end).end()
-            declared_kind = Name.Class if prev == "internal" else Name.Namespace
+        elif literate and kind in Keyword and (keyword := value.removeprefix("@")) in {"module", "package", "import"}:
+            start = HEADER_SPACE.match(s, end).end()
+            if keyword == "module" and prev == "internal":
+                declared_name, declared_kind = start, Name.Class
+            else:
+                # The last name of an explicit import is the imported Kotlin symbol.
+                pattern = IMPORT_PREFIX if keyword == "import" else PACKAGE_PATH
+                namespace = pattern.match(s, start)
         if kind not in Whitespace and kind not in Comment:
             prev = value.removeprefix("@") if kind in Keyword else value
         i = end

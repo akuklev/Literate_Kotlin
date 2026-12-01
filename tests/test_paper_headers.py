@@ -99,7 +99,7 @@ class PaperHeaders(unittest.TestCase):
                 self.assertIn("Ada", pdf[0].get_text())
 
     def test_titled_module_only_emits_the_package_and_preserves_body_lines(self):
-        source = ("@module demo.paper `Counts: #1 & #2`\n\n@origin https://example.org/a_b#tag\n"
+        source = ("@module de-mo.pa-per `Counts: #1 & #2`\n\n@origin https://example.org/a_b#tag\n"
                   "\n@author A. Writer <a+one@example.org>\n\n@texstyle layouts/Paper style.tex\n"
                   "\n# Body\n\n```text\n@author This is an example\n```\n\n@val answer = 42\n")
         with TemporaryDirectory() as name:
@@ -111,7 +111,7 @@ class PaperHeaders(unittest.TestCase):
                     convert(paper, root, extract_only=True, jvm_records=jvm)
                 self.assertEqual((root / "example.kt").read_text(), "package demo.paper\n\nval answer = 42\n")
             md = (root / "example.md").read_text()
-            self.assertTrue(md.startswith('---\nmodule: "demo.paper"\ntitle: "Counts: #1 & #2"\n'))
+            self.assertTrue(md.startswith('---\nmodule: "de-mo.pa-per"\ntitle: "Counts: #1 & #2"\n'))
             self.assertIn('source: "https://example.org/a_b#tag"', md)
             self.assertIn('author:\n- "A. Writer":\n    email: "a+one@example.org"', md)
             self.assertIn('lualatex: "layouts/Paper style.tex"\n---', md)

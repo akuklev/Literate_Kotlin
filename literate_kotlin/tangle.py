@@ -29,6 +29,7 @@ CONTINUATION = ASSIGNMENT | {"+", "-", "*", "/", "//", "%", ".", "?.", "â–¸", "â
 @dataclass
 class Context:
     defaults: dict = field(default_factory=dict)
+    namespaces: set[str] = field(default_factory=set, init=False)
     functions: set = field(default_factory=set)
     aliases: dict = field(default_factory=dict)
     capitals: set = field(default_factory=set)
@@ -351,7 +352,7 @@ def lower(source, first_line=1, conventions=None):
 
     constructors, source, singletons = record_headers(source, first_line, conventions.record_families,
                                                       conventions.jvm_records, conventions.record_overrides)
-    tokens = list(scan(source, True))
+    tokens = list(scan(source, True, conventions.namespaces))
     type_arguments = type_argument_brackets(tokens) if "<" in source else {}
     big_literals, big_domain = numeric_literals(tokens, conventions.integers, conventions.reserved_type)
     big_literals.update(natural_literals(source, tokens, conventions.naturals, constructors, singletons,
@@ -412,6 +413,11 @@ def lower(source, first_line=1, conventions=None):
             pieces.append(keep("//" + v[1:]))
         elif kind == String.Symbol:
             pieces.append(keep(quoted(v[1:])))
+        elif kind == Name.Namespace:
+            name = v.replace("-", "")
+            if name != v and next(scan(name, False)).kind in Keyword:
+                name = f"`{name}`"
+            pieces.append(keep(name))
         elif v.startswith("`") and (m := re.search(
                 r"\b(?:val|var|class|interface|typealias)\s+(" + WORD + r")\s+$",
                 source[source.rfind("\n", 0, t.pos)+1:t.pos])):
