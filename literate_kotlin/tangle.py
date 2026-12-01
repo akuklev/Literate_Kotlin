@@ -339,7 +339,9 @@ def lower(source, first_line=1, conventions=None):
         next_line = line_no + v.count("\n")
         if v.startswith("@") and kind in Keyword:
             v = v[1:]
-        if v == "module" and kind in Keyword:
+        if v == "requirements" and kind in Keyword:
+            v = "internal"
+        elif v == "module" and kind in Keyword:
             v = "class" if prev == "internal" else "package"
         if kind == String.Other:
             value = keep(tidy(v, line_no, conventions))

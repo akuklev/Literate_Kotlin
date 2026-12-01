@@ -69,10 +69,10 @@ A top-level `@` introduces a declaration, directive or Kotlin annotation. Its in
 
 Write `def area = width * height` for a computed property. Reading `area` evaluates its getter each time. A parameter list declares a function, including the empty list in `def area()`. Put function modifiers immediately after `def`, as in `def operator invoke(x : T)`, `def infix matches(x : T)`, and `def override toString()`. The extractor emits the corresponding Kotlin getter and places modifiers before `fun`.
 
-Group related tests in an `internal module`. Each `def test` method becomes a Kotlin function annotated with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
+Group related tests in a `requirements module`. The extractor emits an internal Kotlin class and annotates each `def test` method with `@kotlin.test.Test`. On the JVM, JUnit instantiates the suite and discovers its public test methods.
 
 ```text
-@internal module ArithmeticTest
+@requirements module ArithmeticTest
   def test addition()
     check(2 + 3 == 5)
 ```

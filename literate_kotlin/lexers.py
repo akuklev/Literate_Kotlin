@@ -110,6 +110,7 @@ ANNOTATION_TARGETS = set("file field property get set receiver param setparam de
 MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
 FILE_MODULE = re.compile(rf"@?module[ \t]+(?:{IDENT.pattern})(?:\.(?:{IDENT.pattern}))*[ \t]*")
+REQUIREMENTS_MODULE = re.compile(r"(@?requirements)([ \t]+)(module)\b")
 DEF_MODIFIERS = {"operator", "infix", "override", "test"}
 HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
 HEADER_SPACE = re.compile(r"(?:\s+|/\*[\s\S]*?\*/)*")
@@ -210,6 +211,15 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
     while i < len(s):
         c = s[i]
         pair = s[i:i + 2]
+        if (literate and c in "@r" and (m := REQUIREMENTS_MODULE.match(s, i))
+                and not s[s.rfind("\n", 0, i)+1:i].strip()):
+            yield Token(i, Keyword.Declaration, m[1])
+            yield Token(m.start(2), Whitespace, m[2])
+            yield Token(m.start(3), Keyword.Declaration, m[3])
+            i = m.end()
+            declared_name, declared_kind = HEADER_SPACE.match(s, i).end(), Name.Class
+            prev = "module"
+            continue
         if pair == "/*" or (literate and pair == "{-"):
             end = nested_end(s, i, pair, "*/" if pair == "/*" else "-}")
             kind = Comment.Multiline if pair == "/*" else Comment.Special

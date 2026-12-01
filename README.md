@@ -4,7 +4,7 @@ The Pygments lexers, `.lkt` document builder and `.nkt` notebook extractor are a
 
 In the current notation, `def area = width * height` computes a property on each access. A parameter list defines a function, and its modifiers follow `def`, as in `def operator invoke()`, `def infix matches(x : T)`, and `def override toString()`.
 
-A file can open with `module example.arithmetic`, which supplies its Kotlin package. Group tests in an `internal module` and declare each method as `def test name()`.
+A file can open with `module example.arithmetic`, which supplies its Kotlin package. Group tests in a `requirements module` and declare each method as `def test name()`.
 
 The proposal papers and their Overleaf companion projects are editable LaTeX–Markdown manuscripts with a local build and a GitHub Actions workflow. [Manuscripts, compiled PDFs and publication comparisons](papers/README.md)
 

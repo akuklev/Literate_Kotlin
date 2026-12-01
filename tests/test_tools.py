@@ -65,9 +65,12 @@ class Lexing(unittest.TestCase):
     def test_module_and_test_are_contextual(self):
         lexer = LiterateKotlinLexer()
         self.check_tokens(lexer, "module demo.paper", {"module": Keyword.Declaration, "demo": Name.Namespace})
-        self.check_tokens(lexer, "@internal module Checks\n  def test `an escaped name`() = Unit", {
-            "module": Keyword.Declaration, "Checks": Name.Class, "test": Keyword.Declaration,
-            "`an escaped name`": Name.Function})
+        for marker in ("", "@"):
+            self.check_tokens(lexer, marker + "requirements module Checks\n  def test `an escaped name`() = Unit", {
+                marker + "requirements": Keyword.Declaration, "module": Keyword.Declaration,
+                "Checks": Name.Class, "test": Keyword.Declaration, "`an escaped name`": Name.Function})
+        self.check_tokens(lexer, "val requirements = rule.requirements", {"requirements": Name.Variable})
+        self.check_tokens(lexer, "@requirements(1)", {"@requirements": Name.Decorator})
         self.check_tokens(lexer, "val module = box.test()\ndef test() = module", {
             "module": Name.Variable, "test": Name.Attribute})
         self.check_tokens(lexer, "def test() = Unit", {"test": Name.Function})
@@ -221,12 +224,15 @@ class Extraction(unittest.TestCase):
                 self.assertEqual(lower(source), code)
 
     def test_module_and_test_methods(self):
-        source = ("@internal module Checks\n  def test first() = Unit\n"
+        source = ("@requirements module Checks\n  def test first() = Unit\n"
                   "  def test `a second case`() = Unit\n  def test() = Unit")
         expected = ("internal class Checks {\n  @kotlin.test.Test fun first() = Unit\n"
                     "  @kotlin.test.Test fun `a second case`() = Unit\n  fun test() = Unit\n}")
         for targeting_jvm in (False, True):
             self.assertEqual(lower(source, conventions=Context(jvm_records=targeting_jvm)), expected)
+        self.assertEqual(lower(source.removeprefix("@")), expected)
+        self.assertEqual(lower('@val requirements = obj.requirements("requirements module")'),
+                         'val requirements = obj.requirements("requirements module")')
         self.assertEqual(lower("@def test first() = Unit"), "@kotlin.test.Test fun first() = Unit")
         self.assertEqual(lower('@val module = "def test"'), 'val module = "def test"')
         annotation = "@kotlin.test.Test"
