@@ -2,6 +2,8 @@
 
 The Pygments lexers, `.lkt` document builder and `.nkt` notebook extractor are available as one Python package. [Installation, examples and supported syntax](TOOLS.md)
 
+In the current notation, `def area = width * height` computes a property on each access. A parameter list defines a function, and its modifiers follow `def`, as in `def operator invoke()`, `def infix matches(x : T)`, and `def override toString()`.
+
 The proposal papers and their Overleaf companion projects are editable LaTeX–Markdown manuscripts with a local build and a GitHub Actions workflow. [Manuscripts, compiled PDFs and publication comparisons](papers/README.md)
 
 ## Original proposal

@@ -12,7 +12,7 @@ from .document import SourceError, align_header
 from .integers import BIG, IntegerTypes, numeric_literals
 from .records import record_headers, scoped_displays
 from .naturals import NaturalTypes, natural_literals
-from .lexers import MARKER_WORDS, PROPOSAL, WORD, interpolation_end, scan
+from .lexers import DEF_MODIFIERS, MARKER_WORDS, PROPOSAL, WORD, declaration_name, interpolation_end, scan
 
 NATIVE = {"Int": BIG, "Int16": "Short", "Int32": "Int", "Int64": "Long", "def": "fun",
           "·": "*", "⋅": "*", "≤": "<=", "≥": ">=", "≠": "!=", "¬": "!",
@@ -259,9 +259,51 @@ def translate_line(line, conventions, names, opens_block, big):
     return divisions(line, big) if "/" in line else line
 
 
+def expand_definitions(source):
+    """Put def headers in Kotlin order before resolving records and operand types."""
+    if "def" not in source:
+        return source
+    tokens = [t for t in scan(source, True) if t.kind not in Whitespace and t.kind not in Comment]
+    indices = {t.pos: i for i, t in enumerate(tokens)}
+    edits = []
+    for i, token in enumerate(tokens):
+        if token.kind not in Keyword or token.value not in {"def", "@def"}:
+            continue
+        end = token.pos + len(token.value)
+        name, kind = declaration_name(source, end, definition=True)
+        if name < 0:
+            continue
+        j = i + 1
+        while tokens[j].pos < name and tokens[j].value in DEF_MODIFIERS:
+            j += 1
+        if kind == Name.Variable:
+            # A property can declare a function type or use a type annotation with arguments.
+            depth = 0
+            for k in range(indices[name] + 1, len(tokens)):
+                t = tokens[k]
+                if not depth and t.value in {"=", "≔"}:
+                    space = "" if source[t.pos-1].isspace() else " "
+                    edits.append((t.pos, t.pos + len(t.value), space + "get() ="))
+                    break
+                if not depth and t.value.lstrip("@") in {";", "}", "def", "fun", "val", "var", "class"}:
+                    break
+                depth += (t.value in {"(", "[", "<"}) - (t.value in {")", "]", ">"})
+        elif j == i + 1:
+            continue
+        # Replace just the keywords, preserving intervening whitespace, comments and the @.
+        words = [t.value for t in tokens[i+1:j]] + ["val" if kind == Name.Variable else "fun"]
+        for t, word in zip(tokens[i:j], words):
+            edits.append((t.pos, t.pos + len(t.value), ("@" if t.value.startswith("@") else "") + word))
+    for start, end, text in sorted(edits, reverse=True):
+        source = source[:start] + text + source[end:]
+    return source
+
+
 def lower(source, first_line=1, conventions=None):
     if "\x00" in source:
         raise SourceError(first_line, "NUL in input")
+    original = source
+    source = expand_definitions(source)
     conventions = Context() if conventions is None else conventions
     if decl := re.match(r"@(?:def|fun)\s+(" + WORD + r")\s*\(", source):
         conventions.functions.add(decl[1])
@@ -271,7 +313,6 @@ def lower(source, first_line=1, conventions=None):
         literals.append(value)
         return f"\x00{len(literals)-1}\x00"
 
-    original = source
     constructors, source, singletons = record_headers(source, first_line, conventions.record_families,
                                                       conventions.jvm_records, conventions.record_overrides)
     tokens = list(scan(source, True))

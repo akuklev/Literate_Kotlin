@@ -37,7 +37,7 @@ class RecordAliases(unittest.TestCase):
   Leaf(x : String) `($: x next)`
     def sample() = "override fun toString()"
   Head(x : String) `(x)`
-    override def toString() = x
+    def override toString() = x
   Pair(x : String) `{x}` { def field() = x }"""
         code = lower(term, conventions=Context(jvm_records=True))
         self.assertIn(r'override fun toString() = "(\$: ${x} next)"', code)
@@ -57,13 +57,16 @@ class RecordAliases(unittest.TestCase):
         source = """@data Tree
   Leaf(text : String) `(text)`
   Pair(left : Tree, right : Tree)
+  def operator get(i : Int32) : Tree = this
 
 The test prints a tree.
 
-@override def Tree.Pair.toString() =~ [\\{left}, \\{right}]
+@def override Tree.Pair.toString() =~ [\\{left}, \\{right}]
 
 @override def Tree.Leaf.toString() : String
   return text
+
+@def override operator Tree.Pair.get(i : Int32) = if (i == 0) left else right
 """
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -80,6 +83,7 @@ The test prints a tree.
             self.assertIn("data class Leaf(val text : String) : Tree {\n"
                           "    override fun toString() : String {\n      return text", stock)
             self.assertEqual(stock.count("override fun toString()"), 2)
+            self.assertIn("override operator fun get(i : Int)", stock)
 
     def test_unknown_qualified_override_reports_the_declaration(self):
         with TemporaryDirectory() as temp:
@@ -95,7 +99,7 @@ The test prints a tree.
   Pair(left : Tree, right : Tree)
 
 @class Show
-  override def Tree.Pair.toString() =~ [\{left}, \{right}]
+  def override Tree.Pair.toString() =~ [\{left}, \{right}]
   class Nested
     def show(tree : Tree) = "$tree"
   def show(tree : Tree) = "$tree ${tree.toString()} \$tree"

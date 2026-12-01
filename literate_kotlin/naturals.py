@@ -294,7 +294,9 @@ def natural_literals(source, tokens, types, constructors=(), singletons=None, *,
                 element = "".join(words[i+2:j-1])
                 for a, b in arguments(j):
                     fit(a, b, element)
-        if words[max(0, i-3):i] == [":", "Nat", "="]:
+        if i and words[i-1] in {"=", "≔"} and (
+                words[max(0, i-3):i-1] == [":", "Nat"] or
+                words[max(0, i-6):i-1] == [":", "Nat", "get", "(", ")"]):
             if w == "when":
                 nat_when = indent(visible[i].pos)
             else:

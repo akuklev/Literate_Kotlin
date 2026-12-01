@@ -11,18 +11,20 @@ from .lexers import ExtendedKotlinLexer, MARKER_WORDS, WORD, scan
 
 RECORD = re.compile(r"^@data[ \t]+(?!class\b|object\b)(" + WORD + r")")
 LINES = re.compile(r"(?m)^  (" + WORD + r"|\.\.\.)(?=[(<:\s]|$)")
-QUALIFIED_OVERRIDE = re.compile(r"^@override[ \t]+(?:def|fun)[ \t]+(" + WORD +
-                                r"(?:\." + WORD + r")*)\.(" + WORD + r")[ \t]*\(")
+QUALIFIED_METHOD = re.compile(r"^@((?:(?:def|fun|operator|infix|override)[ \t]+)+)(" + WORD +
+                              r"(?:\." + WORD + r")*)\.(" + WORD + r")[ \t]*\(")
 
 
 def collect_overrides(entries):
     """Keep the document order for the paper and collect qualified record methods for the JVM."""
     program, overrides = [], {}
     for block, implementation in entries:
-        match = QUALIFIED_OVERRIDE.match(block.text) if block.kind == "code" and implementation is None else None
-        if match:
-            method = block.text[1:match.start(1)] + block.text[match.start(2):].rstrip()
-            overrides.setdefault(match[1], []).append((block.line, method))
+        match = QUALIFIED_METHOD.match(block.text) if block.kind == "code" and implementation is None else None
+        prefix = match[1].split() if match else []
+        if "override" in prefix and ("def" in prefix or "fun" in prefix):
+            modifiers = [word for word in prefix if word not in {"def", "fun"}]
+            method = " ".join([*modifiers, "fun", block.text[match.start(3):].rstrip()])
+            overrides.setdefault(match[2], []).append((block.line, method))
         else:
             program.append((block, implementation))
     return program, overrides

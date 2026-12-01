@@ -52,6 +52,16 @@ class Lexing(unittest.TestCase):
         self.check_tokens(ExtendedKotlinLexer(), "val def = 42 // division?\n/* a /* b */ c */",
                           {"def": Name, "// division?": Comment, "/* a /* b */ c */": Comment})
 
+    def test_def_headers_highlight_properties_modifiers_and_names(self):
+        source = ("@def override operator Counter.get(i : Int32) = i\n"
+                  "def infix String.matches(x : String) = x\n"
+                  "def String.size ≔ length\ndef operator() = 0")
+        self.check_tokens(LiterateKotlinLexer(), source, {
+            "override": Keyword.Declaration, "operator": Keyword.Declaration,
+            "infix": Keyword.Declaration, "get": Name.Function,
+            "matches": Name.Function, "size": Name.Variable})
+        self.check_tokens(LiterateKotlinLexer(), "def operator() = 0", {"operator": Name.Function})
+
     def test_registered_lexers(self):
         self.assertIsInstance(get_lexer_by_name("xkt"), ExtendedKotlinLexer)
         self.assertIsInstance(get_lexer_by_name("academic-kotlin"), LiterateKotlinLexer)
@@ -184,6 +194,21 @@ class Extraction(unittest.TestCase):
             self.assertIn("collections.immutable.Default.*", "".join(cells[0]["source"]))
             self.assertIn("ImmutableList as List", "".join(cells[1]["source"]))
             self.assertEqual(out[-1].name, "LiterateImmutable.kt")
+
+    def test_computed_def_and_function_modifiers(self):
+        expected = {"@def now=clock()": "val now get() =clock()",
+                    "@def matched ≔ x = y": "val matched get() = x == y",
+                    "@def now() = clock()": "fun now() = clock()",
+                    "@val snapshot = clock()": "val snapshot = clock()",
+                    "@def override count : Nat = 0": "override val count : Nat get() = Nat.ZERO",
+                    "@def String.test : (String) -> Boolean = { it == this }":
+                        "val String.test : (String) -> Boolean get() = { it == this }",
+                    "@def override operator Box.get(i : Int32) = i": "override operator fun Box.get(i : Int) = i",
+                    "@def infix Box.matches(x : Box) = x": "infix fun Box.matches(x : Box) = x",
+                    '@def label =~ def override get()': 'val label get() = "def override get()"'}
+        for source, code in expected.items():
+            with self.subTest(source=source):
+                self.assertEqual(lower(source), code)
 
     def test_value_records_and_deferred_alternatives(self):
         from literate_kotlin.tangle import Context
@@ -326,7 +351,7 @@ class Extraction(unittest.TestCase):
 
     def test_integer_packs_and_callable_singletons(self):
         src = ('@data Family(count : Nat)\n  A(2), B(3);\n'
-               '  operator def invoke(shape : Nat, vararg ranks : Int) = takeRanks(listOf(*ranks))')
+               '  def operator invoke(shape : Nat, vararg ranks : Int) = takeRanks(listOf(*ranks))')
         for jvm in (False, True):
             ctx = Context(jvm_records=jvm)
             def kt(text):

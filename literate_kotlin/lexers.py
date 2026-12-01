@@ -109,14 +109,17 @@ def tidy_end(s, i):
 ANNOTATION_TARGETS = set("file field property get set receiver param setparam delegate all".split())
 MEMBER_ACCESS = {".", "?.", "::", "▸", "▸?"}
 IDENT = re.compile(WORD + r"|`[^`\n]+`")
+DEF_MODIFIERS = {"operator", "infix", "override"}
+HEADER_TOKENS = re.compile(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]")
+HEADER_SPACE = re.compile(r"(?:\s+|/\*[\s\S]*?\*/)*")
 DECLARATION_FOLLOWS = re.compile(r"(?:[?!]\s*)?(?:" + "|".join(sorted(DECL | MOD | PROPOSAL)) + r")\b")
 VALUE_CLASS = re.compile(r"(?:(?:" + "|".join(sorted(MOD - {"value"})) + r")\s+)*class\b")
 
 
-def function_name_at(source, start):
-    """Find the declared name past type parameters and an optional qualified receiver."""
+def declaration_name(source, start, definition=False):
+    """Find the name and distinguish a computed property from a parameter list."""
     depth = 0
-    for token in re.finditer(r"/\*[\s\S]*?\*/|//[^\n]*|`[^`\n]+`|" + WORD + r"|->|[^\s]", source[start:]):
+    for token in HEADER_TOKENS.finditer(source, start):
         word = token[0]
         if word.startswith(("/*", "//")):
             continue
@@ -128,14 +131,14 @@ def function_name_at(source, start):
             if word in {"interface", "{", "=", "(", ")", "}", ";"}:
                 break
             if IDENT.fullmatch(word):
-                end = start + token.end()
-                following = source[end:].lstrip()
-                if (not following or following.startswith(("(", "=", "{", ":"))
-                        or following.startswith("`")):
-                    return start + token.start()
-                if not following.startswith((".", "?.", "<")):
+                end = HEADER_SPACE.match(source, token.end()).end()
+                if definition and source.startswith(("=", "≔", ":"), end):
+                    return token.start(), Name.Variable
+                if end == len(source) or source.startswith(("(", "=", "{", ":", "`"), end):
+                    return token.start(), Name.Function
+                if not source.startswith((".", "?.", "<"), end) and not (definition and word in DEF_MODIFIERS):
                     break
-    return -1
+    return -1, Name.Function
 
 
 def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
@@ -197,7 +200,7 @@ def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
 def scan(s: str, literate: bool) -> Iterator[Token]:
     i = 0
     prev = ""
-    function_name = -1
+    declared_name, declared_kind = -1, Name.Function
     accessor_end = -1
     while i < len(s):
         c = s[i]
@@ -221,7 +224,7 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
             end, kind = m.end(), String.Symbol
         elif c == "`" and (m := re.compile(r"`[^`\n]+`").match(s, i)):
             end = m.end()
-            kind = Name.Function if i == function_name else Name.Variable
+            kind = declared_kind if i == declared_name else Name.Variable
         elif literate and c == "~" and i and not s[i-1].isspace() and (s[i+1:i+2] or " ").isspace():
             end, kind = tidy_end(s, i), String.Other
         elif literate and c == '\\':
@@ -245,7 +248,7 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
                 word = m[0]
                 tail = s[end:]
                 accessor = None
-                if word in {"get", "set"} and i != function_name and prev not in MEMBER_ACCESS:
+                if word in {"get", "set"} and i != declared_name and prev not in MEMBER_ACCESS:
                     accessor = re.match(r"\s*\([^()\n]*\)\s*(?::|=|\{)", tail)
                     if accessor:
                         marker = end + accessor.end() - 1
@@ -255,7 +258,7 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
                             accessor_end = s.find("\n", marker)
                             if accessor_end < 0:
                                 accessor_end = len(s)
-                kind = (Name.Function if i == function_name else
+                kind = (declared_kind if i == declared_name else
                         word_kind(word, prev, tail, literate, accessor=accessor, in_accessor=i < accessor_end))
                 if kind in Name and s[end:end+1] == "@" and not AT_NAME.match(s, end):
                     end += 1
@@ -281,7 +284,7 @@ def scan(s: str, literate: bool) -> Iterator[Token]:
         value = s[i:end]
         yield Token(i, kind, value)
         if kind in Keyword and value.lstrip("@") in {"fun", "def"}:
-            function_name = function_name_at(s, end)
+            declared_name, declared_kind = declaration_name(s, end, value.lstrip("@") == "def")
         if kind not in Whitespace and kind not in Comment:
             prev = value.removeprefix("@") if kind in Keyword else value
         i = end
