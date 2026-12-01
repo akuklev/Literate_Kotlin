@@ -154,7 +154,7 @@ def convert(path, output, extract_only=False, *, jvm_records=False):
             md.write_text(paper, encoding="utf-8")
             targets = [kt, md]
             if not extract_only:
-                fmt = weave(entries, tex, path.parent)
+                fmt = weave(entries, tex, path.parent, manuscript=path)
                 targets += [tex, pdf]
                 if fmt:
                     targets.append(fmt)

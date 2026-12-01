@@ -6,6 +6,7 @@ from textwrap import indent
 from urllib.parse import unquote, urlsplit
 from urllib.request import urlopen
 
+from .revision import Revision, manuscript_revision
 from .render import FORMAT, compile_pdf, highlighted, latex, markdown, run_command
 
 
@@ -88,7 +89,33 @@ def author_lines(authors):
     return r" \and ".join(printed), r"\textLF{}".join(metadata)
 
 
-def title_page(fields, package):
+def title_layout(revision):
+    stamp = revision.date
+    if revision.commit:
+        short = r"\texttt{" + revision.commit[:10] + "}"
+        if revision.url:
+            short = r"\href{" + escape(revision.url) + "}{" + short + "}"
+        stamp += r"\enspace " + short
+    return r"""\providecommand{\LiterateTitleHeader}{}
+\newsavebox{\LiterateRevisionBox}
+\makeatletter
+\providecommand{\LiterateMakeTitle}{%
+  \begingroup\raggedright\setlength{\parskip}{0pt}%
+  \let\thanks\footnote\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+  \def\and{\unskip\hspace{1.2em}\ignorespaces}%
+  \LiterateTitleHeader
+  \sbox{\LiterateRevisionBox}{\normalfont\footnotesize\@date}%
+  \noindent\parbox[t]{\dimexpr\linewidth-\wd\LiterateRevisionBox-1em\relax}{\raggedright\LARGE\@title\par}%
+  \hfill\usebox{\LiterateRevisionBox}\par\smallskip
+  {\large\@author\par}
+  \endgroup\setcounter{footnote}{0}\medskip}
+\makeatother
+\let\maketitle\LiterateMakeTitle
+\DeclareDocumentEnvironment{abstract}{}{\small\begin{quote}}{\end{quote}}
+""" + r"\AtBeginDocument{\date{" + stamp + "}}\n"
+
+
+def title_page(fields, package, revision):
     authors = fields.get("author", [])
     if not isinstance(authors, list):
         raise ValueError("author must be a list of name records")
@@ -102,14 +129,14 @@ def title_page(fields, package):
 \providecommand{\orcidlink}[1]{\href{https://orcid.org/#1}{\textsuperscript{iD}}}
 \providecommand{\LiterateTitleRow}[2]{%
   \noindent\makebox[\linewidth][l]{#1\hfill
-    \begin{minipage}[t]{.54\linewidth}\raggedleft\normalfont\small #2\end{minipage}}\par\medskip}
+    \begin{minipage}[t]{.54\linewidth}\raggedleft\normalfont\small #2\end{minipage}}\par\smallskip}
 \newsavebox{\LiteratePackageBox}
 """
     link = r"\LiterateSource" if url else ""
     if url:
         before += r"\urldef\LiterateSource\url{" + url + "}\n"
-    before += (r"\title{\LiterateTitleRow{\usebox{\LiteratePackageBox}}{" + link + "}" + title + "}\n" +
-               r"\author{" + byline + "}\n" + r"\date{" + escape(fields.get("date", "")) + "}\n" +
+    before += (r"\newcommand{\LiterateTitleHeader}{\LiterateTitleRow{\usebox{\LiteratePackageBox}}{" + link + "}}\n" +
+               title_layout(revision) + r"\title{" + title + "}\n" + r"\author{" + byline + "}\n" +
                r"\AtBeginDocument{\hypersetup{pdftitle={" + title + "},pdfauthor={" + metadata + "}}}\n")
     opening = (r"\begin{document}" + "\n" +
                r"\begin{lrbox}{\LiteratePackageBox}\begin{minipage}[t]{.44\linewidth}" +
@@ -118,19 +145,22 @@ def title_page(fields, package):
     return before, opening
 
 
-def weave(entries, tex, source_dir):
+def weave(entries, tex, source_dir, *, manuscript=None):
     tex, source_dir = tex.resolve(), source_dir.resolve()
+    source = manuscript or source_dir / (tex.stem + ".lkt")
+    revision = manuscript_revision(source) if source.is_file() else Revision("")
     fmt = directory = None
     if len(entries) > 1 and entries[1][0].kind == "header":
         fields = paper_metadata(entries[1][0].text, tex.parent)
         layout, fmt, directory = preamble(fields["lualatex"], source_dir, tex.parent)
         package = entries[0][0].text.split(maxsplit=1)[1].strip()
-        before, opening = title_page(fields, package)
+        before, opening = title_page(fields, package, revision)
         body = markdown(entries[2:], typeset=True, source_dir=source_dir)
         body = latex(body, tex.parent, source_dir, standalone=False)
         text = "\n".join((layout, before, FORMAT.get_style_defs(), opening, body, r"\end{document}", ""))
     else:
-        text = latex(markdown(entries, typeset=True, source_dir=source_dir), tex.parent, source_dir)
+        text = latex(markdown(entries, typeset=True, source_dir=source_dir), tex.parent, source_dir,
+                     title_header=title_layout(revision))
     tex.write_text(text, encoding="utf-8")
     compile_pdf(tex, source_dir, fmt=fmt, preamble_dir=directory)
     return fmt

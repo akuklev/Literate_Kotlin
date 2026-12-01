@@ -35,9 +35,10 @@ author:
     email: ada@example.org
     affiliation:
     - Department of Mathematics
-date: November 30, 2026
 lualatex: layouts/preamble.tex
 ```
+
+The title carries a small ISO 8601 date at its right. When the tracked manuscript matches its upstream branch, the date and short hash identify the last commit that changed that file. The extractor reads the live branch tip, including updates beyond the local checkout. A public repository links the hash to the commit page when anonymous access is available. Modified, unpublished and untracked manuscripts use their filesystem modification date. The same fallback applies when the upstream cannot be reached. A detached checkout uses the remote’s default branch. The abstract follows the byline without a heading.
 
 Give each author a separate name record. Its optional fields are `orcid`, `email` and a list of affiliations. The PDF preserves their order in the byline and puts each author's contact information on a separate line of document metadata.
 

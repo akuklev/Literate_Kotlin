@@ -182,7 +182,7 @@ def run_command(args, cwd, **kwargs):
     return result.stdout
 
 
-def latex(md, work, source_dir, *, standalone=True):
+def latex(md, work, source_dir, *, standalone=True, title_header=""):
     chunks = []
     envs = []
     for language, body, _ in code_fences(md):
@@ -193,7 +193,7 @@ def latex(md, work, source_dir, *, standalone=True):
     if not standalone:
         return run_command(command, source_dir, input="".join(chunks))
     header = work / "listing-header.tex"
-    header.write_text(r"\usepackage{xcolor,fancyvrb,caption,tikz}" + "\n" + FORMAT.get_style_defs() +
+    header.write_text(r"\usepackage{xcolor,fancyvrb,caption,tikz}" + "\n" + title_header + "\n" + FORMAT.get_style_defs() +
                       "\n" + r"""\directlua{luaotfload.add_fallback("litktmath", {"Latin Modern Math:mode=base;", "DejaVu Sans:mode=base;"})}
 \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[RawFeature={fallback=litktmath}]}{}""",
                       encoding="utf-8")

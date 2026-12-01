@@ -9,6 +9,7 @@ from literate_kotlin.cli import convert
 from literate_kotlin.document import parts
 from literate_kotlin.paper import paper_metadata, preamble, title_page
 from literate_kotlin.render import highlighted
+from literate_kotlin.revision import Revision
 
 HEADER = """title: 'A & B: 100% of $x$'
 source: https://example.org/_project_?x=3&y=two%20words#demo
@@ -22,7 +23,6 @@ author:
 - GPT6:
     affiliation:
     - OpenAI
-date: November 30, 2026
 lualatex: https://example.org/_layout_.tex
 """
 
@@ -55,7 +55,8 @@ class PaperHeaders(unittest.TestCase):
             fields = paper_metadata(HEADER, Path(name))
         self.assertEqual(fields["lualatex"], "https://example.org/_layout_.tex")
         self.assertEqual(fields["author"][0]["M. A."]["email"], "_a_@example.org")
-        before, opening = title_page(fields, "demo.paper")
+        before, opening = title_page(fields, "demo.paper", Revision("2024-12-31"))
+        self.assertIn(r"\date{2024-12-31}", before)
         self.assertIn(fields["source"], before)
         self.assertIn(r"A \& B: 100\% of \$x\$", before)
         self.assertIn(r"First place · Second place\textLF{}GPT6 · OpenAI", before)
