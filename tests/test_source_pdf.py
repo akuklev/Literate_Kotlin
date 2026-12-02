@@ -74,9 +74,13 @@ class SourceListing(unittest.TestCase):
         source = "\n\nword\nword\n \t\nword\nword\nword\nword\nword\nlast"
         for ending in ("", "\n"):
             tex = listing_tex(source + ending, "x.lkt")
-            self.assertEqual(re.findall(r"^\\ShowLine\{(\d+)\}", tex, re.M), ["1", "2", "3", "6", "10"])
+            self.assertEqual(re.findall(r"^\\ShowLine\{(\d+)\}", tex, re.M),
+                             ["1", "2", "3", "4", "6", "10", "11"])
             self.assertEqual(re.findall(r"\\begin\{Verbatim\}\[firstnumber=(\d+)\]", tex), ["1", "2", "3", "6"])
         self.assertIn(r"\ShowLine{1}", listing_tex("", "empty.lkt"))
+        # Line 2 looks ahead to a nonblank fifth. Line 7 has no following fifth.
+        tex = listing_tex("a\nb\n\nc\nd\ne\nf\n \t\n", "tail.lkt")
+        self.assertEqual(re.findall(r"^\\ShowLine\{(\d+)\}", tex, re.M), ["1", "4", "5", "8"])
 
     def test_headings_block_openers_and_closers_keep_their_contents(self):
         source = ("Preamble\nTwo lines.\n\n# Chapter\n\n## Details\n\n\nFirst sentence.\n\n"
@@ -126,12 +130,12 @@ class SourceListing(unittest.TestCase):
         import pymupdf
 
         # The middle run is taller than A4. Each marker must survive on one page.
-        lines = [f"mark{i:03}" if i not in (31, 32, 132) else "" for i in range(1, 161)]
+        lines = [f"mark{i:03}" if i not in (28, 30, 31, 32, 132, 161) else "" for i in range(1, 162)]
         lines[4] += " longtext" * 50
         with TemporaryDirectory() as name:
             root = Path(name)
             source = root / "example.lkt"
-            source.write_text("\n".join(lines))
+            source.write_text("\n".join(lines) + "\n")
             date = datetime.fromtimestamp(source.stat().st_mtime).date().isoformat()
             with pymupdf.open(write_source_pdf(source, root)) as pdf:
                 numbered, markers = [], []
@@ -158,9 +162,10 @@ class SourceListing(unittest.TestCase):
                         self.assertTrue(page.rect.contains(pymupdf.Rect(span["bbox"])), span["text"])
                 self.assertEqual(markers, [i for i, line in enumerate(lines, 1) if line])
                 self.assertEqual(last, len(lines))
-                expected = [i for i, line in enumerate(lines, 1)
-                            if i == 1 or (i % 5 == 0 and line) or not lines[i-2]]
-                self.assertEqual(numbered, expected)
+                # Line 27 precedes blank 28 and blank fifth 30, across nonblank 29.
+                # The last physical line, 161, is blank.
+                expected = (set(range(5, 161, 5)) - {30}) | {1, 27, 29, 31, 32, 33, 133, 161}
+                self.assertEqual(numbered, sorted(expected))
 
     @unittest.skipUnless(shutil.which("git") and shutil.which("lualatex") and shutil.which("latexmk")
                          and find_spec("pymupdf"), "requires Git, LuaLaTeX, latexmk and PyMuPDF")

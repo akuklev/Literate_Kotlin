@@ -126,7 +126,11 @@ def listing_tex(source, filename, revision=Revision("")):
     first = 1
     for i, (line, marked) in enumerate(zip(lines, styled, strict=True), 1):
         blank = not line.strip()
-        if i == 1 or not lines[i-2].strip() or (i % 5 == 0 and not blank):
+        next_fifth = 5 * (i // 5 + 1)
+        before_blank_fifth = (next_fifth <= len(lines) and not lines[i].strip()
+                              and not lines[next_fifth - 1].strip())
+        if (i == 1 or i == len(lines) or not lines[i-2].strip()
+                or (not blank and (i % 5 == 0 or before_blank_fifth))):
             selected.append(r"\ShowLine{" + str(i) + "}")
         if i == first:
             body.extend((r"\BeginBlock", rf"\begin{{Verbatim}}[firstnumber={i}]"))
