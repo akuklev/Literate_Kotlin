@@ -1,0 +1,21 @@
+\documentclass{article}
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\usepackage{tikz}
+\usetikzlibrary{animations}
+\pagestyle{empty}
+
+% TikZ supplies the pen and the stage's visibility interval. Kotlin/JS binds
+% the vertices of the marked path the first time the slider visits its order.
+\newcommand{\orderstage}[2]{%
+  \begin{scope}[animate={myself:stage={#1s="true",#2s="true"}}]
+    \special{dvisvgm:raw <g data-order="#1">}
+    \draw[line join=round] (0,0) -- (1,0);
+    \special{dvisvgm:raw </g>}
+  \end{scope}}
+
+\begin{document}
+\begin{tikzpicture}
+  \path[use as bounding box] (0,0) rectangle (1,1);
+  \input{orders.tex}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,196 @@
+@module examples.hilbert-curve `An interactive Hilbert curve widget`
+
+@origin https://github.com/akuklev/Literate_Kotlin
+
+@author
+- Anna Alekseeva <aneta@anna-alekseeva.com>
+- Alexander Kuklev <alexander@kuklev.com>
+- GPT6.2 Astra
+
+:::Abstract
+We translate Anna Alekseeva’s 2010 interactive Hilbert curve, originally
+written in Adobe Flex using MXML/ActionScript, into a Literate Kotlin
+WebComponent. A slider selects the order $n$ of the curve. A recursive
+walk joins the centres of its $4^n$ subsquares into a single TikZ path.
+:::
+
+%setcounter{secnumdepth}{2}
+%hypersetup{bookmarksnumbered=true}
+
+# The WebComponent
+
+This source compiles to a JavaScript module. Loading `hilbert-curve.js`
+in an HTML page registers the Svelte-based custom element shown below.
+
+~~~html
+<hilbert-widget order="2"
+    style="--hilbert-size: 240px; --hilbert-ink: navy"></hilbert-widget>
+~~~
+
+:::Figure[!ht]
+%begin{minipage}[t]{.32\linewidth}\vspace{0pt}
+![](helpers/order-two.png){width=100% alt="Order-2 Hilbert curve with its slider"}
+%captionsetup{font=small,justification=raggedright}
+%caption{The Widget}\label{fig:widget}
+%end{minipage}\hfill\begin{minipage}[t]{.64\linewidth}\vspace{0pt}
+
+`hilbertWidget` describes both the layout and the state its parts share.
+Its layout uses names from Compose Multiplatform \cite{compose}.
+A `Column` holds the slider and canvas in a `Row`, with a `Text` caption below.
+As in Noria \cite{noria}, a view updates when the state it reads changes.
+All three views read `order`. Releasing the slider writes to the same
+attribute the page can set. The canvas draws the picture returned by
+`hilbertCurve` for that order and the page’s ink color.
+
+%end{minipage}
+:::
+
+@def hilbertWidget() = WebComponent
+  val orderAttr = attribute<Nat>("order", initial: 3, range: 1..9)
+  var order by localState(reader: orderAttr::read,
+                          updater: orderAttr::update)
+  Column
+    Row
+      VerticalSlider(orderAttr.range, value: order,
+                     onValueChange: {set order = it})
+      TikzCanvas(size: css("--hilbert-size", "384px"))
+        draw hilbertCurve(order,
+                          ink: css("--hilbert-ink", "green"))
+    Text~ Hilbert curve of the order \{order}
+
+%newpage
+
+# Constructing the Hilbert path
+
+`hilbertCurve` needs the cell centres in visiting order. Subdivision
+locates them. The entry and exit corners orient each call to `visit`
+so the last centre in one quadrant is adjacent to the first in the next.
+
+## Subdividing the square
+
+A square is determined by its upper left corner and its side length.
+Screen coordinates increase to the right and down. A corner has two
+Boolean coordinates. `v` selects the bottom row when true, and `h` selects
+the right column when true. Reversing both selects the opposite corner.
+
+@data Square(val x y : Double, val side : Double)
+
+@enum Corner(val v h: Bool)
+  TL(false, false), TR(false, true), BL(true, false), BR(true, true)
+
+@def override Corner.not() = Corner(!this.v, !this.h)
+
+@def Square.quadrant(c : Corner) : Square
+  val half = side · 0.5
+  return Square(if (c.h) x + half else x,
+                if (c.v) y + half else y, half)
+
+@def Square.centre() = Point(x + side · 0.5,
+                             y + side · 0.5)
+
+After $n$ subdivisions the cell side is $2^{-n}$.
+
+@def cellSide(order : Nat) : Double =
+  if (order = 0) 1.0
+  else 0.5 · cellSide(order - 1)
+
+## The visiting order
+
+Order one visits the four quadrant centres in a U. Each higher order
+subdivides every quadrant again. The recursion ends at the centre of a
+cell. On the way back, turn in the first quadrant, cross the middle two
+without changing orientation, and turn again in the last. Each `--`
+joins the final point of one visit to the first point of the next.
+
+@def visit(square : Square, depth : Nat, entry exit : Corner) : Trace
+  if (depth = 0) return square.centre()
+  val next = depth - 1
+  val a = visit(square.quadrant(entry), next, entry, !exit)
+  val b = visit(square.quadrant(!exit), next, entry, exit)
+  val c = visit(square.quadrant(!entry), next, entry, exit)
+  val d = visit(square.quadrant(exit), next, !entry, exit)
+  return draw a -- b -- c -- d
+
+%newpage
+
+# Drawing the curve
+
+We extend both ends of `visit` toward the lower corners to form the two laces
+in Alekseeva’s widget \cite{alekseeva}. The pen is $1/48$ of the frame wide
+through order four and one third of a cell wide thereafter.
+
+Each tip is transparent one pen radius $r$ inside the frame. Its fade reaches
+full opacity $r/\sqrt{2}$ before the cell centre on each axis, at the edge of the
+round join. Intersecting the two Oklab fades multiplies their opacities.
+
+@def laceMask(cellSide inset : Double) : AlphaMask
+  val inner = cellSide · 0.5 - inset · kotlin.math.sqrt(0.5)
+  val clear = AlphaStop(inset, opacity: 0.0)
+  val solid = AlphaStop(inner, opacity: 1.0)
+  def fade(angle : Double) = LinearGradient(angle, "oklab", clear, solid)
+  return AlphaMask("intersect", fade(45.0), fade(-45.0))
+
+@def hilbertCurve(order : Nat, ink : String) = tikz
+  val frame = draw (0,0) -- (1,0) -- (1,1) -- (0,1) --cycle
+  val width = cellSide(4 max order) / 3
+  val inset = width · 0.5
+  val start = Point(inset, 1.0 - inset)
+  val end = Point(1.0 - inset, 1.0 - inset)
+  clip(frame, mask: laceMask(cellSide(order), inset))
+    stroke(width, ink: ink, cap: "round")
+      val middle = visit(Square(0.0, 0.0, 1.0), order,
+                         Corner.BL, Corner.BR)
+      draw start -- middle -- end
+
+The `TikzPicture` scales with the canvas. Its stroke visits 16 cell centres in
+Figure \ref{fig:widget} and 256 in Figure \ref{fig:order-four}.
+
+:::Figure[!b]
+%centering
+![](helpers/order-four.png){width=40% alt="Green Hilbert curve on a 16 by 16 grid"}
+%caption{Hilbert curve of order 4}\label{fig:order-four}
+:::
+%clearpage
+
+# Reactive UI in a reusable component
+
+The slider, caption and canvas in Figure \ref{fig:widget} all read the same local
+value, `order`. Svelte tracks those reads during layout, as in Noria \cite{noria}.
+When the reader releases the slider at four, `localState` updates the HTML attribute.
+The caption reports four and the navy curve takes the shape shown in
+Figure \ref{fig:order-four}. This is functional reactive programming (FRP) with
+incremental rerender. Returning to two reuses the earlier path.
+
+Suppose a page embeds two `<hilbert-widget>` elements, a large diagram and a
+thumbnail. A selector in a toolbar above them lets the reader set both orders at
+once. The page owns the selected order as external state and writes it to both
+`order` attributes. When the reader releases either slider, its widget emits
+`orderchange`. The page uses the reported value to update the shared order, the
+selector and the other diagram.
+
+The separation of external state, local state, and styling parameters lets both
+drawings inherit `--hilbert-ink` from the page while the thumbnail gets its own
+`--hilbert-size`.
+
+The same design works in Compose Multiplatform on Android, iOS, Windows, macOS and
+Linux \cite{compose}. A parent composable holds the shared order as `State` and
+passes it to both views along with an `onValueChange` callback \cite{compose-state}.
+The native host supplies its theme and canvas.
+
+%begin{thebibliography}{9}
+%bibitem{compose}
+JetBrains. [*Compose Multiplatform*][compose] and [*API reference*][compose-api].
+%bibitem{noria}
+Vitaly Bragilevsky. [*Fleet Below Deck, Part VI – UI With Noria*][noria].
+The JetBrains Blog, February 2023.
+%bibitem{alekseeva}
+Anna Alekseeva. *Simple Yet Demonstrative Example of Flex Capabilities:
+Interactive Hilbert Curve*. 2010.
+%bibitem{compose-state}
+Android Developers. [*State and Jetpack Compose*][compose-state].
+%end{thebibliography}
+
+[compose]: https://kotlinlang.org/compose-multiplatform/
+[compose-api]: https://kotlinlang.org/api/compose-multiplatform/
+[compose-state]: https://developer.android.com/develop/ui/compose/state
+[noria]: https://blog.jetbrains.com/fleet/2023/02/fleet-below-deck-part-vi-ui-with-noria/
