@@ -138,7 +138,7 @@ class SourceListing(unittest.TestCase):
             source.write_text("\n".join(lines) + "\n")
             date = datetime.fromtimestamp(source.stat().st_mtime).date().isoformat()
             with pymupdf.open(write_source_pdf(source, root)) as pdf:
-                numbered, markers = [], []
+                numbered, markers, page_edges = [], [], set()
                 last = 0
                 self.assertGreater(len(pdf), 1)
                 self.assertGreater(pdf[0].rect.height, 842)
@@ -151,10 +151,14 @@ class SourceListing(unittest.TestCase):
                     last = end
                     spans = [s for b in page.get_text("dict")["blocks"] if "lines" in b
                              for line in b["lines"] for s in line["spans"]]
-                    numbered += [int(s["text"]) for s in spans if s["color"] == 0xa6a6a6 and s["size"] < 7
-                                 and s["text"].strip().isdigit()]
+                    labels = [int(s["text"]) for s in spans if s["color"] == 0xa6a6a6 and s["size"] < 7
+                              and s["text"].strip().isdigit()]
+                    numbered.extend(labels)
                     found = [int(x) for x in re.findall(r"mark(\d+)", text)]
                     self.assertEqual(found, [i for i in range(first, end + 1) if lines[i - 1]])
+                    self.assertIn(found[0], labels)
+                    self.assertIn(found[-1], labels)
+                    page_edges.update((found[0], found[-1]))
                     if markers:
                         self.assertFalse(lines[found[0]-2].strip())
                     markers += found
@@ -165,7 +169,26 @@ class SourceListing(unittest.TestCase):
                 # Line 27 precedes blank 28 and blank fifth 30, across nonblank 29.
                 # The last physical line, 161, is blank.
                 expected = (set(range(5, 161, 5)) - {30}) | {1, 27, 29, 31, 32, 33, 133, 161}
-                self.assertEqual(numbered, sorted(expected))
+                self.assertEqual(numbered, sorted(expected | page_edges))
+
+    @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
+                         "requires LuaLaTeX, latexmk and PyMuPDF")
+    def test_page_labels_skip_leading_and_trailing_blank_lines(self):
+        import pymupdf
+
+        lines = [" "] * 135 + ["firstContent", "lastContent", " \t", ""]
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            source = root / "example.lkt"
+            source.write_text("\n".join(lines) + "\n")
+            with pymupdf.open(write_source_pdf(source, root)) as pdf:
+                self.assertGreater(len(pdf), 1)
+                self.assertTrue(all("firstContent" not in page.get_text() for page in list(pdf)[:-1]))
+                page = pdf[-1]
+                self.assertIn("lastContent", page.get_text())
+                labels = [int(s["text"]) for block in page.get_text("dict")["blocks"]
+                          for row in block.get("lines", []) for s in row["spans"] if s["color"] == 0xa6a6a6]
+                self.assertEqual([n for n in labels if n >= 136], [136, 137, 139])
 
     @unittest.skipUnless(shutil.which("git") and shutil.which("lualatex") and shutil.which("latexmk")
                          and find_spec("pymupdf"), "requires Git, LuaLaTeX, latexmk and PyMuPDF")

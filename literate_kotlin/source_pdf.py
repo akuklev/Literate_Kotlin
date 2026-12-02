@@ -32,12 +32,20 @@ PREAMBLE = r"""\documentclass{article}
 \newcommand{\ListingLeft}[1]{\ListingFont\maxsizebox{\dimexpr\headwidth-\RevisionWidth\relax}{!}{#1}}
 \NewMarkClass{source-first}
 \NewMarkClass{source-last}
+\NewMarkClass{source-nonblank}
 \fancyhead[L]{\ListingLeft{\textbf{Listing of} \ListingPath:\FirstMark{source-first}-\LastMark{source-last}}}
 \fancyhead[R]{\ListingFont\ListingRevision}
 \fancyfoot[L]{\ListingLeft{\ListingOrigin}}
 \fancyfoot[R]{\ListingFont Page \thepage/\pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0pt}
-\newcommand{\ShowLine}[1]{\expandafter\def\csname SourceLine#1\endcsname{}}
+\newcommand{\ShowLine}[1]{\expandafter\gdef\csname SourceLine#1\endcsname{}}
+% Use the actual page breaks to select gutter numbers on the next LaTeX pass.
+\makeatletter
+\AddToHook{shipout/before}{%
+  \IfMarksEqualF{source-nonblank}{top}{last}{%
+    \immediate\write\@auxout{\string\ShowLine{\FirstMark{source-nonblank}}%
+                             \string\ShowLine{\LastMark{source-nonblank}}}}}
+\makeatother
 \newcommand{\SourceNumberFont}{\ttfamily\fontsize{6.5}{7}\selectfont}
 \newlength{\SourceGutter}
 \settowidth{\SourceGutter}{{\SourceNumberFont 0000}\hspace{7pt}}
@@ -50,11 +58,14 @@ PREAMBLE = r"""\documentclass{article}
   listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}
 \newbox\SourceBlock
 \newcommand{\BeginBlock}{\setbox\SourceBlock=\vbox\bgroup}
-\newcommand{\EndBlock}[2]{\egroup
+\newcommand{\EndBlock}[4]{\egroup
   \ifdim\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip\relax>\textheight
     \typeout{LKT extra sp: \number\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip-\textheight\relax}\fi
   \nointerlineskip\box\SourceBlock
-  \InsertMark{source-first}{#1}\InsertMark{source-last}{#2}\penalty0}
+  \InsertMark{source-first}{#1}\InsertMark{source-last}{#2}%
+  \ifnum#3>0\relax
+    \InsertMark{source-nonblank}{#3}\InsertMark{source-nonblank}{#4}\fi
+  \penalty0}
 """
 
 
@@ -139,7 +150,10 @@ def listing_tex(source, filename, revision=Revision("")):
             marked = r"\SourceRow{" + marked + "}"
         body.append(marked)
         if i in breaks or i == len(lines):
-            body.extend((r"\end{Verbatim}", rf"\EndBlock{{{first}}}{{{i}}}"))
+            written = [n for n in range(first, i + 1) if lines[n-1].strip()]
+            first_text, last_text = (written[0], written[-1]) if written else (0, 0)
+            body.extend((r"\end{Verbatim}",
+                         rf"\EndBlock{{{first}}}{{{i}}}{{{first_text}}}{{{last_text}}}"))
             first = i + 1
     return "\n".join((PREAMBLE,
                       r"\newcommand{\ListingPath}{" + escape(filename) + "}",
