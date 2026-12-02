@@ -8,6 +8,17 @@ from literate_kotlin.tangle import Context, lower
 
 
 class RecordAliases(unittest.TestCase):
+    def test_grouped_record_fields(self):
+        source = "@data Square(val x y : Double, val side : Double) `x y side`"
+        self.assertIn("data Square(val x y : Double", lower(source))
+        stock = lower(source, conventions=Context(jvm_records=True))
+        self.assertIn("data class Square(val x : Double, val y : Double, val side : Double)", stock)
+        self.assertIn('"${x} ${y} ${side}"', stock)
+        grouped = "@data Edges<T>(left right : Map<String, List<T>> = emptyMap())"
+        stock = lower(grouped, conventions=Context(jvm_records=True))
+        for field in ("left", "right"):
+            self.assertIn("val " + field + " : Map<String, List<T>> = emptyMap()", stock)
+
     def test_singleton_and_parameterized_aliases(self):
         binder = "@data Binder { Lambda `lam`, Pi `Π` }"
         term = """@data Term

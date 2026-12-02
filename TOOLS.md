@@ -135,11 +135,13 @@ In `for (i : Nat in 1..3)`, the endpoints are naturals. An explicit list element
 
 On the JVM, explicit mathematical `Int` declarations use `java.math.BigInteger`. Integer literals in such expressions and in known mathematical-integer argument positions use the same type. For example, `def square(x : Int) = x·x` accepts `square(100000000000000000000)`. `Int16`, `Int32` and `Int64` use Kotlin's fixed-width types. Integer expressions with no known domain use stock Kotlin inference. Use explicit conversions for mixed domains and external APIs. `/` returns a `Double` and `//` rounds toward negative infinity. Mathematical juxtaposition such as `𝑥𝑦` in `def product(𝑥 𝑦 : Double) = 𝑥𝑦` emits ordinary Kotlin multiplication.
 
+In a drawing builder, `draw a -- b -- c` joins named points or subpaths with `draw(a, b, c)`. A Cartesian pair such as `(0,1)` calls `point(0,1)`. A final `--cycle` passes `closed = true` to the builder. In a canvas, `draw makePicture(...)` passes the picture to `draw(makePicture(...))`. The Hilbert WebComponent uses both forms. [Manuscript, listing and offline preview](examples/HilbertCurve/README.md)
+
 The published Literate paper uses `#` after two spaces for a line comment. The repository's earlier ` — `, spaced backtick and `≔` spellings are also accepted.
 
 ## Value records and algebraic data types
 
-A bare `data` declares a value record. Fields are immutable and may omit `val`. A sum lists its alternatives as direct members. A final `...` permits further alternatives to be declared later in the file.
+A bare `data` declares a value record. Fields are immutable and may omit `val`. Fields such as `val x y : Double` share a type and become separate properties in stock Kotlin. A sum lists its alternatives as direct members. A final `...` permits further alternatives to be declared later in the file.
 
 ~~~text
 @data Term

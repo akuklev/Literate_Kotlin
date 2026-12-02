@@ -158,6 +158,45 @@ class PaperInlines(unittest.TestCase):
 
 
 class Extraction(unittest.TestCase):
+    def test_field_enum_and_qualified_negation(self):
+        source = ("@enum Corner(val v h: Bool)\n"
+                  "  TL(false, false), TR(false, true), BL(true, false), BR(true, true)  # four corners\n\n"
+                  "@def override Corner.not() = Corner(!this.v, !this.h)\n")
+        with TemporaryDirectory() as working:
+            root = Path(working)
+            paper = root / "corners.lkt"
+            paper.write_text(source)
+            for jvm in (False, True):
+                convert(paper, root, extract_only=True, jvm_records=jvm)
+                code = paper.with_suffix(".kt").read_text()
+                self.assertIn("enum class Corner(val v: Boolean, val h: Boolean)", code)
+                self.assertIn("BR(true, true);", code)
+                self.assertIn("Corner.entries.single { entry -> entry.v == v && entry.h == h }", code)
+                self.assertIn("operator fun Corner.not() = Corner(!this.v, !this.h)", code)
+
+    def test_natural_literal_equality(self):
+        for jvm in (False, True):
+            context = Context(jvm_records=jvm)
+            code = lower("@def compare(n : Nat, i : Int32) = (n = 0) ∨ (2 = n) ∨ (i = 0)",
+                         conventions=context)
+            self.assertIn("(n == Nat.ZERO) || (Nat(2) == n) || (i == 0)", code)
+
+    def test_academic_straight_paths(self):
+        self.assertEqual(lower("val rim = draw (0,0) -- (1,0) -- (1,1) -- (0,1) --cycle"),
+                         "val rim = draw(point(0,0), point(1,0), point(1,1), point(0,1), closed = true)")
+        self.assertEqual(lower("draw start -- (-1.5, centre.y) -- end"),
+                         "draw(start, point(-1.5, centre.y), end)")
+        self.assertEqual(lower("return draw a -- b -- c"), "return draw(a, b, c)")
+        self.assertEqual(lower("val rim = draw a -- b -- c --cycle"),
+                         "val rim = draw(a, b, c, closed = true)")
+        self.assertEqual(lower('draw(a--, --b, "draw a -- b")'), 'draw(a--, --b, "draw a -- b")')
+
+    def test_draw_picture_call_with_nested_and_named_arguments(self):
+        src = 'draw curves.make(level(2),\n                 ink: css(")", "draw other()"))  # done'
+        self.assertEqual(lower(src), 'draw(curves.make(level(2),\n                 ink = css(")", "draw other()")))  // done')
+        self.assertEqual(lower('return draw plot(1)'), 'return draw(plot(1))')
+        self.assertEqual(lower('val frame = canvas draw plot(1)'), 'val frame = canvas draw plot(1)')
+
     def test_singleton_data_sums(self):
         for src, header in (
             ("@data Binder { Lambda, Pi }", "enum class Binder { Lambda, Pi }"),
@@ -436,6 +475,16 @@ class Extraction(unittest.TestCase):
             self.assertEqual(left.index('left'), right.index('right'))
             self.assertTrue(any(row.startswith(('  def get()', '  fun get()')) for row in rows))
         self.assertIn('\n right : String)', lower(src.replace(' ' * header.index('left'), ' ')))
+
+    def test_hanging_arguments_in_a_nullary_expression_body(self):
+        from literate_kotlin.render import markdown
+        header = '@def Square.centre() = Point(x + half,'
+        src = header + '\n' + ' ' * header.index('x +') + 'y + half)'
+        for text in (src, markdown(parts(src), typeset=True), lower(src)):
+            rows = text.splitlines()
+            x = next(row for row in rows if 'x + half' in row)
+            y = next(row for row in rows if 'y + half' in row)
+            self.assertEqual(x.index('x +'), y.index('y +'))
 
     def test_integer_packs_and_callable_singletons(self):
         src = ('@data Family(count : Nat)\n  A(2), B(3);\n'

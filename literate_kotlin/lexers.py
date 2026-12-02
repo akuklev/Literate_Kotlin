@@ -164,13 +164,14 @@ def word_kind(word, prev, tail, literate, *, accessor, in_accessor):
         return Name.Variable
     if literate and word == "module" and prev in {"", "internal"} and IDENT.match(tail.lstrip(" \t")):
         return Keyword.Declaration
-    if prev in {"class", "interface", "object", "structure", "typealias", "data"} and word not in DECL | MOD:
+    if (prev in {"class", "interface", "object", "structure", "typealias", "data"} or
+            (literate and prev == "enum")) and word not in DECL | MOD:
         return Name.Class
     if word in DECL or (literate and word == "def"):
         return Keyword.Declaration
     if word in {"true", "false", "null"}:
         return Keyword.Constant
-    if word in TYPES or (literate and word in {"Int16", "Int32", "Int64"}):
+    if word in TYPES or (literate and word in {"Bool", "Nat", "Int16", "Int32", "Int64"}):
         return Keyword.Type
     next_text = tail.lstrip()
     if word == "field":

@@ -13,15 +13,50 @@ RECORD = re.compile(r"^@data[ \t]+(?!class\b|object\b)(" + WORD + r")")
 LINES = re.compile(r"(?m)^  (" + WORD + r"|\.\.\.)(?=[(<:\s]|$)")
 QUALIFIED_METHOD = re.compile(r"^@((?:(?:def|fun|operator|infix|override)[ \t]+)+)(" + WORD +
                               r"(?:\." + WORD + r")*)\.(" + WORD + r")[ \t]*\(")
+FIELD_ENUM = re.compile(r"^@enum[ \t]+(?!class\b)(" + WORD + r")\(([^()\n]*)\)[ \t]*\n")
+
+
+def field_enum(source, line):
+    """Make enum entries selectable by their immutable constructor fields."""
+    header = FIELD_ENUM.match(source)
+    if not header:
+        return source
+    name, fields = header.groups()
+    parameters, keys = [], []
+    for group in fields.split(","):
+        field = re.fullmatch(r"\s*val\s+(" + WORD + r"(?:\s+" + WORD + r")*)\s*:\s*(" +
+                             WORD + r"(?:\." + WORD + r")*\??)\s*", group)
+        if not field:
+            raise SourceError(line, "expected enum fields of the form val x y: Type")
+        for key in field[1].split():
+            parameters.append(f"{key}: {field[2]}")
+            keys.append(key)
+    declaration = ", ".join("val " + p for p in parameters)
+    entry = "entry"
+    while entry in keys:
+        entry += "_"
+    lookup = " && ".join(f"{entry}.{key} == {key}" for key in keys)
+    body = source[header.end():].rstrip()
+    tokens = [t for t in scan(body, True) if t.kind not in Comment and t.kind not in Whitespace]
+    if not tokens:
+        raise SourceError(line, "expected enum entries after the field declaration")
+    if not any(t.value == ";" for t in tokens):
+        end = tokens[-1].pos + len(tokens[-1].value)
+        body = body[:end] + ";" + body[end:]
+    return (f"@enum class {name}({declaration})\n{body}\n  companion object\n"
+            f"    operator fun invoke({', '.join(parameters)}) : {name} = "
+            f"{name}.entries.single {{ {entry} -> {lookup} }}")
 
 
 def collect_overrides(entries):
     """Keep the document order for the paper and collect qualified record methods for the JVM."""
     program, overrides = [], {}
+    enums = {m[1] for block, implementation in entries if block.kind == "code" and implementation is None
+             and (m := FIELD_ENUM.match(block.text))}
     for block, implementation in entries:
         match = QUALIFIED_METHOD.match(block.text) if block.kind == "code" and implementation is None else None
         prefix = match[1].split() if match else []
-        if "override" in prefix and ("def" in prefix or "fun" in prefix):
+        if "override" in prefix and ("def" in prefix or "fun" in prefix) and match[2] not in enums:
             modifiers = [word for word in prefix if word not in {"def", "fun"}]
             method = " ".join([*modifiers, "fun", block.text[match.start(3):].rstrip()])
             overrides.setdefault(match[2], []).append((block.line, method))
@@ -292,7 +327,11 @@ def record_headers(source, first_line, families, stock=False, overrides=None):
                 raise SourceError(first_line, "a value record field must be immutable")
             if words[i] != "val":
                 edits.append((tokens[i].pos, tokens[i].pos, "val "))
-            fields.add(words[i+1] if words[i] == "val" else words[i])
+            first = i + (words[i] == "val")
+            colon = first + 1
+            while colon < end - 1 and (words[colon].isidentifier() or words[colon].startswith("`")):
+                colon += 1
+            fields.add(words[first])
             in_type = True
             delimiters = {"(": ")", "[": "]", "{": "}"}
             while i < end - 1 and words[i] != ",":
@@ -300,6 +339,12 @@ def record_headers(source, first_line, families, stock=False, overrides=None):
                     in_type = False
                 close = ">" if in_type and words[i] == "<" else delimiters.get(words[i])
                 i = skip(i, words[i], close) if close else i + 1
+            if colon > first + 1 and words[colon:colon+1] == [":"]:
+                # Each name gets the shared type and default, including nested generic types.
+                suffix = source[finish(colon-1):finish(i-1)]
+                for member in range(first, colon - 1):
+                    edits.append((finish(member), finish(member), suffix + ", val"))
+                fields.update(words[first:colon])
             i += 1
         if alias is not None:
             add_display_method(pos, tail, display_method(words[alias], fields))

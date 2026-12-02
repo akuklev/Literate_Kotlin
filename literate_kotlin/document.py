@@ -17,7 +17,9 @@ SPECIAL = {"run", "expect", "kotlin"}
 
 def align_header(source, rendered):
     """Keep a hanging argument under the first one when a declaration prefix changes."""
-    header = r"^[^()\n=\"']*\( *(?=[^\s)])"
+    # A nullary definition can hang the arguments of its expression body.
+    prefix = r"""[^()\n="']*"""
+    header = rf"^(?:{prefix}\([ \t]*\)[ \t]*=[ \t]*)?{prefix}\( *(?=[^\s)])"
     before, after = re.match(header, source), re.match(header, rendered)
     if not before or not after or before.end() == after.end():
         return rendered
@@ -25,7 +27,7 @@ def align_header(source, rendered):
     if "\n" + original not in source:
         return rendered
     # Inspect separator tokens, so commas or newlines inside a literal are untouched.
-    opening = rendered.index("(")
+    opening = rendered.rfind("(", 0, after.end())
     depth, next_arg = 0, False
     edits = []
     for token in scan(rendered, True):

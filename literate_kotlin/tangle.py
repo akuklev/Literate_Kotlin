@@ -10,11 +10,11 @@ from pygments.token import Comment, Error, Keyword, Name, Number, String, Whites
 
 from .document import SourceError, align_header
 from .integers import BIG, IntegerTypes, numeric_literals
-from .records import record_headers, scoped_displays
+from .records import field_enum, record_headers, scoped_displays
 from .naturals import NaturalTypes, natural_literals
-from .lexers import DEF_MODIFIERS, MARKER_WORDS, PROPOSAL, WORD, declaration_name, interpolation_end, scan
+from .lexers import DEF_MODIFIERS, MARKER_WORDS, PROPOSAL, WORD, declaration_name, interpolation_end, nested_end, scan
 
-NATIVE = {"Int": BIG, "Int16": "Short", "Int32": "Int", "Int64": "Long", "def": "fun",
+NATIVE = {"Int": BIG, "Int16": "Short", "Int32": "Int", "Int64": "Long", "Bool": "Boolean", "def": "fun",
           "·": "*", "⋅": "*", "≤": "<=", "≥": ">=", "≠": "!=", "¬": "!",
           "∧": "&&", "∨": "||", "↦": "->", "→": "->", "≔": "="}
 SEMANTIC = {"structure", "establish", "given", "prove", "construct", "take"}
@@ -242,7 +242,40 @@ def functional_notation(code, names):
     return re.sub(pattern, call, code)
 
 
+# A path vertex can be a named subpath or a Cartesian pair. Spaces around a
+# join distinguish it from Kotlin's prefix and postfix decrement.
+COORDINATE = rf"(?:[+-]?(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|{WORD}(?:\.{WORD})*))"
+VERTEX = rf"(?:{WORD}|\(\s*{COORDINATE}\s*,\s*{COORDINATE}\s*\))"
+STRAIGHT_PATH = re.compile(
+    rf"(?P<head>(?:return\s+|.*?=\s*)?)draw[ \t]+(?P<points>{VERTEX}(?:[ \t]+--[ \t]+{VERTEX})*)"
+    r"(?P<cycle>[ \t]+--cycle)?"
+)
+PICTURE_CALL = re.compile(
+    rf"(?:^[ \t]*|\breturn[ \t]+|(?<=[={{;])[ \t]*)draw(?P<gap>[ \t]+){WORD}(?:\.{WORD})*[ \t]*\(",
+    re.MULTILINE,
+)
+
+
+def picture_calls(code):
+    """Enclose a picture-producing call in draw(...). Literals and comments are already masked."""
+    edits = []
+    for call in PICTURE_CALL.finditer(code):
+        closing = nested_end(code, call.end() - 1, "(", ")")
+        edits.append((*call.span("gap"), "("))
+        edits.append((closing, closing, ")"))
+    for start, end, replacement in sorted(edits, reverse=True):
+        code = code[:start] + replacement + code[end:]
+    return code
+
+
 def translate_line(line, conventions, names, opens_block, big):
+    if "--" in line and (path := STRAIGHT_PATH.fullmatch(line)):
+        points = re.split(r"[ \t]+--[ \t]+", path["points"])
+        if len(points) > 1 or path["cycle"]:
+            args = ["point" + p if p.startswith("(") else p for p in points]
+            if path["cycle"]:
+                args.append("closed = true")
+            line = path["head"] + "draw(" + ", ".join(args) + ")"
     operator_names = {"-": "minus", "- ": "unaryMinus", "+": "plus", "+ ": "unaryPlus",
                       " --": "dec", " ++": "inc", "*": "times", "/": "div", "%": "rem"}
     def reference(m):
@@ -340,6 +373,10 @@ def lower(source, first_line=1, conventions=None):
     if "\x00" in source:
         raise SourceError(first_line, "NUL in input")
     original = source
+    source = field_enum(source, first_line)
+    # A qualified overload of ! is an operator extension in stock Kotlin.
+    source = re.sub(r"^@def[ \t]+override(?=[ \t]+" + WORD + r"(?:\." + WORD + r")*\.not\s*\(\s*\))",
+                    "@def operator", source)
     source = expand_definitions(source)
     conventions = Context() if conventions is None else conventions
     if decl := re.match(r"@(?:def|fun)\s+(" + WORD + r")\s*\(", source):
@@ -524,7 +561,7 @@ def lower(source, first_line=1, conventions=None):
     def restore(s):
         return HOLD.sub(lambda m: literals[int(m[1])], s)
 
-    prepared = "".join(pieces).split("\n")
+    prepared = picture_calls("".join(pieces)).split("\n")
     # Split off end comments before adding braces, so a line comment cannot swallow one.
     records = []
     for index, row in enumerate(prepared):

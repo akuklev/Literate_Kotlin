@@ -191,7 +191,9 @@ def natural_literals(source, tokens, types, constructors=(), singletons=None, *,
 
     result = {}
     sizes, naturals, declarations = (size_and_nat_operands(words, visible, source, types.parameters, bindings, pairs)
-                                     if jvm_sizes else (set(), set(), {}))
+                                     if jvm_sizes or "Nat" in words else (set(), set(), {}))
+    if not jvm_sizes:
+        sizes.clear()
 
     def is_integer_pack(i):
         name, pos = words[i], visible[i].pos
@@ -240,6 +242,13 @@ def natural_literals(source, tokens, types, constructors=(), singletons=None, *,
         else:
             result[t.pos] = f'Nat({BIG}("{digits}", {radix}))'
 
+    for i, word in enumerate(words):
+        if word in comparisons:
+            if i in nat_ends and i + 1 < len(words) and ends_operand(i + 2):
+                literal(i + 1)
+            if i + 1 in nat_starts and i > 0 and starts_operand(i - 1):
+                literal(i - 1)
+
     def fit(a, b, expected):
         if expected == "Nat":
             if (a, b) in sizes:
@@ -248,7 +257,7 @@ def natural_literals(source, tokens, types, constructors=(), singletons=None, *,
                 literal(a)
         elif expected == "Int":
             i = a + (words[a] in {"+", "-"})
-            if (a, b) in naturals:
+            if jvm_sizes and (a, b) in naturals:
                 result[visible[b-1].pos] = words[b-1] + ".value"
             elif i + 1 == b and INTEGER.fullmatch(words[i]):
                 result[visible[i].pos] = big_literal(words[i])
