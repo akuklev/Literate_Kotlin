@@ -1,0 +1,64 @@
+<template id="fixed">
+  <p>In general, these views let us observe superpositions, or mixes, of solutions of the equation above. We can also show a single solution at a fixed energy. A single bound solution is an example of a pure state.</p>
+</template>
+
+<template id="bound">
+  <p>This is a physical solution. Its probability density stays constant in time, adds up to 100% over all positions, and vanishes towards both infinities or at the walls that confine it. That is why it is called a <strong>bound stationary solution</strong>. Only its phase changes with time, and that phase cannot be observed directly.</p>
+  <p>The speed at which the phase rotates depends on the energy. Bound stationary solutions of different energies rotate at different speeds, so when we mix them their probability density varies with time. Any such mix is still bound, and every bound state can be written as a superposition of bound stationary solutions.</p>
+</template>
+
+<template id="divergesLeft">
+  <p>This solution is unphysical because its probability density grows without bound towards \(-\infty\). The total probability of finding the particle somewhere must be 100%. Here it would be infinite. The probability “escapes” to the left.</p>
+</template>
+
+<template id="divergesRight">
+  <p>This solution is unphysical because its probability density grows without bound towards \(+\infty\). The total probability of finding the particle somewhere must be 100%. Here it would be infinite. The probability “escapes” to the right.</p>
+</template>
+
+<template id="wallLeft">
+  <p>At the <strong>left wall</strong> the potential is infinite. A physical solution must have zero probability density there. This solution still has a nonzero density when it reaches the wall. Its probability would “escape” through the wall, so the solution is unphysical.</p>
+</template>
+
+<template id="wallRight">
+  <p>At the <strong>right wall</strong> the potential is infinite. A physical solution must have zero probability density there. This solution still has a nonzero density when it reaches the wall. Its probability would “escape” through the wall, so the solution is unphysical.</p>
+</template>
+
+<template id="cavity">
+  <p>Imagine an electromagnetic standing wave inside a rectangular Faraday box. The electric field parallel to a perfectly conducting wall must vanish at its surface. A wave with a node at one wall has another node at the opposite wall only if a whole number of half wavelengths fits between them. In the quantum well it is the wavefunction that must vanish at both walls, so only certain energies fit.</p>
+</template>
+
+<template id="radialOrigin">
+  <p>This solution dies away at large distances, but its radial wavefunction is nonzero at the origin. A physical radial solution must vanish there. This choice of energy therefore gives an unphysical solution.</p>
+</template>
+
+<template id="repulsiveCore">
+  <p>At the origin the repulsive potential becomes infinite. The probability density of this solution grows without bound as it approaches the core. Its probability “escapes” into the core and cannot add up to 100%, so the solution is unphysical.</p>
+</template>
+
+<template id="threshold">
+  <p>At this energy the particle is just at the threshold of escape. The wave extends to infinity and its probability density dies away too slowly for the total probability to add up to 100%.</p>
+</template>
+
+<template id="reflecting">
+  <p>This scattering solution has a probability density that stays constant in time. We can think of it as two idealized waves travelling in opposite directions. Each carries probability in its own direction. Here all the incident wave is reflected, so the two flows of probability add up to zero and no probability escapes.</p>
+</template>
+
+<template id="transmitting">
+  <p>This scattering solution has a probability density that stays constant in time. On the side from which the wave comes, the incident and returning waves carry probability in opposite directions. Part of the incident wave passes through the potential. At each position as much probability arrives as leaves, so none builds up there.</p>
+</template>
+
+<template id="scatteringPacket">
+  <p>Why call these waves idealized? Each nonzero wave extends to infinity, and its probability density adds up to infinity. The same is true of their sum, so it cannot describe a single physical particle at this exact energy. But superpositions of such waves at different energies can be localized and have a total probability of 100%. These are precisely the wavepackets and their combinations.</p>
+</template>
+
+<template id="oscillator">
+  <p>The mean energy sets the displacement of a Gaussian wavepacket. Press Play to watch its centre follow the classical harmonic oscillator while the packet keeps its width. At the ground-state energy the centre stays at rest.</p>
+</template>
+
+<template id="coherent">
+  <p>The mean energy sets the weights of stationary solutions in this Gazeau–Klauder coherent state. Their relative phases follow a common clock. Press Play to see how interference between the energy components changes the density.</p>
+</template>
+
+<template id="packet">
+  <p>The packet starts as a localized Gaussian. Its initial position and mean momentum set where it starts and which way it moves. Narrowing its position spread broadens its momentum spread. Press Play to follow it as it spreads, reflects, or passes through the potential.</p>
+</template>
