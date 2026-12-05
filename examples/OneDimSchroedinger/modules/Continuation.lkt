@@ -1,0 +1,184 @@
+@module examples.schroedinger `Continuing a stationary solution`
+
+@import kotlin.math.*
+
+Each side of the original mesh has its own outward coordinate. Sample one is
+one mesh step beyond the endpoint. We cache blocks of 64 samples on this
+lattice so that overlapping views use exactly the same amplitudes. An analytic
+lead can start at any block. Numerov needs its last two amplitudes, so it
+advances from the last completed block.
+
+@val tailBlockSize = 64
+
+@data Amplitude(val total : Z, val incident : Z? = null)
+
+@class WaveTail(val edge : Double, val step : Double, val sequential : Boolean,
+                val terminal : () -> Amplitude?, val exact : ((Double) -> Amplitude)? = null,
+                val compute : (Int64) -> Array<Amplitude>)
+  val blocks = mutableMapOf<Int64, Array<Amplitude>>()
+  var nextBlock = 0L
+  var recentBlock = -1
+  var recentSamples : Array<Amplitude>? = null
+  def position(i : Int64) = edge + i*step
+
+@def WaveTail.readBlock(block : Int64) : Array<Amplitude>?
+  if (sequential)
+    while (nextBlock <= block)
+      if (terminal() != null) return null
+      set blocks[nextBlock] = compute(nextBlock*tailBlockSize + 1)
+      nextBlock++
+  return blocks.getOrPut(block) { compute(block*tailBlockSize + 1) }
+
+@def WaveTail.sample(i : Int64) : Amplitude
+  val block = (i - 1).div(tailBlockSize)
+  val offset = ((i - 1) % tailBlockSize).toInt()
+  return readBlock(block)?.get(offset) ?: requireNotNull(terminal())
+
+@def WaveTail.sample(i : Int32) : Amplitude
+  val block = (i-1).div(tailBlockSize)
+  if (block != recentBlock)
+    set recentSamples = readBlock(block.toLong())
+    set recentBlock = block
+  return recentSamples?.get((i-1) % tailBlockSize) ?: requireNotNull(terminal())
+
+@def analyticTail(edge step : Double, value : (Double) -> Amplitude) =
+  WaveTail(edge, step, false, { null }, value) { first ->
+    Array(tailBlockSize) { j -> value(edge + (first + j)*step) }
+  }
+
+The visible interval includes one bracketing mesh point at each cut. A hard
+wall ends the mesh there. The integration mesh, the normalization and the
+scattering coefficients are properties of the solution and survive a pan.
+
+@data WaveBand(val first last : Int64, val x : List<Double>, val total : Array<Z>,
+               val incident : Array<Z>?, val reflected : Array<Z>?)
+
+@def Wave.meshIndex(xs : List<Double>, pos : Double, upper : Boolean) : Int64
+  val end = xs.lastIndex.toLong()
+  if (pos < xs.first() || pos > xs.last())
+    val left = (pos < xs.first())
+    val base = if (left) 0L else end
+    val tail = (if (left) leftTail else rightTail) ?: return base
+    val index = (pos - tail.edge) / abs(tail.step)
+    return base + (if (upper) ceil(index) else floor(index)).toLong()
+  val index = xs.binarySearch(pos)
+  if (index >= 0) return index.toLong()
+  return (if (upper) -index-1 else -index-2).toLong()
+
+@def Wave.inWindow(xs : List<Double>, lo hi : Double) : WaveBand
+  val empty = ((hi < xs.first() && leftTail = null) || (lo > xs.last() && rightTail = null))
+  val first = if (empty) 0L else meshIndex(xs, lo, false)
+  val last = if (empty) -1L else meshIndex(xs, hi, true)
+  val saved = cached
+  if (saved != null && saved.first = first && saved.last = last) return saved
+  val end = xs.lastIndex.toLong()
+  if (first = 0L && last = end)
+    val home = WaveBand(first, last, xs, total, incident, reflected)
+    set cached = home
+    return home
+  val count = (last - first + 1).toInt()
+  val points = ArrayList<Double>(count)
+  val zero = Z(0.0, 0.0)
+  val values = Array(count) { zero }
+  val incoming = incident?.let { Array(count) { zero } }
+  val outgoing = reflected?.let { Array(count) { zero } }
+  for (j in 0 until count)
+    val index = first + j
+    if (index in 0L..end)
+      val k = index.toInt()
+      points.add(xs[k])
+      set values[j] = total[k]
+      if (incoming != null)
+        set incoming[j] = requireNotNull(incident)[k]
+      if (outgoing != null)
+        set outgoing[j] = requireNotNull(reflected)[k]
+    else
+      val tail = requireNotNull(if (index < 0) leftTail else rightTail)
+      val k = if (index < 0) -index else index-end
+      val sample = tail.sample(k)
+      points.add(tail.position(k))
+      set values[j] = sample.total
+      if (incoming != null && outgoing != null)
+        val part = requireNotNull(sample.incident)
+        set incoming[j] = part
+        set outgoing[j] = sample.total - part
+  val band = WaveBand(first, last, points, values, incoming, outgoing)
+  set cached = band
+  return band
+
+For a trial energy the regular solution can grow without bound in a forbidden
+region. Keeping a logarithmic scale lets the recurrence continue through large
+amplitudes. Values beyond the floating-point range retain their sign at the
+largest representable magnitude.
+
+To continue a varying potential, keep the same step as the original Numerov
+march, including the internal substeps in the Coulomb problem. No derivative
+estimate is needed at the join. The Coulomb solver can supply an initial
+run of exterior samples from its distant phase match. In that case the
+saved Numerov pair belongs to the end of that run.
+
+@def Grid.numerovTail(edge : Double, h : Double, stride : Int32, e : Double, before : Z, last : Z,
+                      known : List<Z> = emptyList(), channels : (Z) -> Amplitude) : WaveTail
+  val t = h*h / 12
+  var i = known.size.toLong()*stride
+  var q = (e - profile.value(edge + i*h)) / a
+  var previous = before*(1.0 + t*((e - profile.value(edge + (i-1)*h)) / a))
+  var y = last
+  var logScale = 0.0
+  var limit : Amplitude? = null
+  val extend : () -> Amplitude = {
+    repeat(stride) {
+      if (max(abs(y.re), abs(y.im)) > 1e150)
+        set y = y*1e-150
+        set previous = previous*1e-150
+        logScale += ln(1e150)
+      val next = numerovNext(y, t, q, previous)
+      set previous = y*(1.0 + t*q)
+      i++
+      set q = (e - profile.value(edge + i*h)) / a
+      set y = next*(1.0 / (1.0 + t*q))
+    }
+    val physical = Z(scaledExp(y.re, logScale), scaledExp(y.im, logScale))
+    val sample = channels(physical)
+    if (q < 0.0 && physical.im = 0.0 && abs(physical.re) = Double.MAX_VALUE)
+      set limit = sample
+    sample
+  }
+  val tail = WaveTail(edge, stride*h, true, { limit }) { first ->
+    Array(tailBlockSize) { j ->
+      val k = first-1+j
+      if (k < known.size) channels(known[k.toInt()]) else limit ?: extend()
+    }
+  }
+  set tail.nextBlock = known.size.toLong().div(tailBlockSize)
+  return tail
+
+On the chosen decaying side, marching the oscillator or Coulomb amplitude outward
+would amplify the growing solution through roundoff. Instead write
+$r_j=ψ_j/ψ_{j-1}$ with $j$ increasing outward. Anna’s recurrence gives
+
+$$r_j=\frac{1+tq_{j-1}}{2-10tq_j-(1+tq_{j+1})r_{j+1}},\qquad t=h²/12.$$
+
+We march these ratios inward from the forbidden region, then multiply them
+outward from the known amplitude at the join. Eight oscillator lengths beyond
+the new block give the decaying boundary condition room to converge.
+
+@def Grid.recessiveTail(edge step e start guardLength : Double) : WaveTail
+  val h = abs(step)
+  val guard = max(2,ceil(guardLength/h).toInt())
+  val t = h*h / 12
+  var value = start
+  val zero = Amplitude(Z(0.0, 0.0))
+  return WaveTail(edge, step, true, { if (value = 0.0) zero else null }) { first ->
+    val q = DoubleArray(tailBlockSize + guard + 2) { j -> (e-profile.value(edge+(first-1+j)*step)) / a }
+    var ratio = exp(-h*sqrt(-q.last()))
+    val ratios = DoubleArray(tailBlockSize)
+    for (j in q.lastIndex-1 downTo 1)
+      set ratio = (1 + t*q[j-1]) / (2 - 10*t*q[j] - (1 + t*q[j+1])*ratio)
+      if (j <= tailBlockSize)
+        set ratios[j-1] = ratio
+    Array(tailBlockSize) { j ->
+      value *= ratios[j]
+      Amplitude(Z(value, 0.0))
+    }
+  }

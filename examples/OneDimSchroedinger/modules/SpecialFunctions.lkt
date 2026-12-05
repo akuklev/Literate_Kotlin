@@ -1,0 +1,103 @@
+@module examples.schroedinger `Airy functions at a turning point`
+
+@import kotlin.math.*
+
+For a locally sloping potential we need $C(z)=Ai(z)²+Bi(z)²$ and its
+derivative on the oscillatory side $z≤0$. Near zero the Airy equation
+$y''=zy$ gives $a_{j+3}=a_j/((j+3)(j+2))$ for the Taylor coefficients.
+The two solutions have different initial conditions.
+[NIST DLMF 9.2](https://dlmf.nist.gov/9.2)
+
+@def airyCoefficients(value slope : Double) : DoubleArray
+  val c = DoubleArray(100)
+  set c[0] = value
+  set c[1] = slope
+  for (j in 3 until c.size)
+    set c[j] = c[j - 3] / (j * (j - 1))
+  return c
+
+@val aiCoefficients = airyCoefficients(0.35502805388781724,-0.2588194037928068)
+
+@val biCoefficients = airyCoefficients(sqrt(3.0)*0.35502805388781724,sqrt(3.0)*0.2588194037928068)
+
+@def airySeries(z : Double, c : DoubleArray) : Pair<Double, Double>
+  var y = 0.0
+  var dy = 0.0
+  for (j in c.lastIndex downTo 0)
+    set dy = dy*z + y
+    set y = y*z + c[j]
+  return Pair(y, dy)
+
+Farther left, subtraction of large Taylor terms loses precision. The
+nonoscillatory product satisfies $C'''=4zC'+2C$. Substitution of powers of
+$u=-z$ gives the recurrence below, starting with $1/(π√u)$. We truncate
+at the smallest term. [NIST DLMF 9.7](https://dlmf.nist.gov/9.7)
+
+@def airyModulus(z : Double) : Pair<Double, Double>
+  if (z >= -6.0)
+    val a = airySeries(z,aiCoefficients)
+    val b = airySeries(z,biCoefficients)
+    return Pair(a.first*a.first + b.first*b.first,
+                2*(a.first*a.second + b.first*b.second))
+  val u = -z
+  var power = -0.5
+  var term = 1.0 / (PI * sqrt(u))
+  var c = term
+  var d = -power * term / u
+  for (j in 1..25)
+    val next = term*power*(power - 1)*(power - 2) / (12*j*u*u*u)
+    if (abs(next) >= abs(term)) break
+    power -= 3
+    c += next
+    d -= power*next / u
+    set term = next
+  return Pair(c, d)
+
+For the oscillator the normalised Hermite recurrence already includes the
+Gaussian. For the half-line Coulomb problem we evaluate the associated
+Laguerre polynomial $L_{n-1}^{1}$ in the reduced radial wavefunction.
+
+Far from the well the exponential can underflow while the polynomial is
+still growing. We can keep the logarithm of the scale separately and
+combine the two factors after the recurrence.
+
+@def scaledExp(value exponent : Double) : Double
+  if (value = 0.0 || exponent = 0.0) return value
+  val magnitude = ln(abs(value)) + exponent
+  if (magnitude >= ln(Double.MAX_VALUE)) return sign(value)*Double.MAX_VALUE
+  return sign(value)*exp(magnitude)
+
+@def oscillatorState(n : Int32, x scale : Double) : Double
+  val t = x / scale
+  var previous = 0.0
+  var exponent = -t*t/2
+  val norm = sqrt(scale*sqrt(PI))
+  var current = 1.0/norm
+  if (exponent > -500.0)
+    set current = exp(exponent)/norm
+    set exponent = 0.0
+  for (j in 1 until n)
+    if (max(abs(current), abs(previous)) > 1e100)
+      current *= 1e-100
+      previous *= 1e-100
+      exponent += ln(1e100)
+    val next = sqrt(2.0 / j)*t*current - sqrt((j - 1.0) / j)*previous
+    set previous = current
+    set current = next
+  return scaledExp(current, exponent)
+
+@def coulombState(n : Int32, x radius : Double) : Double
+  val t = 2*x / (n*radius)
+  var previous = 0.0
+  var current = 1.0
+  var exponent = -t/2
+  for (j in 1 until n)
+    if (max(abs(previous), abs(current)) > 1e100)
+      previous *= 1e-100
+      current *= 1e-100
+      exponent += ln(1e100)
+    val next = ((2*j - t)*current - j*previous) / j
+    set previous = current
+    set current = next
+  if (exponent = -t/2 && t < 1000) return t*exp(exponent)*current / (n*sqrt(n*radius))
+  return scaledExp(t*current / (n*sqrt(n*radius)), exponent)

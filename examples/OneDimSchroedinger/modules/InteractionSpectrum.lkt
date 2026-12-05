@@ -1,0 +1,147 @@
+@module examples.schroedinger `Numerov on a stretched coordinate`
+
+@import kotlin.math.*
+
+Weakly bound states reach well beyond the potential minimum. Use a uniform
+mesh in $u$ with $x=x_b+L(\exp u-1)$ and Jacobian $J=L\exp u$. Substituting
+$ψ=\sqrt J\,y$ gives
+$$y''(u)+\left[J²(E-V)/a-\tfrac14\right]y(u)=0.$$
+Anna’s two-point Numerov recurrence therefore applies unchanged. We tabulate
+the energy-independent part of its weight $B_i=1+h²q_i/12$. The update is
+$B_{i+1}y_{i+1}=(12-10B_i)y_i-B_{i-1}y_{i-1}$.
+
+@class InteractionMesh(val p : Profile, outer : Double, spacing : Double, k : Double = 0.0)
+  val inner = p.innerBoundary()
+  val a = p.alpha()
+  val scale = when (p.kind)
+    "yukawa" -> 0.25*p.bohr()
+    "morse" -> 0.5/p.inverseRange
+    else -> 0.4*inner
+  val length = ln1p((outer-inner)/scale)
+  val coreStep = if (p.kind = "yukawa") 0.012 else 0.24/(scale*sqrt(p.value(inner)/a))
+  val step = minOf(coreStep,0.012,spacing/(p.wellCentre()-inner+scale),0.10/(k*(outer-inner+scale)))
+  val count = max(8,ceil(length/step).toInt())
+  val h = length/count
+  val x = DoubleArray(count+1) { inner+scale*expm1(it*h) }
+  val jac = DoubleArray(count+1) { scale*exp(it*h) }
+  val root = DoubleArray(count+1) { sqrt(jac[it]) }
+  val potential = DoubleArray(count+1) { if (it = 0 && p.kind = "yukawa") 0.0 else p.value(x[it]) }
+  val ew = DoubleArray(count+1) { h*h*jac[it]*jac[it]/(12*a) }
+  val base = DoubleArray(count+1) { 1-h*h/48-ew[it]*potential[it] }
+  def coordinate(pos : Double) = ln1p(max(0.0,pos-inner)/scale)/h
+  def weight(i : Int32, e : Double) = base[i]+ew[i]*e
+
+For Yukawa write $ψ(r)=r+b₂r²+b₃r³+b₄r⁴+\cdots$ near zero. Inserting the
+series in the physical equation determines the two starting amplitudes
+without sampling the singularity. For the other two profiles the small
+inner-wall amplitude vanishes at the numerical boundary.
+
+@def InteractionMesh.regularSeed(r e : Double) : Double
+  val g = coulombUnit*p.charge/a
+  val f = e/a-g*p.screening
+  val b2 = -g/2
+  val b3 = -(g*b2+f)/6
+  val b4 = -(g*b3+f*b2+g*p.screening*p.screening/2)/12
+  return r*(1+r*(b2+r*(b3+r*b4)))
+
+@def InteractionMesh.turn(e : Double) : Int32
+  var lo = if (p.kind = "yukawa") 1 else coordinate(p.equilibrium).toInt().coerceIn(1,count-2)
+  var hi = count
+  while (hi-lo > 1)
+    val mid = (lo+hi).div(2)
+    if (potential[mid] <= e) set lo = mid else set hi = mid
+  return hi
+
+@def InteractionMesh.endpoint(e : Double) : Int32
+  if (e >= 0.0) return count
+  val outer = x[turn(e)] + 32*sqrt(a/-e)
+  return ceil(coordinate(outer)).toInt().coerceIn(4,count)
+
+@def InteractionMesh.outward(e : Double, end : Int32, samples : DoubleArray? = null) : Int32
+  val radial = (p.kind = "yukawa")
+  val first = if (radial) 1 else 0
+  var prev = if (radial) regularSeed(x[1],e)/root[1] else 0.0
+  var y = if (radial) regularSeed(x[2],e)/root[2] else 1.0/root[1]
+  if (samples != null)
+    set samples[first] = prev
+    set samples[first+1] = y
+  var weighted = weight(first,e)*prev
+  var nodes = 0
+  for (i in first+1 until end)
+    val b = weight(i,e)
+    val next = ((12-10*b)*y-weighted)/weight(i+1,e)
+    if ((next < 0.0) != (y < 0.0)) nodes++
+    set weighted = b*y
+    set prev = y
+    set y = next
+    if (samples != null) set samples[i+1] = y
+  val decay = sqrt(max(0.0,-e/a))
+  if (y*(y*root[end]*exp(decay*(x[end]-x[end-1]))-prev*root[end-1]) < 0.0) nodes++
+  return nodes
+
+Counting nodes at zero gives the number of negative eigenvalues. The
+outer Robin condition accounts for a final node beyond the mesh. The
+Coulomb ground energy bounds the Yukawa spectrum from below. For the Mie
+and Morse wells the potential minimum gives the lower bound. At Morse
+dissociation a zero-energy solution is not square integrable. The exact
+strict bound on its vibrational index fixes the count at this threshold,
+where a numerical node count alone can change by one under roundoff.
+
+@def InteractionMesh.levels() : List<Level>
+  val number = if (p.kind = "morse")
+    val limit = sqrt(p.depth/a)/p.inverseRange-0.5
+    val integer = round(limit)
+    val index = if (abs(limit-integer) < 8e-15*max(1.0,abs(limit))) integer else limit
+    max(0,ceil(index).toInt())
+  else outward(0.0,count)
+  val bottom = if (p.kind = "yukawa") -a/p.bohr().pow(2) else -p.depth
+  return (1..number).map { n ->
+    var lo = bottom
+    var hi = 0.0
+    repeat(48)
+      val mid = (lo+hi)/2
+      if (outward(mid,endpoint(mid)) < n) set lo = mid else set hi = mid
+    Level(n,(lo+hi)/2)
+  }
+
+At an eigenvalue we march the decaying branch inward and join it to the
+regular branch at the outer turning point. This prevents a small growing
+numerical component from taking over the bound wave. Normalization uses
+physical distances and includes the final exponential tail.
+
+@def InteractionMesh.inward(e : Double, end join : Int32, y : DoubleArray)
+  val decay = sqrt(-e/a)
+  set y[end] = 1/root[end]
+  set y[end-1] = exp(decay*(x[end]-x[end-1]))/root[end-1]
+  for (i in end-1 downTo join+1)
+    set y[i-1] = ((12-10*weight(i,e))*y[i]-weight(i+1,e)*y[i+1])/weight(i-1,e)
+
+@def InteractionMesh.boundValues(e : Double) : DoubleArray
+  val end = endpoint(e)
+  val join = turn(e).coerceIn(2,end-2)
+  val y = DoubleArray(end+1)
+  outward(e,join,y)
+  val amplitude = y[join]
+  val decay = sqrt(-e/a)
+  inward(e,end,join,y)
+  val ratio = amplitude/y[join]
+  for (i in y.indices)
+    y[i] *= root[i]
+    if (i >= join) y[i] *= ratio
+  var norm = y[end]*y[end]/(2*decay)
+  for (i in 1..end) norm += (y[i]*y[i]+y[i-1]*y[i-1])*(x[i]-x[i-1])/2
+  val factor = 1/sqrt(norm)
+  for (i in y.indices) y[i] *= factor
+  return y
+
+For the wave and Wigner viewers the sampling interval reaches ten decay
+lengths past the outer turning point. When a level approaches dissociation
+the interval is limited to the spatial resolution of the interactive grid.
+
+@def Grid.boundExtent(e : Double) : Double
+  val mesh = requireNotNull(interaction)
+  val outer = mesh.x[mesh.turn(e)] + 10*sqrt(a/-e)
+  return min(outer,max(x.last(),120*profile.wellCentre()))
+
+@def Grid.interactionSamples(extent : Double) =
+  ceil(extent/min(0.025,profile.wellCentre()/48)).toInt().coerceIn(511,4095)+1

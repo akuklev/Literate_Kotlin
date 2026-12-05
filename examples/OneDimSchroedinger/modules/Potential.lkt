@@ -1,0 +1,189 @@
+@module examples.schroedinger `Potentials in laboratory units`
+
+@import kotlin.math.*
+
+A length is measured in ångströms, energy in electronvolts and mass in electron
+masses. With these units the kinetic coefficient is $a=ℏ²/(2m)$.
+The Coulomb example is the regular half-line problem, with $ψ(0)=0$.
+
+@val kineticUnit = 3.80998212
+
+@val coulombUnit = 14.39964548
+
+@val springUnit = 0.06241509
+
+@data Knot(val x y : Double)
+
+@data Profile(val kind : String, val mass width height spring charge : Double,
+              val interpolation : String, val knots : List<Knot>,
+              val depth : Double = 12.0, val equilibrium : Double = 2.4,
+              val repulsion : Double = 12.0, val attraction : Double = 6.0,
+              val inverseRange : Double = 0.95, val screening : Double = 0.6)
+  val maximumValue = when (kind)
+    "well" -> height
+    "coulomb", "yukawa" -> 0.0
+    "freehand" -> freehandMaximum()
+    else -> Double.POSITIVE_INFINITY
+
+@val potentialKinds = listOf("box", "well", "wall", "oscillator", "coulomb", "freehand", "mie", "morse", "yukawa")
+
+@def preset(kind : String) : Profile
+  require(kind in potentialKinds)
+  val mass = when (kind)
+    "box" -> 2.0
+    "freehand", "mie", "morse" -> 3.0
+    else -> 1.0
+  val width = when (kind)
+    "box" -> 3.0
+    "freehand" -> 4.5
+    else -> 2.0
+  val points = listOf(Knot(0.0, 14.0), Knot(1.0 / 3, 0.2),
+                      Knot(2.0 / 3, 20.0), Knot(1.0, 6.0))
+  return Profile(kind, mass, width, 13.6, 100.0, 1.0, "smooth", points)
+
+@def Profile.alpha() = kineticUnit / mass
+
+@def Profile.bohr() = 2.0 · alpha() / (coulombUnit · charge)
+
+@def Profile.leftLead() = when (kind)
+  "well" -> height
+  "freehand" -> knots.first().y
+  else -> Double.POSITIVE_INFINITY
+
+@def Profile.rightLead() = when (kind)
+  "well", "wall" -> height
+  "mie", "morse", "yukawa" -> 0.0
+  "freehand" -> knots.last().y
+  else -> Double.POSITIVE_INFINITY
+
+Freehand knots store their horizontal positions as fractions of the width.
+Stretching the well therefore preserves its shape. The smooth interpolant
+has horizontal tangents at the two leads and at the ends of a flat segment.
+The secant through the neighbouring knots gives each remaining tangent.
+
+@def Profile.tangent(i : Int32) : Double
+  if (i = 0 || i = knots.lastIndex) return 0.0
+  val before = knots[i - 1]
+  val after = knots[i + 1]
+  if (abs(knots[i].y - before.y) <= 0.2 || abs(after.y - knots[i].y) <= 0.2) return 0.0
+  return (after.y - before.y) / (after.x - before.x)
+
+@def Profile.freehand(x : Double) : Double
+  val u = x / width
+  if (u <= 0.0) return knots.first().y
+  if (u >= 1.0) return knots.last().y
+  val j = knots.indexOfFirst { it.x > u }
+  val p = knots[j - 1]
+  val q = knots[j]
+  val span = q.x - p.x
+  val t = (u - p.x) / span
+  if (interpolation = "steps") return p.y
+  if (interpolation = "linear") return p.y + t · (q.y - p.y)
+  val s = 1.0 - t
+  return s*s*((1 + 2*t)*p.y + t*span*tangent(j - 1)) +
+         t*t*((3 - 2*t)*q.y - s*span*tangent(j))
+
+The maximum includes both exterior regions. For the attractive radial
+potentials the upper limit is zero at infinity. A smooth freehand curve
+can peak between two knots. On each cubic segment its derivative in the
+local coordinate $t$ is $at²+bt+c$. An interior maximum occurs at the
+root where this derivative crosses from positive to negative.
+
+@def Profile.freehandMaximum() : Double
+  var peak = knots.maxOf { it.y }
+  if (interpolation != "smooth") return peak
+  for (j in 1 until knots.size)
+    val p = knots[j-1]
+    val q = knots[j]
+    val span = q.x - p.x
+    val rise = q.y - p.y
+    val c = span*tangent(j-1)
+    val endSlope = span*tangent(j)
+    val a = 3*(c + endSlope - 2*rise)
+    val b = 2*(3*rise - 2*c - endSlope)
+    val discriminant = b*b - 4*a*c
+    if (discriminant <= 0.0) continue
+    val root = sqrt(discriminant)
+    val t = when
+      b < 0.0 -> 2*c/(root-b)
+      a != 0.0 -> -(b+root)/(2*a)
+      else -> continue
+    if (t > 0.0 && t < 1.0)
+      set peak = max(peak, freehand((p.x + t*span)*width))
+  return peak
+
+@def Profile.value(x : Double) : Double = when (kind)
+  "box" -> if (x < 0.0 || x > width) Double.POSITIVE_INFINITY else 0.0
+  "wall" -> if (x < 0.0) Double.POSITIVE_INFINITY else if (x < width) 0.0 else height
+  "well" -> if (x < 0.0 || x >= width) height else 0.0
+  "oscillator" -> 0.5 · springUnit · spring · x · x
+  "mie" -> mie(x)
+  "morse" -> morse(x)
+  "yukawa" -> if (x <= 0.0) Double.NEGATIVE_INFINITY else -coulombUnit*charge*exp(-screening*x)/x
+  "coulomb" -> if (x <= 0.0) Double.NEGATIVE_INFINITY else -coulombUnit · charge / x
+  else -> freehand(x)
+
+@data Bounds(val xmin xmax ymin ymax : Double)
+
+@def Profile.bounds() = when (kind)
+  "oscillator" -> Bounds(-4.01, 4.01, -1.0, 21.5)
+  "coulomb" -> Bounds(-0.5, 10.0, -21.0, 12.0)
+  "yukawa" -> Bounds(-0.5,10.0,min(-21.0,-1.15*alpha()/bohr().pow(2)),12.0)
+  "mie" -> Bounds(-0.2,3.8*equilibrium,-1.18*depth,max(6.0,0.8*depth))
+  "morse" -> Bounds(equilibrium-1.6/inverseRange,equilibrium+6/inverseRange,-1.18*depth,max(6.0,0.8*depth))
+  "box", "wall" -> Bounds(-0.5, 5.5, -1.0, 22.0)
+  else -> Bounds(-2.0, 5.5, -1.0, 22.0)
+
+@def Profile.maximumMass() = when (kind)
+  "freehand" -> 10.0
+  "coulomb", "yukawa" -> 3.0
+  else -> 5.0
+
+@def Profile.initialEnergy() = when (kind)
+  "freehand" -> 8.0
+  "box", "oscillator" -> 0.0
+  "coulomb" -> -5.0
+  "mie", "morse", "yukawa" -> 2.0
+  else -> 5.0
+
+@def Profile.withNumber(field : String, v : Double) : Profile
+  if (!v.isFinite()) return this
+  return when (field)
+    "mass" -> copy(mass: v.coerceIn(1.0, maximumMass()))
+    "width" -> copy(width: v.coerceIn(0.1, 5.0))
+    "height" -> copy(height: v.coerceIn(0.2, 20.0))
+    "depth" -> copy(depth: v.coerceIn(1.0,20.0))
+    "equilibrium" -> copy(equilibrium: v.coerceIn(1.0,4.0))
+    "repulsion" -> copy(repulsion: v.coerceIn(attraction+0.1,24.0))
+    "attraction" -> copy(attraction: v.coerceIn(3.0,min(12.0,repulsion-0.1)))
+    "inverseRange" -> copy(inverseRange: v.coerceIn(0.4,2.0))
+    "screening" -> copy(screening: (v.coerceIn(0.0,4.0)*100).roundToInt()/100.0)
+    "spring" -> copy(spring: v.coerceIn(50.0, 250.0))
+    "charge" -> copy(charge: v.coerceIn(1.0, 4.0))
+    "left" -> moveKnot(0, 0.0, v)
+    "right" -> moveKnot(knots.lastIndex, width, v)
+    else -> this
+
+@def Profile.moveKnot(index : Int32, x y : Double) : Profile
+  if (kind != "freehand" || index !in knots.indices) return this
+  if (!x.isFinite() || !y.isFinite()) return this
+  if (interpolation = "steps") return moveCorner(index, x, y)
+  val u = when (index)
+    0 -> 0.0
+    knots.lastIndex -> 1.0
+    else -> spaced(x / width, knots[index - 1].x, knots[index + 1].x)
+  val replacement = Knot(u, y.coerceIn(0.2, 20.0))
+  return copy(knots: knots.mapIndexed { i, p -> if (i = index) replacement else p })
+
+@def Profile.insertKnot(x y : Double) : Profile
+  val u = x / width
+  if (kind != "freehand" || !u.isFinite() || !y.isFinite()) return this
+  if (u <= 0.0 || u >= 1.0) return this
+  if (knots.any { abs(it.x - u)*width < 0.05 }) return this
+  if (interpolation = "steps") return splitStep(u, y)
+  return copy(knots: (knots + Knot(u, y.coerceIn(0.2, 20.0))).sortedBy { it.x })
+
+@def Profile.removeKnot(index : Int32) : Profile
+  if (kind != "freehand" || index <= 0 || index >= knots.lastIndex) return this
+  if (interpolation = "steps") return mergeStep(index)
+  return copy(knots: knots.filterIndexed { i, _ -> i != index })

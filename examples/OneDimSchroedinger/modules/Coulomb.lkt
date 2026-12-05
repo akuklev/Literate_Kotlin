@@ -1,0 +1,150 @@
+@module examples.schroedinger `The Coulomb half-line`
+
+@import kotlin.math.*
+
+The boundary at the origin selects the regular solution. In the coordinate
+$u=x/a₀$ the equation is $f''+(2/u+λ)f=0$. Starting a finite step away
+from the singularity needs two Frobenius series. The regular one starts
+with $u$. Its companion is $f\log u+θ$, with $θ(0)=-1/2$. Following
+Alekseeva’s Coulomb solver, we evaluate both series at two adjacent
+points near $u=2$. Numerov then advances the two solutions together.
+The internal step is at most 0.01 in $u$ and divides a plot interval
+exactly, so the recorded values need no interpolation.
+[Definition of Coulomb wave functions](https://dlmf.nist.gov/33.2)
+
+@def coulombSeries(u lambda : Double) : Z
+  val f = DoubleArray(28)
+  val theta = DoubleArray(28)
+  set f[1] = 1.0
+  set theta[0] = -0.5
+  for (j in 2 until f.size)
+    val d = j*(j - 1)
+    set f[j] = -(2*f[j - 1] + lambda*f[j - 2]) / d
+    set theta[j] = -(2*theta[j - 1] + lambda*theta[j - 2] + (2*j - 1)*f[j]) / d
+  var v = 0.0
+  var w = 0.0
+  for (j in f.lastIndex downTo 0)
+    set v = v*u + f[j]
+    set w = w*u + theta[j]
+  return Z(v, v*ln(u) + w)
+
+@def Grid.coulombTrial(e : Double) : Wave
+  val radius = profile.bohr()
+  val lambda = e*radius*radius / a
+  val samples = Array(x.size) { Z(0.0, -0.5) }
+  val first = (1 until x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1
+  for (i in 1..first)
+    set samples[i] = coulombSeries(x[i] / radius, lambda)
+  val stride = max(1, ceil(spans.first().h / (0.01*radius)).toInt())
+  val h = spans.first().h / stride
+  val visible = (x.lastIndex - first)*stride
+  val end = max(60.0, 240*radius)
+  val n = if (e < 0.0) visible else max(visible, ceil((end - x[first]) / h).toInt())
+  val q = DoubleArray(n + 1) { (e - profile.value(x[first] + it*h)) / a }
+  val second = coulombSeries((x[first] + h) / radius, lambda)
+  val exterior = mutableListOf<Z>()
+  val frontier = n.div(stride)*stride
+  var beforeFrontier = samples[first]
+  var atFrontier = samples[first]
+  val far = numerov(h, q, samples[first], second) { j, s ->
+    if (j = frontier-1) set beforeFrontier = s.y
+    if (j = frontier) set atFrontier = s.y
+    if (j % stride = 0)
+      if (j <= visible)
+        set samples[first + j.div(stride)] = s.y
+      else exterior.add(s.y)
+  }
+  val allowed = x.indices.filter { x[it] > 0.0 && profile.value(x[it]) <= e }
+  val peak = allowed.maxOfOrNull { abs(samples[it].re) } ?: 1.0
+  val scale = 1.0 / max(peak, 1e-12)
+  val total = Array(x.size) { Z(samples[it].re*scale, 0.0) }
+  if (e < 0.0)
+    val before = Z(beforeFrontier.re*scale, 0.0)
+    val tail = numerovTail(x.last(), h, stride, e, before, total.last()) { Amplitude(it) }
+    return Wave(total, rightTail: tail)
+
+  val pos = x[first] + n*h
+  val k = sqrt((e - profile.value(pos)) / a)
+  val logSlope = coulombUnit*profile.charge / (4*a*k*k*pos*pos)
+  val g = (logSlope*far.y.re - far.dy.re) / k
+  val dg = k*far.y.re + logSlope*g
+  val det = far.y.re*far.dy.im - far.dy.re*far.y.im
+  val mix = (g*far.dy.im - dg*far.y.im) / det
+  val weight = (far.y.re*dg - far.dy.re*g) / det
+  val incoming : (Z) -> Z = { v ->
+    Z(v.re*0.5*scale, -(mix*v.re + weight*v.im)*0.5*scale)
+  }
+  val incident = Array(x.size) { incoming(samples[it]) }
+  val tail = numerovTail(x.last(), h, stride, e, beforeFrontier, atFrontier, exterior) { v ->
+    Amplitude(Z(v.re*scale, 0.0), incoming(v))
+  }
+  return Wave(total, incident, Array(x.size) { total[it] - incident[it] }, 1.0, 0.0, rightTail: tail)
+
+The exterior samples taken on the way to the matching point remain available
+when the reader pans. Beyond them the same regular and irregular solutions
+continue from the saved pair, with the original phase and normalization.
+
+The continuum solution reflects completely from the origin. At a distant
+matching point we fix the irregular solution’s phase and amplitude using
+the outgoing logarithmic derivative $-k'/(2k)+ik$. The sum of the incident
+and reflected waves recovers the regular solution at every displayed point.
+
+For a negative trial energy the other endpoint condition is decay at
+positive infinity. Write $ν=1/\sqrt{-λ}$. The decaying Whittaker solution
+is $W_{ν,1/2}(2u/ν)$. Its constant and $u\log u$ terms fix the mixture
+of the two Frobenius series above. The linear term involves the digamma
+function. Multiplication by $\sin πν$ removes the spurious pole at each
+bound level. This construction also works just below threshold, when the
+outer turning point can be far beyond the visible interval.
+[Whittaker and Kummer functions](https://dlmf.nist.gov/13.14.E3)
+and [logarithmic expansion](https://dlmf.nist.gov/13.2.E9).
+
+@def digamma(x : Double) : Double
+  var u = x
+  var shift = 0.0
+  while (u < 12.0)
+    shift -= 1/u
+    u++
+  val a = 1/(u*u)
+  return shift+ln(u)-0.5/u-a*(1.0/12-a*(1.0/120-a*(1.0/252-a/240)))
+
+@def Grid.coulombDecaying(e : Double) : Wave
+  val radius = profile.bohr()
+  val lambda = e*radius*radius/a
+  val nu = 1/sqrt(-lambda)
+  val angle = PI*(nu % 2.0)
+  val s = sin(angle)
+  val constant = -1/nu-2*(ln(2.0/nu)+digamma(nu)+2*0.5772156649015329-1)
+  val regular = constant*s-2*PI*cos(angle)
+  val series : (Double) -> Z = { pos ->
+    if (pos = 0.0) Z(s,0.0)
+    else
+      val pair = coulombSeries(pos/radius,lambda)
+      Z(regular*pair.re-2*s*pair.im,0.0)
+  }
+  val step = spans.first().h
+  val anchor = x[(1 until x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1]
+  val stride = max(1,ceil(step/(0.01*radius)).toInt())
+  val h = step/stride
+  val first = Amplitude(series(anchor))
+  val allowed = numerovTail(anchor,h,stride,e,series(anchor-h),first.total) { Amplitude(it) }
+  val turn = -2*radius/lambda
+  val crossing = max(0.0,ceil((turn-anchor)/step)).toLong()
+  val join = anchor+crossing*step
+  val atJoin by lazy { if (crossing = 0L) first else allowed.sample(crossing) }
+  val forbidden by lazy {
+    val airyLength = (a*turn/abs(e)).pow(1.0/3)
+    recessiveTail(join,step,e,atJoin.total.re,max(12*sqrt(a/-e),10*airyLength))
+  }
+  val value : (Double) -> Z = { pos ->
+    when
+      pos < 0.0 -> Z(0.0,0.0)
+      pos <= anchor -> series(pos)
+      pos <= join -> allowed.between(pos,first).total
+      else -> forbidden.between(pos,atJoin).total
+  }
+  val samples = x.map(value)
+  val peak = x.indices.filter { profile.value(x[it]) <= e }.maxOf { abs(samples[it].re) }
+  val scale = 1/max(peak,1e-20)
+  val at : (Double) -> Amplitude = { pos -> Amplitude(value(pos)*scale) }
+  return Wave(Array(x.size) { samples[it]*scale },rightTail: analyticTail(x.last(),step,at),continuous: at)

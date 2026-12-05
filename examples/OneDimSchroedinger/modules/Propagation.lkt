@@ -1,0 +1,194 @@
+@module examples.schroedinger `Propagation and the bound spectrum`
+
+@import kotlin.math.*
+
+In a rectangular well or a flat exterior lead, the potential is constant.
+The exact solution through a distance $Δx$ is trigonometric above the
+threshold, hyperbolic below it and linear at the threshold.
+
+@def constantWave(s : Jet, q dx : Double) : Jet
+  val k = sqrt(abs(q))
+  val t = k · dx
+  val c = if (q >= 0.0) cos(t) else cosh(t)
+  val h = constantSine(q,k,dx,t)
+  return Jet(s.y*c + s.dy*h, s.dy*c - s.y*(q*h))
+
+@def constantSine(q k dx t : Double) = when
+  abs(t) < 0.00001 -> dx · (1.0 - q*dx*dx / 6.0)
+  q > 0.0 -> sin(t)/k
+  else -> sinh(t)/k
+
+Anna sampled the freehand potential at about 0.01 Å intervals. We end a
+uniform mesh at each editable knot and start another there. Dragging a
+knot therefore keeps every Numerov stencil within one smooth piece. For a
+step, the two adjacent pieces use their own plateau heights at the shared
+endpoint.
+
+@class Span(val first : Int32, val n : Int32, val lo : Double, val hi : Double, p : Profile)
+  val last = first + n
+  val h = (hi - lo) / n
+  val freehand = (p.kind = "freehand" && lo >= 0.0 && hi <= p.width)
+  val numerical = (freehand || p.kind = "oscillator" || p.coulombLadder() || p.shortRange())
+  val flat = if (!numerical || (freehand && p.interpolation = "steps"))
+    p.value((lo + hi) / 2)
+  else null
+  val potential = DoubleArray(n + 1) { flat ?: p.value(position(it)) }
+  def position(j : Int32) = if (j = n) hi else lo + j*h
+
+@def mesh(p : Profile, spacing : Double) : List<Span>
+  require(spacing.isFinite() && spacing > 0.0)
+  val b = p.bounds()
+  val ends = when (p.kind)
+    "box" -> listOf(0.0, p.width)
+    "wall" -> listOf(0.0, p.width, b.xmax)
+    "coulomb", "yukawa", "mie" -> listOf(0.0, b.xmax)
+    "morse" -> listOf(min(p.innerBoundary(),b.xmin),b.xmax)
+    "oscillator" -> listOf(b.xmin, b.xmax)
+    "freehand" -> listOf(b.xmin, b.xmax) + p.knots.map { it.x*p.width }
+    else -> listOf(b.xmin, 0.0, p.width, b.xmax)
+  var first = 0
+  return ends.distinct().sorted().zipWithNext { lo, hi ->
+    val minimum = if (p.kind = "box") 540 else 2
+    val n = max(minimum, ceil((hi - lo) / spacing).toInt())
+    val span = Span(first, n, lo, hi, p)
+    first += n
+    span
+  }
+
+@class Grid(val profile : Profile, val spacing : Double = 0.01)
+  val spans = mesh(profile, spacing)
+  val x = listOf(spans.first().lo) + spans.flatMap { s -> (1..s.n).map { s.position(it) } }
+  val a = profile.alpha()
+  val interaction = if (profile.shortRange()) InteractionMesh(profile,profile.matchRadius(0.0),spacing) else null
+  val left = x.indexOf(0.0)
+  val right = x.indexOf(profile.width)
+
+@def Span.march(seed : Jet, e : Double, a : Double, start : Int32, end : Int32,
+                visit : (Int32, Jet) -> Unit) : Jet
+  val sign = if (start < end) 1 else -1
+  if (!numerical)
+    val q = (e - potential[0]) / a
+    var s = seed
+    for (j in 1..abs(end - start))
+      set s = constantWave(seed, q, j*sign*h)
+      visit(first + start + sign*j, s)
+    return s
+  val q = DoubleArray(n + 1) { (e - potential[it]) / a }
+  val second = numerovSecond(h, q, seed, start, sign)
+  return numerov(h, q, seed.y, second, start, end) { j, s ->
+    visit(first + j, s)
+  }
+
+@def Grid.march(from : Int32, to : Int32, seed : Jet, e : Double,
+                visit : (Int32, Jet) -> Unit) : Jet
+  val forward = from < to
+  val pieces = if (forward) spans else spans.asReversed()
+  var s = seed
+  for (span in pieces)
+    val start = (from - span.first).coerceIn(0, span.n)
+    val end = (to - span.first).coerceIn(0, span.n)
+    if (start != end) set s = span.march(s, e, a, start, end, visit)
+  return s
+
+@def Grid.trace(start : Int32, seed : Jet, energy : Double) : Array<Jet>
+  val result = Array(x.size) { seed }
+  val save : (Int32, Jet) -> Unit = { i, s ->
+    set result[i] = s
+  }
+  march(start, x.lastIndex, seed, energy, save)
+  march(start, 0, seed, energy, save)
+  return result
+
+The logarithmic derivative of a decaying constant lead is $+κ$ at the
+left and $-κ$ at the right. Counting nodes, including a possible last
+node in the right lead, gives the number of bound levels below the trial
+energy. Bisection then isolates each level even in an asymmetric well.
+
+@def Grid.leftSeed(e : Double) =
+  if (profile.kind = "wall") Jet(Z(0.0, 0.0), Z(1.0, 0.0))
+  else Jet(Z(1.0, 0.0), Z(sqrt(max(0.0, (profile.leftLead() - e) / a)), 0.0))
+
+@def Grid.nodeCount(e : Double) : Int32
+  if (profile.kind = "well" || profile.kind = "wall")
+    if (e <= 0.0) return 0
+    val k = sqrt(e/a)
+    val rightPhase = atan2(k,sqrt(max(0.0,(profile.rightLead()-e)/a)))
+    val leftPhase = if (profile.kind = "wall") 0.0 else rightPhase
+    return floor((k*profile.width+leftPhase+rightPhase)/PI).toInt()
+  var s = leftSeed(e)
+  var nodes = 0
+  for (span in spans)
+    if (span.first < left || span.last > right) continue
+    val q = DoubleArray(span.n+1) { (e-span.potential[it])/a }
+    val h = span.h
+    val t = h*h/12
+    var previous = s.y.re*(1+t*q[0])
+    var y = numerovSecond(h,q,s).re
+    if ((y < 0.0) != (s.y.re < 0.0)) nodes++
+    for (j in 1 until span.n)
+      val next = ((2-10*t*q[j])*y-previous)*(1/(1+t*q[j+1]))
+      if ((next < 0.0) != (y < 0.0)) nodes++
+      set previous = (1+t*q[j])*y
+      set y = next
+    val weight = 1+t*q.last()
+    val d = (y*weight-previous)*(1/h)-y*(h*q.last()/2)
+    set s = Jet(Z(y,0.0),Z(d*weight+y*weightSlope(h,q,span.n),0.0))
+  val decay = sqrt(max(0.0, (profile.rightLead() - e) / a))
+  if (s.y.re * (s.dy.re + decay * s.y.re) < 0.0) nodes++
+  return nodes
+
+For a rectangular well the two boundary phases give the count directly.
+At each finite wall add $\arctan(k/κ)$ to $kL$, and at a hard wall add
+zero. Each full $π$ in the sum contributes one level. For a freehand
+potential the Sturm count needs only the sign of the real Numerov
+amplitude at each point and its derivative at the next knot.
+
+@data Level(val number : Int32, val energy : Double)
+
+@def Grid.analyticLevel(n : Int32) : Level?
+  if (n <= 0 || n > x.size / 2.0) return null
+  val p = profile
+  val number = n.toDouble()
+  val energy = when (p.kind)
+    "box" -> a*(PI*number / p.width).pow(2)
+    "oscillator" -> sqrt(2*a*springUnit*p.spring)*(number - 0.5)
+    "coulomb", "yukawa" -> if (p.coulombLadder()) -a / (number*p.bohr()).pow(2) else return null
+    else -> return null
+  return Level(n, energy)
+
+@def Grid.levels() : List<Level>
+  val p = profile
+  val b = p.bounds()
+  if (interaction != null) return interaction.levels()
+  if (p.coulombLadder())
+    val rydberg = a / (p.bohr() * p.bohr())
+    val first = max(1, ceil(sqrt(rydberg / -b.ymin)).toInt())
+    return (first until first + 70).mapNotNull { analyticLevel(it) }
+  if (p.kind = "box" || p.kind = "oscillator")
+    val result = mutableListOf<Level>()
+    var n = 1
+    while (true)
+      val level = analyticLevel(n) ?: break
+      if (level.energy > b.ymax) break
+      result.add(level)
+      n++
+    return result
+  val top = min(p.leftLead(), p.rightLead())
+  val bottom = spans.filter { it.first >= left && it.last <= right }.minOf { it.potential.min() }
+  if (bottom >= top) return emptyList()
+  val ceiling = top - 1e-12
+  return (1..nodeCount(ceiling)).map { n ->
+    var lo = bottom
+    var hi = ceiling
+    repeat(45)
+      val mid = (lo + hi) / 2
+      if (nodeCount(mid) < n) set lo = mid else set hi = mid
+    Level(n, (lo + hi) / 2)
+  }
+
+The default freehand well gives a check on the whole calculation. On each
+of its three cubic pieces we can expand $ψ$ in a Taylor series and match
+both ends to the neighbouring solutions. With decaying exterior leads
+this gives a ground energy of 4.576514387822625 eV. Numerov gives
+4.5765144140 eV at the widget’s 0.01 Å spacing. Halving the spacing
+reduces the error from $2.62 × 10^{-8}$ to $1.64 × 10^{-9}$ eV.

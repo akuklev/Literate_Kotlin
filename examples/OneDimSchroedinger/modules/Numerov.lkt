@@ -1,0 +1,83 @@
+@module examples.schroedinger `Two-point Numerov integration`
+
+A wave at one point has a complex amplitude and a spatial derivative.
+For the Coulomb problem we can also use the two components to carry two
+independent real solutions of the same equation.
+
+@data Z(val re im : Double)
+
+@def operator Z.plus(b : Z) = Z(re + b.re, im + b.im)
+
+@def operator Z.minus(b : Z) = Z(re - b.re, im - b.im)
+
+@def operator Z.times(b : Double) = Z(re · b, im · b)
+
+@def Z.norm2() = re · re + im · im
+
+@def Z.over(b : Z) = Z((re*b.re + im*b.im) / b.norm2(), (im*b.re - re*b.im) / b.norm2())
+
+@def Z.i() = Z(-im, re)
+
+@data Jet(val y dy : Z)
+
+Anna Alekseeva’s `NumerovsMethodTwoPoints` starts with two adjacent values
+of $ψ$ on a uniform grid. For $ψ''=-qψ$, put $q_j=(E-V(x_j))/a$,
+$t=h²/12$ and $z_j=(1+tq_j)ψ_j$. Her recurrence reads
+
+$$z_{j+1}=2(1-5tq_j)ψ_j-z_{j-1}.$$
+
+Use a signed step when marching from right to left. At an interior
+point the centred difference of $z$ is
+$d_j=(z_{j+1}-z_{j-1})/(2h)$. At the last point the same recurrence gives
+$d_n=(z_n-z_{n-1})/h-hq_nψ_n/2$, so the derivative at an interface uses
+samples entirely on its own side. To recover $ψ'$ from $d_j$ we also
+need $tq'$, estimated below from the neighbouring coefficients.
+
+@def weightSlope(h : Double, q : DoubleArray, j : Int32) : Double
+  val delta = when (j)
+    0 -> -3*q[0] + 4*q[1] - q[2]
+    q.lastIndex -> 3*q[j] - 4*q[j - 1] + q[j - 2]
+    else -> q[j + 1] - q[j - 1]
+  return h*delta / 24
+
+@def numerovNext(y : Z, t q : Double, previous : Z) = y*(2.0 - 10*t*q) - previous
+
+@def numerov(h : Double, q : DoubleArray, first : Z, second : Z,
+             start : Int32 = 0, end : Int32 = q.lastIndex,
+             visit : (Int32, Jet) -> Unit) : Jet
+  require(q.size >= 3 && start in q.indices && end in q.indices && start != end)
+  val direction = if (start < end) 1 else -1
+  val dx = direction*h
+  val t = h*h / 12
+  var previous = first*(1.0 + t*q[start])
+  var y = second
+  var j = start + direction
+  while (j != end)
+    val weight = 1.0 + t*q[j]
+    val next = numerovNext(y, t, q[j], previous)
+    val d = (next - previous)*(0.5 / dx)
+    visit(j, Jet(y, d*weight + y*weightSlope(h, q, j)))
+    set previous = y*weight
+    j += direction
+    set y = next*(1.0 / (1.0 + t*q[j]))
+  val weight = 1.0 + t*q[end]
+  val d = (y*weight - previous)*(1.0 / dx) - y*(dx*q[end] / 2)
+  val last = Jet(y, d*weight + y*weightSlope(h, q, end))
+  visit(end, last)
+  return last
+
+At a freehand knot both $ψ$ and $ψ'$ are continuous, even if the slopes
+of the two pieces differ. A Taylor expansion using $ψ''=-qψ$ gives
+$ψ'=(1+tq)d+tq'ψ+O(h⁴)$. This change of variables from $(z,d)$ to
+$(ψ,ψ')$ has determinant one, so matching adjacent pieces preserves the
+Wronskian and hence the probability current. We use a one-sided difference
+for $q'$ at each end. Inverting the same relation at the first point gives
+the second amplitude when an analytic lead supplies $ψ$ and $ψ'$.
+
+@def numerovSecond(h : Double, q : DoubleArray, seed : Jet,
+                   start : Int32 = 0, direction : Int32 = 1) : Z
+  val t = h*h / 12
+  val weight = 1.0 + t*q[start]
+  val d = (seed.dy - seed.y*weightSlope(h, q, start))*(1.0 / weight)
+  val next = seed.y*(weight - 0.5*h*h*q[start]) + d*(direction*h)
+  return next*(1.0 / (1.0 + t*q[start + direction]))

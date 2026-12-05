@@ -1,0 +1,227 @@
+@module examples.schroedinger `Bound states and scattering channels`
+
+@import kotlin.math.*
+
+A stationary solution carries its complex samples. An open channel also
+carries the incident and reflected parts and their flux ratios. Every view
+uses the same samples for the real part, density and time evolution.
+
+@class Wave(val total : Array<Z>, val incident : Array<Z>? = null,
+            val reflected : Array<Z>? = null, val reflection : Double = Double.NaN,
+            val transmission : Double = Double.NaN, val leftTail : WaveTail? = null,
+            val rightTail : WaveTail? = null, val continuous : ((Double) -> Amplitude)? = null,
+            val apertureStart : Double? = null)
+  var cached : WaveBand? = null
+
+@def decayingTail(edge step boundary decay : Double) =
+  analyticTail(edge, step) { pos -> Amplitude(Z(boundary*exp(-decay*abs(pos-edge)), 0.0)) }
+
+@def Grid.bound(level : Level) : Wave
+  val p = profile
+  val n = level.number
+  if (p.shortRange()) return interactionWave(level.energy,true)
+  if (p.kind in listOf("box", "oscillator") || p.coulombLadder())
+    val scale = (2*a / (springUnit*p.spring)).pow(0.25)
+    val state : (Double) -> Amplitude = { pos ->
+      val value = when (p.kind)
+        "box" -> sqrt(2.0 / p.width)*sin(n*PI*pos / p.width)
+        "oscillator" -> oscillatorState(n, pos, scale)
+        else -> coulombState(n, pos, p.bohr())
+      Amplitude(Z(value, 0.0))
+    }
+    val before = if (p.kind = "oscillator") analyticTail(x.first(), -spans.first().h, state) else null
+    val after = if (p.kind = "box") null else analyticTail(x.last(), spans.last().h, state)
+    return Wave(Array(x.size) { state(x[it]).total }, leftTail: before, rightTail: after)
+  val e = level.energy
+  val inside = trace(left, leftSeed(e), e)
+  val kr = sqrt((p.rightLead() - e) / a)
+  val edge = inside[right].y.re
+  val kl = sqrt((p.leftLead() - e) / a)
+  var norm = edge*edge / (2*kr) + inside[left].y.norm2() / (2*kl)
+  for (i in left until right)
+    norm += (x[i + 1] - x[i])*(inside[i].y.norm2() + inside[i + 1].y.norm2()) / 2
+  val scale = 1.0 / sqrt(norm)
+  val total = Array(x.size) { i ->
+    val y = if (i > right) edge*exp(-kr*(x[i] - x[right])) else inside[i].y.re
+    Z(y*scale, 0.0)
+  }
+  val before = if (p.kind = "wall") null else decayingTail(x.first(), -spans.first().h, total.first().re, kl)
+  return Wave(total, leftTail: before, rightTail: decayingTail(x.last(), spans.last().h, total.last().re, kr))
+
+At a flat lead, $ψ=Ae^{ikx}+Be^{-ikx}$, so $A$ and $B$ follow from $ψ$
+and $ψ'$. In a sloping allowed region the Airy pair gives the local
+travelling components, as in Alekseeva’s freehand model. In an evanescent
+region we use the growing and decaying exponential components.
+
+@def Grid.rightMoving(i : Int32, s : Jet, e : Double) : Z
+  val p = profile
+  val x0 = x[i]
+  val delta = e - p.value(x0)
+  val h = max(1e-6, p.width*1e-5)
+  val smooth = (p.kind = "freehand" && p.interpolation != "steps")
+  val slope = if (smooth && x0 > 0.0 && x0 < p.width)
+    (p.value(x0 + h) - p.value(x0 - h)) / (2*h)
+  else 0.0
+  if (abs(slope) > 1e-7 && delta >= 0.0)
+    val gamma = (abs(slope) / a).pow(1.0 / 3)
+    val z = -gamma*delta / abs(slope)
+    val (c, d) = airyModulus(z)
+    val quadrature = s.dy*(PI*c / gamma) - s.y*(sign(slope)*PI*d / 2)
+    return (s.y - quadrature.i())*0.5
+  return flatRightMoving(s, delta, a)
+
+@def flatRightMoving(s : Jet, delta a : Double) : Z
+  if (abs(delta) < 1e-9) return s.y*0.5
+  val inv = sqrt(a / abs(delta))
+  return if (delta > 0.0) (s.y - s.dy.i()*inv)*0.5 else (s.y - s.dy*inv)*0.5
+
+A unit outgoing wave, or a decaying tail, fixes the solution at the far
+boundary. March towards the incoming lead and divide by its incoming
+amplitude. The transmitted flux includes the ratio of the two wavenumbers.
+
+@def Grid.scatteringTail(edge step lead e : Double, seed : Jet, fromRight components : Boolean) : WaveTail?
+  if (!lead.isFinite()) return null
+  val delta = e - lead
+  val q = delta/a
+  val k = sqrt(abs(q))
+  if (!components)
+    return analyticTail(edge, step) { pos ->
+      val dx = pos-edge
+      val y = if (q < 0.0) seed.y*exp(-k*abs(dx))
+      else seed.y*cos(k*dx)+seed.dy*constantSine(q,k,dx,k*dx)
+      Amplitude(y)
+    }
+  return analyticTail(edge, step) { pos ->
+    val dx = pos - edge
+    val state = if (delta < 0.0)
+      val factor = exp(-sqrt(-delta/a)*abs(dx))
+      Jet(seed.y*factor, seed.dy*factor)
+    else constantWave(seed, delta/a, dx)
+    val forward = flatRightMoving(state, delta, a)
+    Amplitude(state.y, if (fromRight) state.y-forward else forward)
+  }
+
+@def Grid.scatter(e : Double, preferRight : Boolean, components : Boolean = true) : Wave
+  if (profile.shortRange()) return interactionWave(e,false)
+  val leftOpen = e > profile.leftLead()
+  val rightOpen = e > profile.rightLead()
+  val fromRight = rightOpen && (preferRight || !leftOpen)
+  val sign = if (fromRight) -1.0 else 1.0
+  val start = if (fromRight) left else right
+  val entrance = if (fromRight) right else left
+  val far = if (fromRight) profile.leftLead() else profile.rightLead()
+  val near = if (fromRight) profile.rightLead() else profile.leftLead()
+  val kin = sqrt((e - near) / a)
+  val kout = sqrt(abs(e - far) / a)
+  val seed = when
+    !far.isFinite() -> Jet(Z(0.0, 0.0), Z(1.0, 0.0))
+    e > far -> Jet(Z(1.0, 0.0), Z(0.0, sign*kout))
+    else -> Jet(Z(1.0, 0.0), Z(-sign*kout, 0.0))
+  val jets = trace(start, seed, e)
+  val s = jets[entrance]
+  val incoming = (s.y - s.dy.i()*(sign / kin))*0.5
+  val outgoing = (s.y + s.dy.i()*(sign / kin))*0.5
+  val total = Array(x.size) { jets[it].y.over(incoming) }
+  val incident = if (!components) null else Array(x.size) { j ->
+    val forward = rightMoving(j, jets[j], e)
+    (if (fromRight) jets[j].y - forward else forward).over(incoming)
+  }
+  val reflected = incident?.let { part -> Array(x.size) { total[it] - part[it] } }
+  val t = if (e > far) kout / (kin*incoming.norm2()) else 0.0
+  val normalized : (Jet) -> Jet = { jet -> Jet(jet.y.over(incoming), jet.dy.over(incoming)) }
+  val before = scatteringTail(x.first(), -spans.first().h, profile.leftLead(), e,
+                              normalized(jets.first()), fromRight, components)
+  val after = scatteringTail(x.last(), spans.last().h, profile.rightLead(), e,
+                             normalized(jets.last()), fromRight, components)
+  return Wave(total, incident, reflected, outgoing.norm2() / incoming.norm2(), t, before, after)
+
+At an energy outside the bound spectrum, a trial solution generally
+satisfies only one boundary condition. The reader chooses the end at which
+it decays or vanishes. We march inward from that end and continue the other
+end with its actual amplitude and derivative. At a flat threshold the
+bounded exterior has zero slope.
+
+@def Profile.incidentPotential(direction : Int32) =
+  if (direction > 0) leftLead() else if (coulombLadder()) 0.0 else rightLead()
+
+@def Profile.incidentLead(e : Double, preferRight : Boolean) : Int32
+  if (e > incidentPotential(-1) && (preferRight || e <= leftLead())) return -1
+  return if (e > leftLead()) 1 else 0
+
+@def Profile.trialFromRight(e : Double, preferRight : Boolean) =
+  preferRight && !(coulombLadder() && e = 0.0)
+
+@def Profile.trialBoundary(e : Double, fromRight : Boolean) : String
+  if (fromRight)
+    if (kind = "box") return "zeroWidth"
+    return if (e = rightLead()) "flatRight" else "zeroRight"
+  if (kind in listOf("box","wall","mie","coulomb","yukawa")) return "zeroOrigin"
+  return if (e = leftLead()) "flatLeft" else "zeroLeft"
+
+@def Grid.flatTrialTail(e : Double, seed : Jet, rightSide : Boolean) : WaveTail
+  val sign = if (rightSide) 1 else -1
+  val edge = if (rightSide) x.last() else x.first()
+  val step = if (rightSide) spans.last().h else -spans.first().h
+  val lead = if (rightSide) profile.rightLead() else profile.leftLead()
+  val q = (e-lead)/a
+  val k = sqrt(abs(q))
+  return analyticTail(edge, step) { pos ->
+    val dx = pos-edge
+    val distance = abs(dx)
+    val value = if (q >= 0.0 || k*distance < 1.0) constantWave(seed,q,dx).y.re
+    else
+      val growing = (seed.y.re+sign*seed.dy.re/k)*0.5
+      val decaying = (seed.y.re-sign*seed.dy.re/k)*0.5
+      scaledExp(growing,k*distance)+decaying*exp(-k*distance)
+    Amplitude(Z(value,0.0))
+  }
+
+@def Grid.trial(e : Double, fromRight : Boolean) : Wave
+  val p = profile
+  if (p.coulombLadder())
+    return if (fromRight && e < 0.0) coulombDecaying(e) else coulombTrial(e)
+  if (p.shortRange()) return interactionWave(e,false,fromRight && e <= 0.0)
+  if (p.incidentLead(e,fromRight) != 0) return scatter(e,fromRight)
+  val sign = if (fromRight) -1 else 1
+  val oscillator = (p.kind = "oscillator")
+  val start = when
+    oscillator -> if (fromRight) x.lastIndex else 0
+    fromRight -> right
+    else -> left
+  val edge = x[start]
+  val lead = if (fromRight) p.rightLead() else p.leftLead()
+  val decay = sqrt((lead-e)/a)
+  val seed = when
+    oscillator ->
+      val outer = sign*min(sign*edge-3.0,-sqrt(2*max(e,0.0)/(springUnit*p.spring))-3)
+      val count = max(2,ceil(abs(edge-outer)/spans.first().h).toInt())
+      val h = (edge-outer)/count
+      val first = Jet(Z(1.0,0.0),Z(sign*sqrt((p.value(outer)-e)/a),0.0))
+      val q = DoubleArray(count+1) { (e-p.value(outer+it*h))/a }
+      numerov(h,q,first.y,numerovSecond(h,q,first)) { _, _ -> }
+    lead.isFinite() -> Jet(Z(1.0,0.0),Z(sign*decay,0.0))
+    else -> Jet(Z(0.0,0.0),Z(sign.toDouble(),0.0))
+  val jets = trace(start,seed,e)
+  val allowed = x.indices.filter { p.value(x[it]) <= e }
+  val scale = 1.0/max(allowed.maxOfOrNull { abs(jets[it].y.re) } ?: 1.0,1e-12)
+  val total = Array(x.size) { i ->
+    if (lead.isFinite() && sign*(x[i]-edge) < 0.0) Z(scale*exp(-decay*abs(x[i]-edge)),0.0)
+    else jets[i].y*scale
+  }
+  if (p.kind = "box") return Wave(total)
+  val near = if (fromRight) x.lastIndex else 0
+  val far = if (fromRight) 0 else x.lastIndex
+  val nearStep = if (fromRight) spans.last().h else -spans.first().h
+  val farStep = if (fromRight) -spans.first().h else spans.last().h
+  val nearTail = when
+    oscillator ->
+      val length = (2*a/(springUnit*p.spring)).pow(0.25)
+      recessiveTail(x[near],nearStep,e,total[near].re,8*length)
+    lead.isFinite() -> decayingTail(x[near],nearStep,total[near].re,decay)
+    else -> null
+  val farTail = when
+    oscillator -> numerovTail(x[far],farStep,1,e,total[far-sign],total[far]) { Amplitude(it) }
+    fromRight && p.kind = "wall" -> null
+    else -> flatTrialTail(e,Jet(total[far],jets[far].dy*scale),!fromRight)
+  return if (fromRight) Wave(total,leftTail: farTail,rightTail: nearTail)
+  else Wave(total,leftTail: nearTail,rightTail: farTail)

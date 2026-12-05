@@ -1,0 +1,73 @@
+@module examples.schroedinger `Three interactions with a dissociation threshold`
+
+@import kotlin.math.*
+
+All three potentials approach zero on the right. For the generalized
+Lennard–Jones (Mie) well, $D$ is the depth and $r_e$ the separation at its
+minimum. Put $s=r_e/r$. Then
+$$V(r)=D\,\frac{m s^n-n s^m}{n-m},\qquad n>m>2,\quad r>0.$$
+The usual 12–6 well is one choice of exponents. Writing the difference
+with `expm1` retains precision when the exponents are close.
+[NIST model potentials](https://pages.nist.gov/teqp-docs/en/main/models/model_potentials.html)
+
+@def Profile.mie(r : Double) : Double
+  if (r <= 0.0) return Double.POSITIVE_INFINITY
+  val t = ln(equilibrium/r)
+  val gap = repulsion-attraction
+  return depth*exp(attraction*t)*(attraction*expm1(gap*t)/gap-1)
+
+The Morse coordinate ranges over the real line. Its repulsive wall rises to
+the left of $r_e$. With $z=\exp[-β(x-r_e)]$, the potential is $D z(z-2)$.
+Bound energies on this convention are
+$E_v=-aβ²(\sqrt{D/a}/β-v-\tfrac12)^2$ for the integers
+$0\le v<\sqrt{D/a}/β-\tfrac12$. We use these energies to check the
+numerical solver. [Morse potential](https://docs.lammps.org/pair_morse.html)
+
+@def Profile.morse(x : Double) : Double
+  val z = exp(-inverseRange*(x-equilibrium))
+  return depth*z*(z-2)
+
+The attractive Yukawa potential is $-g\exp(-κr)/r$ on the regular radial
+half-line, with $g$ in eV·Å. A positive inverse screening length $κ$ gives
+a finite bound spectrum, which can be empty. At zero screening the
+existing Coulomb spectrum and waves apply exactly.
+[Yukawa potential](https://docs.lammps.org/pair_yukawa.html)
+
+@def Profile.coulombLadder() = (kind = "coulomb" || (kind = "yukawa" && screening = 0.0))
+
+@def Profile.shortRange() = (kind = "mie" || kind = "morse" || (kind = "yukawa" && screening > 0))
+
+@def Profile.wellCentre() = if (kind = "yukawa") bohr() else equilibrium
+
+For the two repulsive walls we place the numerical boundary inside the
+forbidden region. The integral of $\sqrt{(V-E)/a}$ from the boundary
+back to the turning point exceeds 32 even at 60 eV, above the displayed
+energies. For Yukawa the boundary is the singular origin itself.
+
+@def Profile.innerBoundary() : Double
+  if (kind = "yukawa") return 0.0
+  var x = equilibrium
+  var action = 0.0
+  var decay = 0.0
+  while (action < 32)
+    val dx = if (kind = "mie") 0.006*x else 0.012/inverseRange
+    set x = x-dx
+    val next = sqrt(max(0.0,value(x)-60.0)/alpha())
+    action += 0.5*dx*(decay+next)
+    set decay = next
+  return x
+
+At the outer end of the zero-energy node count the dimensionless strength
+$|V(R)|R²/a$ is below $10^{-7}$. For a scattering wave we match its
+amplitude in a slowly varying exterior. The mesh used to draw the plot
+has its own extent and does not determine either matching radius.
+
+@def Profile.matchRadius(energy : Double) : Double
+  var r = max(bounds().xmax,2*wellCentre())
+  val k = sqrt(max(0.0,energy)/alpha())
+  while (true)
+    val magnitude = abs(value(r))
+    if (energy <= 0.0)
+      if (magnitude*r*r < 1e-7*alpha()) return r
+    else if (magnitude < 0.002*energy && magnitude < 1e-6*energy*(1+k*r).pow(2)) return r
+    r *= 1.6

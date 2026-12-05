@@ -1,0 +1,194 @@
+@module examples.schroedinger `Waves in the three interactions`
+
+@import kotlin.math.*
+
+Interpolate the physical amplitude through four consecutive samples in
+the uniform coordinate. Differentiating the same polynomial and dividing
+by the Jacobian gives the physical derivative. The two quantities then
+agree at the join to the exterior march.
+
+@def InteractionMesh.interpolate(y : DoubleArray, pos : Double) : Jet
+  val u = coordinate(pos).coerceIn(0.0,y.lastIndex.toDouble())
+  val j = (floor(u).toInt()-1).coerceIn(0,y.size-4)
+  val t = u-j
+  val d = y[j+1]-y[j]
+  val d2 = y[j+2]-2*y[j+1]+y[j]
+  val d3 = y[j+3]-3*y[j+2]+3*y[j+1]-y[j]
+  val value = y[j]+t*(d+(t-1)*(d2/2+(t-2)*d3/6))
+  val derivative = (d+(t-0.5)*d2+(3*t*t-6*t+2)*d3/6)/(h*(pos-inner+scale))
+  return Jet(Z(value,0.0),Z(derivative,0.0))
+
+A positive-energy solution reflects completely from the inner wall or
+the radial origin. We keep its regular standing-wave phase. At infinity
+its sine amplitude is two, so each travelling component has unit incident
+or reflected amplitude. The local wavenumber and its derivative give the
+slowly varying amplitude correction at the matching radius. On the plot,
+the components $(ψ\pm iψ'/k)/2$ add to the total wave; the plus sign gives
+the component incident from the right, where $k=\sqrt{E/a}$.
+
+@def travellingParts(y dy k : Double) =
+  Amplitude(Z(y,0.0),if (k > 0) Z(y/2,dy/(2*k)) else null)
+
+@def InteractionMesh.scatteringScale(end : Jet, e : Double) : Double
+  val r = x.last()
+  val local = sqrt((e-p.value(r))/a)
+  val k = sqrt(e/a)
+  val d = 0.0001*r
+  val slope = (p.value(r+d)-p.value(r-d))/(2*d)
+  val quadrature = (end.dy.re-slope*end.y.re/(4*a*local*local))/local
+  return 2*sqrt(k/local)/hypot(end.y.re,quadrature)
+
+After the sampled interval, a pan can expose more of the actual
+potential. Continue Anna’s recurrence in physical coordinates and cache
+the new amplitudes in blocks. A centred weighted difference supplies the
+travelling-wave split from the same recurrence. An off-eigenvalue trial
+can grow exponentially; rescaling the adjacent samples preserves its sign.
+
+@def Grid.interactionTail(edge h e : Double, before start : Double) : WaveTail
+  val t = h*h/12
+  val k = sqrt(max(0.0,e/a))
+  var q = (e-profile.value(edge))/a
+  var nextQ = (e-profile.value(edge+h))/a
+  var previous = before*(1+t*(e-profile.value(edge-h))/a)
+  var y = start
+  var logScale = 0.0
+  var terminal : Amplitude? = null
+  return WaveTail(edge,h,true,{ terminal }) { first ->
+    val start = first.toDouble()
+    Array(tailBlockSize) { j ->
+      val next = (2-10*t*q)*y-previous
+      set previous = (1+t*q)*y
+      val oldQ = q
+      set q = nextQ
+      set nextQ = (e-profile.value(edge+(start+j+1)*h))/a
+      set y = next/(1+t*q)
+      if (abs(y) > 1e140)
+        y *= 1e-140
+        previous *= 1e-140
+        logScale += ln(1e140)
+      val weightedNext = (2-10*t*q)*y-previous
+      val dy = (weightedNext-previous)*(1+t*q)/(2*h)+t*(nextQ-oldQ)*y/(2*h)
+      val value = scaledExp(y,logScale)
+      val result = travellingParts(value,scaledExp(dy,logScale),k)
+      if (k = 0.0 && abs(value) = Double.MAX_VALUE) set terminal = result
+      terminal ?: result
+    }
+  }
+
+@def WaveTail.between(pos : Double, boundary : Amplitude) : Amplitude
+  val u = max(0.0,(pos-edge)/step)
+  if (u < Int32.MAX_VALUE-1)
+    val j = u.toInt()
+    val f = u-j
+    val a = if (j = 0) boundary else sample(j)
+    if (f < 1e-10) return a
+    return a.blend(sample(j+1),f)
+  val j = floor(u).toLong()
+  val f = u-j
+  val a = if (j = 0L) boundary else sample(j)
+  if (f < 1e-10) return a
+  return a.blend(sample(j+1),f)
+
+@def Amplitude.blend(b : Amplitude, f : Double) : Amplitude
+  val part = incident?.let { it*(1-f) + requireNotNull(b.incident)*f }
+  return Amplitude(total*(1-f)+b.total*f,part)
+
+The alternative negative-energy trial decays in the dissociation channel.
+We march the right-hand solution inward without joining it to the regular
+solution at the core. At a Yukawa origin its independent branch has
+$ψ(r)=A[1-(g/a)r\log r]+Br+O(r²\log r)$. Two positive mesh samples give the
+finite limit $A$. Inside a repulsive Mie or Morse wall the opposite branch
+grows. Short Numerov steps there resolve the local decay length.
+
+@def Grid.repulsiveCore(inner e : Double, boundary : Jet) : WaveTail
+  val step = min(spacing,profile.wellCentre()/100)
+  var x0 = inner
+  var state = boundary
+  var terminal : Amplitude? = null
+  return WaveTail(inner,-step,true,{ terminal }) { first ->
+    Array(tailBlockSize) { j ->
+      val target = inner-(first+j)*step
+      while (terminal = null && x0 > target)
+        val decay = sqrt((profile.value(x0)-e)/a)
+        val width = minOf(x0-target,0.2/decay,if (profile.kind = "mie") 0.03*x0 else step)
+        val next = if (width >= x0-target) target else x0-width
+        if (next >= x0 || abs(state.y.re) > 1e290)
+          set terminal = Amplitude(Z(sign(state.y.re)*Double.MAX_VALUE,0.0))
+        else
+          val h = (next-x0)/2
+          val q = DoubleArray(3) { (e-profile.value(x0+it*h))/a }
+          set state = numerov(h,q,state.y,numerovSecond(h,q,state)) { _, _ -> }
+          set x0 = next
+      terminal ?: Amplitude(state.y)
+    }
+  }
+
+@def Grid.outerInteractionTrial(e : Double) : (Double) -> Amplitude
+  val mesh = requireNotNull(interaction)
+  val end = mesh.endpoint(e)
+  val radial = (profile.kind = "yukawa")
+  val values = DoubleArray(end+1)
+  mesh.inward(e,end,if (radial) 1 else 0,values)
+  for (i in values.indices) values[i] *= mesh.root[i]
+  if (radial)
+    val x1 = mesh.x[1]
+    val x2 = mesh.x[2]
+    val g = coulombUnit*profile.charge/a
+    set values[0] = (x2*values[1]-x1*values[2])/(x2-x1+g*x1*x2*ln(x2/x1))
+  val allowed = values.indices.filter { mesh.potential[it] <= e }
+  val reference = if (allowed.isEmpty()) mesh.coordinate(profile.wellCentre()).roundToInt().coerceIn(0,end) else 0
+  val peak = allowed.maxOfOrNull { abs(values[it]) } ?: abs(values[reference])
+  val factor = 1/max(1e-30,peak)
+  for (i in values.indices) values[i] *= factor
+  val inner = mesh.interpolate(values,mesh.inner)
+  val core by lazy { repulsiveCore(mesh.inner,e,inner) }
+  val decay = sqrt(-e/a)
+  return { pos ->
+    when
+      pos < 0.0 && profile.kind != "morse" -> Amplitude(Z(0.0,0.0))
+      pos < mesh.inner -> core.between(pos,Amplitude(inner.y))
+      pos > mesh.x[end] -> Amplitude(Z(values[end]*exp(-decay*(pos-mesh.x[end])),0.0))
+      else -> Amplitude(mesh.interpolate(values,pos).y)
+  }
+
+@def Grid.interactionSolution(e : Double, eigenstate : Boolean) : (Double) -> Amplitude
+  val k = sqrt(max(0.0,e/a))
+  val outer = if (e > 0) max(x.last(),profile.matchRadius(e)) else x.last()
+  val mesh = if (eigenstate) requireNotNull(interaction) else InteractionMesh(profile,outer,spacing,k)
+  val values = if (eigenstate) mesh.boundValues(e) else DoubleArray(mesh.count+1)
+  if (!eigenstate)
+    mesh.outward(e,mesh.count,values)
+    for (i in values.indices) values[i] *= mesh.root[i]
+  val edge = mesh.x[values.lastIndex]
+  val end = mesh.interpolate(values,edge)
+  val factor = when
+    eigenstate -> 1.0
+    e > 0.0 -> mesh.scatteringScale(end,e)
+    else ->
+      val allowed = values.indices.filter { mesh.potential[it] <= e }
+      1/max(1e-20,allowed.maxOfOrNull { abs(values[it]) } ?: values.maxOf { abs(it) })
+  val boundary = travellingParts(factor*end.y.re,factor*end.dy.re,k)
+  val step = min(spans.last().h,0.08/max(k,1.0))
+  val after = if (eigenstate) null else interactionTail(edge,step,e,mesh.interpolate(values,edge-step).y.re*factor,boundary.total.re)
+  val decay = sqrt(max(0.0,-e/a))
+  return { pos ->
+    when
+      pos < mesh.inner -> travellingParts(0.0,0.0,k)
+      pos > edge && after != null -> after.between(pos,boundary)
+      pos > edge -> Amplitude(boundary.total*exp(-decay*(pos-edge)))
+      else ->
+        val s = mesh.interpolate(values,pos)
+        travellingParts(factor*s.y.re,factor*s.dy.re,k)
+  }
+
+@def Grid.interactionWave(e : Double, eigenstate : Boolean, rightBoundary : Boolean = false) : Wave
+  val sample = if (rightBoundary) outerInteractionTrial(e) else interactionSolution(e,eigenstate)
+  val values = x.map(sample)
+  val total = Array(x.size) { values[it].total }
+  val open = (e > 0.0)
+  val incident = if (open) Array(x.size) { requireNotNull(values[it].incident) } else null
+  val reflected = incident?.let { part -> Array(x.size) { total[it]-part[it] } }
+  val left = if (profile.kind = "morse") analyticTail(x.first(),-spans.first().h,sample) else null
+  return Wave(total,incident,reflected,if (open) 1.0 else Double.NaN,if (open) 0.0 else Double.NaN,
+              left,analyticTail(x.last(),spans.last().h,sample),sample,
+              if (rightBoundary && profile.kind != "yukawa") requireNotNull(interaction).inner else null)
