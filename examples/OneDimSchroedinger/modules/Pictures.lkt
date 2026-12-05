@@ -1,0 +1,135 @@
+@module examples.schroedinger `Drawing the experiment in TikZ`
+
+@import kotlin.math.*
+
+The drawing is in laboratory coordinates. At an open edge the canvas samples
+the curve a little farther and fades the ink across that margin. A trace
+meeting a labeled axis ends at the axis with its full stroke.
+The axes meet at zero. When panning takes zero out of view, its axis follows
+the nearest edge. Alekseeva’s scale uses major steps of one, two or five
+times a power of ten and two shorter tick lengths between them. The axes
+share one origin label when it fits. The same geometry draws the axes and
+traces in the browser and in a TikZ export.
+
+The same pens specify the default SVG and printed TikZ strokes. Widths and dash
+lengths are in drawing units. The grid pen marks the major divisions behind
+the axes and curves when the observer requests it. The host can override the
+corresponding CSS inks.
+
+@data PlotPen(val role ink : String, val width : Double, val dash : Double = 0.0,
+              val gap : Double = 0.0)
+
+@val wavePens = listOf(PlotPen("eigen", "609395", 1.15), PlotPen("selected", "1924C7", 2.4),
+                       PlotPen("incident", "1924C7", 2.0), PlotPen("reflected", "A91D6F", 2.0))
+
+@val plotPens = listOf(
+  PlotPen("grid", "DCE5E4", 0.8), PlotPen("axis", "101820", 1.0),
+  PlotPen("level", "609395", 0.9, 2.0, 4.0), PlotPen("potential", "00605D", 2.8),
+  PlotPen("energy", "AD4920", 1.0, 5.0, 5.0)) + wavePens +
+  wavePens.map { it.copy(role: it.role + "Density", dash: 5.0, gap: 3.0,
+                         ink: if (it.role = "selected") "AD4920" else it.ink) }
+
+@def Profile.outline(b : Bounds) : List<Knot>
+  if (kind = "box")
+    return listOf(Knot(0.0, b.ymax), Knot(0.0, 0.0),
+                  Knot(width, 0.0), Knot(width, b.ymax))
+  if (kind = "well" || kind = "wall")
+    val left = if (kind = "wall") b.ymax else height
+    val well = listOf(Knot(0.0, left), Knot(0.0, 0.0), Knot(width, 0.0),
+                      Knot(width, height), Knot(max(b.xmax, width), height))
+    return if (kind = "wall") well else listOf(Knot(min(b.xmin, 0.0), height)) + well
+  if (kind = "freehand" && interpolation = "steps")
+    val line = mutableListOf(Knot(min(b.xmin, 0.0), knots.first().y))
+    for (i in 1 until knots.size)
+      line.add(Knot(knots[i].x*width, knots[i - 1].y))
+      line.add(Knot(knots[i].x*width, knots[i].y))
+    line.add(Knot(max(b.xmax, width), knots.last().y))
+    return line
+  val xs = (0..652).map { b.xmin + (b.xmax - b.xmin)*it / 652 }
+  val anchors = if (kind = "freehand") knots.map { it.x*width } else emptyList()
+  return (xs + anchors).distinct().sorted().filter { value(it).isFinite() }.map { Knot(it, value(it)) }
+
+@def apparatus(h : Hamiltonian, b : Bounds, area : PlotArea, words : PlotWords) = tikz(b, area)
+  val p = h.profile
+  axes(words)
+  for (level in h.levels)
+    stroke("level")
+      val left = Knot(drawingBounds.xmin, level.energy)
+      val right = Knot(drawingBounds.xmax, level.energy)
+      draw left -- right
+  stroke("potential")
+    draw p.outline(drawingBounds)
+  when (p.kind)
+    "freehand" -> p.knots.forEachIndexed { i, k -> handle("knot-" + i, k.x*p.width, k.y) }
+    "box" -> handle("width", p.width, 0.0)
+    "well", "wall" -> handle("corner", p.width, p.height)
+    "oscillator" -> handle("spring", 1.0, p.value(1.0))
+    "mie", "morse" -> handle("minimum", p.equilibrium, -p.depth)
+    "yukawa" -> handle("screenedCharge", 1.0, p.value(1.0))
+    "coulomb" -> handle("charge", 2.0, p.value(2.0))
+
+A stationary wave acquires a phase $e^{-iEt/ℏ}$. The animation slows the
+laboratory clock so that 20 eV completes one cycle per second. Density is
+time independent for a single stationary state. Curves sit on their energy
+levels. A common display gain preserves the relative sizes of the incident
+and reflected parts.
+
+@val femtosecondsPerTimeUnit = 0.6582119569
+
+@def animationTime(seconds : Double) = seconds*PI / 10
+
+@def waveTrace(xs : List<Double>, samples : Array<Z>, e : Double, gain : Double,
+               mode : String, seconds : Double) : List<Knot>
+  val phase = e*animationTime(seconds)
+  val c = cos(phase)
+  val s = sin(phase)
+  return xs.indices.map { i ->
+    val z = samples[i]
+    val y = if (mode = "density") gain*gain*z.norm2()
+            else gain*(z.re*c + z.im*s)
+    Knot(xs[i], e + y)
+  }
+
+The real part uses a solid stroke and the density a dashed one. Each can
+be drawn on its own or overlaid at the same energy. In a combined
+animation only the real part changes with the phase.
+
+@def Tikz.drawWave(role : String, xs : List<Double>, samples : Array<Z>, e : Double,
+                   gain : Double, view : Settings, time : Double)
+  if (view.realPart())
+    stroke(role)
+      draw waveTrace(xs, samples, e, gain, "real", time)
+  if (view.density())
+    stroke(role + "Density")
+      draw waveTrace(xs, samples, e, gain, "density", time)
+
+@def wavePicture(h : Hamiltonian, v : Settings,
+                 selected : Selection?, time : Double, b : Bounds, area : PlotArea) = tikz(b, area)
+  val xs = h.grid.x
+  val lo = drawingBounds.xmin
+  val hi = drawingBounds.xmax
+  val showWaves = (v.realPart() || v.density())
+  if (showWaves)
+    val visible = h.levels.filter { it.energy in drawingBounds.ymin..drawingBounds.ymax }
+    val waves = if (h.profile.coulombLadder()) visible.take(6) else visible
+    for (level in waves)
+      if (level.number != selected?.number)
+        val band = h.boundWave(level).inWindow(xs, lo, hi)
+        drawWave("eigen", band.x, band.total, level.energy, 0.74, v, time)
+  val solution = selected?.wave
+  if (selected != null && solution != null)
+    val e = selected.energy
+    val start = Knot(lo, e)
+    val end = Knot(hi, e)
+    stroke("energy")
+      draw start -- end
+    handle("energy", b.xmin + 0.96*(b.xmax - b.xmin), e)
+    if (showWaves)
+      val band = solution.inWindow(xs, lo, hi)
+      val incoming = band.incident
+      val reflected = band.reflected
+      if (v.separate && incoming != null && reflected != null)
+        drawWave("incident", band.x, incoming, e, 1.65, v, time)
+        drawWave("reflected", band.x, reflected, e, 1.65, v, time)
+      else
+        drawWave("selected", band.x, band.total, e, 1.65, v, time)

@@ -1,0 +1,78 @@
+<template id="intro">
+  <p>This simulation shows the solutions of the 1D <a href="https://en.wikipedia.org/wiki/Schr%C3%B6dinger_equation#Time_independent_equation">stationary Schrödinger equation</a> <span data-equation="stationary"></span></p>
+  <p>where \(V\) is the potential, \(m\) the mass and \(E\) the energy level. You can draw a freehand
+    potential or select an existing one from the list below:</p>
+</template>
+
+<template id="freehand">
+  <p>Here the potential \(V\) can have arbitrary (bounded, piecewise smooth) form inside the shown
+    region and is constant outside of this region (\(U_1\) and \(U_2\) being the values on the left and the
+    right side resp.). When \(E < U_1\) and \(E < U_2\) the spectrum can consist only of discrete values, otherwise
+    the spectrum is continuous.</p>
+  <p>Change the potential using the anchor points. You can move existing points by dragging them or
+    add new ones by clicking on the potential curve. To remove an anchor point, right click it and
+    select “Remove” from the context menu. The interpolation method for the potential between
+    anchor points can be chosen with the drop-down list. There are three modes of interpolation:
+    parts of cubic parabola (“smooth”), piecewise-constant (“steps”), piecewise-linear (“linear”).</p>
+  <p>When the chosen energy lies in the continuous part of the spectrum the wave function can be
+    separated into the incident and reflected parts (use the checkbox “Separate the reflected wave”). Above the entire potential the checkbox reads “Separate the complementary wave”.</p>
+</template>
+
+<template id="box">
+  <p>Here \(V\) is the <a href="https://en.wikipedia.org/wiki/Particle_in_a_box">box potential</a>: <span data-equation="box"></span></p>
+  <p>The width of the box \(\ell\) can be changed by the slider.</p>
+</template>
+
+<template id="well">
+  <p>Here \(V\) is the finite <a href="https://en.wikipedia.org/wiki/Finite_potential_well">rectangular potential well</a>: <span data-equation="well"></span></p>
+  <p>where \(\ell\) and \(U\) can be changed by corresponding sliders or by dragging the top right corner
+    of the well on the plot. Set \(E > U\) to see the wave functions of the continuous spectrum. In this
+    case the wave function can be separated into the incident and complementary parts (use the checkbox
+    “Separate the complementary wave”).</p>
+</template>
+
+<template id="wall">
+  <p>Here \(V\) is the finite rectangular potential well with inifinite wall on the left: <span data-equation="wall"></span></p>
+  <p>where \(\ell\) and \(U\) can be changed by corresponding sliders or by dragging the top right corner
+    of the well on the plot. Set \(E > U\) to see the wave functions of the continuous spectrum. In this
+    case the wave function can be separated into the incident and reflected parts (use the checkbox
+    “Separate reflected wave”).</p>
+</template>
+
+<template id="oscillator">
+  <p>In this case \(V\) is the <a href="https://en.wikipedia.org/wiki/Harmonic_oscillator_(quantum)">harmonic oscillator</a> potential: <span data-equation="oscillator"></span></p>
+  <p>Use the slider to change force constant \(k\) and see how it affects eigenvalues and
+    eigenfunctions.</p>
+</template>
+
+<template id="coulomb">
+  <p>In this case \(V\) is the interaction potential of two opposite charges \(q_1\) and \(q_2\): <span data-equation="coulomb"></span></p>
+  <p>To change the potential use the slider “\(q_1\,q_2\)”.</p>
+  <p>Note, that not all energy levels and eigenfunctions are shown on the plot, and the lowest
+    visible energy level is not always actually the minimal eigenvalue.</p>
+  <p>When the chosen energy is above zero (lies in the continuous part of the spectrum) the wave
+    function can be separated into the incident and complementary parts (use the checkbox “Separate the complementary wave”).</p>
+</template>
+
+<template id="mie">
+  <p>Two atoms with separation \(r>0\) repel each other at short range and attract each other at larger distances.
+    With \(s=r_e/r\), their Mie potential is <span data-equation="mie"></span>.</p>
+  <p>The exponents \(n\) and \(m\) control the repulsive wall and attractive tail. Choose \(n=12\) and \(m=6\)
+    for the usual Lennard–Jones well. Drag its minimum to change the equilibrium separation \(r_e\) and depth \(D\).
+    Negative levels describe bound motion. At positive energy a wave incident from the right returns from the core.</p>
+</template>
+<template id="morse">
+  <p>The Morse oscillator models a bond that stiffens under compression and can break under extension.
+    Its potential is <span data-equation="morse"></span>. The minimum is at \(x=r_e\) with energy \(-D\).
+    Zero is the dissociation threshold.</p>
+  <p>Increase the inverse range \(\beta\) to narrow the well. Choose adjacent bound levels to see their spacing
+    decrease towards dissociation. Drag the minimum to change its position and depth. The 1D
+    coordinate extends to the left into the repulsive wall.</p>
+</template>
+<template id="yukawa">
+  <p>Screening weakens a Coulomb attraction at large separation. The radial potential is
+    <span data-equation="yukawa"></span>, where \(g\) is the Coulomb coupling and \(\kappa\) the inverse screening length.
+    The regular wave vanishes at the origin.</p>
+  <p>At \(\kappa=0\) the Coulomb ladder is recovered. As screening increases, the most weakly bound levels disappear
+    into the continuum first. Above zero energy a wave arrives from the right and reflects completely.</p>
+</template>

@@ -1,0 +1,201 @@
+@module examples.schroedinger `What two plots share`
+
+@import kotlin.math.*
+
+An experiment owns the potential, its mass and its spectrum. Changing either
+replaces this Hamiltonian once and invalidates every subscriber. Bound waves
+are computed on demand and reused across plots. Each observer owns the energy,
+the choice of travelling component and the representation of the wave.
+
+@class Hamiltonian(val profile : Profile)
+  val grid = Grid(profile)
+  val levels = grid.levels()
+  val planckCells by lazy { planckLevels() }
+  val mixerLevels by lazy { resolvedMixLevels() }
+  val backgrounds = mutableMapOf<String, Picture>()
+  val waves = mutableMapOf<Int32, Wave>()
+
+@def Hamiltonian.boundWave(level : Level) =
+  waves.getOrPut(level.number) { grid.bound(level) }
+
+@data Settings(val mode : String = "real", val energy : Double = 8.0,
+               val level : Int32 = 0, val separate : Boolean = false,
+               val fromRight : Boolean = false, val boundOnly : Boolean = false,
+               val language : String = "en", val playing : Boolean = false)
+
+@def Settings.realPart() = mode.contains("real")
+
+@def Settings.density() = mode.contains("density")
+
+@class Experiment
+  val model = Cell(Hamiltonian(preset("freehand")))
+  val remembered = mutableMapOf<String, Profile>()
+
+@def Experiment.change(p : Profile)
+  if (p != model.read().profile)
+    set remembered[p.kind] = p
+    model.write(Hamiltonian(p))
+
+@def Experiment.choose(name : String)
+  val kind = if (name = "lennard-jones") "mie" else name
+  if (kind in potentialKinds)
+    change(remembered[kind] ?: preset(kind))
+
+@data Selection(val energy : Double, val wave : Wave?, val number : Int32 = 0)
+
+@class Observer(val experiment : Experiment)
+  val settings = Cell(Settings())
+  val size = Cell(PlotSize(744.0, 356.0))
+  val camera = Cell<PlotWindow?>(null)
+  val energies = mutableMapOf<String, Double>()
+  var lastModel : Hamiltonian? = null
+  var lastEnergy = Double.NaN
+  var lastLevel = -1
+  var lastRight = false
+  var selection = Selection(0.0, null)
+  var backdrop : Picture? = null
+  var drawnModel : Hamiltonian? = null
+  var drawnBounds : Bounds? = null
+  var drawnLanguage = ""
+
+@def Observer.selectPotential(kind : String)
+  val old = experiment.model.read().profile
+  set energies[old.kind] = currentEnergy()
+  experiment.choose(kind)
+  val p = experiment.model.read().profile
+  pickEnergy(energies[p.kind] ?: p.initialEnergy(), false)
+
+@def Observer.pinnedLevel() : Level?
+  val n = settings.read().level
+  if (n <= 0) return null
+  val h = experiment.model.read()
+  return h.levels.find { it.number = n } ?: h.grid.analyticLevel(n)
+
+@def Observer.currentEnergy() : Double
+  val v = settings.read()
+  if (v.boundOnly) return pinnedLevel()?.energy ?: v.energy
+  return selected().energy
+
+@def Observer.selected() : Selection
+  val h = experiment.model.read()
+  val v = settings.read()
+  val sameEnergy = (v.energy = lastEnergy && v.level = lastLevel)
+  if (h = lastModel && sameEnergy && v.fromRight = lastRight)
+    return selection
+  set lastModel = h
+  set lastEnergy = v.energy
+  set lastLevel = v.level
+  set lastRight = v.fromRight
+  val match = if (v.level > 0)
+    pinnedLevel()
+  else h.levels.find { abs(it.energy - v.energy) < 1e-8 && (!h.profile.shortRange() || v.energy < 0.0) }
+  set selection = when
+    match != null -> Selection(match.energy, h.boundWave(match), match.number)
+    v.level > 0 -> Selection(v.energy, null)
+    else -> Selection(v.energy, h.grid.trial(v.energy, v.fromRight))
+  return selection
+
+For an off-level trial, one end obeys the chosen boundary condition. The
+other end tells us whether the trial fails to decay at infinity, misses a
+node at a hard wall, or violates regularity at a singular origin. A
+scattering solution carries an incident current, which can be fully
+reflected or partly transmitted.
+
+@def Observer.fixedEnergyKind() : String
+  val s = selected()
+  val wave = s.wave ?: return "missing"
+  if (s.number > 0) return "bound"
+  val p = experiment.model.read().profile
+  if (p.coulombLadder() && s.energy = 0.0) return "threshold"
+  if (wave.incident != null)
+    return if (wave.transmission > 0.0) "transmitting" else "reflecting"
+  val fromRight = p.trialFromRight(s.energy, settings.read().fromRight)
+  return when (p.trialBoundary(s.energy, !fromRight))
+    "zeroWidth" -> "wallRight"
+    "zeroOrigin" -> when (p.kind)
+      "box", "wall" -> "wallLeft"
+      "mie" -> "repulsiveCore"
+      else -> "radialOrigin"
+    "flatRight", "flatLeft" -> "threshold"
+    else -> if (fromRight) "divergesLeft" else "divergesRight"
+
+A pinned bound state can move beyond the original energy window. Only its
+own observer then expands the axis. Its energy spectrum keeps this range
+when the custom-energy controls close. The mesh limits the largest analytic
+state number to half its sample count.
+
+@data PlotWindow(val kind : String, val bounds : Bounds)
+
+@def Observer.overview() : Bounds
+  val b = experiment.model.read().profile.bounds()
+  val s = pinnedLevel() ?: return b
+  if (s.energy in b.ymin..b.ymax) return b
+  val pad = max(1.0, abs(s.energy)*0.12)
+  return b.copy(ymin: min(b.ymin, s.energy - pad), ymax: max(b.ymax, s.energy + pad))
+
+Panning and zooming change only this observer’s coordinate window. A zoom
+keeps the physical point under the fingers or mouse fixed. A simultaneous
+translation moves that point to the new finger midpoint.
+
+@def Observer.window() : Bounds
+  val saved = camera.read()
+  return if (saved?.kind = experiment.model.read().profile.kind) requireNotNull(saved).bounds else overview()
+
+@def Bounds.navigated(home : Bounds, u v du dv scale : Double) : Bounds
+  val b = this
+  val width = b.xmax - b.xmin
+  val height = b.ymax - b.ymin
+  val ratio = (width*scale / (home.xmax - home.xmin)).coerceIn(0.01, 8.0)
+  val nextWidth = (home.xmax - home.xmin)*ratio
+  val nextHeight = height*nextWidth / width
+  val x = b.xmin + u*width - (u + du)*nextWidth
+  val y = b.ymin + v*height - (v + dv)*nextHeight
+  return Bounds(x, x + nextWidth, y, y + nextHeight)
+
+@def Observer.navigate(u v du dv scale : Double)
+  val next = window().navigated(overview(), u, v, du, dv, scale)
+  camera.write(PlotWindow(experiment.model.read().profile.kind, next))
+
+@def Observer.background(h : Hamiltonian, b : Bounds, area : PlotArea, words : PlotWords) : Picture
+  if (drawnModel != h || drawnBounds != b || drawnLanguage != words.language || backdrop?.area != area)
+    val home = (b = h.profile.bounds())
+    val shared = if (home) h.backgrounds[words.language] else null
+    val picture = if (shared != null && shared.area = area) shared else apparatus(h, b, area, words)
+    if (home)
+      set h.backgrounds[words.language] = picture
+    set backdrop = picture
+    set drawnModel = h
+    set drawnBounds = b
+    set drawnLanguage = words.language
+  return requireNotNull(backdrop)
+
+@def Observer.pickEnergy(y : Double, snap : Boolean)
+  val h = experiment.model.read()
+  val b = h.profile.bounds()
+  val nearest = h.levels.minByOrNull { abs(it.energy - y) }
+  val e = y.coerceIn(b.ymin, b.ymax)
+  val display = window()
+  val lock = snap && nearest != null && abs(nearest.energy - e) < (display.ymax - display.ymin)*0.018
+  val value = if (lock) nearest.energy else e
+  settings.write(settings.read().copy(energy: value, level: 0))
+
+On the plot a potential handle changes the shared experiment. Dragging the
+energy line changes this observer. In the freehand model a click on the curve
+inserts a knot and removing an interior handle leaves both leads intact.
+
+@def Observer.moveHandle(id : String, x y : Double)
+  val p = experiment.model.read().profile
+  when
+    id = "energy" -> pickEnergy(y, true)
+    id = "width" -> experiment.change(p.withNumber("width", x))
+    id = "corner" -> experiment.change(p.withNumber("width", x).withNumber("height", y))
+    id = "spring" -> experiment.change(p.withNumber("spring", 2*y / springUnit))
+    id = "minimum" -> experiment.change(p.withNumber("equilibrium",x).withNumber("depth",-y))
+    id = "screenedCharge" -> experiment.change(p.withNumber("charge",-y*exp(p.screening)/coulombUnit))
+    id = "charge" -> experiment.change(p.withNumber("charge", -2*y / coulombUnit))
+    id.startsWith("knot-") ->
+      val index = id.removePrefix("knot-").toInt()
+      val pairedEnd = (p.interpolation = "steps" && index = p.knots.lastIndex - 1)
+      val lastEdge = (index = p.knots.lastIndex || pairedEnd)
+      val shape = if (lastEdge) p.withNumber("width", x) else p
+      experiment.change(shape.moveKnot(index, x, y))

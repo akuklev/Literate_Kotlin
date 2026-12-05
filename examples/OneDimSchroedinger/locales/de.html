@@ -1,0 +1,86 @@
+<template id="intro">
+  <p>Diese Simulation zeigt die Lösungen der eindimensionalen stationären <a href="https://de.wikipedia.org/wiki/Schr%C3%B6dingergleichung">Schrödinger-Gleichung</a> <span data-equation="stationary"></span></p>
+  <p>wobei \(V\) das Potential, \(m\) die Masse des Teilchens und \(E\) das Energieniveau ist. Aus der
+    folgenden Liste kann man eines aus mehreren vordefinierten Potentialen auswählen, oder mit dem
+    Freihand-Potential die Form selbst festlegen.</p>
+</template>
+
+<template id="freehand">
+  <p>Hier ist \(V\) das Freihandpotential. Es kann eine beliebige (begrenzte und stückweise glatte)
+    Form im gezeigten Bereich besitzen und ist konstant außerhalb davon, wobei \(U_1\) und \(U_2\) die
+    Potentialhöhen von links bzw. rechts angeben. Wenn man \(E > U_1\) oder \(E > U_2\) setzt, sieht man die
+    Eigenfunktion zu einem Eigenwert aus dem stetigen Spektrum.</p>
+  <p>Die Potentialform wird mit Hilfe der Ankerpunkte gesteuert. Die vorhandenen Ankerpunkte können
+    mit der Maus gezogen werden, mit einem Linksklick auf die Potentialkurve kann ein neuer
+    Ankerpunkt erstellt werden. Mit einem Rechtsklick auf einen Ankerpunkt wird das Kontextmenü
+    aufgerufen, über welches man den jeweiligen Ankerpunkt entfernen kann. Die Interpolationsart
+    kann in der entsprechenden Dropdown-Liste gewählt werden: Stückweise-konstant (“Stufen”),
+    stückweise-linear (“Linear”) und Interpolation mit kubischen Parabeln (“Glatt”).</p>
+  <p>Liegt \(E\) im kontinuierlichen Spektrum, so kann die Wellenfunktion mittels der Checkbox "Die
+    reflektierte Welle trennen" in einen einfallenden und einen reflektierten Anteil zerlegt
+    werden. Oberhalb des gesamten Potentials heißt die Checkbox „Die komplementäre Welle trennen“.</p>
+</template>
+
+<template id="box">
+  <p>Hier ist \(V\) ein <a href="https://de.wikipedia.org/wiki/Teilchen_im_Kasten">Potentialkasten</a>: <span data-equation="box"></span></p>
+  <p>wobei die Breite \(\ell\) mit dem Schieberegler verändert werden kann.</p>
+</template>
+
+<template id="well">
+  <p>In diesem Fall ist \(V\) ein <a href="https://en.wikipedia.org/wiki/Finite_potential_well">endlicher Potentialtopf</a>: <span data-equation="well"></span></p>
+  <p>wobei \(\ell\) und \(U\) mit den entsprechenden Schiebereglern oder durch ziehen der oberen rechten
+    Ecke des Topfes verändert werten kann. Setzt man \(E > U\), so sieht man die Eigenfunktion zu einem
+    Eigenwert aus dem stetigen Spektrum.</p>
+  <p>Liegt \(E\) im kontinuierlichen Spektrum, so kann die Wellenfunktion mittels der Checkbox "Die komplementäre Welle trennen" in einen einfallenden und einen komplementären Anteil zerlegt
+    werden.</p>
+</template>
+
+<template id="wall">
+  <p>Hier ist \(V\) ein einseitiger rechteckiger Potentialtopf : <span data-equation="wall"></span></p>
+  <p>wobei \(\ell\) und \(U\) mit den entsprechenden Schiebereglern oder durch ziehen der oberen rechten
+    Ecke des Topfes verändert werten kann. Setzt man \(E > U\), so sieht man die Eigenfunktion zu einem
+    Eigenwert aus dem stetigen Spektrum.</p>
+  <p>Liegt \(E\) im kontinuierlichen Spektrum, so kann die Wellenfunktion mittels der Checkbox "Die
+    reflektierte Welle trennen" in einen einfallenden und einen reflektierten Anteil zerlegt
+    werden.</p>
+</template>
+
+<template id="oscillator">
+  <p>In diesem Fall ist \(V\) das <a href="https://de.wikipedia.org/wiki/Harmonischer_Oszillator_(Quantenmechanik)">harmonische Potential</a>: <span data-equation="oscillator"></span></p>
+  <p>Mit dem Schieberegler kann man die Federkonstante \(k\) verändern.</p>
+</template>
+
+<template id="coulomb">
+  <p>In diesem Fall ist \(V\) das Wechselwirkungspotential von zwei entgegengesetzten Ladungen: <span data-equation="coulomb"></span></p>
+  <p>Zur Modifizierung des Potentials kann man den Schieberegler "\(q_1\,q_2\)" benutzen.</p>
+  <p>Man beachte, dass in der Grafik nicht alle Energieniveaus und Eigenfunktionen dargestellt sind
+    und dass das niedrigste dargestellte Energienivau nicht immer dem minimalen Eigenwert
+    entspricht.</p>
+  <p>Falls das ausgewählte Energieniveau größer Null ist (d.h., es liegt im stetigen Spektrum), kann
+    man die Wellenfunktion in die einfallende und komplementäre Welle zerlegen, indem man die
+    Checkbox "Die komplementäre Welle trennen" markiert.</p>
+</template>
+
+<template id="mie">
+  <p>Zwei Atome im Abstand \(r>0\) stoßen sich bei kleinem Abstand ab und ziehen sich bei größerem Abstand an.
+    Mit \(s=r_e/r\) lautet das Mie-Potential <span data-equation="mie"></span>.</p>
+  <p>Die Exponenten \(n\) und \(m\) bestimmen den abstoßenden und den anziehenden Anteil. Bei \(n=12\) und \(m=6\)
+    ergibt sich das übliche Lennard-Jones-Potential. Durch Ziehen am Minimum ändern Sie den Gleichgewichtsabstand
+    \(r_e\) und die Tiefe \(D\). Negative Niveaus entsprechen gebundenen Zuständen. Bei positiver Energie
+    wird eine von rechts einfallende Welle am abstoßenden Kern reflektiert.</p>
+</template>
+<template id="morse">
+  <p>Der Morse-Oszillator beschreibt eine Bindung, die bei Kompression steifer wird und bei Dehnung aufbrechen kann.
+    Das Potential lautet <span data-equation="morse"></span>. Das Minimum liegt bei \(x=r_e\) auf der Energie \(-D\).
+    Die Dissoziationsschwelle liegt bei null.</p>
+  <p>Eine größere inverse Reichweite \(\beta\) macht die Mulde schmaler. Der Abstand benachbarter Niveaus nimmt zur Dissoziationsschwelle hin ab. Durch Ziehen am Minimum lassen sich Lage und Tiefe ändern.
+    Die eindimensionale Koordinate reicht nach links in die abstoßende Wand hinein.</p>
+</template>
+<template id="yukawa">
+  <p>Abschirmung schwächt die Coulomb-Anziehung bei großen Abständen. Das radiale Potential lautet
+    <span data-equation="yukawa"></span>. Dabei ist \(g\) die Coulomb-Kopplung und \(\kappa\) die inverse
+    Abschirmlänge. Die reguläre Welle verschwindet am Ursprung.</p>
+  <p>Bei \(\kappa=0\) ergibt sich das Coulomb-Spektrum. Mit zunehmender Abschirmung gehen zuerst die am
+    schwächsten gebundenen Niveaus ins Kontinuum über. Bei positiver Energie wird eine von rechts
+    einfallende Welle vollständig reflektiert.</p>
+</template>

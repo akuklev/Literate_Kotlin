@@ -1,0 +1,49 @@
+<template id="stationary">
+  \(-\dfrac{\hbar^2}{2m}\,\dfrac{\mathrm{d}^2\psi}{\mathrm{d}x^2}
+    + V(x)\,\psi = E\,\psi\)
+</template>
+
+<template id="box">
+  \(V(x) = \begin{cases}
+    0      & 0 \le x \le \ell \\
+    \infty & x \notin [0,\ell]
+  \end{cases}\)
+</template>
+
+<template id="well">
+  \(V(x) = \begin{cases}
+    0 & 0 \le x < \ell \\
+    U & x \notin [0,\ell)
+  \end{cases}\)
+</template>
+
+<template id="wall">
+  \(V(x) = \begin{cases}
+    \infty & x < 0 \\
+    0      & 0 \le x < \ell \\
+    U      & x \ge \ell
+  \end{cases}\)
+</template>
+
+<template id="oscillator">
+  \(V(x) = \dfrac{kx^2}{2}\)
+</template>
+
+<template id="coulomb">
+  \(V(x) = -\dfrac{q_1\,q_2}{x}, \quad x > 0\)
+</template>
+
+<template id="real-part">\(\operatorname{ℜ}\psi\)</template>
+<template id="density">\({\lvert\psi\rvert}^{2}\)</template>
+
+<template id="mie">
+  \(V(r) = \dfrac{D}{n-m}\left(m\,s^{n}-n\,s^{m}\right)\)
+</template>
+<template id="morse">
+  \(V(x) = D\left(e^{-2\beta(x-r_e)}-2e^{-\beta(x-r_e)}\right)\)
+</template>
+<template id="yukawa">
+  \(V(r) = -\dfrac{g}{r}\,e^{-\kappa r}\)
+</template>
+
+<template id="inverse-unit">\(\mathrm{Å}^{-1}\)</template>
