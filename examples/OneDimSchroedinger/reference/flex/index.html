@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anna Alekseeva’s original Schrödinger plots</title>
+  <style>
+    * { box-sizing: border-box }
+    html { color: #24292c; background: #faf9f6; font: 1rem/1.55 Inter, system-ui, sans-serif }
+    body { max-width: 90rem; margin: auto; padding: 1.5rem clamp(1rem, 3vw, 3rem) 4rem }
+    header, section { margin-block: 0 2.5rem }
+    h1, h2 { font-family: Spectral, Georgia, serif; line-height: 1.15; font-weight: 500; text-wrap: balance }
+    h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); margin-block: 1.25rem .75rem }
+    h2 { font-size: 2rem; margin: 0 }
+    h3 { font-size: 1.1rem; margin-block: 1.75rem .4rem }
+    p { max-width: 78ch; margin-block: .5rem 1rem }
+    a { color: #1c596c; text-underline-offset: .17em }
+    a:focus-visible { outline: 3px solid #227287; outline-offset: 3px }
+    nav { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem }
+    section, footer { padding-block-start: 1.5rem; border-block-start: 1px solid #cdd1cd }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+    figure { margin: 0 }
+    figure > a { display: block; cursor: zoom-in }
+    img { display: block; width: 100%; height: auto }
+    figcaption { padding-block-start: .25rem; font-size: .9rem }
+    code { overflow-wrap: anywhere }
+    @media (max-width: 45rem) { .pair { grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Anna Alekseeva’s original Schrödinger plots</h1>
+      <p>These eight settings were captured from Anna’s 2010 Flex simulation in Adobe Flash Player 32.0.0.465. Each pair uses the same physical settings in the original monitor and projector schemes. Select a plot to open its full-resolution PNG, or <strong>Full simulation</strong> to see the controls, legend and explanatory text.</p>
+      <nav aria-label="Gallery sections">
+        <a href="#coulomb">Coulomb potential</a>
+        <a href="#freehand">Freehand potential</a>
+        <a href="#above">Waves above the potential</a>
+        <a href="#display">Display details</a>
+      </nav>
+    </header>
+    <section id="coulomb">
+      <h2>Coulomb potential</h2>
+      <p>The charge product is 1.00 e² and the mass is one electron mass. Five energies carry labels at this window size. Three green eigenfunctions remain distinguishable while the level lines accumulate just below zero.</p>
+      <article id="coulomb-bound">
+        <h3>The second bound state</h3>
+        <p>The slider has snapped to −3.402 eV. The green curve on that level has one interior node. The five printed energies are −13.60, −3.40, −1.51, −0.85 and −0.54 eV.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/coulomb-bound-monitor.png"><img width="1725" height="1382" src="plots/coulomb-bound-monitor.png" alt="Three bound eigenfunctions and tightly spaced levels below zero, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/coulomb-bound-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/coulomb-bound-projector.png"><img width="1725" height="1382" src="plots/coulomb-bound-projector.png" alt="Three bound eigenfunctions and tightly spaced levels below zero, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/coulomb-bound-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article id="coulomb-spectrum">
+        <h3>Between two bound levels</h3>
+        <p>At −5.052 eV, the orange trial solution starts regularly at the origin and then grows in magnitude beyond the edge of the graph. The three bound eigenfunctions stay in place.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/coulomb-spectrum-monitor.png"><img width="1725" height="1382" src="plots/coulomb-spectrum-monitor.png" alt="Orange trial solution diverging below the displayed Coulomb spectrum, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/coulomb-spectrum-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/coulomb-spectrum-projector.png"><img width="1725" height="1382" src="plots/coulomb-spectrum-projector.png" alt="Orange trial solution diverging below the displayed Coulomb spectrum, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/coulomb-spectrum-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article id="coulomb-continuum">
+        <h3>Scattering on the half-line</h3>
+        <p>At +4.097 eV, the selected solution lies in the continuum. With the reflected wave shown separately, the two real parts oscillate about the energy line. Both arrows sit on the right, where the incoming wave meets the outgoing reflection.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/coulomb-continuum-monitor.png"><img width="1725" height="1382" src="plots/coulomb-continuum-monitor.png" alt="Coulomb continuum with gold and turquoise waves and opposing arrows on the right, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/coulomb-continuum-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/coulomb-continuum-projector.png"><img width="1725" height="1382" src="plots/coulomb-continuum-projector.png" alt="Coulomb continuum with gold and turquoise waves and opposing arrows on the right, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/coulomb-continuum-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+    <section id="freehand">
+      <h2>Freehand potential</h2>
+      <p>Anna’s initial smooth potential has a 14 eV left lead, a 6 eV right lead and a 20 eV peak. The particle mass is three electron masses. The well supports one bound state at 4.57 eV.</p>
+      <article id="freehand-default">
+        <h3>The original freehand view</h3>
+        <p>The selected energy is 8.000 eV. The right lead admits an incoming wave, and the left lead is closed. The plot marks incidence with a left-pointing arrow and reflection with a right-pointing arrow, above the open lead.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/freehand-default-monitor.png"><img width="1725" height="1382" src="plots/freehand-default-monitor.png" alt="Blue freehand potential, a green bound state, and the combined solution at 8 eV, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/freehand-default-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/freehand-default-projector.png"><img width="1725" height="1382" src="plots/freehand-default-projector.png" alt="Blue freehand potential, a green bound state, and the combined solution at 8 eV, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/freehand-default-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article id="freehand-separated">
+        <h3>The same wave with its reflection separated</h3>
+        <p>Only “Separate the reflected wave” has changed. At this energy the two real-part traces coincide across the open lead, so the turquoise reflected trace lies over the incident trace. Their labeled arrows remain visible.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/freehand-separated-monitor.png"><img width="1725" height="1382" src="plots/freehand-separated-monitor.png" alt="Separated freehand waves in the open right lead at 8 eV, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/freehand-separated-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/freehand-separated-projector.png"><img width="1725" height="1382" src="plots/freehand-separated-projector.png" alt="Separated freehand waves in the open right lead at 8 eV, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/freehand-separated-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+    <section id="above">
+      <h2>Waves above the potential</h2>
+      <p>For the first two pairs I dragged the freehand peak down to about 15 eV and raised the energy to 19.500 eV, above the entire profile. The leads remain at 14 and 6 eV. Both admit propagation, and the bound level shifts to 4.28 eV.</p>
+      <article id="freehand-above-left">
+        <h3>Incidence from the left</h3>
+        <p>The incident and reflected arrows occupy the upper left. The transmitted arrow appears on the right. Gold and turquoise show the separated waves on the energy line.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/freehand-above-left-monitor.png"><img width="1725" height="1382" src="plots/freehand-above-left-monitor.png" alt="Incident and reflected arrows on the left and a transmitted arrow on the right, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/freehand-above-left-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/freehand-above-left-projector.png"><img width="1725" height="1382" src="plots/freehand-above-left-projector.png" alt="Incident and reflected arrows on the left and a transmitted arrow on the right, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/freehand-above-left-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article id="freehand-above-right">
+        <h3>Incidence from the right</h3>
+        <p>Pressing the original Switch button keeps the potential and energy fixed. The incoming wave now travels left, the reflected wave travels right, and the transmitted arrow moves to the left lead.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/freehand-above-right-monitor.png"><img width="1725" height="1382" src="plots/freehand-above-right-monitor.png" alt="Reversed incidence at the same energy and over the same freehand barrier, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/freehand-above-right-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/freehand-above-right-projector.png"><img width="1725" height="1382" src="plots/freehand-above-right-projector.png" alt="Reversed incidence at the same energy and over the same freehand barrier, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/freehand-above-right-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+      <article id="rectangular-above">
+        <h3>Density above a rectangular well</h3>
+        <p>The unedited well is 2.00 Å wide, with 13.60 eV exterior leads. At 19.000 eV the total probability density oscillates on the incident side and becomes constant on the transmitted side. The two bound-state densities remain on their levels at 3.87 and 12.72 eV.</p>
+        <div class="pair">
+          <figure>
+            <a href="plots/rectangular-above-monitor.png"><img width="1725" height="1382" src="plots/rectangular-above-monitor.png" alt="Total probability density at 19 eV over the rectangular well, monitor colors." loading="lazy"></a>
+            <figcaption><strong>Monitor</strong> · <a href="full/rectangular-above-monitor.png">Full simulation</a></figcaption>
+          </figure>
+          <figure>
+            <a href="plots/rectangular-above-projector.png"><img width="1725" height="1382" src="plots/rectangular-above-projector.png" alt="Total probability density at 19 eV over the rectangular well, projector colors." loading="lazy"></a>
+            <figcaption><strong>Projector</strong> · <a href="full/rectangular-above-projector.png">Full simulation</a></figcaption>
+          </figure>
+        </div>
+      </article>
+    </section>
+    <section id="display">
+      <h2>Display details</h2>
+      <p>Both axes pass through the origin. Arrowheads and units sit at the positive ends, with major and minor ticks along the axes. Thin, solid horizontal lines mark eigenvalues, with numeric labels at the right where they fit. In the monitor theme the axes are light on charcoal. In the projector theme they are dark on white.</p>
+      <p>In the archived ActionScript, <code>CoulombMathModel</code> generates 70 successive eigenvalues starting with the first in the visible energy range. It draws up to six eigenfunctions and stops adding them once the adjacent energy gap falls below 30% of the wave’s display amplitude. <code>CoulombWindow</code> shows a subsequent numeric label only when the gap to the preceding level exceeds the font size plus two screen pixels.</p>
+      <p>The Kotlin widget also calculates 70 Coulomb levels. Its plot currently takes the first six visible eigenfunctions, draws a grid with labels at the margins, and reports reflection and transmission in the caption. The original puts directional arrows over the leads and changes how many eigenfunctions it draws as the levels approach one another. <a href="../../modules/Pictures.lkt">Kotlin plot layers</a> · <a href="../../helpers/Canvas.kt">Kotlin axes</a></p>
+    </section>
+  </main>
+  <footer>
+    <p>The full PNGs contain the 3440 × 1382 movie area. The plot PNGs are 1725 × 1382 crops of those same pixels. The standalone player ran the deployed <code>OneDimSchroedinger.swf</code> with its six Flex libraries. <a href="../../ORIGINAL.md">Original files and local playback</a></p>
+  </footer>
+</body>
+</html>
