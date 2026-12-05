@@ -1,0 +1,348 @@
+@module examples.schroedinger `The one-dimensional Schrödinger equation`
+
+@author
+- Anna Alekseeva (original simulation)
+
+:::Abstract
+A particle in a box, a finite well and a freehand potential obey the same
+stationary wave equation. This experiment displays their bound states and
+lets the reader choose a trial energy, follow the phase in time, or separate
+an incoming wave from its reflection. Two plots can share the same potential
+while observing different states.
+:::
+
+# The WebComponent
+
+Anna Alekseeva’s October 2010 Adobe Flex simulation presented six potentials.
+The three additional presets describe a generalized Lennard–Jones interaction,
+a Morse bond and a screened Coulomb (Yukawa) attraction.
+The HTML page loads the Kotlin/JS and Svelte components. A potential
+selector and two plots can refer to the same experiment by name.
+
+~~~html
+<potential-selector potential-id="lab" for="wave"></potential-selector>
+<schroedinger-widget id="wave" potential-id="lab" view="time"></schroedinger-widget>
+<schroedinger-widget potential-id="lab" view="density" level="1">
+</schroedinger-widget>
+~~~
+
+The Compose-style column contains a TikZ canvas and its caption. Reading a
+shared model or a local setting subscribes the layout to changes, following
+Noria’s reactive layout model. A clock tick changes only a time view. Bound
+solutions and the background drawing belong to the Hamiltonian and survive
+a change of representation.
+
+Each tab selects a potential. Its sliders and number fields edit the same
+parameters as the handles on the plot. The freehand tab also offers a choice
+of interpolation, and the Lennard–Jones–Mie tab has number fields for the
+two exponents. The wide chevron below the controls opens the explanation.
+Switching tabs recalls the parameter values and the trial energy
+of the plot named by `for`.
+
+In the time controls below **Stationary wavefunctions**, the triangle starts the shared clock,
+the two bars pause it, and the square stops both plots at zero. Enter a time
+in femtoseconds to seek. The **Real part** and **Density** checkboxes
+select the traces. Checking both overlays them. Clearing the last checked
+box switches to the other trace.
+
+Opening **Also show a custom energy solution** selects **Solution from above**
+in the superposition widget. Enter an energy in the main plot’s **Stationary wavefunctions** box
+or set it with the full-width slider. The shorter slider underneath starts
+with its thumb directly below the first. Dragging it the same distance
+changes the energy by one tenth as much, even at either end of the range.
+Closing the disclosure here
+leaves the bound stationary states on the plot and selects **Coherent state**.
+The color key below the plot identifies incoming scattering waves. For a divergent trial it says
+*escapes right* when the boundary condition is imposed on the left and
+*escapes left* when it is imposed on the right.
+Beside the key, the caption gives the selected energy $E$ and, for a bound
+state, its number $n$. On a narrow plot, pressing the swatches reveals
+their names. For scattering, the arrow
+points along the incident wave.
+For a trial with two closed ends, it points inward from the chosen boundary.
+The equation beside the arrow identifies that boundary. In particular,
+a full-line trial can decay at either infinity. On a half-line one may
+compare the solution regular at the origin with the one decaying at
+positive infinity. At a bound eigenvalue both endpoint conditions hold.
+
+The selector includes Alekseeva’s original descriptions in English,
+German and Russian and offers light and dark versions of the Crisp and Pastel
+themes. Each Schrödinger plot draws grid lines through the major position and
+energy ticks. The lines follow the ticks as the plot is panned or zoomed.
+
+@def schroedingerWidget(observer : Observer, seconds : Double) = WebComponent
+  val model = observer.experiment.model.read()
+  val view = observer.settings.read()
+  val state = if (view.boundOnly) null else observer.selected()
+  val words = plotWords(view.language)
+  val window = observer.window()
+  val area = observer.size.read().area(words)
+  Column
+    TikzCanvas
+      draw observer.background(model, window, area, words)
+      draw wavePicture(model, view, state, seconds, window, area)
+    Row
+      curveKey(model, view, state, words)
+      Text~ \{caption(state, words)}
+
+@def caption(state : Selection?, words : PlotWords) : String
+  if (state?.wave = null) return ""
+  val energy = "E = " + words.number(state.energy) + " " + words.unit
+  return if (state.number > 0) energy + " · n = " + state.number else energy
+
+@def ColumnScope.curveKey(model : Hamiltonian, view : Settings, state : Selection?, words : PlotWords)
+  Swatch("potential", words.potential)
+  val real = view.realPart()
+  val density = view.density()
+  if (!real && !density) return
+  if (model.levels.isNotEmpty()) Swatch("eigen", words.bound, !real)
+  val wave = state?.wave
+  if (state != null && wave != null)
+    if (view.separate && wave.incident != null && wave.reflected != null)
+      Swatch("incident", words.incident, !real)
+      if (state.energy > model.profile.maximumValue)
+        Swatch("complementary", words.complementary, !real)
+      else Swatch("reflected", words.reflected, !real)
+    else
+      val label = when
+        state.number > 0 -> words.selectedBound
+        wave.incident != null -> words.scatteringKey
+        else -> words.escapeKey(!model.profile.trialFromRight(state.energy, view.fromRight))
+      Swatch("selected", label, !real)
+  if (real && density && (wave != null || model.levels.isNotEmpty()))
+    Swatch("solid", words.real)
+    Swatch("dashed", words.density, true)
+
+:::Figure[htbp]
+![](helpers/freehand.png){width=90% alt="Freehand potential and the solution at 8 eV"}
+%caption{The freehand potential, a bound state and the solution at 8 eV.}
+:::
+
+# From a potential to a picture
+
+[Potential](modules/Potential.lkt) defines $V(x)$ and the editable freehand
+knots. [Steps](modules/Steps.lkt) keeps the corners of a step aligned.
+To solve $-aψ''+Vψ=Eψ$ in an edited potential, we start from two adjacent
+amplitudes and advance them with [Alekseeva’s Numerov recurrence](modules/Numerov.lkt).
+[Propagation](modules/Propagation.lkt) joins the solutions at the knots
+and counts nodes to locate the bound energies. [Waves](modules/Waves.lkt)
+matches the incoming and outgoing channels. The [Airy and polynomial functions](modules/SpecialFunctions.lkt)
+and the [Coulomb half-line](modules/Coulomb.lkt) handle the turning points,
+analytic bound states and the singular origin. [Pictures](modules/Pictures.lkt)
+turns those samples into paths. An eigenfunction is plotted at its energy;
+vertical excursions represent amplitude or density on a separate scale.
+
+# Molecular wells and screened attraction
+
+For the generalized Lennard–Jones and Morse wells, drag the minimum to set
+both the equilibrium distance and the depth. In the first well the attractive
+and repulsive powers can be varied independently. In the Morse well the
+inverse range controls the curvature at the minimum and the spacing of the
+last levels before dissociation. Yukawa screening shortens the range of
+the radial Coulomb attraction. Increasing it can remove even the ground
+state. All three profiles have a continuum above zero, with incidence from
+the right. [Interaction formulas](modules/Interactions.lkt)
+
+The radial wave vanishes at the origin for the Mie and Yukawa problems.
+The Morse coordinate extends into its repulsive wall on the left. A
+[stretched mesh](modules/InteractionSpectrum.lkt) resolves the core and
+the slowly decaying exterior of a weakly bound state. Two Numerov solutions
+meet at the outer turning point. The [wave module](modules/InteractionWaves.lkt)
+also constructs the regular scattering solution and continues it as the plot
+is panned. The four views use these stationary waves for the selected solution and
+the coherent-state expansion. A travelling packet evolves directly in the
+same potential.
+
+# Independent observations
+
+The [experiment](modules/Experiment.lkt) owns the potential, mass and
+spectrum. Dragging a freehand knot edits this single shared object, so both
+plots and the host’s fields immediately see the new shape. Energy, level,
+representation, incident direction and elapsed time belong to each observer.
+The host can choose CSS inks for either plot independently. The camera also
+belongs to the observer. Dragging empty space pans the plot, two-finger
+scrolling pans in either direction, and a pinch or a mouse-wheel turn
+zooms about the pointer. The horizontal axis gives position $x$ in ångströms,
+and the vertical axis gives $V(x)$ in electronvolts. The ticks and editing
+handles follow the camera. A zero labels the crossing only when both axes contain the
+origin and the label fits between the curves and handles. When the camera reveals new positions, the
+[continuation of each wave](modules/Continuation.lkt) supplies the missing
+samples. Returning to a sampled interval reuses its amplitudes. A click on
+empty space still selects an energy.
+
+# All representations at glance
+
+The **Evolving wavefunctions** panel sits beneath the shared time controls.
+**Show more** expands it across the page to show the explanation and, for a
+superposition, the energy spectrum. **Show less** restores the compact controls.
+**Hide widget** folds the editor and plots into a single **Evolving wavefunctions**
+bar. **Show** reopens them at the current simulation time.
+**Custom superposition** always opens the full editor. The first row offers **Coherent state** and
+**Solution from above**, the second **Wavepacket** and **Custom superposition**. **Solution from above**
+opens the main plot’s energy controls and uses its selected solution. Check
+the bound-state box and enter a level number to follow that level in both
+plots as the potential changes. Clear the box to return to the trial energy.
+Choosing any of the other three states closes those controls and displays
+the chosen state in the four representations.
+
+Below the panel, the superposition widget reads the potential, energy and incident
+direction from the experiment. It opens with four views of the selected state.
+The upper row shows **Density and phase** on the left and **Wavefunction in 3D**
+on the right. Below them are the **Wigner density heatmap** and **Wigner density surface**. **Maximize**
+in a pane caption gives that view the whole plot area and replaces the overview
+caption, **All representations at glance**, with the view’s name.
+**Back to 2×2**, the first button in the selected view’s caption, restores the grid. **Fill window**
+and **Fullscreen** hide the state controls and energy
+spectrum in either layout. Returning to the page restores the controls with
+their settings intact.
+
+~~~html
+<div id="evolving"></div>
+<superposition-widget controls="evolving" potential-id="lab" state="coherent" level="2">
+</superposition-widget>
+~~~
+
+The **...** button at the right end of the superposition caption opens navigation help and
+the time controls. Drag its slider or enter a time in femtoseconds here or
+below **Stationary wavefunctions**. Negative times show the evolution
+before the prepared state at zero. Pausing, seeking and stopping change
+the time in every pane together. Each pane retains its
+own camera. At a given time the widget samples one complex wave and one
+Wigner field. The surface and the heatmap share the same initial samples.
+Panning or zooming out in either phase-space view asks the
+[Wigner transform](modules/WignerWindow.lkt) for newly visible positions
+and wavenumbers. Moving one camera leaves the other view in place.
+
+[The phase-space module](modules/PhaseSpace.lkt) evaluates the Wigner
+function of the selected state. The signed color scale puts zero at white
+on light paper and at black on dark paper. In the light theme, positive
+density runs through yellow and orange to red and negative density through
+green and blue to violet. The dark theme puts pale yellow and mint at the
+extremes. Both arms have matching OKLab lightness at equal magnitudes.
+These choices follow [ColorBrewer’s diverging convention](https://colorbrewer2.org/learnmore/schemes_full.html)
+and the [dark-centered Berlin convention](https://matplotlib.org/stable/users/explain/colors/colormaps.html#diverging).
+
+The gray contours marked **Planck orbits** $n·h$ are [Planck-cell boundaries](modules/PlanckCells.lkt). They enclose successive
+areas $h,2h,3h,\ldots$ in $(x,p)$, or $2π,4π,6π,\ldots$ on the displayed
+$(x,k)$ axes. They follow the potential throughout the animation. In the
+Coulomb well the curves accumulate toward the escape energy, so each
+higher boundary is fainter. For a finite well we draw only the complete
+cells below escape. Pointing at a boundary shows the bound-state index
+and its eigenenergy.
+
+Position density appears above the map and momentum density on the right.
+The circular key in the upper-right corner gives the phase of the displayed
+state $φ(x)$ or its Fourier transform $\widehat φ(k)$ beneath each marginal.
+The position label sits a quarter of the way along the top marginal, and the
+momentum label three quarters of the way down the right marginal. The top of
+the phase ring aligns with the top of the position label, and its right edge
+with the right edge of the momentum label. Below the map, the signed color scale sits between
+the position-axis label and the reset control, with its values above the stripe.
+The Planck orbit key appears at the far left when the potential has bound states.
+Both marginals follow their
+coordinate axes as the reader pans or zooms. Inward ticks along the top
+and right edges mark the two marginal baselines. Pointing at the map gives
+the position $x$, the wavenumber $k=p/ℏ$ and the signed value $W(x,k)$.
+
+The [animation scales](modules/AnimationLimits.lkt) cover the complete motion of a
+state. Axes, marginal heights and the signed color key retain their scales
+through playback and seeking. In the density and phase pane, read the dashed
+potential $V(x)$ against the arrowed axis in electronvolts. The right axis
+shows relative probability density $ρ/ρ_{\mathrm{ref}}$ from 0 to 1, where
+$ρ=|ψ(x,t)|²$. Zero density and zero potential share a baseline that moves
+with the plot. The reference is the state's density bound on its initial
+sampling interval over the animation. A growing trial wave can exceed that
+reference outside the interval. Its fill then reaches the top of the scale.
+Panning this pane continues the complex wave into newly visible positions.
+Zooming in fills the gaps between samples. Overlapping positions keep
+their amplitudes and phases at the displayed time.
+
+During animation, a stationary state acquires a global phase. Its Wigner
+density and both marginal curves stay fixed. The colors beneath the curves
+follow the changing phase. For a harmonic coherent state the Gaussian travels around its
+orbit on the main widget’s clock. The rotatable surface
+uses the signed Wigner samples as its heights. Dragging rotates the surface,
+Shift-dragging pans it, and pinching or turning the wheel zooms about the
+pointer. Zooming in first enlarges the surface and its axes together.
+The position and wavenumber intervals stay fixed until the projected plotting
+box covers the full width and height of the pane. Further zooming narrows
+those intervals inside the box. In **Wavefunction in 3D**, the wave and its
+potential cloud continue along the same position axis as new positions enter
+the frame. The key in the upper-left corner shows $V(x)>0$ above $V(x)<0$.
+In both three-dimensional views, **Reset view** appears after a pan, zoom
+or rotation and restores the original intervals, magnification and orientation.
+The two palettes follow the
+[displaced Gaussian](https://en.wikipedia.org/wiki/File:SmallDisplacedGaussianWF.gif)
+and [squeezed Gaussian](https://commons.wikimedia.org/wiki/File:Wignerfunction_squeezed_0.50.png).
+The [cat-state heatmap](https://commons.wikimedia.org/wiki/File:Wigner_function_of_a_Schr%C3%B6dinger_cat_state.gif)
+supplies the visual reference for the marginals.
+
+[The packet module](modules/Packets.lkt) constructs an oscillator coherent
+state with the selected mean energy or launches a Gaussian in an open lead.
+For the other potentials the [bound spectral expansion](modules/CoherentSpectrum.lkt)
+constructs a Gazeau–Klauder state from the actual level spacings. In a finite
+ladder the intensity is chosen to reproduce the requested mean energy.
+The [continuum expansion](modules/Continuum.lkt) uses energy-normalized
+scattering states of the selected incoming channel. The manuscript gives
+the moment measure and the choice of mixing weights used between the last
+bound level and the continuum. The [radial expansion](modules/CoulombCoherent.lkt) sums the Rydberg ladder
+through its cluster of weakly bound levels. An extended state can place
+part of its probability outside the plotted interval. [Gazeau and Klauder](https://doi.org/10.1088/0305-4470/32/1/013)
+
+In **Custom superposition**, add any distinct bound levels and, for an open potential,
+as many Gaussian packets as the preparation requires. A bound level follows
+edits to the potential. Each packet has its own centre, signed momentum and
+width. The cards form a column in energy order. Each dial shows its initial
+phase in degrees and snaps gently to multiples of 30° when dragged.
+The adjacent slider gives the squared relative amplitude in the selected phase color.
+The [mixer](modules/StationaryMix.lkt) adds the complex amplitudes before
+normalization, so all four views include interference between components.
+
+Beside the coherent, wavepacket and custom controls, **Energy spectrum of** $φ$
+shows the energy probabilities of the prepared state. Energy increases upwards.
+The diagram starts on the main plot’s energy scale. Drag vertically to pan,
+pinch or turn the wheel to zoom, and press Home to return to the shared scale.
+A pan keeps the horizontal origin fixed and stops at zero energy. The shared
+scale can also display negative bound energies, as in the Coulomb potential.
+Each bound level extends to the left of the energy axis by a distance
+proportional to its probability $|c_n(0)|²$. To the right, the width of
+each continuum band gives its probability per electronvolt. Open incidence
+channels stack from the energy axis outwards. The hue of each line or band
+gives its initial phase and stays fixed during playback.
+
+A tick across the probability axis marks its endpoint at 1 whenever it is
+in view. If any level carries at least 60% of the probability, the axis
+always includes 1.
+
+The coherent-state control sets the mean energy. For a wavepacket, choose the initial position, momentum and Gaussian width. Its two
+spread sliders are linked by $Δx\,Δp=ℏ/2$ before any boundary taper.
+The same launch determines the spectrum and all four animated views.
+[Energy projections](modules/MixerSpectrum.lkt)
+
+The density view uses hue to encode the argument of the complex amplitude,
+keeping OKLab lightness fixed as the phase turns through a full cycle.
+On the circular key, phase increases counterclockwise from zero on the
+right. In the initial three-dimensional view, real amplitude $ℜ\,ψ$ runs
+vertically and imaginary amplitude $ℑ\,ψ$ runs along the depth axis. A translucent cloud around the
+position axis is amber where $V(x)>0$ and teal where $V(x)<0$.
+Its circular cross-section at $x$ has
+diameter proportional to $|V(x)|$. It fades towards the
+edge and vanishes at a zero of the potential. At an infinite boundary a
+half-transparent plane crosses the position axis. The box walls and the
+repulsive Lennard–Jones core are amber. The attractive Coulomb and Yukawa
+singularities are teal. Each axis uses the main plot’s tick
+scale at its projected length on the screen. Harmonic coherent states follow a periodic orbit. Anharmonic bound
+states retain the relative phases from their unequal energy gaps. A travelling
+packet continues past the collision and can leave the displayed interval.
+Pan along an open lead to follow it.
+
+The blue trace and the real part of the custom solution on the main plot
+share a color. Either separation checkbox splits the wave into blue incident
+and rose reflected traces in both plots when they show the same scattering state. When the energy lies strictly above the
+entire potential, the checkbox names the second trace the *complementary wave*.
+At other scattering energies it is the *reflected wave*. For a packet the
+two traces show its two momentum directions. The incident direction includes
+the transmitted wave beyond the scatterer. Adding the two complex traces recovers the
+wave shown in the other three views.
+[Phase-colored density](https://commons.wikimedia.org/wiki/File:Coherent_state_gif.gif) ·
+[Complex wavepacket](https://commons.wikimedia.org/wiki/File:Wavepacket-a2k4-en_(2X_speed).gif)

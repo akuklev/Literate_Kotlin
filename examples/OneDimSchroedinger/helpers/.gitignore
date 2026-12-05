@@ -1,0 +1,6 @@
+node_modules/
+!dist/
+dist/*
+!dist/schroedinger-widget.js
+!dist/schroedinger-page.js
+!dist/schroedinger-page.css

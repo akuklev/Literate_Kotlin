@@ -1,0 +1,136 @@
+@font-face {
+  font-family: "STIX Two Math Web";
+  src: url("./helpers/fonts/STIXTwoMath-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --schroedinger-number-width: 6.75rem;
+  --page: #242a35; --surface: #2e3543; --field: #252b37; --text: #f0f3f6;
+  --muted: #c1cbd4; --rule: #596675; --link: #aecbff; --accent: #b6d2fb;
+  --schroedinger-paper: #333340; --schroedinger-text: #eeeeee; --schroedinger-border: #626575;
+  --schroedinger-grid: #515260; --schroedinger-level: #aaaab7;
+  --schroedinger-potential: #94a8ff; --schroedinger-eigen: #69e18c; --schroedinger-density: #ff955d;
+  --schroedinger-energy: #cf9aed;
+  color: var(--text); background: var(--page); font: 16px/1.5 "Inter", system-ui, sans-serif;
+}
+:root[data-theme=projector] {
+  color-scheme: light;
+  --page: #e7f0f4; --surface: #f5f8fa; --field: #fff; --text: #172532;
+  --muted: #354750; --rule: #8597a2; --link: #154d78; --accent: #174e74;
+  --schroedinger-paper: #fff; --schroedinger-text: #101820; --schroedinger-border: #92a2a9;
+  --schroedinger-grid: #ccd4d9; --schroedinger-level: #65676f;
+  --schroedinger-potential: #183ab2; --schroedinger-eigen: #176f32; --schroedinger-density: #a53d0c;
+  --schroedinger-energy: #784b96;
+}
+:root[data-theme=teal-light] {
+  color-scheme: light;
+  --page: #f7f8f4; --surface: #fff; --field: #fff; --text: #1c3135;
+  --muted: #43565a; --rule: #9cadb0; --link: #00605d; --accent: #00605d;
+  --schroedinger-paper: #fff; --schroedinger-text: #162e37; --schroedinger-border: #becdcf;
+  --schroedinger-grid: #dce5e4; --schroedinger-level: #609395;
+  --schroedinger-potential: #00605d; --schroedinger-eigen: #609395; --schroedinger-density: #ad4920;
+  --schroedinger-energy: #ad4920;
+}
+:root[data-theme=teal-dark] {
+  color-scheme: dark;
+  --page: #142122; --surface: #203234; --field: #182a2c; --text: #e2eeeb;
+  --muted: #b4c6c5; --rule: #557072; --link: #83d6cb; --accent: #65cbbf;
+  --schroedinger-paper: #17282a; --schroedinger-text: #deedeb; --schroedinger-border: #496467;
+  --schroedinger-grid: #354c4e; --schroedinger-level: #99bdbf;
+  --schroedinger-potential: #65cbbf; --schroedinger-eigen: #99bdbf; --schroedinger-density: #f3a373;
+  --schroedinger-energy: #f3a373;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+html:has(superposition-widget[data-window-filled]) { overflow: hidden; }
+main { width: min(1280px, 100%); margin: auto; padding: clamp(1.1rem, 3.8vw, 3.4rem); }
+.page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: clamp(.5rem, 2vw, 1.5rem); }
+.preferences { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; flex: none; max-width: 46%; }
+.modes label { display: inline-flex; gap: .38rem; align-items: center; }
+.preferences select { width: 100%; text-overflow: ellipsis; }
+header { padding-bottom: .6rem; }
+h1, h2 { font-family: "STIX Two Text", "Times New Roman", serif; font-weight: 400; text-wrap: pretty; }
+h1 { min-width: 0; margin: 0; font-size: clamp(2.15rem, 4.3vw, 3.5rem); line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); line-height: 1.15; margin: 1.1rem 0 .55rem; }
+p { max-width: 77ch; margin: .65rem 0; }
+#introduction p { max-width: none; }
+math {
+  font-family: "STIX Two Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: 1.125em;
+}
+#introduction math[data-equation] {
+  font-size: 1.375em;
+  math-style: normal;
+  margin-inline-start: .25em;
+}
+a { color: var(--link); text-underline-offset: .15em; }
+fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+legend { font-size: 1rem; font-weight: 500; padding: 0; margin-bottom: .5rem; }
+input, select, button { font: inherit; accent-color: var(--accent); }
+input[type=radio], input[type=checkbox] { margin: 0; }
+input[type=number], select { min-width: 0; color: var(--text); background: var(--field); padding: .24rem .4rem; border: 1px solid var(--rule); border-radius: .25rem; }
+input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.experiment { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(17rem, 1fr);
+  grid-template-areas: "plot controls" "plot evolving" "observer observer"; grid-template-rows: 1fr auto auto; margin-block: 1.2rem 1.8rem; }
+.experiment:has(#evolving [data-detailed=true]) { grid-template-areas: "plot controls" "evolving evolving" "observer observer"; }
+.experiment > .plot { grid-area: plot; display: grid; grid-template-columns: minmax(0,1fr); }
+#controls { grid-area: controls; min-width: 0; display: flex; flex-direction: column; }
+#evolving { grid-area: evolving; min-width: 0; margin-block-end: -1px; }
+#evolving:has([data-collapsed]) { align-self: end; margin-block-end: 0; }
+#evolving .evolving:not([data-collapsed]) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+#evolving:has(.evolving:not([hidden], [data-collapsed])) + #packets {
+  --representation-radius: var(--joined-top-left-radius, 0) 0 .5rem .5rem;
+}
+#packets { grid-area: observer; min-width: 0; }
+potential-selector, .plot { display: block; min-width: 0; }
+.view-controls { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--schroedinger-border);
+  border-radius: .5rem; overflow: hidden; }
+.view-controls h2 { margin: 0; min-height: 2.5rem; display: flex; align-items: center; padding: .3rem .85rem;
+  background: var(--wavefunction-heading, var(--page, Canvas)); border-bottom: 1px solid var(--schroedinger-border); font: 600 1rem/1.25 system-ui,sans-serif; }
+.view-controls .modes, .view-controls details { margin-inline: .85rem; }
+.view-controls .modes { margin-block: .65rem; }
+.view-controls details { margin-bottom: .65rem; }
+.transport, .transport label, .direction { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.transport { margin-block: 1em; margin-inline-start: 1em; padding: .5rem .85rem;
+  background: var(--surface); border: 1px solid var(--schroedinger-border); border-radius: .5rem; }
+.transport button { display: inline-grid; place-items: center; min-width: 2rem; min-height: 1.8rem; }
+.transport label { margin-inline-start: auto; font-size: .9rem; }
+.transport input { width: 5.2rem; font-variant-numeric: tabular-nums; }
+.transport button, .direction button { padding: .23rem .55rem; background: var(--field); color: var(--text); border: 1px solid var(--rule); border-radius: .25rem; cursor: pointer; }
+.direction { margin-top: .55rem; font-size: .9rem; }
+.direction button { min-width: 2.8rem; padding-block: 0; font-size: 1.25rem; line-height: 1.25; }
+.direction button:disabled { color: var(--muted); cursor: default; }
+#custom-energy { border-top: 1px solid var(--rule); margin-top: .75rem; padding-top: .55rem; }
+#custom-energy summary { cursor: pointer; font-size: .94rem; }
+input[type=range] { width: 100%; margin: 0; }
+.modes { display: flex; flex-wrap: wrap; gap: .2rem .85rem; }
+.modes, .modes label { align-items: baseline; }
+.modes label:last-child { margin-inline-start: auto; }
+.modes input { align-self: center; }
+.modes label, .toggle, .preferences { font-size: .9rem; }
+.toggle { display: block; margin: .42rem 0; }
+#selection { margin-top: .75rem; }
+#selection:disabled, .toggle:has(:disabled) { color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; font-size: .85rem; color: var(--muted); }
+[hidden] { display: none !important; }
+@media (width > 760px) {
+  #primary { --stationary-radius: .5rem 0 .5rem .5rem; }
+  .view-controls { margin-inline-start: -1px; border-radius: 0 .5rem .5rem 0; }
+  .experiment > .plot { margin-block-end: 1em; }
+  .experiment:has(#evolving [data-collapsed]) > .plot { margin-block-end: 0; }
+  #evolving:has([data-detailed=false]) { margin-inline-start: 1em; }
+  #evolving:has([data-detailed=false]) + #packets { --joined-top-left-radius: .5rem; }
+  .experiment:has(#evolving [data-detailed=true]) #controls { align-self: start; }
+}
+@media (max-width: 760px) {
+  #primary { --stationary-radius: .5rem .5rem 0 0; }
+  .view-controls { margin-block-start: -1px; border-radius: 0 0 .5rem .5rem; }
+  .experiment, .experiment:has(#evolving [data-detailed=true]) { grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto auto auto; grid-template-areas: "plot" "controls" "evolving" "observer"; }
+}
+@media (max-width: 32rem) {
+  h1 { font-size: clamp(1.7rem, 7vw, 2.15rem); }
+  .preferences { font-size: .82rem; }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="monitor">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1D Schrödinger Equation</title>
+  <link rel="stylesheet" href="helpers/dist/schroedinger-page.css">
+  <script defer src="helpers/dist/schroedinger-widget.js"></script>
+  <script defer src="helpers/dist/schroedinger-page.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="page-heading">
+      <h1 data-text="pageTitle">1D Schrödinger Equation</h1>
+      <div class="preferences">
+        <select id="theme" aria-label="Color theme" data-aria="theme">
+          <option value="monitor" data-text="crispDark">Crisp dark theme</option>
+          <option value="projector" data-text="crispLight">Crisp light theme</option>
+          <option value="teal-dark" data-text="pastelDark">Pastel dark theme</option>
+          <option value="teal-light" data-text="pastelLight">Pastel light theme</option>
+        </select>
+        <select id="language" aria-label="Language" data-aria="language">
+          <option value="auto" data-text="automatic">Browser language</option>
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="ru" lang="ru">Русский</option>
+        </select>
+      </div>
+    </div>
+    <div id="introduction"></div>
+  </header>
+
+  <potential-selector potential-id="lab" for="primary"></potential-selector>
+
+  <div class="experiment">
+    <section class="plot" aria-label="Solution plot" data-aria="plot">
+      <schroedinger-widget id="primary" potential-id="lab" view="real" energy="8"></schroedinger-widget>
+    </section>
+    <form id="controls" onsubmit="return false">
+      <section class="view-controls" aria-labelledby="stationary-title">
+        <h2 id="stationary-title" data-text="stationary">Stationary wavefunctions</h2>
+        <fieldset class="modes" aria-label="Wave display" data-aria="waveDisplay">
+          <label><input type="checkbox" name="display" value="real" checked> <span data-text="real">Real part</span>
+            <span data-equation="real-part">ℜψ</span></label>
+          <label><input type="checkbox" name="display" value="density"> <span data-text="density">Density</span>
+            <span data-equation="density">|ψ|²</span></label>
+        </fieldset>
+        <details id="custom-energy" open>
+          <summary data-text="customEnergy">Also show a custom energy solution</summary>
+          <fieldset id="selection" aria-label="Selected solution" data-aria="selected">
+            <fixed-energy-controls for="primary" hide-level-selector></fixed-energy-controls>
+          </fieldset>
+        </details>
+      </section>
+      <div class="transport" role="group" aria-label="Time controls" data-aria="timeControls">
+        <button type="button" name="play" aria-label="Play" title="Play" aria-pressed="false">▶︎</button>
+        <button type="button" name="resetTime" aria-label="Stop" title="Stop" data-aria="stop">⏹︎</button>
+        <label><span data-text="timeFs">Time, fs</span>
+          <input name="time" type="number" step="any" value="0"></label>
+      </div>
+    </form>
+    <div id="evolving"></div>
+    <superposition-widget class="observer" id="packets" controls="evolving" potential-id="lab" state="selected" energy="8"></superposition-widget>
+  </div>
+  <footer>
+    <span data-text="credit">After Anna Alekseeva’s 2010 Adobe Flex simulation.</span>
+    <a href="OneDimSchroedinger.pdf" data-text="paper">Illustrated equations and source</a>
+    <a href="OneDimSchroedinger.listing.pdf" data-text="listing">Source listing</a>
+  </footer>
+  <noscript lang="en">Enable JavaScript to run the interactive plots.</noscript>
+</main>
+</body>
+</html>
