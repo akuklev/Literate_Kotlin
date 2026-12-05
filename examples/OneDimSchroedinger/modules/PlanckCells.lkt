@@ -1,0 +1,236 @@
+@module examples.schroedinger `Planck cells on the Wigner heatmap`
+
+@import kotlin.math.*
+
+The classical Hamiltonian in the plotted coordinates is $H(x,k)=a k²+V(x)$,
+where $a=ℏ²/(2m)$. The area below energy $E$, in units of Planck’s constant,
+is
+$$N(E)=\frac{1}{h}\iint_{H<E}dx\,dp
+      =\frac{1}{π}\int\sqrt{\frac{[E-V(x)]_+}{a}}\,dx.$$
+The outer boundary of cell $n$ solves $N(E)=n$, counting bound states
+from one. Its energy can differ from the corresponding eigenvalue. For
+the harmonic oscillator the ground state lies halfway through the first
+cell. A finite well can support more bound eigenstates than it has complete
+cells below escape. For separated wells the areas of all allowed pockets
+contribute to the same count.
+[Phase-space quantization](https://bohr.physics.berkeley.edu/classes/221/notes/wkb.pdf)
+
+The box, oscillator, Coulomb and Morse actions have analytic inverses.
+For a screened or molecular well we integrate from one turning point
+to the other. The substitution $x=u²$ removes the Yukawa singularity,
+and $x=r_e/u²$ brings the long Mie tail to a finite interval even at
+dissociation. Two-point Gaussian quadrature on cosine-spaced panels
+resolves the square roots at both turning points.
+
+@def cellRoot(start end : Double, above : (Double) -> Boolean) : Double
+  var lo = start
+  var hi = end
+  repeat(52)
+    val mid = (lo+hi)*0.5
+    if (above(mid)) set hi = mid else set lo = mid
+  return (lo+hi)*0.5
+
+@def cellIntegral(lo hi : Double, f : (Double) -> Double) : Double
+  val half = (hi-lo)*0.5
+  val step = PI/64
+  val offset = step/sqrt(12.0)
+  val sample : (Double) -> Double = { t -> sin(t)*f(lo+half*(1-cos(t))) }
+  var total = 0.0
+  for (i in 0 until 64)
+    val t = (i+0.5)*step
+    total += sample(t-offset)+sample(t+offset)
+  return half*step*0.5*total
+
+@def Profile.radialTurning(e : Double) : Double
+  val g = coulombUnit*charge
+  if (coulombLadder()) return -g/e
+  val upper = ln1p(-screening*g/e)/screening
+  return cellRoot(0.0,upper) { x -> g*exp(-screening*x) <= -e*x }
+
+@def Profile.mieTurns(e : Double) : Pair<Double,Double>
+  val left = cellRoot(0.0,equilibrium) { value(it) <= e }
+  val right = if (e = 0.0) Double.POSITIVE_INFINITY else
+    val upper = equilibrium*(-depth*repulsion/((repulsion-attraction)*e)).pow(1.0/attraction)
+    cellRoot(equilibrium,upper) { value(it) >= e }
+  return Pair(left,right)
+
+@def Profile.radialCells(e : Double) : Double
+  val a = alpha()
+  if (kind = "yukawa")
+    val g = coulombUnit*charge
+    if (e = 0.0) return sqrt(2*g/(PI*a*screening))
+    val integral = cellIntegral(0.0,sqrt(radialTurning(e))) { u ->
+      sqrt(max(0.0,g*exp(-screening*u*u)+e*u*u))
+    }
+    return 2*integral/(PI*sqrt(a))
+  val (left,right) = mieTurns(e)
+  val integral = cellIntegral(sqrt(equilibrium/right),sqrt(equilibrium/left)) { u ->
+    sqrt(max(0.0,e-value(equilibrium/(u*u))))/(u*u*u)
+  }
+  return 2*equilibrium*integral/(PI*sqrt(a))
+
+For the editable profile we reuse the solver mesh, which places a node
+at every knot and samples the two sides of a step separately. Integrating
+the square root of the linear interpolant on each interval accounts for
+turning points between nodes, including a turning point inside a pocket.
+
+@def Grid.freehandCells(e : Double) : Double
+  var integral = 0.0
+  for (s in spans)
+    if (s.lo < 0 || s.hi > profile.width) continue
+    for (j in 1..s.n)
+      val low = min(s.potential[j-1],s.potential[j])
+      val high = max(s.potential[j-1],s.potential[j])
+      if (e <= low) continue
+      val u = sqrt(e-low)
+      val v = sqrt(max(0.0,e-high))
+      val fraction = if (e < high) (e-low)/(high-low) else 1.0
+      integral += s.h*fraction*(u*u+u*v+v*v)/(u+v)
+  return 2*integral/(3*PI*sqrt(a))
+
+@def Hamiltonian.planckEnergy(n : Int32) : Double?
+  val p = profile
+  val a = p.alpha()
+  if (p.coulombLadder()) return -a/(n*p.bohr()).pow(2)
+  if (p.kind = "oscillator") return n*sqrt(2*a*springUnit*p.spring)
+  val boxEnergy = a*(n*PI/p.width).pow(2)
+  if (p.kind = "box") return boxEnergy
+  if (n > levels.size) return null
+  if (p.kind = "well" || p.kind = "wall") return boxEnergy.takeIf { it < p.height }
+  if (p.kind = "morse")
+    val binding = sqrt(p.depth)-n*p.inverseRange*sqrt(a)
+    return if (binding > 0) -binding*binding else null
+  val free = (p.kind = "freehand")
+  val count : (Double) -> Double = if (free) grid::freehandCells else p::radialCells
+  val threshold = if (free) min(p.leftLead(),p.rightLead()) else 0.0
+  if (count(threshold) <= n+1e-9) return null
+  val bottom = when (p.kind)
+    "yukawa" -> -a/p.bohr().pow(2)
+    "mie" -> -p.depth
+    else -> grid.spans.minOf { it.potential.min() }
+  return cellRoot(bottom,threshold) { count(it) >= n }
+
+Higher boundaries fade as their integer index increases. Once the opacity
+falls below one step of an eight-bit color channel, the infinite ladders
+need no further curves. Where lines coincide, the strongest stroke sets
+the opacity. The energies belong to the shared Hamiltonian,
+so changing the state or advancing the clock preserves the contours.
+
+@def cellOpacity(n : Int32) = 0.85/n.toDouble().pow(1.4)
+
+@def Hamiltonian.planckLevels() : List<Level>
+  val result = mutableListOf<Level>()
+  var n = 1
+  while (cellOpacity(n)*255 >= 1)
+    val e = planckEnergy(n) ?: break
+    result.add(Level(n,e))
+    n++
+  return result
+
+The two branches of a regular orbit are $k=±\sqrt{(E-V(x))/a}$. Each
+reflecting wall joins them at a fixed position. For a radial attraction
+the wavenumber diverges at the origin. There we trace the inverse curve
+$x(k)$ over the visible momentum interval. All radial cells share the
+boundary $x=0$. Clipping a curve at the plot frame leaves its ends open.
+
+@class CellTrace(val window : Bounds)
+  val paths = mutableListOf<DoubleArray>()
+  def line(points : List<Knot>)
+    val run = mutableListOf<Double>()
+    for (i in 1 until points.size)
+      val a = points[i-1]
+      val b = points[i]
+      if (max(a.x,b.x) < window.xmin || min(a.x,b.x) > window.xmax ||
+          max(a.y,b.y) < window.ymin || min(a.y,b.y) > window.ymax)
+        if (run.isNotEmpty()) paths.add(run.toDoubleArray())
+        run.clear()
+        continue
+      if (run.isEmpty())
+        run.add(a.x)
+        run.add(a.y)
+      run.add(b.x)
+      run.add(b.y)
+    if (run.isNotEmpty()) paths.add(run.toDoubleArray())
+  def branches(upper : List<Knot>)
+    line(upper)
+    line(upper.map { Knot(it.x,-it.y) })
+
+@def CellTrace.smoothOrbit(p : Profile, e left centre right : Double)
+  for ((start,end) in listOf(Pair(left,centre),Pair(centre,right)))
+    val lo = max(start,window.xmin)
+    val hi = min(end,window.xmax)
+    if (hi <= lo) continue
+    val upper = (0..128).map { i ->
+      val t = (1-cos(PI*i/128))*0.5
+      val x = when (i)
+        0 -> lo
+        128 -> hi
+        else -> if (p.kind = "mie") lo*(hi/lo).pow(t) else lo+(hi-lo)*t
+      val k = if (x = left || x = right) 0.0 else sqrt(max(0.0,(e-p.value(x))/p.alpha()))
+      Knot(x,k)
+    }
+    branches(upper)
+
+@def CellTrace.freehandOrbit(grid : Grid, e : Double)
+  val mesh = mutableListOf(Knot(0.0,e))
+  for (s in grid.spans)
+    if (s.lo >= 0.0 && s.hi <= grid.profile.width)
+      for (i in 0..s.n) mesh.add(Knot(s.position(i),s.potential[i]))
+  mesh.add(Knot(grid.profile.width,e))
+  val upper = mutableListOf<Knot>()
+  for (i in 1 until mesh.size)
+    val a = mesh[i-1]
+    val b = mesh[i]
+    if (a.y >= e && b.y >= e) continue
+    val left = if (a.y > e) a.x+(b.x-a.x)*(e-a.y)/(b.y-a.y) else a.x
+    val right = if (b.y > e) a.x+(b.x-a.x)*(e-a.y)/(b.y-a.y) else b.x
+    val ka = sqrt(max(0.0,(e-a.y)/grid.a))
+    val kb = sqrt(max(0.0,(e-b.y)/grid.a))
+    if (upper.isEmpty()) upper.add(Knot(left,ka))
+    if (left != right && ka != kb)
+      val steps = ceil(8*abs(ka-kb)/(ka+kb)).toInt()
+      for (j in 1 until steps)
+        val t = j.toDouble()/steps
+        val k = ka+(kb-ka)*t
+        upper.add(Knot(left+(right-left)*t*(k+ka)/(ka+kb),k))
+    upper.add(Knot(right,kb))
+    if (b.y >= e)
+      branches(upper)
+      upper.clear()
+
+@def CellTrace.radialOrbit(p : Profile, level : Level)
+  if (window.xmax < 0) return
+  val e = level.energy
+  val scale = sqrt(-e/p.alpha())
+  val lo = atan(window.ymin/scale)
+  val hi = atan(window.ymax/scale)
+  val angles = (0..192).map { scale*tan(lo+(hi-lo)*it/192) }
+  val ticks = (0..128).map { window.ymin+(window.ymax-window.ymin)*it/128 }
+  val ks = (angles+ticks+listOf(0.0.coerceIn(window.ymin,window.ymax))).distinct().sorted()
+  line(ks.map { k -> Knot(p.radialTurning(e-p.alpha()*k*k),k) })
+  if (level.number = 1) line(listOf(Knot(0.0,window.ymin),Knot(0.0,window.ymax)))
+
+@def Hamiltonian.planckContour(level : Level, window : Bounds) : PlanckContour?
+  val p = profile
+  val e = level.energy
+  val trace = CellTrace(window)
+  when (p.kind)
+    "box", "wall", "well" ->
+      val k = sqrt(e/p.alpha())
+      trace.line(listOf(Knot(0.0,-k),Knot(0.0,k),Knot(p.width,k),Knot(p.width,-k),Knot(0.0,-k)))
+    "oscillator" ->
+      val extent = sqrt(2*e/(springUnit*p.spring))
+      trace.smoothOrbit(p,e,-extent,0.0,extent)
+    "coulomb", "yukawa" -> trace.radialOrbit(p,level)
+    "mie" ->
+      val (left,right) = p.mieTurns(e)
+      trace.smoothOrbit(p,e,left,p.equilibrium,right)
+    "morse" ->
+      val s = sqrt(1+e/p.depth)
+      val left = p.equilibrium-ln1p(s)/p.inverseRange
+      val right = p.equilibrium-ln(-e/(p.depth*(1+s)))/p.inverseRange
+      trace.smoothOrbit(p,e,left,p.equilibrium,right)
+    else -> trace.freehandOrbit(grid,e)
+  if (trace.paths.isEmpty()) return null
+  val eigenstate = levels.find { it.number = level.number } ?: grid.analyticLevel(level.number) ?: return null
+  return PlanckContour(level.number,e,eigenstate.energy,cellOpacity(level.number),trace.paths.toTypedArray())

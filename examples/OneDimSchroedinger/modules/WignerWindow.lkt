@@ -1,0 +1,251 @@
+@module examples.schroedinger `Sampling a moving phase-space window`
+
+@import kotlin.math.*
+
+Each position has a row of lag correlations. We Fourier-transform that row
+once and reuse it when the camera exposes more wavenumbers. Moving in
+position computes rows on a lattice anchored to the home view, so a small
+pan reuses the rows common to both frames. A change of state or of the
+observation interval changes the correlation and invalidates its transform.
+The surface keeps its own observation interval as its camera moves across
+the position–wavenumber plane. It reuses Fourier columns in the overlap.
+For a growing trial wave, we scale very large amplitudes before forming
+products and restore their scale after the transform.
+
+@def Signal.valueAt(pos : Double) : Z
+  if (pos < x.first() || pos > x.last()) return exterior?.invoke(pos) ?: Z(0.0,0.0)
+  val u = ((pos-x.first())/(x[1]-x[0])).coerceIn(0.0,x.lastIndex.toDouble())
+  return Z(re.between(u),im.between(u))
+
+@def Signal.atPosition(pos : Double) = position?.invoke(pos) ?: valueAt(pos)
+
+@def fftLength(count : Int32) : Int32
+  var n = 1
+  while (n < count) n *= 2
+  return n
+
+@class WignerTransform(val signal : Signal, val evolving : Boolean)
+  val dx = signal.x[1]-signal.x.first()
+  val size = fftLength(signal.x.size*if (evolving) 2 else 4)
+  val dk = 2*PI/(size*dx)
+  val emptyColumn = DoubleArray(0)
+  val columns = linkedMapOf<Double,DoubleArray>()
+  val momenta = mutableMapOf<Double,Z>()
+  val peak = signal.x.indices.maxOf { max(abs(signal.re[it]),abs(signal.im[it])) }
+  val divisor = if (peak > 1e140) peak else 1.0
+  val scaled = if (divisor = 1.0) signal else Signal(signal.x,
+    DoubleArray(signal.x.size) { signal.re[it]/divisor },DoubleArray(signal.x.size) { signal.im[it]/divisor })
+  val fourier = scaled.fourier(size)
+
+@def Signal.fourier(size : Int32) : ComplexSamples
+  val r = re.copyOf(size)
+  val v = im.copyOf(size)
+  fft(r,v)
+  return ComplexSamples(r,v)
+
+In an open lead, the sign of momentum distinguishes the incident direction
+from the reflected direction. For a packet we project its complex wave
+onto the Fourier modes travelling in the launch direction. The transmitted
+wave travels in that same direction. Inside the interaction region these
+curves show momentum components. Subtracting the incident component from
+the total reconstructs its complement even where the packets overlap.
+The zero and Nyquist bins have no preferred direction and contribute half
+to each component. Padding separates the two ends of the observation interval.
+
+@def Signal.directionalPart(direction : Int32) : Signal
+  val size = fftLength(2*x.size)
+  val (r,v) = fourier(size)
+  val half = size.div(2)
+  for (i in r.indices)
+    val weight = when
+      i = 0 || i = half -> 0.5
+      (i < half) = (direction > 0) -> 1.0
+      else -> 0.0
+    r[i] *= weight
+    v[i] *= -weight
+  fft(r,v)
+  return Signal(x,DoubleArray(x.size) { r[it]/size },DoubleArray(x.size) { -v[it]/size })
+
+@def WignerTransform.column(pos : Double) : DoubleArray
+  val s = scaled
+  if (pos < s.x.first() || pos > s.x.last()) return emptyColumn
+  val u = ((pos-s.x.first())/dx).coerceIn(0.0,s.x.lastIndex.toDouble())
+  val r = DoubleArray(size)
+  val v = DoubleArray(size)
+  set r[0] = s.re.between(u).pow(2) + s.im.between(u).pow(2)
+  val limit = floor(2*min(u, s.x.lastIndex-u)).toInt()
+  for (m in 1..limit)
+    val a = u-m*0.5
+    val b = u+m*0.5
+    val ar = s.re.between(a)
+    val ai = s.im.between(a)
+    val br = s.re.between(b)
+    val bi = s.im.between(b)
+    set r[m] = ar*br+ai*bi
+    set v[m] = ar*bi-ai*br
+    set r[size-m] = r[m]
+    set v[size-m] = -v[m]
+  fft(r,v)
+  return r
+
+Linear interpolation between samples in lag multiplies the discrete
+Fourier transform by $\operatorname{sinc}²(kΔx/2)$. This factor suppresses
+periodic replicas when the momentum camera moves through a Nyquist boundary.
+For the momentum marginal we square the modulus of the interpolated wave’s
+Fourier transform, so the factor occurs twice.
+
+@data FrequencyBin(val left right : Int32, val fraction weight : Double)
+  def read(samples : DoubleArray) = samples[left]*(1-fraction) + samples[right]*fraction
+
+@def WignerTransform.frequency(k : Double) : FrequencyBin
+  val u = k/dk
+  val base = floor(u)
+  val i = (((base % size)+size) % size).toInt()
+  val v = k*dx/2
+  val sinc = if (abs(v) < 1e-8) 1.0 else sin(v)/v
+  return FrequencyBin(i,(i+1) % size,u-base,sinc*sinc)
+
+For a normalizable state the momentum marginal describes the whole
+wave, independently of the position camera. We evaluate it on the
+state’s original normalization mesh, even when the visible position
+rows lie wholly in an exterior tail. For trial and scattering states it
+describes the finite observation interval used in the correlation.
+
+For the phase-colored momentum marginal we retain the complex Fourier
+amplitude. At an FFT bin its phase includes the displacement of the first
+mesh point from the space origin. Between bins we evaluate the Fourier sum
+at the requested wavenumber. This preserves the phase of a translated wave
+even beyond the original momentum window.
+
+@def WignerTransform.amplitude(k : Double) : Z
+  val z = scaledAmplitude(k)
+  if (divisor = 1.0) return z
+  return Z((z.re*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE),
+           (z.im*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE))
+
+@def WignerTransform.scaledAmplitude(k : Double) : Z
+  val bin = frequency(k)
+  val weight = dx*bin.weight/sqrt(2*PI)
+  val index = when
+    bin.fraction < 1e-8 -> bin.left
+    bin.fraction > 1-1e-8 -> bin.right
+    else -> -1
+  val origin = -k*signal.x.first()
+  if (index >= 0)
+    return Z(fourier.re[index],fourier.im[index]).weighted(Z(cos(origin),sin(origin)))*weight
+  val c = cos(k*dx)
+  val s = -sin(k*dx)
+  var wr = cos(origin)
+  var wi = sin(origin)
+  var re = 0.0
+  var im = 0.0
+  for (i in signal.x.indices)
+    re += wr*scaled.re[i]-wi*scaled.im[i]
+    im += wi*scaled.re[i]+wr*scaled.im[i]
+    val next = wr*c-wi*s
+    set wi = wr*s+wi*c
+    set wr = next
+  return Z(re*weight,im*weight)
+
+@def WignerTransform.field(xs ks : DoubleArray, limits : AnimationLimits, momentumSource : WignerTransform = this) : WignerField
+  val bins = Array(ks.size) { frequency(ks[it]) }
+  val position = complexSamples(xs.size) { signal.valueAt(xs[it]) }
+  val momentum = cachedSamples(ks,momentumSource.momenta,momentumSource::amplitude)
+  val w = DoubleArray(xs.size*ks.size)
+  for (i in xs.indices)
+    val pos = xs[i]
+    val values = columns.getOrPut(pos) { column(pos) }
+    if (values.isNotEmpty())
+      for (j in ks.indices)
+        val value = dx*bins[j].weight*bins[j].read(values)/(2*PI)
+        set w[j*xs.size+i] = (value*divisor*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE)
+  if (columns.size > 2*xs.size) columns.keys.retainAll(xs.toSet())
+  return WignerField(xs,ks,w,position,momentum,limits)
+
+@def WignerTransform.home(limits : AnimationLimits) : WignerField
+  val cutoff = limits.cutoff
+  val stride = max(1, ceil(cutoff/100.0).toInt())
+  val half = max(1,ceil(cutoff.toDouble()/stride).toInt())
+  val k = DoubleArray(2*half+1) { (it-half)*stride*dk }
+  val x = signal.x
+  var left = 0
+  var right = x.lastIndex
+  var tail = 0.0
+  while (left < right && tail < 0.00015)
+    tail += (signal.re[left]*signal.re[left]+signal.im[left]*signal.im[left])*dx
+    left++
+  set tail = 0.0
+  while (right > left && tail < 0.00015)
+    tail += (signal.re[right]*signal.re[right]+signal.im[right]*signal.im[right])*dx
+    right--
+  val margin = max(3, (right-left).div(10))
+  val xs = if (evolving) coordinates(x.first(),x.last(),min(193,x.size))
+  else coordinates(x[max(0,left-margin)],x[min(x.lastIndex,right+margin)],min(257,x.size))
+  return field(xs,k,limits)
+
+@def visibleCoordinates(home : DoubleArray, lo : Double, hi : Double, coarsen : Boolean = true,
+                        maxIntervals : Int32 = home.lastIndex,
+                        leftMargin : Double = 0.0, rightMargin : Double = 0.0) : DoubleArray
+  val span = home.last()-home.first()
+  val intervals = home.lastIndex
+  val ratio = (hi-lo)/span
+  val power = if (ratio <= 1.0) ceil(log2(ratio)-1e-9)
+              else if (coarsen) max(0.0,ceil(log2(ratio*intervals/maxIntervals)-1e-9)) else 0.0
+  val step = (span/intervals)*2.0.pow(power)
+  val first = floor((lo-leftMargin-home.first())/step)
+  val last = ceil((hi+rightMargin-home.first())/step)
+  return DoubleArray((last-first).toInt()+1) { home.first()+(first+it)*step }
+
+The density and phase plot uses the same position lattice. A pan reuses the
+complex amplitudes in the overlap. Zooming in inserts samples between them.
+A stationary wave needs just one spatial cache because its time evolution
+multiplies every amplitude by the same phase. The position plots extend the
+same lattice through their fading margins, keeping the sampling step and
+the amplitude scale fixed inside the view.
+
+@class PositionSamples
+  val values = mutableMapOf<Double,Z>()
+  def read(xs : DoubleArray, wave : Signal) : ComplexSamples
+    val dx = (wave.x.last()-wave.x.first())/wave.x.lastIndex
+    val samples = complexSamples(xs.size) { i ->
+      val pos = xs[i]
+      val u = (pos-wave.x.first())/dx
+      val j = u.roundToInt()
+      if (j in wave.x.indices && abs(u-j) < 1e-9) Z(wave.re[j],wave.im[j])
+      else values.getOrPut(pos) { wave.atPosition(pos) }
+    }
+    if (values.size > 2*xs.size) values.keys.retainAll(xs.toSet())
+    return samples
+
+For a scattering or off-eigenvalue trial wave there is no unit probability
+on the entire line. We keep its amplitude normalization on the original
+interval. When the position camera enters a new lead, we extend the
+observation interval in blocks, using the same exterior wave as the main
+plot. Its momentum marginal and the correlations are recomputed for the
+extended interval. For a distant view the aperture follows the visible
+interval. Hard walls retain their zero exterior.
+
+@data SampleInterval(val first last : Int64, val stride : Int32)
+
+@def Signal.observationInterval(lo hi : Double) : SampleInterval
+  val dx = x[1]-x.first()
+  val n = x.lastIndex
+  val block = max(32,n.div(8))
+  val i = floor((lo-x.first())/dx + 1e-8).toLong()
+  val j = ceil((hi-x.first())/dx - 1e-8).toLong()
+  val left = if (i in 0L..(2L*n)) 0L else (floor(i.toDouble()/block).toLong()-1)*block
+  val right = if (j in -n.toLong()..n.toLong()) n.toLong() else (ceil(j.toDouble()/block).toLong()+1)*block
+  var stride = 1
+  while ((right-left)/stride > 8192) stride *= 2
+  return SampleInterval(left,right,stride)
+
+@def Signal.onInterval(b : SampleInterval) : Signal
+  val dx = x[1]-x.first()
+  val count = ceil((b.last-b.first).toDouble()/b.stride).toInt()+1
+  val xs = DoubleArray(count) { x.first()+(b.first+it.toLong()*b.stride)*dx }
+  val samples = Array(count) { i ->
+    val j = b.first+i.toLong()*b.stride
+    if (j in 0L..x.lastIndex.toLong()) Z(re[j.toInt()],im[j.toInt()])
+    else exterior?.invoke(xs[i]) ?: Z(0.0,0.0)
+  }
+  return Signal(xs,DoubleArray(count) { samples[it].re },DoubleArray(count) { samples[it].im })

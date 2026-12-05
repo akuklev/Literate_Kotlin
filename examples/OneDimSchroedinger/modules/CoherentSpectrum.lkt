@@ -1,0 +1,181 @@
+@module examples.schroedinger `Coherent states from the energy spectrum`
+
+@import kotlin.math.*
+
+Choose the lowest eigenvalue $E₀$ as the origin of excitation energy.
+For a nondegenerate ladder, Gazeau and Klauder assign successive
+probabilities in the ratio $p_n/p_{n-1}=J/(E_n-E₀)$. The phases evolve
+with the actual eigenvalues, so that a single clock advances the whole
+state even when the gaps are unequal. For a complete infinite ladder,
+$\langle H\rangle=E₀+J$. We retain the common ground-state phase too,
+since it is visible in the complex-wave view.
+[Gazeau and Klauder, 1999](https://doi.org/10.1088/0305-4470/32/1/013)
+
+@class SpectralState(val x : DoubleArray, val energies : DoubleArray, val waves : List<Signal>,
+                     val interval : Double, val family : String, val spectrum : EnergySpectrum,
+                     val tail : RadialTail? = null, val binWidths : DoubleArray = doubleArrayOf())
+  def signal(t : Double) : Signal
+    val re = DoubleArray(x.size)
+    val im = DoubleArray(x.size)
+    val phases = Array(waves.size) { n ->
+      val phase = energyPhase(energies[n],t)
+      val half = binWidths.getOrElse(n) { 0.0 }*(t/2)
+      phase*sinc(half)
+    }
+    for (n in waves.indices)
+      val wave = waves[n]
+      val c = phases[n].re
+      val s = -phases[n].im
+      for (j in x.indices)
+        re[j] += c*wave.re[j] + s*wave.im[j]
+        im[j] += c*wave.im[j] - s*wave.re[j]
+    val rest = tail?.add(t,re,im)
+    val sum : (Double,Boolean) -> Z = { pos, physical ->
+      var z = rest?.invoke(pos) ?: Z(0.0,0.0)
+      for (n in waves.indices)
+        val wave = waves[n]
+        val part = if (physical) wave.atPosition(pos) else wave.valueAt(pos)
+        set z = z + part.weighted(phases[n])
+      z
+    }
+    val outside : ((Double) -> Z)? = if (rest = null && waves.none { it.exterior != null }) null else { pos -> sum(pos,false) }
+    return Signal(x,re,im,{ pos -> sum(pos,true) },outside)
+
+@data SpectralChoice(val state : SpectralState? = null, val status : String = "")
+
+A finite well has only finitely many bound levels. After projection onto
+that ladder, the action identity acquires an end term. We fit the
+intensity to the requested mean using the normalized spectral weights.
+For log intensity $u$, the mean increases with $u$ since its derivative
+is the covariance of energy with the increasing spectral coordinate.
+Subtracting the largest log weight keeps the sum finite.
+
+@def tiltedWeights(axis base : DoubleArray, u : Double) : DoubleArray
+  val p = DoubleArray(axis.size) { base[it] + u*axis[it] }
+  val peak = p.max()
+  for (i in p.indices) set p[i] = exp(p[i]-peak)
+  val total = p.sum()
+  for (i in p.indices) set p[i] = p[i]/total
+  return p
+
+@def weightsAtMean(energies axis base : DoubleArray, target : Double) : DoubleArray
+  if (target <= energies.first()) return DoubleArray(energies.size) { if (it = 0) 1.0 else 0.0 }
+  if (target >= energies.last()) return DoubleArray(energies.size) { if (it = energies.lastIndex) 1.0 else 0.0 }
+  val mean : (Double) -> Double = { u ->
+    val p = tiltedWeights(axis,base,u)
+    energies.indices.sumOf { p[it]*energies[it] }
+  }
+  var lo = -1.0
+  var hi = 1.0
+  while (mean(lo) > target) lo *= 2
+  while (mean(hi) < target) hi *= 2
+  repeat(56)
+    val mid = (lo+hi)/2
+    if (mean(mid) < target) set lo = mid else set hi = mid
+  return tiltedWeights(axis,base,(lo+hi)/2)
+
+@def Wave.valueAt(xs : List<Double>, pos : Double, incoming : Boolean = false) : Z
+  val values = if (incoming) incident ?: return Z(0.0,0.0) else total
+  if (continuous != null)
+    val sample = continuous(pos)
+    return if (incoming) sample.incident ?: Z(0.0,0.0) else sample.total
+  if (pos < xs.first() || pos > xs.last())
+    val left = pos < xs.first()
+    val tail = (if (left) leftTail else rightTail) ?: return Z(0.0,0.0)
+    val edge = if (left) 0 else total.lastIndex
+    val sample = tail.exact?.invoke(pos) ?: tail.between(pos,Amplitude(total[edge],incident?.get(edge)))
+    return if (incoming) sample.incident ?: Z(0.0,0.0) else sample.total
+  val k = xs.binarySearch(pos)
+  if (k >= 0) return values[k]
+  val j = -k-2
+  val f = (pos-xs[j])/(xs[j+1]-xs[j])
+  return values[j]*(1-f)+values[j+1]*f
+
+@def Wave.onGrid(grid : Grid, xs : DoubleArray, factor : Double) : Signal
+  val at : (Double) -> Z = { pos -> valueAt(grid.x,pos)*factor }
+  val mesh = grid.x
+  val re = DoubleArray(xs.size)
+  val im = DoubleArray(xs.size)
+  var j = 0
+  for (i in xs.indices)
+    val pos = xs[i]
+    val value = if (continuous != null || pos < mesh.first() || pos > mesh.last()) valueAt(mesh,pos)
+    else
+      while (j > 0 && pos < mesh[j]) j--
+      while (j < mesh.lastIndex-1 && mesh[j+1] <= pos) j++
+      when (pos)
+        mesh[j] -> total[j]
+        mesh[j+1] -> total[j+1]
+        else ->
+          val f = (pos-mesh[j])/(mesh[j+1]-mesh[j])
+          total[j]*(1-f)+total[j+1]*f
+    set re[i] = value.re*factor
+    set im[i] = value.im*factor
+  return Signal(xs,re,im,at)
+
+For the box the energy formula supplies levels beyond the energy range of
+the main plot. Once the probability ratio falls below one, the remaining tail
+is bounded by a geometric series. The Coulomb ladder accumulates at a
+finite energy and has its own summation in the next section.
+
+@def Hamiltonian.boundCoherent(energy : Double) : SpectralChoice
+  val kind = profile.kind
+  val infinite = (kind = "box")
+  val first = if (infinite) grid.analyticLevel(1) else levels.firstOrNull()
+  if (first = null) return SpectralChoice(status: "noBound")
+  val action = energy-first.energy
+  if (action < -1e-9) return SpectralChoice(status: "belowGround")
+  val ladder = mutableListOf(first)
+  if (infinite && action > 1e-10)
+    var logWeight = 0.0
+    var peak = 0.0
+    while (true)
+      val next = grid.analyticLevel(ladder.size+1)
+      if (next = null || ladder.size >= 256) return SpectralChoice(status: "resolution")
+      val ratio = action/(next.energy-first.energy)
+      logWeight += ln(ratio)
+      set peak = max(peak,logWeight)
+      ladder.add(next)
+      if (ratio < 1 && exp(logWeight-peak)*ratio/(1-ratio) < 1e-7) break
+  else if (!infinite)
+    if (energy > levels.last().energy + 1e-9) return SpectralChoice(status: "boundRange")
+    ladder.addAll(levels.drop(1))
+  val es = ladder.map { it.energy }.toDoubleArray()
+  val index = DoubleArray(es.size) { it.toDouble() }
+  val base = DoubleArray(es.size)
+  for (i in 1 until es.size) set base[i] = base[i-1]-ln(es[i]-first.energy)
+  val p = if (infinite && action > 1e-10) tiltedWeights(index,base,ln(action)) else weightsAtMean(es,index,base,energy)
+  val active = ladder.indices.filter { p[it] > 0.0 }
+  val last = ladder[active.last()]
+  val lo = when
+    kind = "morse" -> profile.innerBoundary()
+    kind in listOf("box","wall","mie","yukawa") -> 0.0
+    else -> -10*sqrt(grid.a/(profile.leftLead()-last.energy))
+  val hi = when (kind)
+    "box" -> profile.width
+    "mie", "morse", "yukawa" -> grid.boundExtent(last.energy)
+    else -> profile.width + 10*sqrt(grid.a/(profile.rightLead()-last.energy))
+  val count = when (kind)
+    "box" -> max(512,24*last.number)
+    "mie", "morse", "yukawa" -> grid.interactionSamples(hi-lo)
+    else -> max(512,ceil((hi-lo)/(profile.width/100)).toInt()+1)
+  if (!hi.isFinite() || count > 4096) return SpectralChoice(status: "resolution")
+  val xs = coordinates(lo,hi,count)
+  val waves = active.map { i ->
+    val level = ladder[i]
+    val amplitude = sqrt(p[i])
+    if (kind = "box")
+      val norm = amplitude*sqrt(2/profile.width)
+      val at : (Double) -> Z = { pos ->
+        Z(if (pos in 0.0..profile.width) norm*sin(level.number*PI*pos/profile.width) else 0.0,0.0)
+      }
+      Signal(xs,DoubleArray(count) { j -> at(xs[j]).re },DoubleArray(count),at,null)
+    else boundWave(level).onGrid(grid,xs,amplitude)
+  }
+  val gap = if (es.size > 1) es[1]-es[0] else max(0.1,abs(es[0]))
+  val all = SpectralLadder(0,p.lastIndex) { i ->
+    SpectralLine(ladder[i].number,es[i],sqrt(p[i]))
+  }
+  val lines = leadingLines(all.first,all.last,p.indices.maxBy { p[it] },all.line)
+  val family = if (infinite) "gkBound" else "gkFinite"
+  return SpectralChoice(SpectralState(xs,active.map { es[it] }.toDoubleArray(),waves,2*PI/gap,family,EnergySpectrum(lines,ladder: all)))

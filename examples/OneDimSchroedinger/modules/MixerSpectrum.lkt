@@ -1,0 +1,205 @@
+@module examples.schroedinger `Energy probabilities and initial phases`
+
+@import kotlin.math.*
+
+At a discrete energy the horizontal length gives the probability of measuring
+that level. For a continuum the probability in an energy interval is the
+integral of its density per electronvolt. The two horizontal scales keep
+these units explicit. The initial argument of each coefficient sets its
+color. Advancing the clock multiplies the coefficient by $\exp(-iEτ)$ and
+preserves the energy probability.
+
+@data SpectralLine(val level : Int32, val energy amplitude : Double, val phase : Double = 0.0)
+
+@class SpectralLadder(val first : Int32, val last : Int32, val line : (Int32) -> SpectralLine)
+
+@data SpectralChannel(val direction : Int32, val density phase : DoubleArray)
+
+@data EnergySpectrum(val lines : List<SpectralLine> = emptyList(),
+                     val energies : DoubleArray = doubleArrayOf(),
+                     val density : DoubleArray = doubleArrayOf(),
+                     val ladder : SpectralLadder? = null,
+                     val channels : List<SpectralChannel> = emptyList())
+
+The discrete coherent-state weights are unimodal. The bound Gazeau–Klauder
+ratios decrease with level number, as do the Poisson ratios for the oscillator.
+The ten largest entries are therefore within nine places of a maximum.
+The compact coefficient list retains those ten in energy order. The diagram
+uses the resolved ladder. If several lines fall in one pixel, it draws the
+strongest there. Zooming the energy axis separates them.
+
+@def leadingLines(first last peak : Int32, line : (Int32) -> SpectralLine) : List<SpectralLine>
+  val near = (max(first,peak-9)..min(last,peak+9)).map(line).filter { it.amplitude > 0.0 }
+  return near.sortedByDescending { it.amplitude }.take(10).sortedBy { it.energy }
+
+For the oscillator displaced towards positive position the initial number-state
+coefficients are real and positive. Their squares are Poisson probabilities
+with mean $μ=E/(ℏω)-1/2$. Level one in the applet is the oscillator ground
+state. Logarithms keep the peak resolved at large displacements.
+[Oscillator coherent states](https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_III_%28Chong%29/06%3A_Appendices/6.05%3A_E-_Coherent_States)
+
+@def Coherent.spectrum() : EnergySpectrum
+  val mean = 0.5*(displacement/length).pow(2)
+  if (mean = 0.0) return EnergySpectrum(listOf(SpectralLine(1,spacing/2,1.0)))
+  val peak = floor(mean).toInt()
+  val radius = ceil(14*sqrt(mean+1.0)+30).toInt()
+  val levels = SpectralLadder(max(0,peak-radius),peak+radius) { n ->
+    val v = n.toDouble()
+    val logP = if (n < 32)
+      -mean + v*ln(mean) - (1..n).sumOf { ln(it.toDouble()) }
+    else
+      v*ln1p((mean-v)/v) + v-mean - 0.5*ln(2*PI*v) - 1/(12*v) + 1/(360*v*v*v)
+    SpectralLine(n+1,(v+0.5)*spacing,exp(logP/2))
+  }
+  return EnergySpectrum(leadingLines(levels.first,levels.last,peak,levels.line),ladder: levels)
+
+A travelling packet can occupy both scattering channels of an asymmetric
+well. Its energy distribution is the sum over the open incoming channels,
+$$p(E)=\sum_d\left|\int \phi^*_{E,d}(x)\,ψ(x,0)\,dx\right|^2.$$
+We project the actual launch samples, including the taper used near a
+repulsive core. Each channel uses the same energy normalization as the
+continuum coherent states. Sampling uniformly in wavenumber just above
+each opening resolves the threshold. The width of each colored band gives its
+own channel density. Its hue is the argument of the initial overlap in the
+solver’s incoming-wave convention. Bound projections use the same launch
+and the normalized eigenfunctions of the potential.
+
+The projection uses the total scattering wave. The local Airy decomposition
+is needed only to draw the incident and reflected parts separately.
+For the Coulomb ladder, the browser evaluates the Laguerre recurrence at
+neighboring positions in parallel in WebAssembly and sums the complex
+overlaps in their original spatial order. The scalar recurrence below
+also serves hosts that disable WebAssembly.
+
+@def Signal.overlapWith(launch : Signal, dx : Double) : Z
+  var real = 0.0
+  var imag = 0.0
+  for (j in x.indices)
+    real += re[j]*launch.re[j] + im[j]*launch.im[j]
+    imag += re[j]*launch.im[j] - im[j]*launch.re[j]
+  return Z(real*dx,imag*dx)
+
+@def Hamiltonian.packetBoundLines(w : Wavepacket, launch : Signal) : List<SpectralLine>
+  val radial = profile.coulombLadder()
+  val radius = if (radial) profile.bohr() else 1.0
+  if (radial)
+    val real = DoubleArray(mixerLevels.size)
+    val imag = DoubleArray(mixerLevels.size)
+    if (coulombOverlaps(radius,w.dx,w.x,launch.re,launch.im,real,imag))
+      return mixerLevels.mapIndexed { i,level ->
+        SpectralLine(level.number,level.energy,hypot(real[i],imag[i]),atan2(imag[i],real[i]))
+      }
+  return mixerLevels.map { level ->
+    val basis = if (radial)
+      val re = DoubleArray(w.count) { j -> coulombState(level.number,w.x[j],radius) }
+      Signal(w.x,re,DoubleArray(w.count))
+    else boundWave(level).onGrid(grid,w.x,1.0)
+    val c = basis.overlapWith(launch,w.dx)
+    SpectralLine(level.number,level.energy,hypot(c.re,c.im),atan2(c.im,c.re))
+  }
+
+
+@def Hamiltonian.packetSpectrum(w : Wavepacket, launch : Signal) : EnergySpectrum
+  val p = profile
+  val right = if (p.coulombLadder()) 0.0 else p.rightLead()
+  val left = p.leftLead()
+  val leads = listOf(left,right).filter { it.isFinite() }.distinct().sorted()
+  val hi = w.upperEnergy()
+  val edges = leads.filter { it < hi } + hi
+  val energies = mutableListOf<Double>()
+  val density = mutableListOf<Double>()
+  val directions = listOf(1,-1).filter { (if (it > 0) left else right) < hi }
+  val powers = directions.map { mutableListOf<Double>() }
+  val phases = directions.map { mutableListOf<Double>() }
+  for (j in 0 until edges.lastIndex)
+    val span = edges[j+1]-edges[j]
+    val bins = max(64,ceil(224*sqrt(span/(hi-leads.first()))).toInt())
+    for (i in 0 until bins)
+      val u = (i+0.5)/bins
+      val e = edges[j]+span*u*u
+      var power = 0.0
+      for (channel in directions.indices)
+        val d = directions[channel]
+        val threshold = if (d > 0) left else right
+        val c = if (e <= threshold) Z(0.0,0.0) else continuumWave(launch.x,e,d,1.0).overlapWith(launch,w.dx)
+        val weight = c.re*c.re + c.im*c.im
+        powers[channel].add(weight)
+        phases[channel].add(atan2(c.im,c.re))
+        power += weight
+      energies.add(e)
+      density.add(power)
+  val channels = directions.mapIndexed { i,d -> SpectralChannel(d,powers[i].toDoubleArray(),phases[i].toDoubleArray()) }
+  return EnergySpectrum(packetBoundLines(w,launch),energies.toDoubleArray(),density.toDoubleArray(),channels: channels)
+
+The same energy projection supplies distant positive and negative times
+without marching from the launch to the requested frame. A bound level
+keeps its complex coefficient and acquires the phase $e^{-iEτ}$. In
+each open channel we interpolate $c(E)φ_E(x)$ linearly between energy
+samples and integrate the oscillating exponential on each interval.
+Treating a continuum bin as a discrete level would produce artificial
+recurrences. For a half-width $b$ the two endpoint weights involve
+$\operatorname{sinc}(bτ)$ and its derivative. We join this quadrature
+smoothly to the direct propagation after the first several thousand steps.
+
+@data PacketBand(val lower upper : Double, val energies : DoubleArray, val shapes : List<ComplexSamples>)
+
+@data PacketBasis(val x : DoubleArray, val bound : List<Pair<Double,ComplexSamples>>, val bands : List<PacketBand>)
+
+@def ComplexSamples.addScaled(wave : ComplexSamples, c : Z)
+  for (j in re.indices)
+    re[j] += c.re*wave.re[j]-c.im*wave.im[j]
+    im[j] += c.re*wave.im[j]+c.im*wave.re[j]
+
+@def energyPhase(energy time : Double) : Z
+  val product = energy*time
+  val angle = if (product.isFinite()) product else energy*(time%(2*PI/abs(energy)))
+  return Z(cos(angle),-sin(angle))
+
+@def sinc(x : Double) = when
+  !x.isFinite() -> 0.0
+  abs(x) < 1e-4 -> 1-x*x/6
+  else -> sin(x)/x
+
+@def PacketBasis.signal(t : Double) : Signal
+  val sum = ComplexSamples(DoubleArray(x.size),DoubleArray(x.size))
+  for ((e,wave) in bound) sum.addScaled(wave,energyPhase(e,t))
+  for (band in bands)
+    val es = band.energies
+    // At each threshold the adjacent half-cell uses its nearest resolved sample.
+    for (j in 0..es.size)
+      val lo = if (j = 0) band.lower else es[j-1]
+      val hi = if (j = es.size) band.upper else es[j]
+      val b = (hi-lo)/2
+      val u = b*t
+      if (!u.isFinite()) continue
+      val value = sinc(u)
+      val derivative = if (abs(u) < 1e-4) -u/3 else (cos(u)-value)/u
+      val phase = energyPhase(lo+b,t)*b
+      sum.addScaled(band.shapes[max(0,j-1)],phase.weighted(Z(value,-derivative)))
+      sum.addScaled(band.shapes[min(j,es.lastIndex)],phase.weighted(Z(value,derivative)))
+  return Signal(x,sum.re,sum.im)
+
+@def Hamiltonian.packetBasis(xs : DoubleArray, spectrum : EnergySpectrum, upper : Double) : PacketBasis
+  val levels = mixerLevels.associateBy { it.number }
+  val lines = spectrum.lines.filter { it.amplitude > 0.0 }.map { line ->
+    val level = levels.getValue(line.level)
+    val wave = boundWave(level)
+    val weight = Z(cos(line.phase),sin(line.phase))*line.amplitude
+    line.energy to complexSamples(xs.size) { j -> wave.valueAt(grid.x,xs[j]).weighted(weight) }
+  }
+  val edges = spectrum.channels.map { profile.incidentPotential(it.direction) }.distinct().sorted() + upper
+  val bands = edges.zipWithNext().mapNotNull { (lo,hi) ->
+    val indices = spectrum.energies.indices.filter { spectrum.energies[it] > lo && spectrum.energies[it] < hi }
+    if (indices.isEmpty()) return@mapNotNull null
+    val shapes = indices.map { i ->
+      val shape = ComplexSamples(DoubleArray(xs.size),DoubleArray(xs.size))
+      for (channel in spectrum.channels)
+        val weight = sqrt(channel.density[i])
+        if (weight = 0.0) continue
+        val wave = continuumWave(xs,spectrum.energies[i],channel.direction,weight)
+        shape.addScaled(ComplexSamples(wave.re,wave.im),Z(cos(channel.phase[i]),sin(channel.phase[i])))
+      shape
+    }
+    PacketBand(lo,hi,DoubleArray(indices.size) { spectrum.energies[indices[it]] },shapes)
+  }
+  return PacketBasis(xs,lines,bands)

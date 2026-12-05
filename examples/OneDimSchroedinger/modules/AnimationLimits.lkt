@@ -1,0 +1,103 @@
+@module examples.schroedinger `Scales for an entire animation`
+
+@import kotlin.math.*
+
+A moving peak should travel across a fixed coordinate system. For the
+oscillator its height and Fourier width are known exactly. For a spectral
+mix, each coefficient rotates on a circle. The sum of the component
+moduli thus bounds the amplitude at every time, independently at each
+position and each Fourier bin. For a propagated packet we calibrate the
+scales on its launch and first passage through the interaction region.
+Later frames and negative times keep that reference, including when most
+of the packet has left the observation window.
+
+@data AnimationLimits(val position momentum color : Double, val cutoff : Int32, val signed : Boolean)
+
+@def Coherent.limits() = AnimationLimits(1/(sqrt(PI)*length),length/sqrt(PI),1/PI,0,false)
+
+The Wigner bound $|W|≤\|ψ\|²/π$ follows from Cauchy–Schwarz applied to
+the two translated copies of the wave. For nonorthogonal components on a
+finite observation interval we bound the norm with the absolute entries
+of their Gram matrix. This also covers a scattering mix whose norm on
+the interval oscillates.
+
+@def List<Signal>.massBound(dx : Double) : Double
+  var total = 0.0
+  for (i in indices)
+    val a = this[i]
+    for (j in 0..i)
+      val b = this[j]
+      var re = 0.0
+      var im = 0.0
+      for (k in a.re.indices)
+        re += a.re[k]*b.re[k]+a.im[k]*b.im[k]
+        im += a.re[k]*b.im[k]-a.im[k]*b.re[k]
+      total += (if (j = i) 1 else 2)*hypot(re,im)
+  return total*dx
+
+The home momentum window includes the band in which the state can carry
+appreciable probability. We discard at most 0.2 percent of the reference
+mass under the Fourier envelope, leaving weak tails accessible by panning.
+Between FFT bins the centered Fourier sum is a trigonometric polynomial
+of bandwidth $(N-1)/2$. For a transform padded to $M$ bins its peak is
+at most the largest sampled modulus divided by $\cos(π(N-1)/(2M))$.
+The interpolation factor $\operatorname{sinc}²(kΔx/2)$ only reduces it.
+
+@def animationLimits(momentum : DoubleArray, n : Int32, dx position mass : Double, signed : Boolean) : AnimationLimits
+  val size = momentum.size
+  val dk = 2*PI/(size*dx)
+  var cutoff = size.div(2)-1
+  var tail = momentum[size.div(2)]*dk
+  while (cutoff > 12)
+    val next = tail+(momentum[cutoff]+momentum[size-cutoff])*dk
+    if (next > 0.002*min(mass,1.0)) break
+    set tail = next
+    cutoff--
+  set cutoff = min(size.div(2)-1,cutoff+3)
+  val betweenBins = cos(PI*(n-1)/(2*size)).pow(2)
+  return AnimationLimits(max(position,1e-30),max(momentum.max()/betweenBins,1e-30),
+                         max(mass/PI,1e-30),cutoff,signed)
+
+@def componentLimits(waves : List<Signal>, evolving : Boolean) : AnimationLimits
+  val x = waves.first().x
+  val dx = x[1]-x[0]
+  val size = fftLength(x.size*if (evolving) 2 else 4)
+  val position = DoubleArray(x.size)
+  val momentum = DoubleArray(size)
+  for (wave in waves)
+    for (i in x.indices) position[i] += hypot(wave.re[i],wave.im[i])
+    val f = wave.fourier(size)
+    for (j in momentum.indices) momentum[j] += hypot(f.re[j],f.im[j])
+  for (j in momentum.indices) set momentum[j] = (momentum[j]*dx).pow(2)/(2*PI)
+  return animationLimits(momentum,x.size,dx,position.max().pow(2),waves.massBound(dx),evolving)
+
+The radial tail interpolates each high level between two shapes with
+nonnegative weights. Summing its coefficient magnitudes at each shape
+gives the same triangle bound without storing a mesh per Rydberg level.
+
+@def SpectralState.scaleComponents() : List<Signal>
+  val radial = tail ?: return waves
+  val weights = DoubleArray(radial.shapes.size)
+  for (i in radial.bins.indices)
+    val j = radial.bins[i]
+    val right = radial.amplitudes[i]*radial.fractions[i]
+    weights[j] += radial.amplitudes[i]-right
+    weights[j+1] += right
+  return waves + radial.shapes.mapIndexed { i, shape -> shape.weighted(Z(weights[i],0.0)) }
+
+@def Wavepacket.animationLimits(end : Double) : AnimationLimits
+  val copy = Wavepacket(p,energy,direction,firstIndex,lastIndex,original,launch,mix)
+  copy.prepare()
+  val size = fftLength(count*2)
+  val maximum = DoubleArray(size)
+  val signal = Signal(copy.x,copy.re,copy.im)
+  val last = (min(end,duration)/dt).roundToInt()
+  var position = 0.0
+  val mass = dx*re.indices.sumOf { copy.re[it].pow(2)+copy.im[it].pow(2) }
+  for (step in 0..last)
+    if (step > 0) copy.advance()
+    for (i in re.indices) set position = max(position,copy.re[i]*copy.re[i]+copy.im[i]*copy.im[i])
+    val f = signal.fourier(size)
+    for (j in maximum.indices) set maximum[j] = max(maximum[j],f.re[j]*f.re[j]+f.im[j]*f.im[j])
+  for (j in maximum.indices) maximum[j] *= dx*dx/(2*PI)
+  return animationLimits(maximum,count,dx,position,mass,true)

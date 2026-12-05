@@ -1,0 +1,110 @@
+@module examples.schroedinger `Mixing bound levels and wavepackets`
+
+@import kotlin.math.*
+
+Each strip selects one bound level or an independently prepared Gaussian
+packet. The density slider gives the squared relative amplitude $a_j²$.
+The phase dial sets $φ_j$. Each component enters the initial sum with its
+complex coefficient $a_j\exp(iφ_j)$. The complete wave is normalized once.
+
+@data MixStrip(val id level : Int32, val energy : Double, val amplitude : Double = 1.0,
+               val phase : Double = 0.0, val direction : Int32 = 0, val launch : PacketLaunch? = null)
+
+@def MixStrip.coefficient() = Z(amplitude*cos(phase*PI/180),amplitude*sin(phase*PI/180))
+
+The energy axis displays only part of an infinite bound ladder. For the box,
+oscillator and Coulomb potential the chooser includes every analytic level
+resolved by the solver, including levels outside the main plot. Finite wells
+use the bound list obtained from the Hamiltonian.
+
+@def Hamiltonian.resolvedMixLevels() : List<Level>
+  if (profile.kind = "box" || profile.kind = "oscillator" || profile.coulombLadder())
+    return (1..grid.x.size.div(2)).mapNotNull { grid.analyticLevel(it) }
+  return levels
+
+@class StationaryBasis(val h : Hamiltonian)
+  val samples = mutableMapOf<Int32,Signal?>()
+  val packets = mutableMapOf<MixStrip,Wavepacket>()
+  def sample(level : Level) = samples.getOrPut(level.number) {
+    h.uniformState(Selection(level.energy,h.boundWave(level),level.number))
+  }
+  def packet(strip : MixStrip) : Wavepacket
+    val key = strip.copy(id: 0,amplitude: 1.0,phase: 0.0)
+    return packets.getOrPut(key) {
+      Wavepacket(h.profile,strip.energy,strip.direction,launch: strip.launch).also { it.prepare() }
+    }
+
+For distinct bound levels, orthogonality gives the normalization and the
+probability of each energy directly. Their time evolution multiplies each
+coefficient by $\exp(-iE_jτ)$. A recipe with packets uses the propagated
+complex sum described in [Wavepackets](Packets.lkt).
+
+@data MixResult(val state : SpectralState? = null, val packet : Wavepacket? = null,
+                val status : String = "", val mean : Double = 0.0)
+
+@def Signal.sampleOn(xs : DoubleArray) : Signal
+  if (x.size = xs.size && x.first() = xs.first() && x.last() = xs.last()) return this
+  val dx = x[1]-x[0]
+  val real = DoubleArray(xs.size)
+  val imag = DoubleArray(xs.size)
+  for (j in xs.indices)
+    if (xs[j] !in x.first()..x.last()) continue
+    val u = ((xs[j]-x.first())/dx).coerceIn(0.0,x.lastIndex.toDouble())
+    set real[j] = re.between(u)
+    set imag[j] = im.between(u)
+  val outside : ((Double) -> Z)? = if (exterior != null || xs.first() > x.first() || xs.last() < x.last()) this::valueAt else null
+  return Signal(xs,real,imag,this::atPosition,outside)
+
+@def Signal.power() = re.indices.sumOf { re[it]*re[it]+im[it]*im[it] }*(x[1]-x[0])
+
+@def StationaryBasis.mix(strips : List<MixStrip>) : MixResult
+  if (strips.isEmpty()) return MixResult(status: "emptyMix")
+  val active = strips.filter { it.amplitude > 0.0 }
+  if (active.isEmpty()) return MixResult(status: "silentMix")
+  val levels = h.mixerLevels.associateBy { it.number }
+  val boundStrips = active.filter { it.launch = null }
+  val states = boundStrips.map { sample(levels.getValue(it.level)) ?: return MixResult(status: "resolution") }
+  val packets = active.filter { it.launch != null }
+  if (packets.isNotEmpty()) return mixPackets(boundStrips,states,packets)
+  val es = DoubleArray(boundStrips.size) { levels.getValue(boundStrips[it].level).energy }
+  val lo = states.minOf { it.x.first() }
+  val hi = states.maxOf { it.x.last() }
+  val step = states.minOf { it.x[1]-it.x[0] }
+  val count = (round((hi-lo)/step)+1).coerceIn(2.0,4096.0).toInt()
+  val xs = coordinates(lo,min(hi,lo+4095*step),count)
+  val norm = sqrt(boundStrips.sumOf { it.amplitude*it.amplitude })
+  val waves = states.mapIndexed { i,wave -> wave.sampleOn(xs).weighted(boundStrips[i].coefficient()*(1/norm)) }
+  val lines = boundStrips.mapIndexed { i,strip -> SpectralLine(strip.level,es[i],strip.amplitude/norm,strip.phase*PI/180) }.sortedBy { it.energy }
+  val gap = es.sorted().zipWithNext { a,b -> b-a }.minOrNull() ?: max(0.1,abs(es[0]))
+  val mean = lines.sumOf { it.energy*it.amplitude*it.amplitude }
+  return MixResult(SpectralState(xs,es,waves,2*PI/gap,"custom",EnergySpectrum(lines)),mean: mean)
+
+The common bound-state display grid carries at most 4096 points. For radial
+levels with widely different radii it can show only part of the full
+probability.
+For a mix containing packets the propagation mesh must resolve the finest
+component over their combined extent. If that requires more than 32768
+intervals, the viewer reports insufficient resolution and keeps the recipe
+available for editing.
+
+@def StationaryBasis.mixPackets(boundStrips : List<MixStrip>, states : List<Signal>, packets : List<MixStrip>) : MixResult
+  val launches = packets.map { packet(it) }
+  if (launches.any { it.duration <= 0.0 }) return MixResult(status: "resolution")
+  val first = launches.first()
+  val left = min(launches.minOf { it.homeLeft },states.minOfOrNull { it.x.first() } ?: first.homeLeft)
+  val right = max(launches.maxOf { it.x.last() },states.maxOfOrNull { it.x.last() } ?: first.x.last())
+  val step = min(launches.minOf { it.dx },states.minOfOrNull { it.x[1]-it.x[0] } ?: first.dx)
+  // Check the common spatial resolution before allocating the propagation and Fourier meshes.
+  if (!step.isFinite() || step <= 0.0 || (right-left)/step > 32768) return MixResult(status: "resolution")
+  val terms = (boundStrips+packets).map { it.coefficient() }
+  val parts : List<(Double) -> Z> = states.map { it::valueAt } + launches.map { it::initialAt }
+  val selected = boundStrips.map { it.level }.toSet()
+  val highest = h.mixerLevels.filter { it.number in selected }.maxOfOrNull { abs(it.energy) } ?: 0.0
+  val dt = min(launches.minOf { it.dt },0.14/max(1.0,highest))
+  val initial = MixedLaunch(left,right,step,dt,launches.minOf { it.duration },launches.maxOf { it.upperEnergy() },terms.sumOf { it.norm2() }) { x ->
+    parts.indices.fold(Z(0.0,0.0)) { sum,i -> sum+parts[i](x).weighted(terms[i]) }
+  }
+  val wave = Wavepacket(h.profile,first.energy,first.direction,launch: first.launch,mix: initial)
+  wave.prepare()
+  if (wave.duration <= 0.0) return MixResult(status: "zeroMix")
+  return MixResult(packet: wave,mean: wave.meanEnergy)

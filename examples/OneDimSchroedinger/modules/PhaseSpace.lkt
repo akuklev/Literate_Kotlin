@@ -1,0 +1,234 @@
+@module examples.schroedinger `A single state on the phase plane`
+
+@import kotlin.math.*
+
+We use $k=p/ℏ$ in inverse ångströms. The signed density with respect to
+$dx\,dk$ is the Fourier transform of the two-point correlation of one state,
+$$W(x,k)=\frac{1}{2π}\int ψ^*(x-s/2)ψ(x+s/2)e^{-iks}\,ds.$$
+Its two marginals are $|ψ(x)|²$ and $|\hat ψ(k)|²$. A continuum or
+off-eigenvalue trial wave is normalized on the original solver interval.
+Its Fourier transform uses the finite observation interval shown by the heatmap.
+
+@data ComplexSamples(val re im : DoubleArray)
+  def density() = DoubleArray(re.size) { min(Double.MAX_VALUE,re[it]*re[it]+im[it]*im[it]) }
+  def rotated(angle : Double) : ComplexSamples
+    if (angle = 0.0) return this
+    val c = cos(angle)
+    val s = sin(angle)
+    return ComplexSamples(DoubleArray(re.size) { c*re[it]-s*im[it] },
+                          DoubleArray(im.size) { s*re[it]+c*im[it] })
+
+@def complexSamples(n : Int32, value : (Int32) -> Z) : ComplexSamples
+  val re = DoubleArray(n)
+  val im = DoubleArray(n)
+  for (i in re.indices)
+    val z = value(i)
+    set re[i] = z.re
+    set im[i] = z.im
+  return ComplexSamples(re,im)
+
+@data WignerField(val x k w : DoubleArray, val positionWave momentumWave : ComplexSamples,
+                  val limits : AnimationLimits)
+  val position = positionWave.density()
+  val momentum = momentumWave.density()
+
+@def coordinates(lo hi : Double, n : Int32) = DoubleArray(n) { lo + (hi-lo)*it/(n-1) }
+
+@def cachedSamples(xs : DoubleArray, known : MutableMap<Double,Z>, at : (Double) -> Z) : ComplexSamples
+  val result = complexSamples(xs.size) { i -> known.getOrPut(xs[i]) { at(xs[i]) } }
+  if (known.size > 2*xs.size) known.keys.retainAll(xs.toSet())
+  return result
+
+The oscillator coherent state factorizes on the phase plane. Writing $q$ and $p$ for its centre and mean wavenumber, the position
+phase is $φ_q+p(x-q)$ and the momentum phase is $φ_q-kq$, where
+$φ_q= p q/2-ωτ/2$. Both phases therefore refer to the same wave and clock.
+
+@class GaussianWigner(val state : Coherent, val time : Double)
+  val centre = state.centre(time)
+  val momentum = state.momentum(time)
+  val positions = mutableMapOf<Double,Z>()
+  val momenta = mutableMapOf<Double,Z>()
+  def field(x k : DoubleArray) : WignerField
+    val b = state.length
+    val limits = state.limits()
+    val centrePhase = momentum*centre/2 - state.spacing*time/2
+    val position = cachedSamples(x,positions) { pos ->
+      val delta = pos-centre
+      val amplitude = sqrt(limits.position)*exp(-0.5*(delta/b).pow(2))
+      val angle = centrePhase + momentum*delta
+      Z(amplitude*cos(angle),amplitude*sin(angle))
+    }
+    val waveNumber = cachedSamples(k,momenta) { frequency ->
+      val amplitude = sqrt(limits.momentum)*exp(-0.5*((frequency-momentum)*b).pow(2))
+      val angle = centrePhase - frequency*centre
+      Z(amplitude*cos(angle),amplitude*sin(angle))
+    }
+    val rho = position.density()
+    val phi = waveNumber.density()
+    val w = DoubleArray(x.size*k.size) { rho[it % x.size]*phi[it.div(x.size)] }
+    return WignerField(x,k,w,position,waveNumber,limits)
+  def home() : WignerField
+    val k = state.extent/state.length.pow(2)
+    return field(coordinates(-state.extent,state.extent,145),coordinates(-k,k,145))
+
+For bound states the spatial interval includes the exterior exponential tails.
+The box has compact support. Oscillator and Coulomb states have analytic
+wavefunctions beyond the stationary plot’s window. The radial wavefunction
+is extended by zero to the negative half-line. For a trial growing into a
+singular repulsive core, the Fourier observation interval ends at the inner
+Numerov mesh boundary. The main plot and the density and phase view can
+follow the trial inside the wall. Both the position samples and the Fourier
+observation interval use the original amplitude normalization.
+
+@def Hamiltonian.uniformState(s : Selection) : Signal?
+  val wave = s.wave ?: return null
+  val p = profile
+  val n = s.number
+  val length = (2*grid.a/(springUnit*p.spring)).pow(0.25)
+  val extent = (sqrt(2.0*max(n,1)) + 6)*length
+  val lo = when
+    n <= 0 -> wave.apertureStart ?: grid.x.first()
+    p.kind = "morse" -> p.innerBoundary()
+    p.kind = "oscillator" -> -extent
+    p.kind in listOf("box","wall","coulomb","mie","yukawa") -> 0.0
+    else -> -9*sqrt(grid.a/(p.leftLead()-s.energy))
+  val hi = when
+    n <= 0 -> grid.x.last()
+    p.kind = "oscillator" -> extent
+    p.kind = "box" -> p.width
+    p.shortRange() -> grid.boundExtent(s.energy)
+    p.coulombLadder() -> p.bohr()*(2.0*n*n + 12.0*n.toDouble().pow(1.3333333333333333) + 2)
+    else -> p.width + 9*sqrt(grid.a/(p.rightLead()-s.energy))
+  if (!lo.isFinite() || !hi.isFinite() || hi <= lo) return null
+  var count = if (p.shortRange()) grid.interactionSamples(hi-lo) else 512
+  while (count < 24*n && count < 4096) count *= 2
+  val x = coordinates(lo, hi, count)
+  val value : (Double) -> Z = { pos ->
+    when
+      n > 0 && p.kind = "oscillator" -> Z(oscillatorState(n,pos,length),0.0)
+      n > 0 && p.coulombLadder() -> Z(if (pos <= 0.0) 0.0 else coulombState(n,pos,p.bohr()),0.0)
+      n > 0 && p.kind = "box" -> Z(if (pos in 0.0..p.width) sqrt(2/p.width)*sin(n*PI*pos/p.width) else 0.0,0.0)
+      else -> wave.valueAt(grid.x,pos)
+  }
+  val (re,im) = complexSamples(count) { i -> value(x[i]) }
+  val power = re.indices.sumOf { re[it]*re[it] + im[it]*im[it] }*(x[1]-x[0])
+  if (!power.isFinite() || power <= 0.0) return null
+  val factor = if (n > 0 && p.shortRange()) 1.0 else 1/sqrt(power)
+  for (i in re.indices)
+    re[i] *= factor
+    im[i] *= factor
+  val at : (Double) -> Z = { pos ->
+    val z = value(pos)*factor
+    Z(z.re.coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE),z.im.coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE))
+  }
+  val outside : ((Double) -> Z)? = if (p.kind = "box") null else { pos ->
+    if (wave.apertureStart != null && pos < wave.apertureStart) Z(0.0,0.0) else at(pos)
+  }
+  val incident : ((Double) -> Z)? = if (wave.incident = null) null else { pos -> wave.valueAt(grid.x,pos,true)*factor }
+  return Signal(x,re,im,at,outside).also { set it.incident = incident }
+
+The radix-two FFT uses the negative Fourier exponent. Padding the lag
+array with zeros keeps the correlation from wrapping across the wave’s
+endpoints. The momentum marginal is computed independently from the Fourier
+transform of the wavefunction. Both axes retain their physical scale.
+A Wigner frame transforms many rows of the same length. The WebAssembly
+implementation shares their bit-reversal indices and butterfly factors.
+Shorter rows can reuse the same tables. The scalar transform below uses
+the same sign, ordering and normalization.
+
+@def fft(re im : DoubleArray)
+  if (transform(re,im)) return
+  val n = re.size
+  var j = 0
+  for (i in 1 until n)
+    var bit = n.div(2)
+    while ((j and bit) != 0)
+      set j = j xor bit
+      set bit = bit.div(2)
+    set j = j xor bit
+    if (i < j)
+      val r = re[i]
+      val v = im[i]
+      set re[i] = re[j]
+      set im[i] = im[j]
+      set re[j] = r
+      set im[j] = v
+  var size = 2
+  while (size <= n)
+    val angle = -2*PI/size
+    val c = cos(angle)
+    val s = sin(angle)
+    var first = 0
+    while (first < n)
+      var wr = 1.0
+      var wi = 0.0
+      for (a in first until first+size.div(2))
+        val b = a + size.div(2)
+        val r = wr*re[b] - wi*im[b]
+        val v = wr*im[b] + wi*re[b]
+        set re[b] = re[a]-r
+        set im[b] = im[a]-v
+        re[a] += r
+        im[a] += v
+        val next = wr*c-wi*s
+        set wi = wr*s+wi*c
+        set wr = next
+      first += size
+    size *= 2
+
+@def DoubleArray.between(u : Double) : Double
+  if (u < 0 || u > lastIndex) return 0.0
+  val a = floor(u).toInt()
+  val f = u-a
+  return this[a]*(1-f) + this[min(a+1,lastIndex)]*f
+
+For a stationary state, the two phase factors in the Wigner integral
+cancel. When $E ≠ 0$, sampling the real part $ℜ(e^{-iEτ}ψ(x))$ a quarter
+period apart gives two values whose squares sum to $|ψ(x)|²$.
+
+@def Signal.realTrace(xs : DoubleArray, phase : Double) : DoubleArray
+  val c = cos(phase)
+  val s = sin(phase)
+  return DoubleArray(xs.size) { i ->
+    val z = valueAt(xs[i])
+    c*z.re + s*z.im
+  }
+
+[Sampling a moving phase-space window](WignerWindow.lkt) evaluates the
+correlation transform and both marginals on the lattice that covers the
+camera. The home momentum range uses the envelope for the entire animation.
+The camera can move beyond it.
+
+The two phase-space views use the same signed samples. The trace names
+follow the declarative vocabulary of [Plotly surfaces](https://plotly.com/javascript/reference/surface/).
+The WebGL adapter handles palettes, axes and the camera.
+
+@def wignerPicture(field : WignerField, topographic : Boolean, phase : Double) =
+  if (topographic) surface(field) else heatmap(field,phase)
+
+In a section perpendicular to the position axis, the potential cloud is a
+disk with diameter $|V(x)|$ on its own electronvolt scale. Its density falls
+smoothly to zero at the rim. The sign of the potential at each position sets
+the color. Repeated positions in the outline preserve finite jumps. At a
+hard wall or a singular origin, a uniformly half-transparent plane spans
+the real and imaginary amplitude axes. We locate it from the domain of
+the potential and give it the color of the corresponding signed infinity.
+The harmonic oscillator uses the potential at the ends of the sampled
+interval to set the diameter scale. For a singular potential we use the
+energy range of the main plot so that the well remains visible.
+
+@def Profile.potentialCurve(lo hi : Double) : PotentialCurve
+  val window = bounds().copy(xmin: lo, xmax: hi)
+  val points = outline(window)
+  val boundaries = when (kind)
+    "box" -> arrayOf(PotentialBoundary(0.0, 1), PotentialBoundary(width, 1))
+    "wall", "mie" -> arrayOf(PotentialBoundary(0.0, 1))
+    "coulomb", "yukawa" -> arrayOf(PotentialBoundary(0.0, -1))
+    else -> emptyArray<PotentialBoundary>()
+  val walls = if (kind = "box" || kind = "wall") boundaries.map { it.x }.toDoubleArray() else doubleArrayOf()
+  val plotScale = max(abs(window.ymin), abs(window.ymax))
+  val span = if (kind = "oscillator") max(plotScale, max(value(lo), value(hi))) else plotScale
+  val unit = 10.0.pow(floor(log10(span)) - 1.0)
+  return PotentialCurve(points.map { it.x }.toDoubleArray(), points.map { it.y }.toDoubleArray(),
+                        window.ymin, if (kind = "oscillator") span else window.ymax,
+                        walls, ceil(span / unit) · unit, boundaries)

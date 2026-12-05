@@ -1,0 +1,308 @@
+@module examples.schroedinger `Coherent states and incident wavepackets`
+
+@import kotlin.math.*
+
+A coherent state has a definite mean energy. For the harmonic potential
+$Kx²/2$, let $b=(2a/K)^{1/4}$, $ε=2a/b²=ℏω$ and $E₀=ε/2$.
+A Gaussian released at its right turning point has the selected mean energy
+$E$ when its displacement is $d=\sqrt{2(E-E₀)/K}$. Its centre and mean
+wavenumber follow the classical orbit. The last two terms in its phase
+retain the phase of the complex wavefunction throughout that orbit.
+We measure time internally in inverse electronvolts, with $τ=t/ℏ$.
+
+@data Signal(val x : DoubleArray, val re im : DoubleArray,
+             val position : ((Double) -> Z)? = null, val exterior : ((Double) -> Z)? = position)
+  var incident : ((Double) -> Z)? = null
+
+@def Z.weighted(c : Z) = Z(re*c.re - im*c.im, re*c.im + im*c.re)
+
+@def Signal.weighted(c : Z) : Signal
+  val values = Array(x.size) { Z(re[it],im[it]).weighted(c) }
+  val outside : ((Double) -> Z)? = if (exterior = null) null else { pos -> exterior(pos).weighted(c) }
+  val at : ((Double) -> Z)? = if (position = null) null else { pos -> position(pos).weighted(c) }
+  return Signal(x,DoubleArray(x.size) { values[it].re },DoubleArray(x.size) { values[it].im },at,outside)
+
+@class Coherent(val p : Profile, val energy : Double)
+  val stiffness = springUnit*p.spring
+  val length = (2*p.alpha() / stiffness).pow(0.25)
+  val spacing = 2*p.alpha() / (length*length)
+  val displacement = sqrt(2*max(0.0, energy - spacing/2) / stiffness)
+  val extent = displacement + 4.5*length
+  val period = 2*PI / spacing
+  def centre(t : Double) = displacement*cos(spacing*t)
+  def momentum(t : Double) = -displacement*sin(spacing*t) / (length*length)
+
+@def Coherent.signal(t : Double) : Signal
+  val x = DoubleArray(641) { extent*(2.0*it/640 - 1) }
+  val centre = centre(t)
+  val k = momentum(t)
+  val norm = 1/sqrt(sqrt(PI)*length)
+  val at : (Double) -> Z = { pos ->
+    val amplitude = norm*exp(-0.5*((pos-centre)/length).pow(2))
+    val phase = k*(pos-centre/2) - spacing*t/2
+    Z(amplitude*cos(phase),amplitude*sin(phase))
+  }
+  val samples = complexSamples(x.size) { i -> at(x[i]) }
+  return Signal(x,samples.re,samples.im,at)
+
+A travelling packet starts in an open lead and evolves in the shared
+potential. Its Gaussian envelope has position standard deviation $σ$. On the
+uniform grid the kinetic expectation of a carrier of wavenumber $k$ is
+$2a(1-C\cos(kΔx))/Δx²$, where $C=Δx∑_j g_jg_{j+1}$ for the normalized
+real envelope $g$. Choosing the carrier from this identity accounts for the
+energy spread of the envelope. A positive momentum points towards increasing
+position. On a half-line the first grid point is a Dirichlet boundary.
+
+@def Profile.packetLead(fromRight : Boolean, energy : Double) = incidentLead(energy,fromRight)
+
+The packet controls specify the initial Gaussian centre, its signed carrier
+$k₀=p₀/ℏ$, and the envelope width $σ=Δx$. The conjugate width is
+$Δp=ℏ/(2σ)$. Both spread controls edit this one parameter. The widths describe
+the incident Gaussian before a core taper or a hard boundary modifies it.
+[Gaussian wavepackets and momentum](https://www.lancaster.ac.uk/staff/schomeru/lecturenotes/Quantum%20Mechanics/S7.html)
+
+@data PacketLaunch(val position momentum sigma : Double)
+
+When a recipe contains packets, its complex initial wave is the sum of
+all selected bound eigenfunctions and Gaussian launches. We use the union
+of their intervals and the finest mesh spacing. A single Crank–Nicolson
+evolution then retains the interference terms, including those between a
+bound level and a packet. Seeking and extending the mesh reuse this launch.
+
+@data MixedLaunch(val left right step timeStep duration upperEnergy weight : Double,
+                  val valueAt : (Double) -> Z)
+
+@class Wavepacket(val p : Profile, val energy : Double, val direction : Int32,
+                  val firstIndex : Int64 = 0L, val lastIndex : Int64 = -1L,
+                  val original : Wavepacket? = null, val launch : PacketLaunch? = original?.launch,
+                  val mix : MixedLaunch? = original?.mix, val guard : Int32 = 0)
+  val a = p.alpha()
+  val lead = p.incidentPotential(direction)
+  val sigma = launch?.sigma ?: max(0.75, 1.5*sqrt(a / (energy - lead)))
+  val halfLine = (p.kind in listOf("wall","coulomb","yukawa","mie"))
+  val edge = when (p.kind)
+    "coulomb", "yukawa" -> 0.0
+    "mie", "morse" -> p.equilibrium
+    else -> p.width
+  val centre = launch?.position ?: if (direction > 0) -5*sigma else edge + 5*sigma
+  val reach = max(25*sigma + 2*edge, abs(centre) + 18*sigma)
+  val homeLeft = mix?.left ?: if (p.kind in listOf("mie","morse")) p.innerBoundary() else if (halfLine) 0.0 else -reach
+  val span = (mix?.right ?: (edge + reach)) - homeLeft
+  val intervals = when
+    mix != null -> ceil(span/mix.step).toInt()
+    launch = null -> 1024
+    else -> max(1024,ceil(span*max(10/sigma,5*abs(launch.momentum))).toInt())
+  val dx = span/intervals
+  val count = ((if (original = null) intervals.toLong() else lastIndex)-firstIndex+1).toInt()
+  val x = DoubleArray(count) { homeLeft + (firstIndex+it)*dx }
+  val v = DoubleArray(count) { if (it = 0 || it = count - 1) 0.0 else p.value(x[it]) }
+  val re = DoubleArray(count)
+  val im = DoubleArray(count)
+  val invRe = DoubleArray(count)
+  val invIm = DoubleArray(count)
+  val loss = DoubleArray(count)
+  val kinetic = if (launch = null) energy else a*(launch.momentum.pow(2) + 0.25/sigma.pow(2))
+  val dt = mix?.timeStep ?: min(0.018, 0.14 / max(1.0, kinetic))
+  val r = dt*a / (2*dx*dx)
+  var steps = 0
+  var propagator : Wavepacket? = null
+  var backwards = false
+  val checkpoints = mutableMapOf<Int32,ComplexSamples>()
+  var sourceModel : Hamiltonian? = null
+  val hamiltonian : Hamiltonian by lazy { original?.hamiltonian ?: sourceModel ?: Hamiltonian(p) }
+  val energyMeasure : EnergySpectrum by lazy { original?.energyMeasure ?: hamiltonian.packetSpectrum(this,Signal(x,re,im)) }
+  val energyBasis by lazy { hamiltonian.packetBasis(x,energyMeasure,upperEnergy()) }
+  var meanEnergy = energy
+  var launchNorm = 0.0
+  var carrier = 0.0
+  var duration = 0.0
+
+@def Wavepacket.envelope(pos : Double) : Double
+  val u = ((pos-edge)/sigma).coerceIn(0.0,1.0)
+  val entrance = if (p.shortRange()) u*u*(3-2*u) else 1.0
+  return entrance*exp(-0.25*((pos-centre)/sigma).pow(2))
+
+@def Wavepacket.initialAt(pos : Double) : Z
+  if ((halfLine || p.kind = "morse") && pos <= homeLeft) return Z(0.0,0.0)
+  val amplitude = envelope(pos)/sqrt(launchNorm)
+  val phase = carrier*(pos-centre)
+  return Z(amplitude*cos(phase),amplitude*sin(phase))
+
+@def Wavepacket.prepareGaussian()
+  var norm = 0.0
+  for (j in 1 until count - 1)
+    set re[j] = envelope(x[j])
+    norm += re[j]*re[j]*dx
+  if (original != null)
+    set launchNorm = original.launchNorm
+    set carrier = original.carrier
+    set duration = original.duration
+    set meanEnergy = original.meanEnergy
+  else
+    if (norm <= 0.0 || !norm.isFinite()) return
+    set launchNorm = norm
+    var overlap = 0.0
+    var meanV = 0.0
+    for (j in 1 until count - 1)
+      overlap += re[j]*re[j+1]*dx/norm
+      meanV += re[j]*re[j]*v[j]*dx/norm
+    val cosine = (1 - (energy - meanV)*dx*dx/(2*a)) / overlap
+    if (launch = null && abs(cosine) >= 1.0) return
+    set carrier = launch?.momentum ?: (direction*acos(cosine)/dx)
+    set meanEnergy = meanV + 2*a*(1-overlap*cos(carrier*dx))/(dx*dx)
+    val speed = abs(2*a*sin(carrier*dx)/dx)
+    val fastest = max(speed + 3*a/sigma, 2*sqrt(a*max(meanEnergy, 0.01)))
+    set duration = min((10*sigma + edge)/speed, min(reach - 5*sigma,edge + reach - centre)/fastest)
+  for (j in 1 until count - 1)
+    val phase = carrier*(x[j] - centre)
+    val amplitude = re[j]/sqrt(launchNorm)
+    set re[j] = amplitude*cos(phase)
+    set im[j] = amplitude*sin(phase)
+
+@def Wavepacket.prepareMix(source : MixedLaunch)
+  var norm = 0.0
+  var expectation = 0.0
+  for (j in 1 until count - 1)
+    val z = source.valueAt(x[j])
+    set re[j] = z.re
+    set im[j] = z.im
+    norm += z.norm2()*dx
+    expectation += v[j]*z.norm2()*dx
+  if (original = null && (!norm.isFinite() || norm <= 1e-20*source.weight)) return
+  set launchNorm = original?.launchNorm ?: norm
+  for (j in 1 until count)
+    expectation += a*((re[j]-re[j-1]).pow(2)+(im[j]-im[j-1]).pow(2))/dx
+  set meanEnergy = original?.meanEnergy ?: expectation/norm
+  set duration = source.duration
+  val scale = 1/sqrt(launchNorm)
+  for (j in 1 until count - 1)
+    re[j] *= scale
+    im[j] *= scale
+
+@def Wavepacket.upperEnergy() = mix?.upperEnergy ?: (max(meanEnergy,lead) + a*(8*abs(carrier)/sigma+16/(sigma*sigma)))
+
+@def Wavepacket.prepare()
+  if (mix = null) prepareGaussian() else prepareMix(mix)
+  if (duration <= 0.0) return
+  for (j in 1 until count - 1)
+    if (guard > 0)
+      val distance = if (firstIndex = 0L && (halfLine || p.kind = "morse")) count-1-j else min(j,count-1-j)
+      val ramp = max(0.0,1.0-distance.toDouble()/guard)
+      set loss[j] = dt*max(1.0,upperEnergy()-lead)*ramp.pow(4)/2
+    val b = dt*v[j]/2 + 2*r
+    val dr = 1 + loss[j] + r*r*invRe[j-1]
+    val di = b + r*r*invIm[j-1]
+    val den = dr*dr + di*di
+    set invRe[j] = dr/den
+    set invIm[j] = -di/den
+
+Crank–Nicolson takes a unitary step for the finite-difference Hamiltonian.
+The preceding loop factors the left tridiagonal matrix once. Each step
+forms the right side from the old wave and uses forward and backward
+substitution. The outer grid includes a buffer for the outgoing packet.
+
+@def Wavepacket.advance()
+  var prevRe = 0.0
+  var prevIm = 0.0
+  for (j in 1 until count - 1)
+    val u = re[j]
+    val w = im[j]
+    val b = dt*v[j]/2 + 2*r
+    val rhsRe = (1-loss[j])*u + b*w - r*(prevIm + im[j+1]) - r*im[j-1]
+    val rhsIm = (1-loss[j])*w - b*u + r*(prevRe + re[j+1]) + r*re[j-1]
+    set prevRe = u
+    set prevIm = w
+    set re[j] = rhsRe*invRe[j] - rhsIm*invIm[j]
+    set im[j] = rhsRe*invIm[j] + rhsIm*invRe[j]
+  for (j in count - 2 downTo 1)
+    val u = re[j+1]
+    val w = im[j+1]
+    re[j] -= r*(invIm[j]*u + invRe[j]*w)
+    im[j] += r*(invRe[j]*u - invIm[j]*w)
+  steps++
+
+When a plot needs more of an open lead, a larger mesh uses the same
+spacing, initial normalization, carrier and time step. Its outer buffer
+keeps the integration boundary away from the newly visible positions.
+On each open side an extra layer with a smoothly rising imaginary
+potential absorbs waves outside the observation interval. A physical wall
+keeps its Dirichlet condition. For negative time the real Hamiltonian
+allows us to propagate the conjugate launch forwards, then conjugate the
+result. This makes the layer absorb outgoing waves in either time direction.
+
+@def Wavepacket.observation(b : SampleInterval) : Wavepacket
+  val left = if (halfLine || p.kind = "morse") 0L else min(0L,b.first-256)
+  val right = max(intervals.toLong(),b.last+256)
+  return Wavepacket(p,energy,direction,left,right,this).also { it.prepare() }
+
+On a constant potential the free Gaussian has a closed form. Its centre
+travels at $2ak₀$ and its width grows by $|1+iaτ/σ²|$. This solution
+also covers a packet spreading backwards from its launch.
+
+@def Wavepacket.freeSignal(t potential : Double) : Signal
+  val beta = a*t/(sigma*sigma)
+  val stretch = hypot(1.0,beta)
+  if (!stretch.isFinite()) return Signal(x,DoubleArray(count),DoubleArray(count))
+  val clock = t/stretch
+  val drift = 2*a*carrier*clock
+  val rest = energyPhase(potential,t)
+  val at : (Double) -> Z = { pos ->
+    val q = pos-centre
+    val u = q/stretch
+    val amplitude = exp(-((u-drift)/(2*sigma)).pow(2))/sqrt(launchNorm*stretch)
+    val chirp = u*(q/(4*sigma*sigma))*(beta/stretch)
+    val phase = chirp + (carrier*u-a*carrier*carrier*clock)/stretch - atan(beta)/2
+    rest.weighted(Z(amplitude*cos(phase),amplitude*sin(phase)))
+  }
+  val samples = complexSamples(count) { at(x[it]) }
+  return Signal(x,samples.re,samples.im,at)
+
+A small set of checkpoints lets the time slider retrace a packet. We budget
+four MiB per mesh for these snapshots. Distant times use the
+[energy integral](MixerSpectrum.lkt), whose cost is independent of the
+requested time.
+
+@val directPacketSteps = 4096
+
+@def Wavepacket.signal(t : Double) : Signal
+  if (t = 0.0) return Signal(x,re,im)
+  if (mix = null && p.kind = "freehand" && p.knots.all { it.y = lead }) return freeSignal(t,lead)
+  val elapsed = abs(t)/dt
+  if (elapsed >= 2*directPacketSteps) return energyBasis.signal(t)
+  val target = elapsed.roundToInt()
+  val guard = max(192,ceil(12*sigma/dx).toInt())
+  val left = if (halfLine || p.kind = "morse") firstIndex else firstIndex-guard
+  val right = firstIndex+count-1+guard
+  val solver = propagator ?: Wavepacket(p,energy,direction,left,right,this,guard: guard).also { set propagator = it }
+  val rewind = solver.steps > target
+  if (solver.steps = 0 || backwards != (t < 0.0) || rewind)
+    if (backwards != (t < 0.0)) checkpoints.clear()
+    val checkpoint = checkpoints.keys.filter { it <= target }.maxOrNull()
+    set solver.steps = 0
+    set backwards = t < 0.0
+    if (checkpoint != null)
+      val saved = checkpoints.getValue(checkpoint)
+      saved.re.copyInto(solver.re)
+      saved.im.copyInto(solver.im)
+      set solver.steps = checkpoint
+    else
+      solver.prepare()
+      if (backwards)
+        for (j in solver.im.indices) solver.im[j] *= -1
+  val stride = max(64,ceil(2.0*directPacketSteps*solver.count*16/4194304).toInt())
+  while (solver.steps < target)
+    solver.advance()
+    val step = solver.steps
+    if (step % stride = 0 && step !in checkpoints)
+      set checkpoints[step] = ComplexSamples(solver.re.copyOf(),solver.im.copyOf())
+  val start = (firstIndex-left).toInt()
+  val real = solver.re.copyOfRange(start,start+count)
+  val imag = DoubleArray(count) { if (backwards) -solver.im[start+it] else solver.im[start+it] }
+  if (target > directPacketSteps)
+    val tail = energyBasis.signal(t)
+    val u = (target-directPacketSteps)/directPacketSteps.toDouble()
+    val w = u*u*(3-2*u)
+    for (j in x.indices)
+      real[j] += w*(tail.re[j]-real[j])
+      imag[j] += w*(tail.im[j]-imag[j])
+  return Signal(x,real,imag)

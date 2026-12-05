@@ -1,0 +1,134 @@
+@module examples.schroedinger `Coherent states in open channels`
+
+@import kotlin.math.*
+
+In a continuum the Gazeau–Klauder family also requires a choice of moment
+measure. We take $\log r$ to be standard normal, giving moments
+$ρ(ε)=\int r^ε\,dμ(r)=\exp(ε²/2)$.
+Here $ε=(E-V_{\rm in})/(1\,\mathrm{eV})$ starts at the threshold of the
+incoming channel. The spectral probability is proportional to
+$r^ε/ρ(ε)\,dE$. Its mean fixes $r$. A packet of this family evolves by the
+same energy phases as a discrete coherent state.
+[Gazeau and Klauder](https://doi.org/10.1088/0305-4470/32/1/013)
+
+Uniform wavenumber cells carry energy widths $ΔE=2ak\,Δk$. For waves of
+unit incident amplitude the factor $1/\sqrt{4πak}$ gives delta
+normalization in energy. In the radial problem the regular Coulomb function
+has asymptotic sine amplitude one and normalization $1/\sqrt{πak}$.
+We start its Numerov march with the regular Frobenius series and the
+Coulomb normalization at the origin.
+[Coulomb normalization](https://dlmf.nist.gov/33.2)
+
+Each continuum coefficient represents an energy cell. Averaging the
+evolution phase over that width adds a sinc factor. The continuum can
+therefore disperse at long times while a discrete coefficient keeps its
+full modulus.
+
+@def Grid.radialRegular(xs : DoubleArray, energy factor : Double) : Signal
+  val radius = profile.bohr()
+  val k = sqrt(abs(energy)/a)
+  val stride = max(1,ceil(xs[1]/min(0.03*radius,0.12/k)).toInt())
+  val h = xs[1]/stride
+  val lambda = energy*radius*radius/a
+  val re = DoubleArray(xs.size)
+  val first = coulombSeries(h/radius,lambda).re*factor
+  val second = coulombSeries(2*h/radius,lambda).re*factor
+  val t = h*h/12
+  val charge = coulombUnit*profile.charge
+  var previous = first*(1+t*((energy+charge/h)/a))
+  var y = second
+  val endIndex = xs.lastIndex*stride
+  if (stride = 1) set re[1] = first
+  var before = first
+  var q = (energy+charge/(2*h))/a
+  for (j in 2..endIndex)
+    if (j % stride = 0) set re[j.div(stride)] = y
+    if (j = endIndex) break
+    set before = y
+    val next = (2-10*t*q)*y-previous
+    set previous = y*(1+t*q)
+    set q = (energy+charge/((j+1)*h))/a
+    set y = next*(1/(1+t*q))
+  val end = Amplitude(Z(re.last(),0.0))
+  val tail = numerovTail(xs.last(),h,stride,energy,Z(before,0.0),end.total) { Amplitude(it) }
+  return Signal(xs,re,DoubleArray(xs.size)) { pos -> if (pos <= 0.0) Z(0.0,0.0) else tail.between(pos,end).total }
+
+@def Hamiltonian.continuumWave(xs : DoubleArray, energy : Double, direction : Int32, coefficient : Double) : Signal
+  val p = profile
+  val threshold = if (p.coulombLadder()) 0.0 else if (direction < 0) p.rightLead() else p.leftLead()
+  val k = sqrt((energy-threshold)/grid.a)
+  if (p.coulombLadder())
+    val eta = -1/(k*p.bohr())
+    val c0 = sqrt(2*PI*eta/expm1(2*PI*eta))
+    return grid.radialRegular(xs,energy,coefficient*k*p.bohr()*c0/sqrt(PI*grid.a*k))
+  val factor = coefficient/sqrt(4*PI*grid.a*k)
+  if (p.shortRange())
+    val at = grid.interactionSolution(energy,false)
+    return Signal(xs,DoubleArray(xs.size) { j -> factor*at(xs[j]).total.re },DoubleArray(xs.size)) { pos -> at(pos).total*factor }
+  return grid.scatter(energy,direction < 0,components: false).onGrid(grid,xs,factor)
+
+@def Hamiltonian.continuumCoherent(energy : Double, fromRight : Boolean) : SpectralChoice
+  val p = profile
+  val radial = p.coulombLadder()
+  val direction = p.packetLead(fromRight,energy)
+  if (direction = 0) return SpectralChoice(status: "threshold")
+  val threshold = if (radial) 0.0 else if (direction < 0) p.rightLead() else p.leftLead()
+  val mean = energy-threshold
+  val spread = min(1.0,mean)
+  val a = grid.a
+  val k0 = sqrt(max(0.0,mean-10*spread)/a)
+  val k1 = sqrt((mean+18*spread)/a)
+  val dk = (k1-k0)/144
+  val ks = DoubleArray(144) { k0 + (it+0.5)*dk }
+  val eps = DoubleArray(ks.size) { a*ks[it]*ks[it] }
+  val es = DoubleArray(ks.size) { threshold+eps[it] }
+  val measure = DoubleArray(ks.size) { 2*a*ks[it]*dk }
+  val base = DoubleArray(ks.size) { ln(measure[it])-eps[it]*eps[it]/2 }
+  val weights = weightsAtMean(es,eps,base,energy)
+  val reach = min(0.55*PI/dk, max(16.0, 12*sqrt(a*mean)/spread))
+  val lo = when
+    p.shortRange() && p.kind = "morse" -> p.innerBoundary()
+    radial || p.kind in listOf("wall","mie","yukawa") -> 0.0
+    else -> -reach
+  val hi = reach + if (p.shortRange()) p.wellCentre() else if (radial) 0.0 else p.width
+  val step = min(0.18/k1,if (radial) p.bohr()*0.16 else p.width/35)
+  val count = max(512,ceil((hi-lo)/step).toInt()+1)
+  if (count > 4096) return SpectralChoice(status: "resolution")
+  val xs = coordinates(lo,hi,count)
+  val waves = ks.indices.map { i -> continuumWave(xs,es[i],direction,sqrt(weights[i]*measure[i])) }
+  val duration = min(15.0, (PI/dk-reach)/(2*a*k1))
+  val density = DoubleArray(es.size) { weights[it]/measure[it] }
+  val channel = SpectralChannel(direction,density,DoubleArray(es.size))
+  val spectrum = EnergySpectrum(energies: es,density: density,channels: listOf(channel))
+  return SpectralChoice(SpectralState(xs,es,waves,duration,"gkContinuum",spectrum,binWidths: measure))
+
+A finite bound ladder ends below the continuum threshold. To move the mean
+energy through that gap we use a direct sum of its uppermost bound state
+and a continuum coherent state of mean $E_c$, one electronvolt above
+threshold. Their probabilities are $1-b$ and $b=(E-E_{\rm top})/(E_c-E_{\rm top})$.
+Their relative phase starts at zero. This explicit choice gives the selected
+mean and retains interference between the sectors in all four pictures.
+
+@def Hamiltonian.coherentSpectrum(energy : Double, fromRight : Boolean) : SpectralChoice
+  val p = profile
+  if (p.kind = "box") return boundCoherent(energy)
+  if (p.coulombLadder())
+    return if (energy < 0.0) coulombCoherent(energy) else continuumCoherent(energy,fromRight)
+  val threshold = min(p.leftLead(),p.rightLead())
+  val top = levels.lastOrNull()
+  if (top = null && energy <= threshold) return SpectralChoice(status: "noBound")
+  if (top != null && energy <= top.energy+1e-9) return boundCoherent(energy)
+  val anchor = threshold + 1.0
+  if (top = null || energy >= anchor) return continuumCoherent(energy,fromRight)
+  val channel = continuumCoherent(anchor,fromRight)
+  val continuum = channel.state ?: return channel
+  val b = ((energy-top.energy)/(anchor-top.energy)).coerceIn(0.0,1.0)
+  val xs = continuum.x
+  val waves = continuum.waves.map { it.weighted(Z(sqrt(b),0.0)) }
+  val bound = boundWave(top).onGrid(grid,xs,sqrt(1-b))
+  val band = continuum.spectrum.channels.single()
+  val density = DoubleArray(band.density.size) { b*band.density[it] }
+  val spectrum = EnergySpectrum(listOf(SpectralLine(top.number,top.energy,sqrt(1-b))),
+                                continuum.energies,density,channels: listOf(band.copy(density: density)))
+  return SpectralChoice(SpectralState(xs,continuum.energies + top.energy,waves + bound,
+                                      continuum.interval,"gkMixed",spectrum,binWidths: continuum.binWidths))

@@ -1,0 +1,98 @@
+@module examples.schroedinger `Summing the Coulomb ladder`
+
+@import kotlin.math.*
+
+Write $R=a/a₀²$, $E_n=-R/n²$ with $n=1,2,\ldots$, and $q=1+E/R$ for the
+requested mean energy $E$. The products of the excitation energies telescope.
+The probability of level $n$ is proportional to $2nq^{n-1}/(n+1)$.
+For $0<q<1$ the sum of these weights is
+$$S(q)=\frac{2}{1-q}+\frac{2}{q²}\bigl(\log(1-q)+q\bigr).$$
+The wave on the plotted interval retains this full spectral normalization.
+Its integral there can be smaller than one.
+
+@def coulombNormalization(q : Double) : Double
+  if (q < 0.001) return 1 + q*(4.0/3 + q*(1.5 + q*(1.6 + q*5/3)))
+  return 2/(1-q) + 2*(ln1p(-q)+q)/(q*q)
+
+Near the accumulation point many distinct levels contribute. On a fixed
+radial interval their shapes vary smoothly with $s=1/n²$.
+The regular solution $χ(s,x)=n^{3/2}ψ_n(x)$ has the same initial slope
+$2/a₀^{3/2}$ at every $s$, including zero. From level 48 onwards we
+interpolate this scaled shape on a mesh in $s$. We still sum each level’s
+coefficient and its own time phase. This lets two nearby levels dephase
+even after many orbital periods.
+
+@class RadialTail(val shapes : List<Signal>, val bins : IntArray, val fractions : DoubleArray,
+                  val amplitudes : DoubleArray, val energies : DoubleArray)
+  def add(t : Double, re im : DoubleArray) : (Double) -> Z
+    val real = DoubleArray(shapes.size)
+    val imaginary = DoubleArray(shapes.size)
+    for (i in bins.indices)
+      val j = bins[i]
+      val right = amplitudes[i]*fractions[i]
+      val left = amplitudes[i]-right
+      val c = cos(energies[i]*t)
+      val s = -sin(energies[i]*t)
+      real[j] += c*left
+      real[j+1] += c*right
+      imaginary[j] += s*left
+      imaginary[j+1] += s*right
+    for (j in shapes.indices)
+      val shape = shapes[j].re
+      for (i in re.indices)
+        re[i] += real[j]*shape[i]
+        im[i] += imaginary[j]*shape[i]
+    return { pos ->
+      var z = Z(0.0,0.0)
+      for (j in shapes.indices)
+        set z = z + Z(real[j],imaginary[j])*shapes[j].valueAt(pos).re
+      z
+    }
+
+@def Hamiltonian.coulombCoherent(energy : Double) : SpectralChoice
+  val radius = profile.bohr()
+  val rydberg = grid.a/(radius*radius)
+  if (energy < -rydberg-1e-9) return SpectralChoice(status: "belowGround")
+  val q = max(0.0,1+energy/rydberg)
+  val count = if (q < 1e-14) 1 else ceil(ln(1e-14)/ln(q)).toInt()
+  if (q >= 1 || count > 500000) return SpectralChoice(status: "spectralLimit")
+  val norm = coulombNormalization(q)
+  val hi = min(240.0,2.0*count*count + 12.0*count.toDouble().pow(4.0/3) + 2)*radius
+  val xs = coordinates(0.0,hi,max(512,ceil(hi/(radius*0.12)).toInt()+1))
+  val firstTail = 48
+  val direct = min(count,firstTail-1)
+  val weights = DoubleArray(count)
+  var power = 1.0
+  for (i in weights.indices)
+    val n = i+1.0
+    set weights[i] = sqrt(2*n*power/((n+1)*norm))
+    power *= q
+  val es = DoubleArray(direct) { -rydberg/(it+1.0).pow(2) }
+  val waves = (1..direct).map { n ->
+    val re = DoubleArray(xs.size) { j -> weights[n-1]*coulombState(n,xs[j],radius) }
+    Signal(xs,re,DoubleArray(xs.size)) { pos -> Z(if (pos <= 0.0) 0.0 else weights[n-1]*coulombState(n,pos,radius),0.0) }
+  }
+  val interval = 2*PI/(0.75*rydberg)
+  val all = SpectralLadder(0,count-1) { i ->
+    SpectralLine(i+1,-rydberg/(i+1.0).pow(2),weights[i])
+  }
+  val lines = leadingLines(all.first,all.last,weights.indices.maxBy { weights[it] },all.line)
+  val spectrum = EnergySpectrum(lines,ladder: all)
+  if (count < firstTail) return SpectralChoice(SpectralState(xs,es,waves,interval,"gkBound",spectrum))
+  val cells = 32
+  val scale = cells.toDouble()*firstTail*firstTail
+  val shapes = (0..cells).map { j -> grid.radialRegular(xs,-rydberg*j/scale,2/sqrt(radius)) }
+  val size = count-direct
+  val bins = IntArray(size)
+  val fractions = DoubleArray(size)
+  val amplitudes = DoubleArray(size)
+  val energies = DoubleArray(size)
+  for (i in bins.indices)
+    val n = (i+firstTail).toDouble()
+    val u = scale/(n*n)
+    set bins[i] = min(cells-1,floor(u).toInt())
+    set fractions[i] = u-bins[i]
+    set amplitudes[i] = weights[i+direct]/(n*sqrt(n))
+    set energies[i] = -rydberg/(n*n)
+  val tail = RadialTail(shapes,bins,fractions,amplitudes,energies)
+  return SpectralChoice(SpectralState(xs,es,waves,interval,"gkBound",spectrum,tail))
