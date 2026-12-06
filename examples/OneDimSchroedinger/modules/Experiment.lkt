@@ -119,6 +119,21 @@ reflected or partly transmitted.
     "flatRight", "flatLeft" -> "threshold"
     else -> if (fromRight) "divergesLeft" else "divergesRight"
 
+The stationary plot explains the solution below its curve key. A transmitted
+wave tunnels when an interval between the open leads has $V(x)>E$. Comparing
+with the actual maximum includes barriers whose peak falls between two drawn knots.
+
+@def Observer.solutionNotes() : List<String>
+  if (settings.read().boundOnly) return emptyList()
+  val kind = fixedEnergyKind()
+  if (kind = "missing") return emptyList()
+  val notes = mutableListOf(kind)
+  if (kind = "wallLeft" || kind = "wallRight") notes.add("cavity")
+  if (kind = "transmitting" && selected().energy < experiment.model.read().profile.maximumValue)
+    notes.add("tunnelling")
+  if (kind = "transmitting" || kind = "reflecting") notes.add("scatteringPacket")
+  return notes
+
 A pinned bound state can move beyond the original energy window. Only its
 own observer then expands the axis. Its energy spectrum keeps this range
 when the custom-energy controls close. The mesh limits the largest analytic

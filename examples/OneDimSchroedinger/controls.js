@@ -12,11 +12,43 @@ const selectLanguage = document.querySelector('#language');
 const theme = document.querySelector('#theme');
 const selection = document.querySelector('#selection');
 const customEnergy = document.querySelector('#custom-energy');
+const stationaryButton = document.querySelector('#stationary-visibility');
+const stationaryOptions = document.querySelector('#stationary-options');
+const stationaryTitle = document.querySelector('#stationary-title');
+const plotBox = plot.closest('.plot');
 let clock = { running:false, time:0 }, editingTime = false;
 let page, previousBoundOnly;
 
 fields.play.innerHTML = playbackIcons.play;
 fields.resetTime.innerHTML = playbackIcons.stop;
+
+function updateStationaryHeading() {
+  const hidden = plotBox.hidden;
+  const action = hidden ? page.words.showWidget : page.words.hideWidget;
+  stationaryTitle.textContent = hidden ? page.words.stationarySingle : page.words.stationary;
+  if (hidden) stationaryTitle.title = stationaryTitle.textContent;
+  else stationaryTitle.removeAttribute('title');
+  stationaryButton.textContent = hidden ? action : '—';
+  stationaryButton.title = action;
+  stationaryButton.setAttribute('aria-label', action);
+  stationaryButton.setAttribute('aria-expanded', String(!hidden));
+}
+
+function setStationaryHidden(hidden) {
+  if (hidden === plotBox.hidden) return;
+  plotBox.hidden = stationaryOptions.hidden = hidden;
+  viewer.toggleAttribute('stationary-hidden', hidden);
+  if (hidden) {
+    viewer.removeAttribute('collapsed');
+    if (viewer.state === 'selected' && !plot.level) viewer.state = 'coherent';
+  }
+  updateStationaryHeading();
+}
+
+stationaryButton.addEventListener('click', () => setStationaryHidden(!plotBox.hidden));
+viewer.addEventListener('collapsechange', () => {
+  if (viewer.hasAttribute('collapsed')) setStationaryHidden(false);
+});
 
 function updateView() {
   const e = plot.energy;
@@ -25,6 +57,7 @@ function updateView() {
     widget.level = plot.level;
     widget.toggleAttribute('from-right', plot.hasAttribute('from-right'));
   }
+  if (plotBox.hidden && viewer.state === 'selected' && !plot.level) viewer.state = 'coherent';
   const modes = plot.presentation.split(' ');
   for (const box of displays) box.checked = modes.includes(box.value);
   selection.disabled = plot.boundOnly;
@@ -77,6 +110,7 @@ customEnergy.addEventListener('toggle', () => {
   if (plot.boundOnly === customEnergy.open) plot.boundOnly = !customEnergy.open;
 });
 viewer.addEventListener('statechange', ({detail}) => {
+  if (detail.state === 'selected') setStationaryHidden(false);
   const boundOnly = detail.state !== 'selected';
   if (plot.boundOnly !== boundOnly) plot.boundOnly = boundOnly;
 });
@@ -92,6 +126,7 @@ form.addEventListener('change', ({ target }) => {
 
 function changeLanguage() {
   page = localize(selectLanguage.value);
+  updateStationaryHeading();
   fields.resetTime.title = page.words.stop;
   for (const widget of document.querySelectorAll('potential-selector, schroedinger-widget, superposition-widget')) widget.lang = page.language;
   updateView();

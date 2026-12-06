@@ -36,7 +36,7 @@
   let playing = $state(false), linked = $state(false), localTime = 0, localAnchor = 0, localRate = 0;
   const playbackAction = $derived(playing || linked ? 'pause' : 'play');
   let expanded = $state(false), placeholder = $state(0), fullscreen = $state(false), canFullscreen = $state(false), fullError = $state(false);
-  let collapsed = $state(false);
+  const collapsed = $derived(c.collapsed);
   let timeDraft = $state(null);
   const sliderSpan = $derived(duration || 1);
   const timeFs = $derived(frame.time*c.port.femtosecondsPerUnit);
@@ -211,7 +211,7 @@
       get hidden() { return expanded || fullscreen; },
       get collapsed() { return collapsed; },
       get plotId() { return c.controlsTarget ? figure?.getRootNode().host.id : figureId; },
-      toggleCollapsed: () => { collapsed = !collapsed; }
+      toggleCollapsed: () => change('collapsed', !collapsed)
     }}));
     return () => { unmount(panel); };
   });

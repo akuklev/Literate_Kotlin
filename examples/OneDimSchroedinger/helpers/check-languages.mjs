@@ -38,6 +38,8 @@ export async function checkLanguages(browser) {
     const selector=page.locator('potential-selector'), description=selector.locator('#description');
     const disclosure=selector.getByRole('button', {name:'Potentialbeschreibung'});
     assert.equal(await page.locator('#states').count(),0);
+    assert.ok(await description.locator('p').first().isVisible());
+    await disclosure.press('Enter');
     assert.ok(await description.locator('p').first().isHidden());
     await page.locator('potential-selector [role=tab][value=well]').click();
     assert.ok(await description.locator('p').first().isHidden());
@@ -102,12 +104,12 @@ export async function checkLanguages(browser) {
       assert.equal(await page.locator('#custom-energy summary').textContent(),
         { en: 'Also show a custom energy solution', de: 'Auch eine Lösung bei frei gewählter Energie zeigen', ru: 'Также показать решение с выбранной энергией' }[language]);
       const [bound,escapesRight,escapesLeft,scattering]={
-        en:['Bound stationary states','Escapes right',
-          'Escapes left','Incoming wave scattering'],
-        de:['Gebundene stationäre Zustände','Entweicht nach rechts',
-          'Entweicht nach links','Streuung einer einfallenden Welle'],
-        ru:['Связанные стационарные состояния','Уходит вправо',
-          'Уходит влево','Рассеяние падающей волны']
+        en:['Bound states','Trial escaping right',
+          'Trial escaping left','Scattering state'],
+        de:['Gebundene Zustände','Nach rechts divergierende Lösung',
+          'Nach links divergierende Lösung','Streuzustand'],
+        ru:['Связанные состояния','Решение с уходом вправо',
+          'Решение с уходом влево','Состояние рассеяния']
       }[language];
       const plot=page.locator('#primary'), selected=plot.locator('.legend .selected');
       await plot.evaluate(p=>{p.selectPotential('well');p.energy=1;p.removeAttribute('from-right');});

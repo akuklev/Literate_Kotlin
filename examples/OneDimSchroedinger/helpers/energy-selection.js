@@ -31,7 +31,7 @@ export class EnergySelection {
     }
     this.#previous = { min, max, energy, kind:model.kind, level:p.level };
     this.#values.set({ min, max, energy, ...this.#sliders, level:p.level, numbers:model.numbers, energies:model.levels,
-      matchedLevel:p.matchedLevel, lastBoundLevel:p.lastBoundLevel, fixedEnergyKind:p.fixedEnergyKind,
+      matchedLevel:p.matchedLevel, lastBoundLevel:p.lastBoundLevel, fixedEnergyKind:p.fixedEnergyKind, notes:p.solutionNotes,
       direction:p.directionKind, right:p.directionRight, canReverse:p.canReverse, boundary:p.boundaryLabel,
       separate:p.separate, canSeparate:p.canSeparate, abovePotential:energy > model.maximumValue, lang:p.words.language });
   }

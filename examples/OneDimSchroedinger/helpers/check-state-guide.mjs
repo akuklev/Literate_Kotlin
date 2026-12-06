@@ -9,7 +9,9 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     const main=page.locator('#primary'), viewer=page.locator('#packets');
     const guide=page.locator('#evolving [data-state-guide]'), pin=page.locator('#evolving [name=pin-level]'), number=page.locator('#evolving [name=bound-level]');
     const modes=page.locator('#evolving fieldset.sources'), choose=s=>modes.locator('[value='+s+']').check();
-    const note=name=>guide.locator('[data-note='+name+']').waitFor();
+    const stationaryNotes=main.locator('.solution-guide'), intro=page.locator('#evolving [data-note=fixed]');
+    const note=name=>page.locator('#evolving [data-note='+name+'], #primary [data-note='+name+']').waitFor();
+    const stationaryButton=page.locator('#stationary-visibility');
     const trial=async(kind,e,right=false)=>{
       await main.evaluate((p,{kind,e,right})=>{
         p.selectPotential(kind); p.energy=e; p.toggleAttribute('from-right',right);
@@ -69,13 +71,13 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       } else near(box.left,views.left);
     }
     assert.equal(await panel.locator('h2').innerText(),'Evolving wavefunctions');
-    assert.equal(await more.innerText(),'Show more');assert.equal(await guide.count(),0);
+    assert.equal(await more.innerText(),'Details');assert.equal(await guide.count(),0);
     const visibility=panel.locator('[data-action=visibility]'), figure=viewer.locator('figure');
     for (const width of [1150,360]) {
       await page.setViewportSize({width,height:850});await checkPanel(false,width>760);
       const compact=await panel.boundingBox();
       await more.click();await checkPanel(true,width>760);await note('fixed');
-      assert.deepEqual(await panel.locator('header button').allTextContents(),['Show less','Hide widget']);
+      assert.deepEqual(await panel.locator('header button').allTextContents(),['Show less','—']);
       await visibility.press('Enter');
       await panel.getByRole('button',{name:'Show',exact:true}).waitFor();
       assert.equal(await panel.getByRole('button').count(),1);
@@ -94,6 +96,43 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       await visibility.press('Space');await note('fixed');
       assert.ok(await figure.isVisible());
       await more.click();assert.equal(await guide.count(),0);
+    }
+    // Either panel can be folded first. The clock keeps its place and neither action hides both.
+    for (const width of [1150,390,320]) {
+      await page.setViewportSize({width,height:850});
+      const plotBox=await main.boundingBox();
+      assert.equal(await visibility.innerText(),'—');
+      await visibility.click();
+      assert.ok(await figure.isHidden() && await main.isVisible());
+      await stationaryButton.click();
+      await modes.locator('[value=coherent]:checked').waitFor();
+      assert.ok(await main.isHidden() && await figure.isVisible());
+      assert.equal(await stationaryButton.innerText(),'Show');
+      assert.equal(await page.locator('#stationary-title').innerText(),'Stationary Wavefunction');
+      assert.ok(await page.locator('#stationary-options').isHidden());
+      assert.equal(await panel.getAttribute('data-detailed'),'true');
+      assert.equal(await more.count(),0);
+      assert.equal(await modes.locator('[value=selected]').evaluate(r=>r.labels[0].textContent.trim()),'Stationary solution');
+      const bar=await page.locator('.view-controls').boundingBox(), clock=await page.locator('.transport').boundingBox();
+      assert.ok(bar.x+bar.width<=clock.x && Math.abs(bar.y-clock.y)<1 && Math.abs(bar.height-clock.height)<1);
+      const show=await stationaryButton.boundingBox();
+      assert.ok(show.x>=bar.x && show.x+show.width<=bar.x+bar.width,'Show stays inside the folded title bar');
+      if (width>760) assert.ok(Math.abs(bar.width-plotBox.width)<1);
+      const row=await modes.boundingBox(), text=await intro.boundingBox();
+      assert.ok(text.x>=row.x+row.width && Math.abs(text.y-row.y)<2);
+      await visibility.click();
+      assert.ok(await main.isVisible() && await figure.isHidden());
+      await visibility.click();await choose('selected');
+      await pin.check();await stationaryButton.click();
+      assert.ok(await main.isHidden() && await modes.locator('[value=selected]').isChecked() && await pin.isChecked());
+      await modes.locator('[value=selected]').click();
+      assert.ok(await main.isVisible() && await pin.isChecked());
+      await pin.uncheck();await stationaryButton.click();
+      await modes.locator('[value=selected]').check();
+      assert.ok(await main.isVisible() && await pin.isVisible());
+      await stationaryButton.click();await stationaryButton.click();
+      assert.ok(await modes.locator('[value=coherent]').isChecked());
+      await choose('selected');
     }
     await page.setViewportSize(originalSize);
     await choose('coherent');
@@ -131,7 +170,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
         const viewer=document.querySelector('#packets').shadowRoot;
         const tabs=document.querySelector('potential-selector').shadowRoot.querySelector('[role=tablist]');
         const tab=bg(tabs.querySelector('[aria-selected=false]'));
-        return {stationary:bg(document.querySelector('#stationary-title')),evolving:bg(document.querySelector('#evolving header')),
+        return {stationary:bg(document.querySelector('.stationary-heading')),evolving:bg(document.querySelector('#evolving header')),
           inactive:tab==='rgba(0, 0, 0, 0)' ? bg(tabs) : tab,
           pane:bg(viewer.querySelector('.pane-caption')),overview:bg(viewer.querySelector('figure'))};
       });
@@ -140,12 +179,16 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     }
     await showWavefunctionDetails(page);
     await choose('selected');await grid();await note('fixed');
-    assert.match(await guide.innerText(),/superpositions.*solutions of the equation above/);
+    assert.equal(await intro.innerText(), 'In general, these views let us observe evolving wavefunctions, which are superpositions (weighted combinations) of stationary wavefunctions, i.e. solutions to the equation above. But we can also show a single solution at a fixed energy.');
+    assert.equal(await page.locator('#evolving [data-state-guide=stationary]').count(),0);
+    assert.ok(!await stationaryNotes.evaluate(el=>el.open));
+    assert.ok(await main.locator('figcaption').evaluate(el=>el.getBoundingClientRect().bottom<=el.getRootNode().querySelector('.solution-guide').getBoundingClientRect().top+1));
+    await stationaryNotes.locator('summary').click();
     await trial('box',3);await note('wallRight');await note('cavity');
-    assert.match(await guide.innerText(),/Faraday/);
-    assert.match(await guide.innerText(),/“escape” through the wall/);
+    assert.match(await stationaryNotes.innerText(),/Faraday/);
+    assert.match(await stationaryNotes.innerText(),/“escape” through the wall/);
     await pin.check();await note('bound');
-    assert.match(await guide.innerText(),/every bound state can be written as a superposition of bound stationary solutions/);
+    assert.match(await stationaryNotes.innerText(),/every bound state can be written as a superposition of bound stationary solutions/);
     assert.equal(await number.inputValue(),'1');
     await number.focus();await number.press('ArrowUp');
     assert.equal(await main.evaluate(p=>p.level),2);
@@ -168,8 +211,19 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     ]) {
       await trial(kind,e,right);await note(expected);
     }
-    await note('scatteringPacket');
-    assert.match(await guide.innerText(),/wavepackets and their combinations/);
+    await note('scatteringPacket');await note('tunnelling');
+    await main.evaluate(p=>p.toggleAttribute('from-right',false));
+    await note('tunnelling');
+    const tunnel=stationaryNotes.locator('[data-note=tunnelling]');
+    await main.evaluate(p=>p.energy=p.potential.maximumValue);
+    assert.equal(await tunnel.count(),0);
+    await main.evaluate(p=>p.energy=20.02);
+    await note('tunnelling'); // The smooth maximum lies above every knot.
+    await main.evaluate(p=>p.potential.interpolate('linear'));
+    assert.equal(await tunnel.count(),0);
+    await trial('freehand',8);await note('reflecting');assert.equal(await tunnel.count(),0);
+    await trial('well',18);await note('transmitting');assert.equal(await tunnel.count(),0);
+    assert.match(await stationaryNotes.innerText(),/wavepackets and their combinations/);
     await trial('yukawa',-2);await main.evaluate(p=>p.potential.setNumber('screening',4));
     assert.ok(await pin.isDisabled() && await number.isDisabled());
     await trial('oscillator',5);await choose('coherent');await note('oscillator');

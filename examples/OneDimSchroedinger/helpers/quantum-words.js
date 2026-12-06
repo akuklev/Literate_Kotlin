@@ -1,7 +1,9 @@
+import { panelWords } from '../locales/controls.js';
+
 export const presentations = ['heatmap','surface','phaseDensity','scatter3d'];
 const en = {
-  all:'All representations at glance', evolving:'Evolving wavefunctions', showMore:'Show more', showLess:'Show less',
-  hideWidget:'Hide widget', showWidget:'Show',
+  all:'All representations at glance', evolving:'Evolving wavefunctions', showMore:'Details', showLess:'Show less',
+  ...panelWords.en, stationarySolution:'Stationary solution',
   addPacket:'Add wavepacket', packetParameters:'Packet parameters',
   spectrumOf:'Energy spectrum of', control_energy:'Mean energy', control_position:'Initial position', control_momentum:'Initial momentum',
   spectrumZoom:'Drag vertically or use the up and down arrow keys to pan. Pinch, turn the wheel, or press + and − to zoom. Home restores the shared energy scale.',
@@ -32,8 +34,8 @@ const en = {
   density:'Probability density', momentum:'Momentum', position:'Position'
 };
 const de = {
-  all:'Alle Darstellungen auf einen Blick', evolving:'Zeitentwicklung der Wellenfunktionen', showMore:'Mehr anzeigen', showLess:'Weniger anzeigen',
-  hideWidget:'Widget ausblenden', showWidget:'Anzeigen',
+  all:'Alle Darstellungen auf einen Blick', evolving:'Zeitentwicklung der Wellenfunktionen', showMore:'Details', showLess:'Weniger anzeigen',
+  ...panelWords.de, stationarySolution:'Stationäre Lösung',
   addPacket:'Wellenpaket hinzufügen', packetParameters:'Paketparameter',
   spectrumOf:'Energiespektrum von', control_energy:'Mittlere Energie', control_position:'Anfangsposition', control_momentum:'Anfangsimpuls',
   spectrumZoom:'Zum Verschieben vertikal ziehen oder die Pfeiltasten verwenden. Mit zwei Fingern, dem Mausrad oder + und − zoomen. Pos1 stellt die gemeinsame Energieskala wieder her.',
@@ -65,7 +67,7 @@ const de = {
 };
 const ru = {
   all:'Все представления сразу', evolving:'Эволюция волновых функций', showMore:'Подробнее', showLess:'Свернуть',
-  hideWidget:'Скрыть виджет', showWidget:'Показать',
+  ...panelWords.ru, stationarySolution:'Стационарное решение',
   addPacket:'Добавить пакет', packetParameters:'Параметры пакета',
   spectrumOf:'Энергетический спектр', control_energy:'Средняя энергия', control_position:'Начальное положение', control_momentum:'Начальный импульс',
   spectrumZoom:'Для сдвига тяните по вертикали или нажимайте стрелки вверх и вниз. Меняйте масштаб щипком, колёсиком или клавишами + и −. Home возвращает общую шкалу энергии.',

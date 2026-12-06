@@ -131,7 +131,7 @@ export async function checkInteractionControls(browser) {
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(new URL('../OneDimSchroedinger.html',import.meta.url).href);
     const main=page.locator('#primary'), viewer=page.locator('#packets');
-    await page.locator('potential-selector [aria-controls=description]').click();
+    assert.equal(await page.locator('potential-selector [aria-controls=description]').getAttribute('aria-expanded'), 'true');
     for(const kind of ['mie','morse','yukawa']){
       await page.locator('potential-selector [role=tab][value='+kind+']').click();
       const eq=page.locator('#description math[data-equation='+kind+']');

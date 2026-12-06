@@ -35,7 +35,7 @@ a change of representation.
 Each tab selects a potential. Its sliders and number fields edit the same
 parameters as the handles on the plot. The freehand tab also offers a choice
 of interpolation, and the Lennard–Jones–Mie tab has number fields for the
-two exponents. The wide chevron below the controls opens the explanation.
+two exponents. The potential description starts open. The wide chevron below the controls toggles it.
 Switching tabs recalls the parameter values and the trial energy
 of the plot named by `for`.
 
@@ -52,9 +52,9 @@ with its thumb directly below the first. Dragging it the same distance
 changes the energy by one tenth as much, even at either end of the range.
 Closing the disclosure here
 leaves the bound stationary states on the plot and selects **Coherent state**.
-The color key below the plot identifies incoming scattering waves. For a divergent trial it says
-*escapes right* when the boundary condition is imposed on the left and
-*escapes left* when it is imposed on the right.
+Below the color key, **About this solution** explains the selected bound, scattering
+or trial solution. For a transmitted wave it also describes [quantum tunnelling](https://openstax.org/books/university-physics-volume-3/pages/7-6-the-quantum-tunneling-of-particles-through-potential-barriers)
+when a finite barrier rises above the selected energy.
 Beside the key, the caption gives the selected energy $E$ and, for a bound
 state, its number $n$. On a narrow plot, pressing the swatches reveals
 their names. For scattering, the arrow
@@ -82,7 +82,7 @@ energy ticks. The lines follow the ticks as the plot is panned or zoomed.
       draw observer.background(model, window, area, words)
       draw wavePicture(model, view, state, seconds, window, area)
     Row
-      curveKey(model, view, state, words)
+      curveKey(model, view, state, words, if (state = null) "missing" else observer.fixedEnergyKind())
       Text~ \{caption(state, words)}
 
 @def caption(state : Selection?, words : PlotWords) : String
@@ -90,7 +90,7 @@ energy ticks. The lines follow the ticks as the plot is panned or zoomed.
   val energy = "E = " + words.number(state.energy) + " " + words.unit
   return if (state.number > 0) energy + " · n = " + state.number else energy
 
-@def ColumnScope.curveKey(model : Hamiltonian, view : Settings, state : Selection?, words : PlotWords)
+@def ColumnScope.curveKey(model : Hamiltonian, view : Settings, state : Selection?, words : PlotWords, kind : String)
   Swatch("potential", words.potential)
   val real = view.realPart()
   val density = view.density()
@@ -106,6 +106,7 @@ energy ticks. The lines follow the ticks as the plot is panned or zoomed.
     else
       val label = when
         state.number > 0 -> words.selectedBound
+        kind = "threshold" -> words.thresholdKey
         wave.incident != null -> words.scatteringKey
         else -> words.escapeKey(!model.profile.trialFromRight(state.energy, view.fromRight))
       Swatch("selected", label, !real)
@@ -173,10 +174,13 @@ empty space still selects an energy.
 # All representations at glance
 
 The **Evolving wavefunctions** panel sits beneath the shared time controls.
-**Show more** expands it across the page to show the explanation and, for a
-superposition, the energy spectrum. **Show less** restores the compact controls.
-**Hide widget** folds the editor and plots into a single **Evolving wavefunctions**
-bar. **Show** reopens them at the current simulation time.
+**Details** expands it across the page, with the introduction beside the state choices
+and the energy spectrum below for superpositions. **Show less** restores the compact controls.
+The **—** button in either wavefunctions heading hides that widget. **Show** restores it.
+Hiding the stationary plot places its title beside the clock and expands the evolving controls.
+A pinned level stays selected. An unpinned fixed-energy solution gives way to the coherent state.
+Selecting **Stationary solution** brings the stationary plot back. Hiding either widget
+while the other is folded restores the other one.
 **Custom superposition** always opens the full editor. The first row offers **Coherent state** and
 **Solution from above**, the second **Wavepacket** and **Custom superposition**. **Solution from above**
 opens the main plot’s energy controls and uses its selected solution. Check

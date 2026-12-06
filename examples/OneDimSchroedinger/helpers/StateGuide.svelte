@@ -1,26 +1,15 @@
 <script>
-  import en from '../locales/states/en.html';
-  import de from '../locales/states/de.html';
-  import ru from '../locales/states/ru.html';
+  import { stateNotes } from './state-notes.js';
   import formula from './phase-labels.tex';
 
   let { source, words, lang, selection, harmonic, detailed } = $props();
-  const notes = $derived(({en,de,ru})[lang] ?? en);
+  const notes = $derived(stateNotes(lang));
   const data = $derived($selection);
   const last = $derived(data?.lastBoundLevel ?? 0);
   const pinned = $derived((data?.level ?? 0) > 0);
   let remembered = $state(1);
   const number = $derived(data?.level || data?.matchedLevel || Math.min(remembered,last));
-  const sections = $derived.by(()=>{
-    if (source === 'coherent') return [harmonic ? 'oscillator' : 'coherent'];
-    if (source === 'packet') return ['packet'];
-    const kind = data?.fixedEnergyKind;
-    const sections = ['fixed'];
-    if (notes[kind]) sections.push(kind);
-    if (kind === 'wallLeft' || kind === 'wallRight') sections.push('cavity');
-    if (kind === 'reflecting' || kind === 'transmitting') sections.push('scatteringPacket');
-    return sections;
-  });
+  const preset = $derived(source === 'coherent' && harmonic ? 'oscillator' : source);
 
   function togglePin(checked) {
     if (!checked) remembered = data.level;
@@ -42,12 +31,10 @@
       onblur={e=>e.currentTarget.value=number ? String(number) : ''}/>
   </div>
 {/if}
-{#if detailed}
-<div class="explanation" data-state-guide={source} {lang}>
-  {#each sections as key}
-    <div data-note={key}>{@html notes[key]}</div>
-  {/each}
-</div>
+{#if detailed && source !== 'selected'}
+  <div class="explanation" data-state-guide={source} {lang}>
+    <div data-note={preset}>{@html notes[preset]}</div>
+  </div>
 {/if}
 
 <style>

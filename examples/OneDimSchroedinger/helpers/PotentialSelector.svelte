@@ -49,7 +49,7 @@
   });
   const words = $derived(translations[$language]);
   const currentKind = $derived($profile.kind);
-  let expanded = $state(false), strip = $state();
+  let expanded = $state(true), strip = $state();
 
   function moveTab(event, kind) {
     const i = kinds.indexOf(kind);

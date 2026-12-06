@@ -1,5 +1,12 @@
 // The remaining English page labels come from the native HTML controls.
+export const panelWords = {
+  en: { hideWidget: 'Hide widget', showWidget: 'Show', stationarySingle: 'Stationary Wavefunction' },
+  de: { hideWidget: 'Widget ausblenden', showWidget: 'Anzeigen', stationarySingle: 'Stationäre Wellenfunktion' },
+  ru: { hideWidget: 'Скрыть виджет', showWidget: 'Показать', stationarySingle: 'Стационарная волновая функция' }
+};
+
 export const dynamicEnglish = {
+  ...panelWords.en,
   state: 'State', energy: 'Energy, eV', fine: 'Fine energy',
   separate: 'Separate the reflected wave', trial: 'Trial energy', unit: 'eV', play: 'Play', pause: 'Pause', incidence: 'Incidence',
   boundary: 'Boundary condition', leftSide: 'from the left', rightSide: 'from the right'
@@ -17,6 +24,7 @@ export const potentialEnglish = {
 };
 
 export const german = {
+  ...panelWords.de,
   pageTitle: '1D-Schrödinger-Gleichung',
   yukawa: 'Yukawa', morse: 'Morse', mie: 'Lennard-Jones(-Mie)',
   depth: 'Tiefe D, eV', equilibrium: 'Gleichgewichtsabstand rₑ, Å', repulsion: 'Abstoßungsexp.',
@@ -42,6 +50,7 @@ export const german = {
 };
 
 export const russian = {
+  ...panelWords.ru,
   pageTitle: 'Уравнение Шрёдингера (1D)',
   yukawa: 'Юкавы', morse: 'Морзе', mie: 'Леннарда-Джонса (Ми)',
   depth: 'Глубина ямы D, эВ', equilibrium: 'Равновесное расстояние rₑ, Å', repulsion: 'Показ. отталк.',

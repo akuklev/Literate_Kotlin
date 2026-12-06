@@ -167,13 +167,13 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
       assert.ok(checkbox.width>0 && checkbox.left>=arrow.right+4 && label.right<=panel.right);
       near(checkbox.top+checkbox.height/2,arrow.top+arrow.height/2,1);
     }
-    assert.equal(await selected.textContent(),'Incoming wave scattering');
+    assert.equal(await selected.textContent(),'Scattering state');
     await checkIncidenceRow();
     await view.locator('input[name=separate]').check();
     assert.equal(await selected.count(),0); assert.equal(await main.locator('.legend .incident').count(),1);
     await view.locator('input[name=separate]').uncheck();
     await main.evaluate(p=>{p.energy=p.potential.levels[0];});
-    assert.equal(await selected.textContent(),'Bound state');
+    assert.equal(await selected.textContent(),'Selected bound state');
     assert.match(await readout.innerText(),/ · n = 1$/);
     assert.ok(await button.isHidden() && await view.locator('input[name=separate]').isHidden());
     await main.evaluate(p=>{p.level=100000;});
@@ -184,13 +184,13 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     assert.ok(await button.isDisabled()); assert.equal(await button.textContent(),'←');
     await view.locator('input[name=energy]').fill('3');
     await view.locator('input[name=energy]').press('Enter');
-    assert.equal(await selected.textContent(),'Escapes right');
+    assert.equal(await selected.textContent(),'Trial escaping right');
     assert.equal(await readout.innerText(),'E = 3 eV');
     assert.ok(await view.locator('input[name=separate]').isHidden());
     assert.equal(await button.textContent(),'→'); assert.ok(await button.isEnabled());
     await button.click();
     assert.equal(await view.locator('[data-boundary]').getAttribute('data-boundary'),'zeroRight');
-    assert.equal(await selected.textContent(),'Escapes left');
+    assert.equal(await selected.textContent(),'Trial escaping left');
     assert.match(await view.locator('[data-boundary] math annotation').textContent(),/infty/);
     await details.locator('summary').press('Enter');
     await main.locator('polyline.selected').first().waitFor({state:'detached'});

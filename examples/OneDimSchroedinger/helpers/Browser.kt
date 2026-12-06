@@ -57,6 +57,7 @@ class PlotPort(val potential: SharedPotential) {
     val level get() = v.level
     val matchedLevel get() = observer.selected().number
     val lastBoundLevel get() = potential.experiment.model.read().mixerLevels.lastOrNull()?.number ?: 0
+    val solutionNotes get() = observer.solutionNotes().toTypedArray()
     val fixedEnergyKind get() = observer.fixedEnergyKind()
     val presentation get() = v.mode
     val view get() = if (v.playing && v.realPart()) v.mode.replace("real", "time") else v.mode

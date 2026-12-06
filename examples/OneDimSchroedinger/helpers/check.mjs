@@ -247,7 +247,7 @@ try {
   assert.ok(await primary.locator('polyline.eigen.density').count());
   assert.ok(await primary.locator('polyline.eigen:not(.density)').count());
   assert.equal(await primary.locator('figcaption .readout').innerText(),'');
-  assert.deepEqual(await primary.locator('figcaption .legend li').allTextContents(),['Potential','Bound stationary states','Real part','Density']);
+  assert.deepEqual(await primary.locator('figcaption .legend li').allTextContents(),['Potential','Bound states','Real part','Density']);
   assert.equal(await compare.locator('polyline.selected').count(), 1);
   const boundTikz = await primary.evaluate(el => el.toTikz());
   assert.ok(boundTikz.includes('\\draw[eigenDensity]') && !/\\draw\[(?:selected|energy|incident|reflected)/.test(boundTikz));

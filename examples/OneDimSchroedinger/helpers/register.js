@@ -54,7 +54,7 @@ class SchroedingerWidget extends HTMLElement {
       else this.toggleAttribute(name,value);
     });
     this.#frames = writable(this.#port.frame(this.#seconds));
-    this.#component = mount(Plot, { target: this.#root, props: { frames: this.#frames, interact: this.#port } });
+    this.#component = mount(Plot, { target: this.#root, props: { frames: this.#frames, interact: this.#port, selection: this.#selection } });
     this.#unwatch = this.#port.watch(() => this.#changed());
     this.#unshare = model.subscribe(() => this.#event('potentialchange'));
     this.#changed();

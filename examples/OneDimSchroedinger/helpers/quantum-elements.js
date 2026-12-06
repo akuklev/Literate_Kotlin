@@ -12,7 +12,7 @@ import { presentations } from './quantum-words.js';
 const states = ['auto', 'selected', 'coherent', 'packet', 'custom'];
 
 class QuantumElement extends HTMLElement {
-  static observedAttributes = ['potential-id', 'state', 'view', 'contrast', 'lang', 'energy', 'level', 'from-right', 'separate', 'controls'];
+  static observedAttributes = ['potential-id', 'state', 'view', 'contrast', 'lang', 'energy', 'level', 'from-right', 'separate', 'controls', 'collapsed', 'stationary-hidden'];
 
   #root = this.attachShadow({ mode: 'open' });
   #component; #port; #settings; #release; #unsubscribe;
@@ -119,6 +119,7 @@ class QuantumElement extends HTMLElement {
     return {
       port: this.#port, epoch: this.#epoch, mixVersion: this.#port?.mixVersion, energyScale: this.#energyScale, clock: this.#clock,
       state, selection:this.#selectionFor(state), hasSharedSelection:!!this.#sharedSelection,
+      collapsed: this.hasAttribute('collapsed'), stationaryHidden: this.hasAttribute('stationary-hidden'),
       controlsTarget:this.getRootNode().getElementById?.(this.getAttribute('controls') || ''),
       view: view === 'all' || presentations.includes(view) ? view : (this.phaseSpace ? 'heatmap' : 'all'),
       energy: this.energy, level: this.level, right: this.hasAttribute('from-right'), separate: this.hasAttribute('separate'),
@@ -153,7 +154,12 @@ class QuantumElement extends HTMLElement {
       target: this.#root,
       props: { settings: this.#settings, playback: this.#time, heatCamera: this.#heatCamera, densityCamera: this.#densityCamera,
         spatialCameras: this.#spatialCameras,
-        change: (key, value) => key === 'separate' ? this.toggleAttribute(key,value) : this.setAttribute(key,value),
+        change: (key, value) => {
+          if (key === 'separate' || key === 'collapsed') this.toggleAttribute(key,value);
+          else if (key === 'state' && value === this.state && this.hasAttribute('stationary-hidden'))
+            this.#announceState();
+          else this.setAttribute(key,value);
+        },
         mixed: () => this.#refresh() }
     });
     this.#connectSelection();
@@ -184,8 +190,13 @@ class QuantumElement extends HTMLElement {
       this.disconnectedCallback();
       this.connectedCallback();
     } else this.#refresh();
-    if (name === 'state')
-      this.dispatchEvent(new CustomEvent('statechange', {bubbles:true, composed:true, detail:{state:this.state}}));
+    if (name === 'state') this.#announceState();
+    if (name === 'collapsed')
+      this.dispatchEvent(new CustomEvent('collapsechange', {bubbles:true, composed:true}));
+  }
+
+  #announceState() {
+    this.dispatchEvent(new CustomEvent('statechange', {bubbles:true, composed:true, detail:{state:this.state}}));
   }
 
   sceneAt(femtoseconds = 0, view = this.#config().view) {

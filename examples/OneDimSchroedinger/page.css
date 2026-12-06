@@ -87,8 +87,12 @@ input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible
 potential-selector, .plot { display: block; min-width: 0; }
 .view-controls { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--schroedinger-border);
   border-radius: .5rem; overflow: hidden; }
-.view-controls h2 { margin: 0; min-height: 2.5rem; display: flex; align-items: center; padding: .3rem .85rem;
-  background: var(--wavefunction-heading, var(--page, Canvas)); border-bottom: 1px solid var(--schroedinger-border); font: 600 1rem/1.25 system-ui,sans-serif; }
+.stationary-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .45rem;
+  min-height: 2.5rem; padding: .3rem .85rem; background: var(--wavefunction-heading, var(--page, Canvas));
+  border-bottom: 1px solid var(--schroedinger-border); }
+.stationary-heading h2 { margin: 0; min-width: 0; font: 600 1rem/1.25 system-ui,sans-serif; }
+.stationary-heading button { flex: none; padding: .2rem .55rem; font: .81rem/1.35 system-ui,sans-serif; cursor: pointer;
+  color: inherit; background: var(--field); border: 1px solid var(--schroedinger-border); border-radius: .25rem; }
 .view-controls .modes, .view-controls details { margin-inline: .85rem; }
 .view-controls .modes { margin-block: .65rem; }
 .view-controls details { margin-bottom: .65rem; }
@@ -129,6 +133,25 @@ footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; fon
   .view-controls { margin-block-start: -1px; border-radius: 0 0 .5rem .5rem; }
   .experiment, .experiment:has(#evolving [data-detailed=true]) { grid-template-columns: minmax(0,1fr);
     grid-template-rows: auto auto auto auto; grid-template-areas: "plot" "controls" "evolving" "observer"; }
+}
+/* A hidden stationary plot leaves its column to the title and keeps the clock beside it. */
+.experiment:has(> #packets[stationary-hidden]) {
+  grid-template-areas: "plot controls" "evolving evolving" "observer observer"; grid-template-rows: auto auto auto; }
+.experiment:has(> #packets[stationary-hidden]) #controls { display: contents; }
+.experiment:has(> #packets[stationary-hidden]) .view-controls {
+  grid-area: plot; margin: 0; border-radius: .5rem; display: grid; grid-template-columns: minmax(0,1fr); }
+.experiment:has(> #packets[stationary-hidden]) .stationary-heading { border: 0; }
+.experiment:has(> #packets[stationary-hidden]) .stationary-heading h2 {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.experiment:has(> #packets[stationary-hidden]) .transport { grid-area: controls; margin: 0 0 0 1em; }
+.experiment:has(> #packets[stationary-hidden]) #evolving { margin-top: 1em; }
+@media (max-width: 760px) {
+  .experiment:has(> #packets[stationary-hidden]) { grid-template-columns: minmax(0,1fr) clamp(6.9rem,32%,15rem); }
+  .experiment:has(> #packets[stationary-hidden]) .stationary-heading,
+  .experiment:has(> #packets[stationary-hidden]) .transport { padding-inline: .45rem; }
+  .experiment:has(> #packets[stationary-hidden]) .transport label { margin-inline-start: 0; max-width: 100%; }
+  .experiment:has(> #packets[stationary-hidden]) .transport input { max-width: 100%; }
+  .experiment:has(> #packets[stationary-hidden]) .stationary-heading h2 { font-size: clamp(.82rem,3.8vw,1rem); }
 }
 @media (max-width: 32rem) {
   h1 { font-size: clamp(1.7rem, 7vw, 2.15rem); }

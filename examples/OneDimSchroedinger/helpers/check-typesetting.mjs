@@ -118,7 +118,7 @@ export async function checkTypesetting(browser) {
     const realAxis = wavePane.locator('[data-axis=z][data-label=title] math');
     assert.equal(await realPart.innerHTML(), await realAxis.locator('semantics > mrow').innerHTML(),
       'ℜψ spacing matches the complex-wave axis');
-    await page.locator('potential-selector [aria-controls=description]').click();
+    assert.equal(await page.locator('potential-selector [aria-controls=description]').getAttribute('aria-expanded'), 'true');
     const weight = await page.locator('#primary figcaption .readout').evaluate(el => getComputedStyle(el).fontWeight);
     assert.ok(Number(weight) < 400);
     await page.locator('potential-selector [role=tab][value=morse]').click();

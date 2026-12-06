@@ -23,10 +23,14 @@ export async function checkPotentialSelector(browser) {
     assert.equal(await a.getByRole('slider').count(),4);
     assert.equal(await a.getByRole('combobox').count(),1);
     const toggle = a.getByRole('button',{name:'Potential description'});
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.ok(await a.locator('#description p').first().isVisible());
+    await toggle.press('Space');
+    assert.ok(await a.locator('#description').isHidden());
+    assert.ok(await b.locator('#description p').first().isVisible());
     await toggle.press('Space');
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
     assert.equal(await a.locator('#description p').first().isVisible(),true);
-    assert.equal(await b.locator('#description').isHidden(),true);
     assert.equal(await a.locator('#description h2').count(),0);
     await active(a).press('End');
     assert.equal(await active(a).getAttribute('value'),'mie');

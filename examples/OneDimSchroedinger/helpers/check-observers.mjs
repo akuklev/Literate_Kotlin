@@ -243,21 +243,24 @@ async function checkNavigation(page, compare) {
   close(zoomAt[0], at[0], .02);
   close(zoomAt[1], at[1], .05);
 
-  function wheel(deltaX, deltaY, modifiers = {}) {
-    return svg.evaluate((el, options) => {
-      const canceled = !el.dispatchEvent(new WheelEvent('wheel', { ...options, cancelable: true, bubbles: true }));
-      return canceled;
-    }, { clientX: anchor.x, clientY: anchor.y, deltaX, deltaY, ...modifiers });
+  function wheel(...samples) {
+    return svg.evaluate((el, { samples, anchor }) => {
+      // Timestamp the entire gesture before rendering can delay the next sample.
+      const events = samples.map(sample => new WheelEvent('wheel', {
+        clientX: anchor.x, clientY: anchor.y, cancelable: true, bubbles: true, ...sample
+      }));
+      return events.map(event => !el.dispatchEvent(event));
+    }, { anchor, samples });
   }
-  assert.ok(await wheel(18.5, 9.5));
-  await wheel(0, 100); // A later trackpad event can look like a mouse detent.
+  // The second event belongs to the same trackpad gesture despite its round delta.
+  assert.deepEqual(await wheel({ deltaX: 18.5, deltaY: 9.5 }, { deltaY: 100 }), [true, true]);
   const scrolled = await view();
   close(span(scrolled), span(zoomed), 1e-10);
   assert.ok(scrolled.xmin > zoomed.xmin && scrolled.ymin < zoomed.ymin);
-  assert.ok(await wheel(0, -14, { ctrlKey: true }));
+  assert.deepEqual(await wheel({ deltaY: -14, ctrlKey: true }), [true]);
   assert.ok(span(await view()) < span(zoomed));
   const beforeWheelOut = span(await view());
-  await wheel(0, 3, { deltaMode: 1 });
+  await wheel({ deltaY: 3, deltaMode: 1 });
   assert.ok(span(await view()) > beforeWheelOut);
   await svg.press('Home');
   assert.deepEqual(await view(), initial);
@@ -304,11 +307,11 @@ async function checkNavigation(page, compare) {
   assert.equal(await more.getAttribute('aria-expanded'), 'true');
   assert.equal(await compare.getByRole('button', { name: 'Plot navigation' }).getAttribute('aria-expanded'), 'false');
   await gesture.selectOption('zoom');
-  await wheel(0, 8.3);
+  await wheel({ deltaY: 8.3 });
   assert.ok(span(await view()) > span(initial));
   await gesture.selectOption('pan');
   const width = span(await view());
-  await wheel(0, 100);
+  await wheel({ deltaY: 100 });
   close(span(await view()), width, 1e-10);
   await gesture.press('Escape');
   assert.equal(await more.getAttribute('aria-expanded'), 'false');

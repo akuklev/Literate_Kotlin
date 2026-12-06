@@ -5,7 +5,9 @@
   import CurveKey from './CurveKey.svelte';
   import pens from './build/pens.json';
   import { plotNavigation } from './plot-navigation.js';
-  let { frames, interact } = $props();
+  import { stateNotes } from './state-notes.js';
+  let { frames, interact, selection } = $props();
+  const notes = $derived(stateNotes($selection.lang));
   let menu, pending, navigationButton;
   let navigationOpen = $state(false);
   let wheelMode = $state("auto");
@@ -118,6 +120,14 @@
       </div>
     </figcaption>
   </figure>
+  <details class="solution-guide" hidden={!$selection.notes.length}>
+    <summary>{words.solutionNote}</summary>
+    <div data-state-guide="stationary" lang={$selection.lang}>
+      {#each $selection.notes as key}
+        <div data-note={key}>{@html notes[key]}</div>
+      {/each}
+    </div>
+  </details>
   <div id="plot-navigation" class="navigation-options" hidden={!navigationOpen}>
     <p>{words.help}</p>
     <label>{words.wheel} <select bind:value={wheelMode} onkeydown={closeOnEscape}>
@@ -142,6 +152,11 @@
     border-radius: .25rem; background: var(--field,var(--schroedinger-paper,#fff)); }
   .navigation button { min-height: 1.5rem; padding: .125rem .45rem; white-space: nowrap; }
   .more { min-width: 2rem; letter-spacing: .06em; }
+  .solution-guide { padding: .4rem .85rem; border-top: 1px solid var(--schroedinger-border,#d5dfdf);
+    font: .88rem/1.45 system-ui,sans-serif; }
+  .solution-guide summary { cursor: pointer; }
+  .solution-guide :global(p) { max-width: 72ch; margin: .55rem 0; }
+  .solution-guide :global(math) { font-family: "STIX Two Math Web","STIX Two Math",math; }
   .navigation-options { padding: .15rem 1rem .65rem; }
   .navigation-options p { max-width: 62ch; margin: 0 0 .4rem; }
   svg { cursor: grab; display: block; flex: 1 0 auto; width: 100%; aspect-ratio: 744 / 356; min-height: 150px; touch-action: none; user-select: none; }
