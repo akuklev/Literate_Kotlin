@@ -36,13 +36,18 @@ export async function checkLanguages(browser) {
     await page.goto(new URL('../OneDimSchroedinger.html', import.meta.url).href);
     await page.waitForSelector('potential-selector [role=tab][aria-selected=true]');
     const selector=page.locator('potential-selector'), description=selector.locator('#description');
-    const disclosure=selector.getByRole('button', {name:'Potentialbeschreibung'});
+    const disclosure=selector.locator('details.potential-guide > summary');
+    assert.equal(await disclosure.innerText(),'Zu diesem Potential');
     assert.equal(await page.locator('#states').count(),0);
     assert.ok(await description.locator('p').first().isVisible());
     await disclosure.press('Enter');
     assert.ok(await description.locator('p').first().isHidden());
     await page.locator('potential-selector [role=tab][value=well]').click();
     assert.ok(await description.locator('p').first().isHidden());
+    await page.locator('#language').selectOption('ru');
+    assert.equal(await disclosure.innerText(),'Об этом потенциале');
+    assert.ok(await description.locator('p').first().isHidden());
+    await page.locator('#language').selectOption('auto');
     await disclosure.press('Enter');
     await description.locator('p').first().waitFor();
     const lang = () => page.locator('html').getAttribute('lang');
@@ -53,6 +58,7 @@ export async function checkLanguages(browser) {
     const presetOrder = ['freehand', 'well', 'wall', 'box', 'oscillator', 'coulomb', 'yukawa', 'morse', 'mie'];
     for (const language of ['en', 'de', 'ru']) {
       await page.locator('#language').selectOption(language);
+      assert.equal(await disclosure.innerText(),{en:'About this potential',de:'Zu diesem Potential',ru:'Об этом потенциале'}[language]);
       assert.equal(await page.title(), titles[language]);
       assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), titles[language]);
       await checkPageLayout(page);

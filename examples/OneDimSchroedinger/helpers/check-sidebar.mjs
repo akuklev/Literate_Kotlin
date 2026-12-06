@@ -153,11 +153,19 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     await page.goto(url);
     const main=page.locator('#primary'), viewer=page.locator('#packets'), view=page.locator('.view-controls');
     await page.locator('potential-selector [role=tab][aria-selected=true]').waitFor();
+    const transport=page.locator('.transport'), play=transport.locator('button[name=play]'), time=transport.locator('input[name=time]');
+    await page.waitForFunction(()=>document.querySelector('.transport input[name=time]').valueAsNumber>0);
+    const firstTime=Number(await time.inputValue());
+    await page.waitForFunction(first=>document.querySelector('.transport input[name=time]').valueAsNumber>first,firstTime);
+    assert.equal(await play.getAttribute('aria-label'),'Pause');
+    assert.ok(await viewer.evaluate(w=>w.playback===document.querySelector('#primary').playback));
+    await play.click();
+    const pausedAt=await time.inputValue();
     await checkEnergySliders(page);
+    assert.equal(await time.inputValue(),pausedAt);
     assert.equal(await view.locator('h2').innerText(),'Stationary wavefunctions');
     assert.equal(await view.locator('.modes input[type=checkbox]').count(),2);
     const details=view.locator('#custom-energy'), button=view.locator('button[name=direction]');
-    const transport=page.locator('.transport'), play=transport.locator('button[name=play]'), time=transport.locator('input[name=time]');
     const selected=main.locator('.legend .selected'), readout=main.locator('figcaption .readout');
     async function checkIncidenceRow() {
       const {arrow,checkbox,label,panel}=await view.evaluate(el=>{

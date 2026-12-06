@@ -35,12 +35,12 @@ a change of representation.
 Each tab selects a potential. Its sliders and number fields edit the same
 parameters as the handles on the plot. The freehand tab also offers a choice
 of interpolation, and the Lennard–Jones–Mie tab has number fields for the
-two exponents. The potential description starts open. The wide chevron below the controls toggles it.
+two exponents. **About this potential** starts open. Select its heading below the parameters to fold or reopen the description.
 Switching tabs recalls the parameter values and the trial energy
 of the plot named by `for`.
 
-In the time controls below **Stationary wavefunctions**, the triangle starts the shared clock,
-the two bars pause it, and the square stops both plots at zero. Enter a time
+The shared clock starts when the page opens. In the time controls below **Stationary wavefunctions**,
+the two bars pause it, the triangle resumes it, and the square stops both plots at zero. Enter a time
 in femtoseconds to seek. The **Real part** and **Density** checkboxes
 select the traces. Checking both overlays them. Clearing the last checked
 box switches to the other trace.

@@ -13,7 +13,7 @@ export const dynamicEnglish = {
 };
 
 export const potentialEnglish = {
-  potential: 'Potential', description: 'Potential description',
+  potential: 'Potential', description: 'About this potential',
   freehand: 'Freehand', well: 'Finite well', wall: 'One infinite wall', box: 'Infinite box',
   oscillator: 'Harmonic oscillator', coulomb: 'Coulomb', yukawa: 'Yukawa', morse: 'Morse', mie: 'Lennard-Jones(-Mie)',
   mass: 'Mass, mₑ', width: 'Width ℓ, Å', height: 'Barrier U, eV', spring: 'Stiffness k, N/m',
@@ -35,7 +35,7 @@ export const german = {
   potential: 'Potential', freehand: 'Freihand', box: 'Unendlich tiefer Kasten', well: 'Endlicher Topf',
   wall: 'Eine unendliche Wand', oscillator: 'Harmonischer Oszillator', coulomb: 'Coulomb',
   plot: 'Lösungsdiagramm', selected: 'Gewählte Lösung',
-  description: 'Potentialbeschreibung',
+  description: 'Zu diesem Potential',
   mass: 'Masse, mₑ', width: 'Breite ℓ, Å', height: 'Barriere U, eV', spring: 'Federkonstante k, N/m',
   charge: 'Ladungsprodukt q₁q₂, e²', left: 'Linkes Potential U₁, eV', right: 'Rechtes Potential U₂, eV',
   interpolation: 'Interpolation', smooth: 'Glatt', linear: 'Linear', steps: 'Stufen',
@@ -61,7 +61,7 @@ export const russian = {
   potential: 'Потенциал', freehand: 'Произвольный', box: 'Бесконечная яма', well: 'Конечная яма',
   wall: 'Одна бесконечная стенка', oscillator: 'Гармонический осциллятор', coulomb: 'Кулоновский',
   plot: 'График решений', selected: 'Выбранное решение',
-  description: 'Описание потенциала',
+  description: 'Об этом потенциале',
   mass: 'Масса, mₑ', width: 'Ширина ℓ, Å', height: 'Высота барьера U, эВ', spring: 'Жёсткость k, Н/м',
   charge: 'Произведение зарядов q₁q₂, e²', left: 'Потенциал слева U₁, эВ', right: 'Потенциал справа U₂, эВ',
   interpolation: 'Интерполяция', smooth: 'Плавно', linear: 'Линейная', steps: 'Ступеньки',

@@ -154,7 +154,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     await viewer.locator('button.reset:enabled').waitFor();
     await visibility.click();
     const frame=await canvas.getAttribute('data-frame');
-    await main.evaluate(p=>p.playback.seek(-1));
+    await main.evaluate(p=>{p.playback.pause();p.playback.seek(-1);});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     assert.equal(await canvas.getAttribute('data-frame'),frame);
     await visibility.click();await viewer.scrollIntoViewIfNeeded();

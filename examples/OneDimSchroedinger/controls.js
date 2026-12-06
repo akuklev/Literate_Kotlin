@@ -162,4 +162,5 @@ customElements.whenDefined('schroedinger-widget').then(() => {
   plot.playback.frames.subscribe(showClock);
   plot.addEventListener('potentialchange', updateView);
   plot.addEventListener('viewchange', updateView);
+  plot.playback.play();
 });

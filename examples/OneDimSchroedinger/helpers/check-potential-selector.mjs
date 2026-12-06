@@ -22,14 +22,15 @@ export async function checkPotentialSelector(browser) {
     assert.equal(await active(b).innerText(),'Freihand');
     assert.equal(await a.getByRole('slider').count(),4);
     assert.equal(await a.getByRole('combobox').count(),1);
-    const toggle = a.getByRole('button',{name:'Potential description'});
-    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    const guide = a.locator('details.potential-guide'), toggle = guide.locator('summary');
+    assert.equal(await toggle.innerText(),'About this potential');
+    assert.ok(await guide.evaluate(el=>el.open));
     assert.ok(await a.locator('#description p').first().isVisible());
     await toggle.press('Space');
     assert.ok(await a.locator('#description').isHidden());
     assert.ok(await b.locator('#description p').first().isVisible());
     await toggle.press('Space');
-    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.ok(await guide.evaluate(el=>el.open));
     assert.equal(await a.locator('#description p').first().isVisible(),true);
     assert.equal(await a.locator('#description h2').count(),0);
     await active(a).press('End');
@@ -72,18 +73,17 @@ export async function checkPotentialSelector(browser) {
         const layout = await a.evaluate(el=>{
           const root=el.shadowRoot, box=node=>node.getBoundingClientRect();
           const bar=box(root.querySelector('[role=tablist]')), active=box(root.querySelector('[aria-selected=true]'));
-          const panel=box(root.querySelector('[role=tabpanel]')), toggle=box(root.querySelector('.disclosure'));
+          const panel=box(root.querySelector('[role=tabpanel]')), summary=root.querySelector('summary'), toggle=box(summary);
           const controls=[...root.querySelectorAll('.parameter')];
           const sliders=[...root.querySelectorAll('input[type=range]')].map(box);
           const exponents=['repulsion','attraction'].map(name=>root.getElementById(name)).filter(Boolean);
-          const chevron=box(root.querySelector('.disclosure svg'));
           const measure=document.createElement('canvas').getContext('2d');
           return {
             pageFits: document.documentElement.scrollWidth <= innerWidth,
             activeInStrip: active.left >= bar.left-1 && active.right <= bar.right+1,
             disclosureBelow: controls.every(control=>box(control).bottom<=toggle.top) &&
-              Math.abs(toggle.width-panel.width)<2 && toggle.height>=24 &&
-              Math.abs(chevron.left+chevron.width/2-panel.left-panel.width/2)<1 && chevron.width>6*chevron.height,
+              Math.abs(toggle.left-box(controls[0]).left)<1 && toggle.right<=panel.right &&
+              getComputedStyle(summary).display==='list-item',
             numberCapacity: [...root.querySelectorAll('input[type=number]')].every(input=>{
               const style=getComputedStyle(input);
               measure.font=style.fontSize+' '+style.fontFamily;

@@ -180,6 +180,7 @@ try {
   await page.goto(new URL('../OneDimSchroedinger.html', import.meta.url).href);
   const primary = page.locator('#primary');
   await primary.locator('svg').waitFor();
+  await primary.evaluate(plot=>{plot.playback.pause();plot.playback.seek(0);});
   assert.equal(await page.locator('#comparison').count(), 0);
   assert.equal(await page.locator('schroedinger-widget').count(), 1);
   assert.equal(await page.locator('superposition-widget').count(), 1);

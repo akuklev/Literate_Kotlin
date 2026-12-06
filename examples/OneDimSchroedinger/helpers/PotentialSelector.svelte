@@ -49,7 +49,7 @@
   });
   const words = $derived(translations[$language]);
   const currentKind = $derived($profile.kind);
-  let expanded = $state(true), strip = $state();
+  let strip = $state();
 
   function moveTab(event, kind) {
     const i = kinds.indexOf(kind);
@@ -127,14 +127,10 @@
         </div>
       {/each}
     </div>
-    <button type="button" class="disclosure" aria-controls="description" aria-expanded={expanded}
-      aria-label={words.description} title={words.description} onclick={() => expanded = !expanded}>
-      <svg viewBox="0 0 160 12" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M1 1.5 80 10.5 159 1.5" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      </svg>
-    </button>
-    <div id="description" hidden={!expanded}>{@html descriptions[$language][$profile.kind]}</div>
+    <details class="potential-guide" open>
+      <summary>{words.description}</summary>
+      <div id="description">{@html descriptions[$language][$profile.kind]}</div>
+    </details>
   </div>
 </div>
 
@@ -150,15 +146,12 @@
     background: transparent; color: var(--muted, CanvasText); white-space: nowrap; cursor: pointer; }
   .tabs button[aria-selected=true] { border-bottom-color: var(--accent, Highlight);
     background: var(--surface, Canvas); color: var(--text, CanvasText); font-weight: 600; }
-  .tabs button:hover, .disclosure:hover { background: var(--field, ButtonFace); color: var(--text, CanvasText); }
-  :is(button,input,select):focus-visible, #description :global(a:focus-visible) {
+  .tabs button:hover { background: var(--field, ButtonFace); color: var(--text, CanvasText); }
+  :is(button,input,select,summary):focus-visible, #description :global(a:focus-visible) {
     outline: 2px solid var(--accent, Highlight); outline-offset: 2px; }
   .tabs button:focus-visible { outline-offset: -4px; }
-  .disclosure { display: grid; place-items: center; width: 100%; min-height: 1.65rem; margin: 0; padding: .3rem 0;
-    border: 0; border-top: 1px solid var(--rule, GrayText); background: transparent; cursor: pointer; }
-  .disclosure svg { display: block; width: clamp(5rem,32%,13rem); height: .7rem; }
-  .disclosure[aria-expanded=true] svg { transform: scaleY(-1); }
-  .disclosure:focus-visible { outline-offset: -3px; }
+  .potential-guide { padding: .4rem .85rem; border-top: 1px solid var(--rule, GrayText); }
+  .potential-guide summary { cursor: pointer; font: .88rem/1.45 system-ui,sans-serif; }
   .fields { min-width: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: .65rem 1rem; padding: .7rem .85rem; }
   .parameter { flex: 1 1 11rem; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto;
     grid-template-rows: 1fr auto; gap: .18rem .35rem; align-items: end; }
@@ -175,12 +168,10 @@
   .compact .exponent-entry label { align-self: center; }
   .exponent-entry input { flex: none; }
   .mie input[type=range] { min-height: 1.5rem; }
-  #description { margin: 0 .85rem; padding: .1rem 0; }
   #description :global(p) { margin: .6rem 0; }
   #description :global(a) { color: var(--link, LinkText); text-underline-offset: .15em; }
   .selector :global(math) { font-family: "STIX Two Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.125em; }
   #description :global(math[data-equation]) { font-size: 1.375em; math-style: normal; margin-inline-start: .25em; }
-  [hidden] { display: none; }
   @container (max-width: 48rem) {
     .fields.mie { grid-template-columns: repeat(4,minmax(0,1fr)); }
     .mie .parameter:not(.compact) { grid-column: span 2; }

@@ -503,6 +503,7 @@ export async function checkObserverUI(browser) {
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(new URL('../OneDimSchroedinger.html', import.meta.url).href);
     await page.locator('#primary svg').waitFor();
+    await page.locator('#primary').evaluate(plot=>{plot.playback.pause();plot.playback.seek(0);});
     const compare = await mountFixedLevelPlot(page);
     await checkNavigation(page, compare);
     await checkContinuedPlot(page, compare);
