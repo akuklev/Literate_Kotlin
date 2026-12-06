@@ -155,7 +155,7 @@
   .solution-guide { padding: .4rem .85rem; border-top: 1px solid var(--schroedinger-border,#d5dfdf);
     font: .88rem/1.45 system-ui,sans-serif; }
   .solution-guide summary { cursor: pointer; }
-  .solution-guide :global(p) { max-width: 72ch; margin: .55rem 0; }
+  .solution-guide :global(p) { margin: .55rem 0; }
   .solution-guide :global(math) { font-family: "STIX Two Math Web","STIX Two Math",math; }
   .navigation-options { padding: .15rem 1rem .65rem; }
   .navigation-options p { max-width: 62ch; margin: 0 0 .4rem; }

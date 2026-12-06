@@ -72,6 +72,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     }
     assert.equal(await panel.locator('h2').innerText(),'Evolving wavefunctions');
     assert.equal(await more.innerText(),'Details');assert.equal(await guide.count(),0);
+    assert.equal(await intro.count(),0);
     const visibility=panel.locator('[data-action=visibility]'), figure=viewer.locator('figure');
     for (const width of [1150,360]) {
       await page.setViewportSize({width,height:850});await checkPanel(false,width>760);
@@ -118,13 +119,14 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       const show=await stationaryButton.boundingBox();
       assert.ok(show.x>=bar.x && show.x+show.width<=bar.x+bar.width,'Show stays inside the folded title bar');
       if (width>760) assert.ok(Math.abs(bar.width-plotBox.width)<1);
-      const row=await modes.boundingBox(), text=await intro.boundingBox();
-      assert.ok(text.x>=row.x+row.width && Math.abs(text.y-row.y)<2);
+      assert.equal(await intro.count(),0);
       await visibility.click();
       assert.ok(await main.isVisible() && await figure.isHidden());
       await visibility.click();await choose('selected');
       await pin.check();await stationaryButton.click();
       assert.ok(await main.isHidden() && await modes.locator('[value=selected]').isChecked() && await pin.isChecked());
+      const row=await modes.boundingBox(), text=await intro.boundingBox();
+      assert.ok(text.x>=row.x+row.width && Math.abs(text.y-row.y)<2);
       await modes.locator('[value=selected]').click();
       assert.ok(await main.isVisible() && await pin.isChecked());
       await pin.uncheck();await stationaryButton.click();
@@ -185,6 +187,11 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     assert.ok(await main.locator('figcaption').evaluate(el=>el.getBoundingClientRect().bottom<=el.getRootNode().querySelector('.solution-guide').getBoundingClientRect().top+1));
     await stationaryNotes.locator('summary').click();
     await trial('box',3);await note('wallRight');await note('cavity');
+    assert.ok(await stationaryNotes.evaluate(el=>{
+      const style=getComputedStyle(el);
+      const width=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      return [...el.querySelectorAll('p')].every(p=>Math.abs(p.getBoundingClientRect().width-width)<1);
+    }),'Every solution paragraph fills the disclosure between its left and right padding');
     assert.match(await stationaryNotes.innerText(),/Faraday/);
     assert.match(await stationaryNotes.innerText(),/“escape” through the wall/);
     await pin.check();await note('bound');
@@ -227,14 +234,18 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     await trial('yukawa',-2);await main.evaluate(p=>p.potential.setNumber('screening',4));
     assert.ok(await pin.isDisabled() && await number.isDisabled());
     await trial('oscillator',5);await choose('coherent');await note('oscillator');
+    assert.equal(await intro.count(),0);
     await trial('freehand',8);await note('coherent');await choose('packet');await note('packet');
+    assert.equal(await intro.count(),0);
     assert.equal(await pin.count(),0);
     for(const [lang,mix] of [['de','Eigene Superposition'],['ru','Своя суперпозиция'],['en','Custom superposition']]) {
       await page.locator('#language').selectOption(lang);
       await page.setViewportSize({width:320,height:790});await grid();
       assert.equal(await guide.getAttribute('lang'),lang);
       assert.equal(await modes.locator('[value=custom]').evaluate(el=>el.labels[0].textContent.trim()),mix);
-      await choose('custom');assert.equal(await guide.count(),0);await grid();await choose('packet');await note('packet');
+      await choose('custom');assert.equal(await guide.count(),0);
+      assert.equal(await intro.count(),0);
+      await grid();await choose('packet');await note('packet');
       assert.ok(await page.locator('#evolving .editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
     console.log('Verified joined and exposed corners, collapsed sidebar alignment, keyboard controls, custom mix and view restoration, state selector, synchronized bound levels and localized explanations.');
