@@ -10,7 +10,6 @@
   const numbers = $derived(new Intl.NumberFormat(lang,{maximumSignificantDigits:6,useGrouping:false}));
   const shortNumbers = $derived(new Intl.NumberFormat(lang,{maximumSignificantDigits:4,useGrouping:false}));
   const scientific = $derived(new Intl.NumberFormat(lang,{notation:'scientific',maximumFractionDigits:2}));
-  const percents = $derived(new Intl.NumberFormat(lang,{style:'percent',maximumFractionDigits:1}));
   const number = n => numbers.format(n);
   function compact(n) {
     const magnitude = Math.abs(n);
@@ -54,11 +53,10 @@
       {@const name=row.boundLevel ? 'n = '+row.boundLevel : words.packet}
       {@const description=number(row.energy)+' eV · '+name}
       {@const degrees=row.phase}
-      {@const density=row.amplitude**2}
-      {@const percent=density > 0 && density < .001 ? '<'+percents.format(.001) : percents.format(density)}
+      {@const amplitude=number(row.amplitude)}
       {@const weightId=mixerId+'-weight-'+row.id}
       <section class="strip" data-channel={row.id} data-energy={row.energy} aria-label={description}
-        style:--phase-color={phaseColor(degrees)} style:--weight={100*density+'%'}>
+        style:--phase-color={phaseColor(degrees)} style:--weight={100*row.amplitude+'%'}>
         <div class="phase-control">
           <PhaseDial value={degrees} label={words.initialPhase+' · '+description} change={phase=>edit(row,row.amplitude,phase)}/>
         </div>
@@ -73,13 +71,13 @@
           </span>
           <button type="button" class="remove" aria-label={words.remove+' · '+description} title={words.remove} onclick={()=>remove(row.id)}>×</button>
         </div>
-        <div class="weight" title={words.relativeDensity+' · '+number(100*density)+'%'}>
-          <label for={weightId}>{words.relativeDensity}</label>
-          <output for={weightId} class="percent">{percent}</output>
+        <div class="weight" title={words.amplitude+' · '+amplitude}>
+          <label for={weightId}>{words.amplitude}</label>
+          <output for={weightId}>{amplitude}</output>
           <i class="rail" aria-hidden="true"></i>
-          <input id={weightId} type="range" min="0" max="100" step=".1" value={100*density}
-            aria-label={words.relativeDensity+' · '+description} aria-valuetext={percent}
-            oninput={e=>edit(row,Math.sqrt(e.currentTarget.valueAsNumber/100),row.phase)}/>
+          <input id={weightId} type="range" min="0" max="1" step=".001" value={row.amplitude}
+            aria-label={words.amplitude+' · '+description} aria-valuetext={amplitude}
+            oninput={e=>edit(row,e.currentTarget.valueAsNumber,row.phase)}/>
         </div>
         {#if row.parameters.length}
           <details class="packet-properties"><summary>{words.packetParameters}</summary>
@@ -119,7 +117,7 @@
   .weight{grid-column:2;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1rem;
     align-items:baseline;column-gap:.22rem;border-radius:.2rem;font-size:.7rem;line-height:1.15;white-space:nowrap}
   .weight label{justify-self:start;white-space:normal;overflow-wrap:anywhere}
-  .percent{justify-self:end;font-size:.64rem;color:var(--muted,currentColor)}
+  .weight output{justify-self:end;font-size:.64rem;color:var(--muted,currentColor)}
   .weight input,.rail{grid-column:1/-1;grid-row:2;align-self:center}
   .weight input{position:relative;min-width:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
   .weight:focus-within{outline:2px solid var(--accent,#4284b1);outline-offset:1px}

@@ -3,7 +3,7 @@
 @import kotlin.math.*
 
 Each strip selects one bound level or an independently prepared Gaussian
-packet. The density slider gives the squared relative amplitude $a_j²$.
+packet. The amplitude slider sets the magnitude $a_j$ of its coefficient from zero to one.
 The phase dial sets $φ_j$. Each component enters the initial sum with its
 complex coefficient $a_j\exp(iφ_j)$. The complete wave is normalized once.
 

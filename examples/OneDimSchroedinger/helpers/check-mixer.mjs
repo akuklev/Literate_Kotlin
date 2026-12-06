@@ -323,7 +323,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     const sorted=await energies();
     assert.deepEqual(sorted,[...sorted].sort((a,b)=>a-b));
     assert.equal(await consolePanel.locator('[data-bound] option[value="2"]').count(),0);
-    assert.equal(await rows.nth(1).locator('.weight label').innerText(),'Relative density');
+    assert.equal(await rows.nth(1).locator('.weight label').innerText(),'Amplitude');
     const dial=rows.nth(2).locator('.dial input');
     const before=await viewer.evaluate(el=>Array.from(el.sceneAt(0,'scatter3d').z));
     await dial.focus();await dial.press('Shift+ArrowUp');
@@ -379,23 +379,23 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     assert.equal(await dial.getAttribute('aria-valuetext'),'90°');
     const weight=row=>row.locator('.weight input');
     const channelWidth=await rows.nth(1).evaluate(el=>el.offsetWidth);
-    const densitySlider=weight(rows.nth(1)), track=await densitySlider.boundingBox();
-    await densitySlider.click({position:{x:1,y:track.height/2}});
-    assert.equal(await densitySlider.inputValue(),'0');
-    await densitySlider.click({position:{x:track.width-1,y:track.height/2}});
-    assert.equal(await densitySlider.inputValue(),'100');
-    await densitySlider.press('ArrowLeft');
-    assert.equal(await rows.nth(1).locator('.percent').innerText(),'99.9%');
-    await densitySlider.fill('23.4');
+    const amplitudeSlider=weight(rows.nth(1)), track=await amplitudeSlider.boundingBox();
+    await amplitudeSlider.click({position:{x:1,y:track.height/2}});
+    assert.equal(await amplitudeSlider.inputValue(),'0');
+    await amplitudeSlider.click({position:{x:track.width-1,y:track.height/2}});
+    assert.equal(await amplitudeSlider.inputValue(),'1');
+    await amplitudeSlider.press('ArrowLeft');
+    assert.equal(await rows.nth(1).locator('.weight output').innerText(),'0.999');
+    await amplitudeSlider.fill('0.234');
     assert.equal(await rows.nth(1).evaluate(el=>el.offsetWidth),channelWidth);
-    await weight(rows.nth(1)).fill('0'); await weight(rows.nth(2)).fill('25');
-    assert.equal(await rows.nth(2).locator('.percent').innerText(),'25%');
+    await weight(rows.nth(1)).fill('0'); await weight(rows.nth(2)).fill('0.25');
+    assert.equal(await rows.nth(2).locator('.weight output').innerText(),'0.25');
     const powerRatio=await viewer.evaluate(el=>{
       const wave=el.sceneAt(0,'scatter3d');
       const power=values=>values.reduce((sum,x)=>sum+x*x,0);
       return power(wave.z)/power(wave.y);
     });
-    near(powerRatio,.25,1e-10);
+    near(powerRatio,.25 ** 2,1e-10);
     await page.locator('#primary').evaluate(el=>{el.potential.setNumber('width',3.3);el.level=3;});
     await page.waitForFunction(old=>Number(document.querySelector('#evolving [data-channel]').dataset.energy)!==old,sorted[0]);
     await rows.nth(1).locator('.remove').click();assert.equal(await rows.count(),2);
@@ -449,7 +449,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
         near(card.centreX,0,1);near(card.centreY,0,1);
         assert.ok(card.overflow<=1 && card.separateRows && card.linked);
         near(card.labelInset,0,1);near(card.valueInset,0,1);near(card.endInset,0,1);
-        assert.ok(card.gap>=2 && card.above && card.small,card.caption+' has '+card.gap+' px between label and percentage');
+        assert.ok(card.gap>=2 && card.above && card.small,card.caption+' has '+card.gap+' px between label and amplitude');
         assert.ok(card.dialGap>0 && card.sliderFraction>.64);
       }
     }
@@ -460,7 +460,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     assert.ok(stacked.below>=0);
     const narrowWidth=await rows.first().evaluate(el=>el.getBoundingClientRect().width);
     near(narrowWidth,await strip.evaluate(el=>el.clientWidth),1);
-    await weight(rows.first()).fill('99.9');
+    await weight(rows.first()).fill('0.999');
     for (const language of ['de','ru','en']) {
       await page.locator('#language').selectOption(language);
       await checkCardLayout();

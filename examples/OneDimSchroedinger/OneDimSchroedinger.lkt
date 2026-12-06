@@ -294,7 +294,7 @@ as many Gaussian packets as the preparation requires. A bound level follows
 edits to the potential. Each packet has its own centre, signed momentum and
 width. The cards form a column in energy order. Each dial shows its initial
 phase in degrees and snaps gently to multiples of 30° when dragged.
-The adjacent slider gives the squared relative amplitude in the selected phase color.
+The adjacent slider sets the amplitude from zero to one and takes its color from the selected phase.
 The [mixer](modules/StationaryMix.lkt) adds the complex amplitudes before
 normalization, so all four views include interference between components.
 
