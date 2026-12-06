@@ -181,7 +181,12 @@ export async function checkSpatialViews(page) {
   await packets.getByRole('button',{name:'Fill window'}).click();
   const end=Number(await seek.getAttribute('max'));
   await main.evaluate((p,t)=>p.playback.seek(t+1),end);
-  frame=await state(); near(frame.packet,(end+1)*hbar);
+  // Filling the window can make the panes visible on the next observer callback.
+  await page.waitForFunction(time=>{
+    const panes=[...document.querySelector('#packets').shadowRoot.querySelectorAll('canvas')];
+    return panes.length===4 && panes.every(pane=>Math.abs(Number(pane.dataset.timeFs)-time)<1e-7);
+  },(end+1)*hbar);
+  frame=await state(); near(frame.time,end+1);
   assert.equal(await packets.locator('figure > .plots:last-child').count(),1);
   await toggle.click();
   await page.waitForFunction(t=>+document.querySelector('#packets').shadowRoot.querySelector('canvas').dataset.timeFs>t,frame.packet);
