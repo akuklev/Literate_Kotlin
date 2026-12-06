@@ -243,14 +243,14 @@ async function checkNavigation(page, compare) {
   close(zoomAt[0], at[0], .02);
   close(zoomAt[1], at[1], .05);
 
-  function wheel(...samples) {
+  async function wheel(...samples) {
     return svg.evaluate((el, { samples, anchor }) => {
       // Timestamp the entire gesture before rendering can delay the next sample.
       const events = samples.map(sample => new WheelEvent('wheel', {
         clientX: anchor.x, clientY: anchor.y, cancelable: true, bubbles: true, ...sample
       }));
       return events.map(event => !el.dispatchEvent(event));
-    }, { anchor, samples });
+    }, { anchor: await screen(u, v), samples });
   }
   // The second event belongs to the same trackpad gesture despite its round delta.
   assert.deepEqual(await wheel({ deltaX: 18.5, deltaY: 9.5 }, { deltaY: 100 }), [true, true]);
@@ -265,8 +265,8 @@ async function checkNavigation(page, compare) {
   await svg.press('Home');
   assert.deepEqual(await view(), initial);
 
-  const destination = await screen(.44, .68);
-  await mouse.move(anchor.x, anchor.y);
+  const origin = await screen(u, v), destination = await screen(.44, .68);
+  await mouse.move(origin.x, origin.y);
   await mouse.down();
   await mouse.move(destination.x, destination.y, { steps: 5 });
   await mouse.up();
@@ -300,7 +300,7 @@ async function checkNavigation(page, compare) {
       const e = Object.assign(new Event(type, { cancelable: true }), { clientX: p.x, clientY: p.y, scale });
       el.dispatchEvent(e);
     }
-  }, anchor);
+  }, await screen(u, v));
   close(span(await view()) / span(initial), .5, 1e-10);
   await svg.press('Home');
   await more.press('Enter');
@@ -317,7 +317,8 @@ async function checkNavigation(page, compare) {
   assert.equal(await more.getAttribute('aria-expanded'), 'false');
   assert.equal(await more.evaluate(el => el.matches(':focus')), true);
   await svg.press('Home');
-  await mouse.click(anchor.x, anchor.y);
+  const pick = await screen(u, v);
+  await mouse.click(pick.x, pick.y);
   assert.notEqual(await widget.evaluate(el => el.energy), selected[0]);
   const desktop = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
