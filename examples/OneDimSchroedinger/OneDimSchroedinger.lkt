@@ -175,7 +175,7 @@ empty space still selects an energy.
 
 The **Evolving wavefunctions** panel sits beneath the shared time controls.
 **Details** expands it across the page. For a fixed-energy solution, the introduction appears beside the state choices.
-Superpositions show their energy spectrum below. **Show less** restores the compact controls.
+The energy spectrum sits beside the superposition controls on wide screens and below them on narrow screens. **Show less** restores the compact controls.
 The **—** button in either wavefunctions heading hides that widget. **Show** restores it.
 Hiding the stationary plot places its title beside the clock and expands the evolving controls.
 A pinned level stays selected. An unpinned fixed-energy solution gives way to the coherent state.

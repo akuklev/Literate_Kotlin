@@ -51,20 +51,20 @@
     </div>
   </header>
   <div {id} class="state-box" data-state-box hidden={collapsed} class:fixed={source==='selected'} class:custom={source==='custom'} class:compact={!detailed}>
-    <div class="source-row">
-      <fieldset class="sources" aria-label={words.source}>
-        {#each ['coherent','selected','packet','custom'] as item}
-          <label><input type="radio" name={id+'-source'} data-source value={item} checked={item===source}
-            onclick={()=>{ if (item==='selected' && source===item && c.stationaryHidden) change('state',item); }}
-            onchange={()=>change('state',item)}>
-            <span>{item==='selected' && c.stationaryHidden ? words.stationarySolution : words[item]}</span></label>
-        {/each}
-      </fieldset>
-      {#if detailed && source === 'selected'}
-        <div class="intro" data-note="fixed" lang={c.lang}>{@html stateNotes(c.lang).fixed}</div>
-      {/if}
-    </div>
     <div class="editor">
+      <div class="source-row">
+        <fieldset class="sources" aria-label={words.source}>
+          {#each ['coherent','selected','packet','custom'] as item}
+            <label><input type="radio" name={id+'-source'} data-source value={item} checked={item===source}
+              onclick={()=>{ if (item==='selected' && source===item && c.stationaryHidden) change('state',item); }}
+              onchange={()=>change('state',item)}>
+              <span>{item==='selected' && c.stationaryHidden ? words.stationarySolution : words[item]}</span></label>
+          {/each}
+        </fieldset>
+        {#if detailed && source === 'selected'}
+          <div class="intro" data-note="fixed" lang={c.lang}>{@html stateNotes(c.lang).fixed}</div>
+        {/if}
+      </div>
       {#if source==='selected'}
         {#if c.selection && !c.hasSharedSelection}
           <FixedEnergy selection={c.selection} lang={c.lang} showLevelSelector={false}/>
@@ -98,15 +98,14 @@
   button{font:inherit;font-size:.81rem;color:inherit;white-space:nowrap;cursor:pointer;background:var(--field,#fff);
     border:1px solid var(--schroedinger-border,#a5b4bc);border-radius:.25rem;padding:.2rem .55rem}
   button:focus-visible,input:focus-visible{outline:2px solid var(--accent,#4284b1);outline-offset:1px}
-  .state-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:1.5rem;padding:.65rem .85rem}
+  .state-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.5rem;padding:.65rem .85rem}
   .state-box.fixed{grid-template-columns:minmax(0,1fr)}
-  .state-box.custom{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:stretch}
+  .state-box.custom{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
   .state-box.compact{grid-template-columns:minmax(0,1fr)}
-  .source-row{grid-column:1/-1}
+  .source-row{margin-block-end:.65rem}
   .source-row:has(.intro){display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:clamp(.65rem,3cqi,2rem);align-items:start}
   .intro{max-width:68ch;font-size:.88rem;line-height:1.45}
   .intro :global(p){margin:0}
-  .state-box{row-gap:.65rem}
   .editor{min-width:0}
   .channel-order{font-size:.81rem;margin:.35rem 0 0}
   .sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .7rem;
@@ -117,5 +116,8 @@
   .sources input{margin:0 .14rem 0 0;accent-color:var(--accent,#235470)}
   .evolving :global(math){font-family:"STIX Two Math Web","STIX Two Math","Cambria Math",math}
   @container(max-width:480px){.source-row:has(.intro){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
-  @container(max-width:620px){.state-box,.state-box.custom{grid-template-columns:minmax(0,1fr);gap:.5rem}}
+  @container(max-width:620px){
+    .state-box,.state-box.custom{grid-template-columns:minmax(0,1fr);gap:.5rem}
+    .source-row{margin-block-end:.5rem}
+  }
 </style>
