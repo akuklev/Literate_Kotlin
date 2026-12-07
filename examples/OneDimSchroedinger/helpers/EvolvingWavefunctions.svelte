@@ -20,8 +20,9 @@
   const source = $derived(preparation.source);
   let more = $state(false);
   const detailed = $derived(c.stationaryHidden || more || source === 'custom');
-  const spectrum = $derived(detailed && source !== 'selected' ? preparation.port.presetSpectrum() : null);
   const mix = $derived(source === 'custom' ? preparation.port.mixerSpectrum() : null);
+  const spectrum = $derived(detailed && source !== 'selected' && (source !== 'custom' || mix.strips.length > 0)
+    ? preparation.port.presetSpectrum() : null);
   const id = $props.id();
 
   function edit(name,value) {
@@ -79,7 +80,7 @@
         <StateGuide {source} {words} lang={c.lang} selection={c.selection} harmonic={c.port.potential.kind==='oscillator'} {detailed}/>
       {/if}
     </div>
-    {#if detailed && source!=='selected'}
+    {#if spectrum}
       <EnergySpectrum {spectrum} scale={preparation.scale} lowestEnergy={preparation.port.lowestEnergy}
         {words} lang={c.lang} {wheelMode}/>
     {/if}

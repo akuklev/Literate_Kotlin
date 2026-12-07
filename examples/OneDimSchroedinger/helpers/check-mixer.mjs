@@ -297,7 +297,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     await choose('custom');await checkState('custom');
     assert.equal(await page.locator('#evolving details:is([data-mixer],[data-preset-spectrum])').count(),0);
     assert.equal(await consolePanel.locator('[data-add=energy],[data-add=current],[data-add=packet]').count(),0);
-    await chart.waitFor();
+    assert.equal(await chart.count(),0,'An empty custom mix has no spectrum');
     const addLevel=async n=>{
       await consolePanel.locator('[data-bound]').selectOption(String(n));
       await consolePanel.locator('[data-add=bound]').click();
@@ -312,6 +312,11 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     });
     const strip=consolePanel.locator('.strips');
     const boxPositions=await buttonPositions(), reservedLevel=(await strip.boundingBox()).height;
+    await addLevel(3);
+    await chart.waitFor();
+    await chart.locator('.level').waitFor({state:'attached'});
+    await rows.first().locator('.remove').click();
+    await chart.waitFor({state:'detached'});
     await addLevel(3);
     assert.deepEqual(await buttonPositions(),boxPositions);
     assert.ok(reservedLevel >= (await rows.first().boundingBox()).height);
@@ -584,6 +589,13 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     assert.equal(await toolbar.getByText('Bound level',{exact:true}).count(),0);
     assert.equal(await toolbar.getByRole('combobox',{name:'Bound level'}).count(),1);
     const openPositions=await buttonPositions(), reservedPacket=(await strip.boundingBox()).height;
+    assert.ok(openPositions.every(box=>Math.abs(box[3]-openPositions.at(-1)[3])<.5),'Both Add buttons match the level selector height');
+    assert.equal(await chart.count(),0);
+    await consolePanel.locator('[data-add=packet]').click();
+    await chart.waitFor();
+    await chart.locator('.band').first().waitFor({state:'attached'});
+    await rows.first().locator('.remove').click();
+    await chart.waitFor({state:'detached'});
     await consolePanel.locator('[data-add=packet]').click();
     assert.deepEqual(await buttonPositions(),openPositions);
     assert.ok(reservedPacket >= (await rows.first().boundingBox()).height);

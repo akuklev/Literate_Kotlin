@@ -96,6 +96,7 @@
   .sources{margin-bottom:.6rem}
   .level-picker{max-width:100%}
   .level-picker button{flex:none}
+  .sources button,.sources select{height:2.1rem}
   .level-picker select{width:12em;min-width:0;font-size:.8rem}
   .packet-properties{grid-column:1/-1;border-top:1px solid var(--schroedinger-border,#a5b4bc);margin-top:.25rem;padding-top:.2rem;font-size:.78rem}
   .packet-properties summary{cursor:pointer}
