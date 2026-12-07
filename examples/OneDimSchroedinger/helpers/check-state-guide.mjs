@@ -64,6 +64,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       assert.ok(time.top-stationary.bottom>=em-.1 && box.top-time.bottom>=em-.1 && time.left-stationary.left>=em-.1,
         'At least 1em of space above, below, and to the left of the clock');
       near(stationary.right,time.right);
+      if (detailed) near(box.top-time.bottom,em);
       near(box.bottom,views.top);near(box.right,views.right);
       if(desktop && !detailed) {
         assert.ok(box.left-plot.right>=em-.1,'At least 1em between the plot and compact editor');
@@ -185,7 +186,19 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     assert.equal(await page.locator('#evolving [data-state-guide=stationary]').count(),0);
     assert.ok(!await stationaryNotes.evaluate(el=>el.open));
     assert.ok(await main.locator('figcaption').evaluate(el=>el.getBoundingClientRect().bottom<=el.getRootNode().querySelector('.solution-guide').getBoundingClientRect().top+1));
+    const sidebarSpace=()=>page.evaluate(()=>{
+      const stationary=document.querySelector('.view-controls').getBoundingClientRect();
+      const clock=document.querySelector('.transport').getBoundingClientRect();
+      const next=document.querySelector('#evolving').getBoundingClientRect();
+      const em=parseFloat(getComputedStyle(document.querySelector('#controls')).fontSize);
+      return {height:stationary.height,gap:clock.top-stationary.bottom,below:next.top-clock.bottom,em,clock:clock.height};
+    });
+    const folded=await sidebarSpace();
     await stationaryNotes.locator('summary').click();
+    const expanded=await sidebarSpace();
+    assert.equal(expanded.height,folded.height);assert.equal(expanded.clock,folded.clock);
+    assert.ok(expanded.gap>folded.gap+10);
+    for (const bounds of [folded,expanded]) assert.ok(Math.abs(bounds.below-bounds.em)<1);
     await trial('box',3);await note('wallRight');await note('cavity');
     assert.ok(await stationaryNotes.evaluate(el=>{
       const style=getComputedStyle(el);

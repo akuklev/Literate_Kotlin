@@ -28,7 +28,7 @@ class PlotWords internal constructor(
     val incident get() = ui("Incident wave", "Einfallende Welle", "Набегающая волна")
     val reflected get() = ui("Reflected wave", "Reflektierte Welle", "Отражённая волна")
     val complementary get() = ui("Complementary wave", "Komplementäre Welle", "Дополнительная волна")
-    val separateComplementary get() = ui("Separate the complementary wave", "Die komplementäre Welle trennen", "Отделить дополнительную")
+    val separateComplementary get() = ui("Separate complementary wave", "Die komplementäre Welle trennen", "Отделить дополнительную")
     val real get() = ui("Real part", "Realteil", "Вещественная часть")
     val density get() = ui("Density", "Dichte", "Плотность")
     private val scatteringText get() = ui("incoming wave scattering", "Streuung einer einfallenden Welle", "рассеяние падающей волны")

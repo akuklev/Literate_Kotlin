@@ -79,7 +79,7 @@ async function checkWaveSynchronization(page,primary,selector,themes) {
   await selector.selectOption('monitor');
   const energy=await primary.evaluate(el=>el.energy);
   await primary.evaluate(el=>el.energy=el.potential.maximumValue+1);
-  const complement=page.locator('#packets [data-view=scatter3d]').getByRole('checkbox',{name:'Separate the complementary wave'});
+  const complement=page.locator('#packets [data-view=scatter3d]').getByRole('checkbox',{name:'Separate complementary wave'});
   await complement.check();
   const stationary=page.locator('#selection [name=separate]');
   assert.ok(await stationary.isChecked());

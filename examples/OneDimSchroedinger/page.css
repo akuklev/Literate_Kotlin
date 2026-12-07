@@ -76,7 +76,7 @@ input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible
   grid-template-areas: "plot controls" "plot evolving" "observer observer"; grid-template-rows: 1fr auto auto; margin-block: 1.2rem 1.8rem; }
 .experiment:has(#evolving [data-detailed=true]) { grid-template-areas: "plot controls" "evolving evolving" "observer observer"; }
 .experiment > .plot { grid-area: plot; display: grid; grid-template-columns: minmax(0,1fr); }
-#controls { grid-area: controls; min-width: 0; display: flex; flex-direction: column; }
+#controls { grid-area: controls; min-width: 0; display: flex; flex-direction: column; row-gap: 1em; }
 #evolving { grid-area: evolving; min-width: 0; margin-block-end: -1px; }
 #evolving:has([data-collapsed]) { align-self: end; margin-block-end: 0; }
 #evolving .evolving:not([data-collapsed]) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -85,7 +85,7 @@ input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible
 }
 #packets { grid-area: observer; min-width: 0; }
 potential-selector, .plot { display: block; min-width: 0; }
-.view-controls { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--schroedinger-border);
+.view-controls { flex: none; min-width: 0; background: var(--surface); border: 1px solid var(--schroedinger-border);
   border-radius: .5rem; overflow: hidden; }
 .stationary-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .45rem;
   min-height: 2.5rem; padding: .3rem .85rem; background: var(--wavefunction-heading, var(--page, Canvas));
@@ -97,7 +97,7 @@ potential-selector, .plot { display: block; min-width: 0; }
 .view-controls .modes { margin-block: .65rem; }
 .view-controls details { margin-bottom: .65rem; }
 .transport, .transport label, .direction { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.transport { margin-block: 1em; margin-inline-start: 1em; padding: .5rem .85rem;
+.transport { margin-block: auto 1em; margin-inline-start: 1em; padding: .5rem .85rem;
   background: var(--surface); border: 1px solid var(--schroedinger-border); border-radius: .5rem; }
 .transport button { display: inline-grid; place-items: center; min-width: 2rem; min-height: 1.8rem; }
 .transport label { margin-inline-start: auto; font-size: .9rem; }
@@ -115,7 +115,7 @@ input[type=range] { width: 100%; margin: 0; }
 .modes input { align-self: center; }
 .modes label, .toggle, .preferences { font-size: .9rem; }
 .toggle { display: block; margin: .42rem 0; }
-#selection { margin-top: .75rem; }
+#selection { margin-top: .18rem; }
 #selection:disabled, .toggle:has(:disabled) { color: var(--muted); }
 footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; font-size: .85rem; color: var(--muted); }
 [hidden] { display: none !important; }
@@ -126,7 +126,6 @@ footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; fon
   .experiment:has(#evolving [data-collapsed]) > .plot { margin-block-end: 0; }
   #evolving:has([data-detailed=false]) { margin-inline-start: 1em; }
   #evolving:has([data-detailed=false]) + #packets { --joined-top-left-radius: .5rem; }
-  .experiment:has(#evolving [data-detailed=true]) #controls { align-self: start; }
 }
 @media (max-width: 760px) {
   #primary { --stationary-radius: .5rem .5rem 0 0; }

@@ -26,8 +26,7 @@
 
 {#snippet slider(name, min, max, value)}
   <div class="rail" class:fine={name === 'fine'}
-    style:margin-inline-start={name === 'fine' ? (100 * data.fineOffset)+'%' : undefined}
-    style:--fill={(100 * (value - min) / (max - min))+'%'}>
+    style:margin-inline-start={name === 'fine' ? (100 * data.fineOffset)+'%' : undefined}>
     <input type="range" {name} {min} {max} step="any" {value}
       aria-labelledby={name === 'sweep' ? id+'-energy-label' : undefined}
       aria-label={name === 'fine' ? words.fine : undefined}
@@ -68,7 +67,7 @@
 </div>
 
 <style>
-  .fixed-fields{display:grid;gap:.32rem;min-width:0}
+  .fixed-fields{display:grid;gap:.18rem;min-width:0}
   .field{display:grid;grid-template-columns:minmax(5.5em,1fr) minmax(0,1.3fr);gap:.5rem;align-items:center;margin:0}
   select,input,button{box-sizing:border-box;font:inherit;color:inherit;min-width:0}
   select,input[type=number],button{background:var(--field,#fff);border:1px solid var(--schroedinger-border,#a5b4bc);border-radius:.25rem;padding:.2rem .35rem}
@@ -76,20 +75,12 @@
   .energy-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
   .energy-heading label{font-size:.9rem;line-height:1.25}
   .energy-heading input{width:var(--schroedinger-number-width,6rem);max-width:100%;font-variant-numeric:tabular-nums;padding:.18rem .3rem}
-  /* Rail endpoints are thumb centres. Both inputs have the same thumb and hit height. */
-  .energy-tracks{--thumb:1rem;margin-inline:calc(var(--thumb) / 2)}
-  .rail{position:relative;height:1.5rem;color:var(--accent,Highlight)}
-  .rail.fine{width:50%}
-  .rail::before{content:'';position:absolute;inset-inline:0;top:50%;height:.375rem;transform:translateY(-50%);border-radius:1rem;
-    background:linear-gradient(to right,currentColor var(--fill),var(--rule,GrayText) var(--fill))}
-  .rail input[type=range]{appearance:none;display:block;position:relative;width:calc(100% + var(--thumb));height:100%;
-    margin:0 calc(var(--thumb) / -2);padding:0;border:0;background:transparent;cursor:pointer}
-  .rail input::-webkit-slider-runnable-track{height:var(--thumb);background:transparent}
-  .rail input::-webkit-slider-thumb{appearance:none;width:var(--thumb);height:var(--thumb);border-radius:50%;background:currentColor}
-  .rail input::-moz-range-track,.rail input::-moz-range-progress{height:var(--thumb);background:transparent}
-  .rail input::-moz-range-thumb{box-sizing:border-box;width:var(--thumb);height:var(--thumb);border:0;border-radius:50%;background:currentColor}
-  .rail input:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:.2rem}
-  @media(forced-colors:active){.rail{forced-color-adjust:none;--accent:Highlight;--rule:GrayText}}
+  /* Use native range controls. The wrappers measure the travel between thumb centres. */
+  .energy-tracks{--thumb:16px;margin-inline:calc(var(--thumb) / 2)}
+  .rail{display:flex}
+  .rail.fine{width:50%;margin-block-start:.18rem}
+  .rail input[type=range]{display:block;flex:none;width:calc(100% + var(--thumb));margin:0 calc(var(--thumb) / -2);padding:0;cursor:pointer}
+  .rail input:focus-visible{outline:2px solid var(--accent,Highlight);outline-offset:1px;border-radius:.2rem}
   .wave-options,.direction,.toggle{display:flex;align-items:center;gap:.3rem}
   .wave-options{column-gap:.45rem;margin-top:.35rem}
   .direction{min-width:min-content;margin:0;flex-wrap:nowrap}

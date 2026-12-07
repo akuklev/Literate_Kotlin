@@ -111,6 +111,14 @@ async function checkEnergySliders(page) {
     const parameter=await page.locator('potential-selector #mass').boundingBox();
     const number=await entry.boundingBox(), label=await view.locator('label[for="'+await entry.getAttribute('id')+'"]').boundingBox();
     const top=await coarse.boundingBox();
+    const potentialRange=await page.locator('potential-selector [data-parameter=mass]').boundingBox();
+    const panel=await page.locator('.view-controls').boundingBox();
+    const selector=await page.locator('potential-selector .selector').boundingBox();
+    const gap=top.y-(number.y+number.height);
+    near(top.height,potentialRange.height,.5);
+    near(top.x-panel.x,potentialRange.x-selector.x,1);
+    near(panel.x+panel.width-top.x-top.width,potentialRange.x-selector.x,1);
+    assert.ok(gap>=0 && gap<=potentialRange.y-(parameter.y+parameter.height)+.5);
     near(number.width,parameter.width,.5);
     near(label.x,top.x,.5);near(number.x+number.width,top.x+top.width,.5);
     assert.ok(top.y>=number.y+number.height && top.y>=label.y+label.height);
@@ -158,8 +166,12 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     const firstTime=Number(await time.inputValue());
     await page.waitForFunction(first=>document.querySelector('.transport input[name=time]').valueAsNumber>first,firstTime);
     assert.equal(await play.getAttribute('aria-label'),'Pause');
+    const ink=button=>button.locator('svg').evaluate(svg=>getComputedStyle(svg).fill);
+    assert.equal(await ink(play),'rgb(194, 88, 13)');
+    assert.equal(await ink(transport.locator('[name=resetTime]')),'rgb(130, 29, 64)');
     assert.ok(await viewer.evaluate(w=>w.playback===document.querySelector('#primary').playback));
     await play.click();
+    assert.equal(await ink(play),'rgb(23, 97, 55)');
     const pausedAt=await time.inputValue();
     await checkEnergySliders(page);
     assert.equal(await time.inputValue(),pausedAt);
@@ -295,7 +307,7 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     await pane.scrollIntoViewIfNeeded();
     await pane.locator('.potential-key input').check();
     for (const [language,action,wave] of [
-      ['en','Separate the complementary wave','Complementary wave'],
+      ['en','Separate complementary wave','Complementary wave'],
       ['de','Die komplementäre Welle trennen','Komplementäre Welle'],
       ['ru','Отделить дополнительную','Дополнительная волна']
     ]) {
@@ -309,7 +321,7 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     await main.evaluate(p=>{p.selectPotential('freehand'); p.potential.interpolate('smooth'); p.energy=p.potential.maximumValue;});
     await pane.scrollIntoViewIfNeeded();
     async function checkSplit(above) {
-      const mainName=above ? 'Separate the complementary wave' : 'Separate the reflected wave';
+      const mainName=above ? 'Separate complementary wave' : 'Separate reflected wave';
       assert.ok(await view.getByRole('checkbox',{name:mainName,exact:true}).isChecked());
       assert.ok(await pane.getByRole('checkbox',{name:mainName,exact:true}).isChecked());
       assert.equal(await main.locator('.legend li').nth(3).textContent(),above ? 'Complementary wave' : 'Reflected wave');

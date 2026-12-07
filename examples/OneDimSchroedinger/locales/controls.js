@@ -8,7 +8,7 @@ export const panelWords = {
 export const dynamicEnglish = {
   ...panelWords.en,
   state: 'State', energy: 'Energy,\u00a0eV', fine: 'Fine energy',
-  separate: 'Separate the reflected wave', trial: 'Trial energy', unit: 'eV', play: 'Play', pause: 'Pause', incidence: 'Incidence',
+  separate: 'Separate reflected wave', trial: 'Trial energy', unit: 'eV', play: 'Play', pause: 'Pause', incidence: 'Incidence',
   boundary: 'Boundary condition', leftSide: 'from the left', rightSide: 'from the right'
 };
 
