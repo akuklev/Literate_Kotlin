@@ -80,7 +80,8 @@
       {/if}
     </div>
     {#if detailed && source!=='selected'}
-      <EnergySpectrum {spectrum} scale={preparation.scale} {words} lang={c.lang} {wheelMode}/>
+      <EnergySpectrum {spectrum} scale={preparation.scale} lowestEnergy={preparation.port.lowestEnergy}
+        {words} lang={c.lang} {wheelMode}/>
     {/if}
   </div>
 </section>

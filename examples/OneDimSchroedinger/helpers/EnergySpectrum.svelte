@@ -6,29 +6,36 @@
   import MathPlotLabel from './MathPlotLabel.svelte';
   import formula from './phase-labels.tex';
 
-  let {spectrum, scale, words, lang, wheelMode} = $props();
+  let {spectrum, scale, lowestEnergy, words, lang, wheelMode} = $props();
   const id = $props.id();
-  let size = $state();
+  let size = $state(), captionSize = $state();
   const width = $derived(size?.width || 520);
   const endExtension = axisTickToTip() + axisTipInset();
   const arrowGutter = Math.ceil(axisTickToTip()) + 8;
   const top = arrowGutter;
   const hasBound = $derived(!!spectrum?.levelEnergies.length);
   const hasContinuum = $derived(!!spectrum?.bands.length);
-  const left = $derived(hasBound ? arrowGutter : 44);
-  const right = $derived(Math.max(left+2,width-(hasContinuum ? arrowGutter : 44)));
-  const origin = $derived(hasBound && hasContinuum ? (left+right)/2 : hasBound ? right : left);
-  const footer = 56;
+  // On a one-sided spectrum leave room to centre the translated caption under zero.
+  const captionGutter = $derived(Math.max(44, (captionSize?.width ?? 144)/2 + 2));
+  const left = $derived(hasBound ? arrowGutter : captionGutter);
+  const right = $derived(Math.max(left+2,width-(hasContinuum ? arrowGutter : captionGutter)));
+  const origin = $derived(hasBound === hasContinuum ? width/2 : hasBound ? right : left);
+  const footer = 25;
   const minHeight = $derived(top + (scale?.pixels ?? 260) + footer);
   const height = $derived(Math.max(minHeight, size?.height ?? 0));
   const bottom = $derived(height - footer), pixels = $derived(bottom - top);
-  const homeMin = $derived(scale?.min ?? 0), homeMax = $derived(scale?.max ?? 1);
+  const sharedMin = $derived(scale?.min ?? 0), sharedMax = $derived(scale?.max ?? 1);
+  const floor = $derived(lowestEnergy < 0 ? Math.min(lowestEnergy, sharedMin) : 0);
   // Keep the zoom when a resize changes only the pixel height of the shared energy scale.
-  let verticalWindow = $derived({min:homeMin, max:homeMax});
+  const home = $derived.by(()=>{
+    const min=Math.max(floor,sharedMin);
+    return {min,max:sharedMax+(min-sharedMin)};
+  });
+  let verticalWindow = $derived(home);
   const min = $derived(verticalWindow.min), max = $derived(verticalWindow.max);
   const Y = e => bottom - pixels*(e-min)/(max-min);
   const number = $derived(new Intl.NumberFormat(lang,{maximumSignificantDigits:4}));
-  const vertical = $derived(projectedTicks(min,max,pixels,lang,false));
+  const vertical = $derived(projectedTicks(min,max,pixels,lang,false).filter(mark=>min !== 0 || mark.value !== 0));
   const energyTicksLeft = $derived(hasContinuum);
   const energyAxis = $derived(new Axis(new AxisLine(origin,bottom,origin,top-endExtension),vertical.map(mark=>
     new AxisLine(origin,Y(mark.value),origin+(energyTicksLeft ? -1 : 1)*mark.length,Y(mark.value)))));
@@ -94,11 +101,8 @@
   const navigation={
     navigate(_u,v,_du,dv,ratio) {
       if (!dv && ratio===1) return;
-      const span=max-min, homeSpan=homeMax-homeMin;
+      const span=max-min, homeSpan=home.max-home.min;
       const nextSpan=Math.max(homeSpan/10000,Math.min(homeSpan*100,span*ratio));
-      // The shared home may contain bound levels below zero. Keep those
-      // accessible, but a downward pan cannot introduce new negative energies.
-      const floor=Math.min(0,min);
       const anchor=min+span*v;
       const low=Math.max(floor,anchor-(v+dv)*nextSpan);
       verticalWindow={min:low,max:low+nextSpan};
@@ -108,7 +112,7 @@
         manual=next;
       }
     },
-    resetWindow() { manual=null; verticalWindow={min:homeMin,max:homeMax}; }
+    resetWindow() { manual=null; verticalWindow=home; }
   };
   const bands = $derived.by(()=>{
     if (!continuumScale) return [];
@@ -139,7 +143,6 @@
 </script>
 
 <figure data-preset-spectrum>
-  <figcaption id={id+'-caption'}>{words.spectrumOf} {@html formula.varphi}</figcaption>
   <div class="chart" bind:contentRect={size} style:min-height={minHeight+'px'}>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard zoom and reset) -->
     <svg use:plotNavigation={navigation} data-wheel={wheelMode} tabindex="0" role="img"
@@ -180,13 +183,15 @@
       {#each scales as side}
         <g data-sector={side.kind}>
           <PlotAxes axes={side.axes}/>
+          {#if side.power}
+            <MathPlotLabel label={{kind:'title',axis:side.kind,power:side.power,y:bottom-8,
+              x:side.kind==='bound' ? left : right,anchor:side.kind==='bound' ? 'start' : 'end'}}/>
+          {/if}
           {#each side.ticks as mark}
             {#if mark.label}
               <MathPlotLabel label={{kind:'tick',axis:side.kind,x:side.X(mark.value*side.factor),y:bottom+19,anchor:'middle',text:mark.label}}/>
             {/if}
           {/each}
-          <MathPlotLabel label={{kind:'title',axis:side.kind,x:(origin+side.edge)/2,y:bottom+39,anchor:'middle',
-            power:side.power,text:side.kind==='bound'?'spectrumWeight':'spectrumDensity'}}/>
         </g>
       {/each}
       <MathPlotLabel label={{kind:'tick',axis:'origin',x:origin,y:bottom+19,anchor:'middle',text:'0'}}/>
@@ -200,10 +205,24 @@
         anchor:hasContinuum ? 'start' : 'end',text:'spectrumEnergy'}}/>
     </svg>
   </div>
+  <figcaption style:--origin={origin+'px'}>
+    {#if boundScale}
+      <span class="bound" data-axis="bound" data-label="title">{@html formula.spectrumWeight}</span>
+    {/if}
+    <span class="caption" id={id+'-caption'} bind:contentRect={captionSize}>{words.spectrumOf} {@html formula.varphi}</span>
+    {#if continuumScale}
+      <span class="continuum" data-axis="continuum" data-label="title">{@html formula.spectrumDensity}</span>
+    {/if}
+  </figcaption>
 </figure>
 <style>
-  figure{display:grid;grid-template-rows:auto 1fr;min-width:0;margin:0}
-  figcaption{padding:0 0 .35rem;text-align:center;font:500 .9rem/1.35 system-ui}
+  figure{display:grid;grid-template-rows:1fr auto;min-width:0;container-type:inline-size;margin:0}
+  figcaption{display:grid;grid-template-columns:var(--origin) minmax(0,1fr);align-items:baseline;
+    padding:.1rem 0 .3rem;white-space:nowrap;font:clamp(.72rem,4.2cqi,15px)/1.35 Arial,sans-serif}
+  .bound{grid-area:1/1;justify-self:start}
+  .continuum{grid-area:1/2;justify-self:end}
+  .caption{grid-area:1/1;justify-self:end;width:max-content;transform:translateX(50%);
+    font:500 clamp(.7rem,4cqi,.9rem)/1.35 system-ui}
   figcaption :global(math){font-family:"STIX Two Math Web","STIX Two Math",math}
   .chart{position:relative;min-width:0;--axis-halo:var(--surface,#f6f7fa)}
   svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;touch-action:none}

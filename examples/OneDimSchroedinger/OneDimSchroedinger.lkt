@@ -303,11 +303,13 @@ The [mixer](modules/StationaryMix.lkt) adds the complex amplitudes before
 normalization, so all four views include interference between components.
 
 Beside the coherent, wavepacket and custom controls, **Energy spectrum of** $φ$
-shows the energy probabilities of the prepared state. Energy increases upwards.
-The diagram starts on the main plot’s energy scale. Drag vertically to pan,
-pinch or turn the wheel to zoom, and press Home to return to the shared scale.
-A pan keeps the horizontal origin fixed and stops at zero energy. The shared
-scale can also display negative bound energies, as in the Coulomb potential.
+shows the energy probabilities of the prepared state. Its caption sits under
+the common zero of the two horizontal scales. Energy increases upwards on
+the main plot’s scale. If the potential has only nonnegative energies, the
+energy axis stops at zero. A potential such as Coulomb also has negative
+bound levels, which remain accessible by panning. A zero at the foot of the
+energy axis has no tick or label. Drag vertically to pan, pinch or turn the
+wheel to zoom, and press Home to restore the initial energy range.
 Each bound level extends to the left of the energy axis by a distance
 proportional to its probability $|c_n(0)|²$. To the right, the width of
 each continuum band gives its probability per electronvolt. Open incidence

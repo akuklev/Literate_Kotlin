@@ -407,9 +407,9 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
       const frame=svg.getBoundingClientRect(), editor=box.querySelector('.editor').getBoundingClientRect();
       const caption=svg.closest('figure').querySelector('figcaption').getBoundingClientRect();
       return {height:frame.height, viewBox:svg.viewBox.baseVal.height, pixels:svg.querySelector('clipPath rect').height.baseVal.value,
-        top:caption.top-bounds.top-parseFloat(style.paddingTop), captionGap:frame.top-caption.bottom,
-        bottom:bounds.bottom-parseFloat(style.paddingBottom)-frame.bottom,
-        below:caption.top-editor.bottom, range:[svg.dataset.min,svg.dataset.max]};
+        top:frame.top-bounds.top-parseFloat(style.paddingTop), captionGap:caption.top-frame.bottom,
+        bottom:bounds.bottom-parseFloat(style.paddingBottom)-caption.bottom,
+        below:frame.top-editor.bottom, range:[svg.dataset.min,svg.dataset.max]};
     });
     const checkSpectrumColumn=size=>{
       near(size.top,0,1);
@@ -503,14 +503,26 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     assert.notDeepEqual(await lineSnapshot(),linesBefore);assert.notEqual(await main.evaluate(el=>el.energy),12);
     const assertScale=async()=>{
       const scale=await main.evaluate(el=>el.energyScale);
-      near(+(await chart.getAttribute('data-min')),scale.min,1e-12);
-      near(+(await chart.getAttribute('data-max')),scale.max,1e-12);
+      const min=Math.max(0,scale.min), max=scale.max+(min-scale.min);
+      near(+(await chart.getAttribute('data-min')),min,1e-12);
+      near(+(await chart.getAttribute('data-max')),max,1e-12);
       near(await chart.locator('clipPath rect').evaluate(el=>el.height.baseVal.value),scale.pixels,.01);
-      const divisions=nodes=>nodes.map(line=>[
-        Math.round((line.y1.baseVal.value-nodes[0].y1.baseVal.value)*1000),
-        Math.round(Math.abs(line.x2.baseVal.value-line.x1.baseVal.value))]);
-      const marks='.axes g[data-axis=y] > line:not(.shaft)';
-      assert.deepEqual(await chart.locator(marks).evaluateAll(divisions),await main.locator(marks).evaluateAll(divisions));
+      const divisions=(svg,{min,max})=>{
+        const area=svg.querySelector('clipPath rect').getBBox();
+        return [...svg.querySelectorAll('.axes g[data-axis=y] > line:not(.shaft)')].map(line=>[
+          min+(max-min)*(area.y+area.height-line.y1.baseVal.value)/area.height,
+          Math.round(Math.abs(line.x2.baseVal.value-line.x1.baseVal.value))]);
+      };
+      const tolerance=(max-min)*.001/scale.pixels;
+      const shared=ticks=>ticks.filter(([energy])=>energy>tolerance && energy>=min-tolerance && energy<Math.min(max,scale.max)-tolerance);
+      const spectrumTicks=shared(await chart.evaluate(divisions,{min,max}));
+      const mainTicks=shared(await main.locator('svg').first().evaluate(divisions,scale));
+      assert.ok(spectrumTicks.length>1);
+      assert.equal(spectrumTicks.length,mainTicks.length);
+      spectrumTicks.forEach(([energy,length],i)=>{
+        near(energy,mainTicks[i][0],tolerance);
+        assert.equal(length,mainTicks[i][1]);
+      });
     };
     await assertScale();
     const beforeZoom=await main.evaluate(el=>el.viewport.ymax);
@@ -527,7 +539,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     await choose('packet');await viewer.scrollIntoViewIfNeeded();
     await chart.locator('path.band[data-direction="-1"]').waitFor();assert.equal(await consolePanel.count(),0);
     checkSpectrumColumn(await spectrumSize());
-    assert.ok(await chart.locator('[data-label=title] math').count()>=2);
+    assert.ok(await spectrum.locator('[data-label=title] math').count()>=2);
     const bands=()=>chart.locator('path.band').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
     const colors=()=>chart.locator('stop').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('stop-color')));
     const oldColors=await colors(), oldBands=await bands();
@@ -549,15 +561,15 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
       const svg=document.querySelector('#evolving [data-preset-spectrum] svg');
       return Math.abs(svg.viewBox.baseVal.width-svg.getBoundingClientRect().width)<1;
     });
-    const outside=await chart.evaluate(svg=>{
-      const frame=svg.getBoundingClientRect();
-      return [...svg.querySelectorAll('[data-label=title] math')].map(m=>{
+    const outside=await spectrum.evaluate(figure=>{
+      const frame=figure.getBoundingClientRect();
+      return [...figure.querySelectorAll('[data-label=title] math')].map(m=>{
         const r=m.getBoundingClientRect();
         return [m.textContent,r.left-frame.left,r.right-frame.left,r.top-frame.top,r.bottom-frame.top];
       }).filter(([,l,r,t,b])=>l<0 || r>frame.width || t<0 || b>frame.height);
     });
     assert.deepEqual(outside,[]);
-    const spectrumCaption=page.locator('#evolving [data-preset-spectrum] figcaption');
+    const spectrumCaption=spectrum.locator('figcaption .caption');
     for(const [lang,title] of [['en','Energy spectrum of'],['de','Energiespektrum von'],['ru','Энергетический спектр']]){
       await page.locator('#language').selectOption(lang);
       assert.equal(await spectrumCaption.evaluate(el=>el.firstChild.textContent.trim()),title);

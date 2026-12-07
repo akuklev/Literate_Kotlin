@@ -20,8 +20,33 @@ function geometry(svg) {
   const levels=[...svg.querySelectorAll('path.level')].map(p=>({p:+p.dataset.weight,x0:p.getPointAtLength(0).x,
     x1:p.getPointAtLength(p.getTotalLength()).x}));
   const bands=[...svg.querySelectorAll('path.band')].map(p=>{const b=p.getBBox();return [b.x,b.x+b.width];});
+  const energyLabels=[...svg.querySelectorAll('[data-axis=energy][data-label=tick] annotation')];
+  const yTicks=[...energy.parentNode.querySelectorAll('line:not(.shaft)')];
   return {origin,count:yAxes.length,sides,levels,bands,left:box.x,right:box.x+box.width,
-    zeroLabels:svg.querySelectorAll('[data-axis=origin] annotation').length};
+    zeroLabels:svg.querySelectorAll('[data-axis=origin] annotation').length,
+    energyZero:energyLabels.some(label=>Number(label.textContent)===0),
+    tickAtBase:yTicks.some(tick=>Math.abs(tick.y1.baseVal.value-energy.y1.baseVal.value)<1e-6)};
+}
+
+async function checkFooter(chart) {
+  const layout=await chart.evaluate(async svg=>{
+    await document.fonts.ready;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const frame=svg.getBoundingClientRect(), footer=svg.closest('figure').querySelector('figcaption');
+    const x=svg.querySelector('g[data-axis=y] .shaft').x1.baseVal.value;
+    const origin=new DOMPoint(x,0).matrixTransform(svg.getScreenCTM()).x;
+    const box=el=>el && el.getBoundingClientRect().toJSON();
+    return {origin,frame:frame.toJSON(),caption:box(footer.querySelector('.caption')),
+      bound:box(footer.querySelector('[data-axis=bound]')),continuum:box(footer.querySelector('[data-axis=continuum]'))};
+  });
+  const {origin,frame,caption,bound,continuum}=layout;
+  assert.ok(Math.abs((caption.left+caption.right)/2-origin)<1);
+  assert.ok(caption.top>=frame.bottom && caption.left>=frame.left && caption.right<=frame.right);
+  for (const title of [bound,continuum].filter(Boolean))
+    assert.ok(title.top<caption.bottom && caption.top<title.bottom);
+  if (bound) assert.ok(Math.abs(bound.left-frame.left)<1 && bound.right<caption.left);
+  if (continuum) assert.ok(Math.abs(continuum.right-frame.right)<1 && continuum.left>caption.right);
 }
 
 function checkCap(g) {
@@ -60,6 +85,20 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     near(mixed.sides.bound.start,mixed.origin);near(mixed.sides.continuum.start,mixed.origin);
     assert.ok(mixed.sides.bound.headed && mixed.sides.bound.x<mixed.origin && mixed.sides.continuum.x>mixed.origin);
     assert.ok(mixed.sides.continuum.headed);
+    assert.ok(mixed.energyZero);
+    await checkFooter(chart);
+    await page.setViewportSize({width:320,height:810});
+    for (const language of ['ru','de','en']) {
+      await page.locator('#language').selectOption(language);
+      await checkFooter(chart);
+    }
+    for (const [probability,side] of [[.00001,'bound'],[.99999,'continuum']]) {
+      await weight(probability);
+      await checkFooter(chart);
+      assert.match(await chart.locator('[data-sector='+side+'] [data-label=title] annotation').textContent(),/10/);
+    }
+    await weight(.5999);
+    await page.setViewportSize({width:1150,height:850});
     await checkArrowClearance(chart);
     for (const level of mixed.levels) {near(level.x0,mixed.origin);assert.ok(level.x1<mixed.origin);}
     assert.ok(mixed.bands.length && mixed.bands.every(([a,b])=>a>=mixed.origin-.002 && b>mixed.origin));
@@ -89,22 +128,44 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     await main.evaluate(p=>{p.selectPotential('oscillator');p.level=1;});
     await chart.locator('[data-sector=continuum]').waitFor({state:'detached'});
     const bound=await chart.evaluate(geometry);checkCap(bound);
+    await checkFooter(chart);
     near(bound.origin,bound.right);near(bound.levels[0].p,1);near(bound.levels[0].x1,bound.left);
     await main.evaluate(p=>{p.selectPotential('morse');p.energy=2;});
     await chart.locator('[data-sector=continuum]').waitFor();
     await chart.locator('[data-sector=bound]').waitFor({state:'detached'});
     for (let i=0;i<8;i++) await chart.press('-');
     const continuum=await chart.evaluate(geometry);
+    await checkFooter(chart);
     near(continuum.origin,continuum.left);assert.equal(continuum.count,1);
     assert.ok(continuum.sides.continuum.headed && continuum.sides.continuum.labels.some(n=>Number(n)>1));
     const range=async()=>chart.evaluate(svg=>[+svg.dataset.min,+svg.dataset.max]);
     await viewer.evaluate(w=>w.energyScale={min:-2,max:8,pixels:250});
     await chart.press('Home');assert.deepEqual(await range(),[-2,8]);
-    await chart.press('ArrowDown');assert.deepEqual(await range(),[-2,8]);
-    for (let i=0;i<3;i++) await chart.press('ArrowUp');
-    for (let i=0;i<3;i++) await chart.press('ArrowDown');
-    near((await range())[0],0);
+    for (let i=0;i<4;i++) await chart.press('ArrowUp');
+    for (let i=0;i<5;i++) await chart.press('ArrowDown');
+    near((await range())[0],-3);
+    assert.ok((await chart.evaluate(geometry)).energyZero);
     await chart.press('Home');near((await range())[0],-2);
+    // The true Coulomb ground level can lie below the main plot's list of visible levels.
+    const ground=await main.evaluate(p=>{
+      p.selectPotential('coulomb');
+      const ground=p.potential.levels[0];
+      p.potential.setNumber('charge',2);
+      return 4*ground;
+    });
+    await viewer.evaluate(w=>w.energyScale={min:0,max:100,pixels:250});
+    for (let i=0;i<7;i++) await chart.press('ArrowDown');
+    near((await range())[0],ground);
+    // At strong screening the Yukawa well loses its last bound state.
+    await main.evaluate(p=>p.selectPotential('yukawa'));
+    await viewer.evaluate(w=>w.energyScale={min:-2,max:8,pixels:250});
+    assert.deepEqual(await range(),[-2,8]);
+    await main.evaluate(p=>p.potential.setNumber('screening',4));
+    assert.equal(await main.evaluate(p=>p.potential.levels.length),0);
+    assert.deepEqual(await range(),[0,10]);
+    await main.evaluate(p=>p.selectPotential('oscillator'));
+    await viewer.evaluate(w=>w.energyScale={min:-8,max:-2,pixels:250});
+    assert.deepEqual(await range(),[0,6]);
     // Put the 10 eV tick just inside the plot boundary, directly behind the head.
     await viewer.evaluate(w=>w.energyScale={min:0,max:10.001,pixels:250});
     await chart.press('Home');
@@ -112,6 +173,8 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     await checkArrowClearance(chart);
     await viewer.evaluate(w=>w.energyScale={min:0,max:10,pixels:250});
     await chart.press('Home');assert.deepEqual(await range(),[0,10]);
+    const zero=await chart.evaluate(geometry);
+    assert.equal(zero.tickAtBase,false);assert.equal(zero.energyZero,false);assert.equal(zero.zeroLabels,1);
     await chart.scrollIntoViewIfNeeded();
     const box=await chart.evaluate(svg=>{
       const b=svg.querySelector('clipPath rect').getBBox();
@@ -136,6 +199,6 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     await chart.press('=');
     await viewer.evaluate(w=>w.energyScale={...w.energyScale,max:12});
     assert.deepEqual(await range(),[0,12]);
-    console.log('Verified spectrum vertical pan, zero-energy limit, fixed horizontal origin, the shared spectrum axis, the 60% threshold, zoom through unity, and both single-sector limits.');
+    console.log('Verified translated spectrum captions beneath the shared origin, potential-dependent energy limits and zero ticks, navigation, the 60% threshold and single-sector axes.');
   } finally { await page.close(); }
 }

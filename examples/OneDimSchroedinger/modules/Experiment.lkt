@@ -10,6 +10,8 @@ the choice of travelling component and the representation of the wave.
 @class Hamiltonian(val profile : Profile)
   val grid = Grid(profile)
   val levels = grid.levels()
+  val lowestEnergy = grid.analyticLevel(1)?.energy ?: levels.firstOrNull()?.energy
+                     ?: min(profile.leftLead(), profile.rightLead())
   val planckCells by lazy { planckLevels() }
   val mixerLevels by lazy { resolvedMixLevels() }
   val backgrounds = mutableMapOf<String, Picture>()

@@ -167,6 +167,7 @@ class QuantumPort(val potential: SharedPotential) {
         private set
     val energyMin get() = observer.window().ymin
     val energyMax get() = observer.window().ymax
+    val lowestEnergy get() = potential.experiment.model.read().lowestEnergy
     private var packetDirection = 0
     val canSeparate get() = stationary?.incident != null || packetDirection != 0
     var separate = false
@@ -211,8 +212,7 @@ class QuantumPort(val potential: SharedPotential) {
         val direction = h.profile.packetLead(fromRight, energy)
         state = if (request == "auto") (if (direction == 0) "coherent" else "packet") else request
         if (state == "coherent") {
-            val lo = h.grid.analyticLevel(1)?.energy ?: h.levels.firstOrNull()?.energy
-                ?: min(h.profile.leftLead(),h.profile.rightLead())
+            val lo = h.lowestEnergy
             val hi = maxOf(observer.window().ymax,energy,coherentEnergy ?: energy)
             if (lo.isFinite() && hi > lo) {
                 energy = coherentEnergy?.coerceIn(lo,hi) ?: energy

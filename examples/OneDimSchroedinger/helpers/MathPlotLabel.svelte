@@ -16,7 +16,7 @@
 <foreignObject class:title x={label.x-offset} y={label.y-(title?16:13)} {width} height={title?24:18}
                data-axis={label.axis} data-label={label.kind}>
   <div style:text-align={label.anchor === 'middle' ? 'center' : label.anchor}>
-    {@html title ? formula[label.formula ?? label.text] : tickMath(label.text)}{#if scale} {@html scale}{/if}
+    {@html title ? (formula[label.formula ?? label.text] ?? '') : tickMath(label.text)}{#if scale} {@html scale}{/if}
   </div>
 </foreignObject>
 
