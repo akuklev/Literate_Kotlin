@@ -41,7 +41,7 @@ existing Coulomb spectrum and waves apply exactly.
 
 For the two repulsive walls we place the numerical boundary inside the
 forbidden region. The integral of $\sqrt{(V-E)/a}$ from the boundary
-back to the turning point exceeds 32 even at 60 eV, above the displayed
+back to the turning point exceeds 32 even at 60 eV, above the displayed
 energies. For Yukawa the boundary is the singular origin itself.
 
 @def Profile.innerBoundary() : Double

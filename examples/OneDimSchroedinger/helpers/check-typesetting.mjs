@@ -24,6 +24,14 @@ async function checkFractionLayout(math) {
     const box = document.createElement('div'), template = document.createElement('template');
     template.innerHTML = source;
     const original = template.content.querySelector('math'), copy = node.cloneNode(true);
+    // Compare fraction spacing at equal exponent widths. The inverse-unit test measures the compact minus separately.
+    for (const padding of copy.querySelectorAll('msup > :last-child mpadded')) {
+      const sign=padding.firstElementChild;
+      if (sign?.textContent==='−') {
+        sign.removeAttribute('style');
+        padding.replaceWith(sign);
+      }
+    }
     original.dataset.equation = node.dataset.equation;
     box.style.cssText = 'position:fixed;visibility:hidden;white-space:nowrap';
     box.append(copy, original);
@@ -137,7 +145,18 @@ export async function checkTypesetting(browser) {
       row.remove(); return diff;
     });
     assert.ok(Math.abs(exponentOffset)<.25, 'Ring raised the inverse-unit exponent by '+exponentOffset+' px');
-    assert.match(await page.locator('#inverseRange-label').innerText(),/β, /);
+    assert.match(await page.locator('#inverseRange-label').textContent(),/β,\u00a0/);
+    assert.match(await page.locator('#equilibrium-label').textContent(),/rₑ,\u00a0Å/);
+    const minusWidth=await inverse.evaluate(math=>{
+      const minus=math.querySelector('msup > :last-child mpadded > :is(mi,mo)');
+      const compact=minus.getBoundingClientRect().width;
+      const transform=minus.style.transform;
+      minus.style.transform='none';
+      const full=minus.getBoundingClientRect().width;
+      minus.style.transform=transform;
+      return compact/full;
+    });
+    assert.ok(Math.abs(minusWidth-.625)<.02);
     const fonts = await page.evaluate(async () => (await document.fonts.load('22px "STIX Two Math Web"')).map(font => font.status));
     assert.deepEqual(fonts, ['loaded']);
     assert.equal(await page.locator('.modes math[data-equation=real-part] mi').first().textContent(), 'ℜ');

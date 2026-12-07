@@ -105,7 +105,7 @@
       {#each $profile.controls as field (field.name)}
         <div class="parameter" class:compact={!field.slider}>
           <label id={field.name + '-label'} for={field.name}>
-            {words[field.name]}{#if field.name === 'inverseRange' || field.name === 'screening'}{' '}{@html inverseUnit}{/if}
+            {words[field.name]}{#if field.name === 'inverseRange' || field.name === 'screening'}&nbsp;{@html inverseUnit}{/if}
           </label>
           {#if field.name === 'interpolation'}
             <select id={field.name} name={field.name} value={field.value} onchange={e => model.interpolate(e.currentTarget.value)}>

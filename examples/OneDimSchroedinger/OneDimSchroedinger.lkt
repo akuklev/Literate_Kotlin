@@ -87,7 +87,7 @@ energy ticks. The lines follow the ticks as the plot is panned or zoomed.
 
 @def caption(state : Selection?, words : PlotWords) : String
   if (state?.wave = null) return ""
-  val energy = "E = " + words.number(state.energy) + " " + words.unit
+  val energy = "E = " + words.number(state.energy) + "\u00a0" + words.unit
   return if (state.number > 0) energy + " · n = " + state.number else energy
 
 @def ColumnScope.curveKey(model : Hamiltonian, view : Settings, state : Selection?, words : PlotWords, kind : String)
@@ -115,8 +115,8 @@ energy ticks. The lines follow the ticks as the plot is panned or zoomed.
     Swatch("dashed", words.density, true)
 
 :::Figure[htbp]
-![](helpers/freehand.png){width=90% alt="Freehand potential and the solution at 8 eV"}
-%caption{The freehand potential, a bound state and the solution at 8 eV.}
+![](helpers/freehand.png){width=90% alt="Freehand potential and the solution at 8 eV"}
+%caption{The freehand potential, a bound state and the solution at 8 eV.}
 :::
 
 # From a potential to a picture

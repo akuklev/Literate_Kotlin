@@ -40,7 +40,7 @@
     <label class="field"><span>{words.state}</span>
       <select name="level" value={data.level} onchange={e=>selection.edit('level',+e.currentTarget.value)}>
         <option value="0">{words.trial}</option>
-        {#each data.numbers as n,i}<option value={n}>n = {n} · {numbers.format(data.energies[i])} {words.unit}</option>{/each}
+        {#each data.numbers as n,i}<option value={n}>n = {n} · {numbers.format(data.energies[i])}&nbsp;{words.unit}</option>{/each}
       </select></label>
   {/if}
   <div class="energy-heading">

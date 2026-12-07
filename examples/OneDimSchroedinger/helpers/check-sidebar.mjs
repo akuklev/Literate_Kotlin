@@ -193,7 +193,7 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     await view.locator('input[name=energy]').fill('3');
     await view.locator('input[name=energy]').press('Enter');
     assert.equal(await selected.textContent(),'Trial escaping right');
-    assert.equal(await readout.innerText(),'E = 3 eV');
+    assert.equal(await readout.innerText(),'E = 3\u00a0eV');
     assert.ok(await view.locator('input[name=separate]').isHidden());
     assert.equal(await button.textContent(),'→'); assert.ok(await button.isEnabled());
     await button.click();

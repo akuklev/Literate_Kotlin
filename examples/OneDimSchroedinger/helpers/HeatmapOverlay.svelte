@@ -6,6 +6,7 @@
   import PhaseKey from './PhaseKey.svelte';
   import { wignerPalette } from './wigner-palette.js';
   import formula from './phase-labels.tex';
+  import { powerOfTen, scientificNumber } from './scientific-notation.js';
 
   let { scene, camera, bounds, high, wheelMode, sampleWindow, lang, words, draw, overview, resetButton } = $props();
   let svg;
@@ -19,7 +20,7 @@
   const power = $derived(width<240 && scene.colorLimit>0 && (scene.colorLimit<.1 || scene.colorLimit>=10)
     ? Math.floor(Math.log10(scene.colorLimit)) : 0);
   const formattedLimit = $derived(power ? limitNumber.format(scene.colorLimit/10**power)
-    : (scene.colorLimit<.01 || scene.colorLimit>=1000 ? exponent : limitNumber).format(scene.colorLimit));
+    : scene.colorLimit<.01 || scene.colorLimit>=1000 ? scientificNumber(exponent,scene.colorLimit) : limitNumber.format(scene.colorLimit));
   const limit = $derived(width<240 ? formattedLimit.replace(/^0([.,])/, '$1') : formattedLimit);
   // Measure the typeset formula boxes, including the rotated label on narrow panes.
   function alignPhaseRing(corner) {
@@ -79,7 +80,7 @@
   const decimals = $derived(new Intl.NumberFormat(lang, { maximumSignificantDigits: 5 }));
   const scientific = $derived(new Intl.NumberFormat(lang, { notation: 'scientific', maximumSignificantDigits: 4 }));
   function format(n) {
-    return n && (Math.abs(n) < .0001 || Math.abs(n) >= 1e5) ? scientific.format(n) : decimals.format(n);
+    return n && (Math.abs(n) < .0001 || Math.abs(n) >= 1e5) ? scientificNumber(scientific,n) : decimals.format(n);
   }
 </script>
 
@@ -144,8 +145,8 @@
   {/if}
   <span class="formula x">{@html formula.position}</span>
   <span class="ramp" role="group" aria-label={words.sign} title={'±'+decimals.format(scene.colorLimit)}>
-    {#if power}<small class="factor">×10<sup>{String(power).replace('-','−')}</sup></small>{/if}
-    <span>−{limit}</span><span>0</span><span>+{limit}</span>
+    {#if power}<small class="factor">{@html powerOfTen(power)}</small>{/if}
+    <span>−{@html limit}</span><span>0</span><span>+{@html limit}</span>
     <i style:background-image={wignerPalette(high).gradient}></i>
   </span>
   <div class="view-actions" class:compact={width<360}>{@render resetButton()}</div>
@@ -157,14 +158,14 @@
 {#if reading}
   <div class="probe" class:west={reading.left>a.canvasWidth/2} class:north={reading.top>a.canvasHeight/2}
        style:left={reading.left+'px'} style:top={reading.top+'px'}>
-    <span>{@html formula.x} = <data value={reading.x}>{format(reading.x)}</data> {@html formula.angstrom}</span>
-    <span>{@html formula.k} = <data value={reading.k}>{format(reading.k)}</data> {@html formula.inverseAngstrom}</span>
+    <span>{@html formula.x} = <data value={reading.x}>{@html format(reading.x)}</data>&nbsp;{@html formula.angstrom}</span>
+    <span>{@html formula.k} = <data value={reading.k}>{@html format(reading.k)}</data>&nbsp;{@html formula.inverseAngstrom}</span>
     {#if density !== null}
-      <strong>{@html formula.wigner} = <data value={density}>{format(density)}</data></strong>
+      <strong>{@html formula.wigner} = <data value={density}>{@html format(density)}</data></strong>
     {:else}<span>{words.outside}</span>{/if}
     {#if reading.cell}
       <span data-bound-state={reading.cell.number}>{@html formula.cellIndex} = {reading.cell.number},
-        {@html formula.cellEigenEnergy} = {format(reading.cell.eigenEnergy)} {@html formula.electronvolt}</span>
+        {@html formula.cellEigenEnergy} = {@html format(reading.cell.eigenEnergy)}&nbsp;{@html formula.electronvolt}</span>
     {/if}
   </div>
 {/if}

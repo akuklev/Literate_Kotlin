@@ -9,8 +9,8 @@ class PlotWords internal constructor(
     val missingLevel: String, val title: String, val help: String, val remove: String,
     private val handles: Map<String, String>
 ) {
-    val positionAxis = "x, Å"
-    val energyAxis = "V(x), eV"
+    val positionAxis = "x,\u00a0Å"
+    val energyAxis = "V(x),\u00a0eV"
     internal val axisGutter by lazy {
         maxOf(38.0, axisTextWidth(positionAxis) + 12, axisTextWidth(energyAxis) + 22)
     }

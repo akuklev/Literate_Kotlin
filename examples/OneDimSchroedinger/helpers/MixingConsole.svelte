@@ -2,6 +2,7 @@
   import StateParameters from './StateParameters.svelte';
   import PhaseDial from './PhaseDial.svelte';
   import formula from './phase-labels.tex';
+  import { scientificNumber } from './scientific-notation.js';
   import { phaseColor } from './quantum-gl.js';
   let { words, lang, port, epoch, spectrum, mixed } = $props();
   const mixerId = $props.id();
@@ -13,7 +14,8 @@
   const number = n => numbers.format(n);
   function compact(n) {
     const magnitude = Math.abs(n);
-    return (magnitude >= 10000 || (magnitude > 0 && magnitude < .01) ? scientific : shortNumbers).format(n);
+    return magnitude >= 10000 || (magnitude > 0 && magnitude < .01)
+      ? scientificNumber(scientific,n) : shortNumbers.format(n);
   }
   const levels = $derived.by(()=>{
     void epoch;
@@ -44,14 +46,14 @@
       <select aria-label={words.boundLevel} data-bound value={bound?.level ?? ''} disabled={!bound}
         onchange={e=>selected=Number(e.currentTarget.value)}>
         {#if !bound}<option value="">—</option>{/if}
-        {#each options as opt (opt.level)}<option value={opt.level}>n = {opt.level} · {number(opt.energy)} eV</option>{/each}
+        {#each options as opt (opt.level)}<option value={opt.level}>n = {opt.level} · {number(opt.energy)}&nbsp;eV</option>{/each}
       </select>
     </div>
   </div>
   <div class="strips" class:packets={acceptsPackets} role="group" aria-label={words.mixer}>
     {#each rows as row (row.id)}
       {@const name=row.boundLevel ? 'n = '+row.boundLevel : words.packet}
-      {@const description=number(row.energy)+' eV · '+name}
+      {@const description=number(row.energy)+'\u00a0eV · '+name}
       {@const degrees=row.phase}
       {@const amplitude=number(row.amplitude)}
       {@const weightId=mixerId+'-weight-'+row.id}
@@ -61,7 +63,7 @@
           <PhaseDial value={degrees} label={words.initialPhase+' · '+description} change={phase=>edit(row,row.amplitude,phase)}/>
         </div>
         <div class="strip-head" title={description}>
-          <span class="energy">{compact(row.energy)} {@html formula.energyUnit}</span>
+          <span class="energy">{@html compact(row.energy)}&nbsp;{@html formula.energyUnit}</span>
           <span class="identity" aria-label={name}>
             {#if row.boundLevel}
               n = {row.boundLevel}

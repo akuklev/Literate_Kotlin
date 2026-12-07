@@ -1,13 +1,13 @@
 <script>
   import formula from './phase-labels.tex';
+  import { powerOfTen } from './scientific-notation.js';
   let { label } = $props();
   function tickMath(text) {
     // Pandoc supplies the MathML for a signed or unsigned decimal. Only the digits change on zoom.
     const negative = text.startsWith('-');
     return (negative ? formula.negativeTick : formula.tick).replaceAll('12.34', negative ? text.slice(1) : text);
   }
-  const scale = $derived(label.power ? (label.power<0 ? formula.axisNegativePower : formula.axisPower)
-    .replaceAll('12',String(Math.abs(label.power))) : '');
+  const scale = $derived(label.power ? powerOfTen(label.power) : '');
   const title = $derived(label.kind === 'title');
   const width = 168;
   const offset = $derived(label.anchor === 'end' ? width : label.anchor === 'middle' ? width/2 : 0);
@@ -16,7 +16,7 @@
 <foreignObject class:title x={label.x-offset} y={label.y-(title?16:13)} {width} height={title?24:18}
                data-axis={label.axis} data-label={label.kind}>
   <div style:text-align={label.anchor === 'middle' ? 'center' : label.anchor}>
-    {@html title ? (formula[label.formula ?? label.text] ?? '') : tickMath(label.text)}{#if scale} {@html scale}{/if}
+    {@html title ? (formula[label.formula ?? label.text] ?? '') : tickMath(label.text)}{#if scale}{@html scale}{/if}
   </div>
 </foreignObject>
 

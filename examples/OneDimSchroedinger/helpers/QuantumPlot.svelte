@@ -280,11 +280,11 @@
         </div>
         <div class="time-controls">
           <label>{words.time} <input aria-label={words.time} type="range" min={-Math.max(1,Math.ceil(-frame.time/sliderSpan))*sliderSpan}
-            max={Math.max(1,Math.ceil(frame.time/sliderSpan))*sliderSpan} aria-valuetext={displayedFs+' fs'}
+            max={Math.max(1,Math.ceil(frame.time/sliderSpan))*sliderSpan} aria-valuetext={displayedFs+'\u00a0fs'}
             step="any" value={frame.time} oninput={e=>seek(e.currentTarget.valueAsNumber)}></label>
           <label><input name="time" type="number" step="any" aria-label={words.timeFs}
             value={timeDraft ?? displayedFs} oninput={e=>timeDraft=e.currentTarget.value}
-            onblur={e=>commitTime(e.currentTarget)} onkeydown={timeKey}> {@html formula.timeUnit}</label>
+            onblur={e=>commitTime(e.currentTarget)} onkeydown={timeKey}>&nbsp;{@html formula.timeUnit}</label>
         </div>
       </div>
     {/if}

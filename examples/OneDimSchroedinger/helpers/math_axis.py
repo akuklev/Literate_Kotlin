@@ -1,4 +1,4 @@
-"""Use the native MathML fraction rule for the crossbar of an adjacent sign."""
+"""Adjust STIX Two Math signs and decimal powers in the generated MathML."""
 import sys
 from xml.etree import ElementTree as ET
 
@@ -36,6 +36,28 @@ def align_signs(markup):
 
     axes = {axis(f) for f in root.iter(NS + "mfrac")}
     changed = False
+    for script in root.iter():
+        if script.tag not in {NS + "msup", NS + "msubsup"}:
+            continue
+        exponent = script[-1]
+        sign = next((token for token in exponent.iter() if token.tag in {NS + "mi", NS + "mo", NS + "mn"}), None)
+        if sign is not None and sign.text == "−" and axis(sign) not in axes:
+            # Keep the mathematical minus and the superscript baseline. In STIX
+            # the full sign advances .72em; its compact form occupies .45em.
+            parent = parents[sign]
+            padding = ET.Element(NS + "mpadded", {"width": ".45em"})
+            parent.insert(list(parent).index(sign), padding)
+            parent.remove(sign)
+            padding.tail, sign.tail = sign.tail, None
+            sign.set("style", "display:inline-block;transform:scaleX(.625);transform-origin:left center")
+            padding.append(sign)
+            changed = True
+        if script[0].tag == NS + "mn" and script[0].text == "10":
+            siblings = list(parents[script])
+            index = siblings.index(script)
+            if index >= 2 and siblings[index-1].tag == NS + "mspace" and siblings[index-2].text == "×":
+                siblings[index-2].set("style", "font-size:.8em")
+                changed = True
     for token, parent in parents.items():
         if token.tag not in {NS + "mi", NS + "mo"} or token.text not in {"−", "+"} or axis(token) not in axes:
             continue

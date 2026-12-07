@@ -95,7 +95,14 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     for (const [probability,side] of [[.00001,'bound'],[.99999,'continuum']]) {
       await weight(probability);
       await checkFooter(chart);
-      assert.match(await chart.locator('[data-sector='+side+'] [data-label=title] annotation').textContent(),/10/);
+      const power=chart.locator('[data-sector='+side+'] [data-label=title] math');
+      assert.match(await power.locator('annotation').textContent(),/10/);
+      const factor=await power.evaluate(math=>{
+        const times=[...math.querySelectorAll('mi,mo')].find(n=>n.textContent==='×');
+        return {size:parseFloat(getComputedStyle(times).fontSize)/parseFloat(getComputedStyle(math).fontSize),
+          spaces:[times.previousElementSibling,times.nextElementSibling].map(s=>s.getAttribute('width'))};
+      });
+      assert.deepEqual(factor.spaces,['0.167em','0.167em']);assert.ok(Math.abs(factor.size-.8)<.01);
     }
     await weight(.5999);
     await page.setViewportSize({width:1150,height:850});

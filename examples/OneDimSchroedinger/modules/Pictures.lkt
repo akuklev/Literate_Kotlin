@@ -69,7 +69,7 @@ corresponding CSS inks.
     "coulomb" -> handle("charge", 2.0, p.value(2.0))
 
 A stationary wave acquires a phase $e^{-iEt/ℏ}$. The animation slows the
-laboratory clock so that 20 eV completes one cycle per second. Density is
+laboratory clock so that 20 eV completes one cycle per second. Density is
 time independent for a single stationary state. Curves sit on their energy
 levels. A common display gain preserves the relative sizes of the incident
 and reflected parts.

@@ -18,7 +18,7 @@ threshold, hyperbolic below it and linear at the threshold.
   q > 0.0 -> sin(t)/k
   else -> sinh(t)/k
 
-Anna sampled the freehand potential at about 0.01 Å intervals. We end a
+Anna sampled the freehand potential at about 0.01 Å intervals. We end a
 uniform mesh at each editable knot and start another there. Dragging a
 knot therefore keeps every Numerov stencil within one smooth piece. For a
 step, the two adjacent pieces use their own plateau heights at the shared
@@ -189,6 +189,6 @@ amplitude at each point and its derivative at the next knot.
 The default freehand well gives a check on the whole calculation. On each
 of its three cubic pieces we can expand $ψ$ in a Taylor series and match
 both ends to the neighbouring solutions. With decaying exterior leads
-this gives a ground energy of 4.576514387822625 eV. Numerov gives
-4.5765144140 eV at the widget’s 0.01 Å spacing. Halving the spacing
-reduces the error from $2.62 × 10^{-8}$ to $1.64 × 10^{-9}$ eV.
+this gives a ground energy of 4.576514387822625 eV. Numerov gives
+4.5765144140 eV at the widget’s 0.01 Å spacing. Halving the spacing
+reduces the error from $2.62\,{\scriptstyle\times}\,10^{\text{-}8}$ to $1.64\,{\scriptstyle\times}\,10^{\text{-}9}$ eV.

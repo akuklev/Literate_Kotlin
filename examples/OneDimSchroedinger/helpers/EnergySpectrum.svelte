@@ -170,7 +170,7 @@
           {#each lines as line}
             <path class="level" data-energy={line.e} data-weight={line.weight} stroke={phaseColor(line.degrees)}
               d={'M'+origin+' '+Y(line.e)+'H'+boundScale.X(Math.min(1,line.weight,boundScale.range))}>
-              <title>{number.format(line.e)} eV · {number.format(line.weight)} · {number.format(line.degrees)}°</title>
+              <title>{number.format(line.e)}&nbsp;eV · {number.format(line.weight)} · {number.format(line.degrees)}°</title>
             </path>
           {/each}
         {/if}

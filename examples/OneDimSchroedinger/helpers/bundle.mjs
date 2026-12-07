@@ -20,8 +20,10 @@ function typeset(tex) {
     const angstrom = '<mi mathvariant="normal">Å</mi>';
     const base = '<mrow><mpadded width="0" height="0" depth="0">' + angstrom + '</mpadded>' +
       '<mphantom aria-hidden="true"><mi mathvariant="normal">A</mi></mphantom></mrow>';
-    let markup = paragraph[1].replaceAll('<msup>' + angstrom, '<msup>' + base);
-    if (markup.includes('<mfrac>') && /<(?:mi|mo)\b[^>]*>[+−]</.test(markup))
+    let markup = paragraph[1].replaceAll('<msup>' + angstrom, '<msup>' + base)
+      .replaceAll('<mo>,</mo><mspace ', '<mo>,</mo><mspace linebreak="nobreak" ');
+    if ((markup.includes('<mfrac>') && /<(?:mi|mo)\b[^>]*>[+−]</.test(markup)) ||
+        (markup.includes('<msup>') && /[−×]/.test(markup)))
       markup = execFileSync(process.env.PYTHON || 'python3', ['math_axis.py'], { input: markup, encoding: 'utf8' });
     mathml.set(tex, markup);
   }

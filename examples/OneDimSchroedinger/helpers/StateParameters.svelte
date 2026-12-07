@@ -30,7 +30,7 @@
 <div class="parameters">
   {#each controls as param (param.name)}
     <label><span>{words['control_'+param.name]}</span>
-      <span class="value">{number.format(param.value)} {@html formula[units[param.name]]}</span>
+      <span class="value">{number.format(param.value)}&nbsp;{@html formula[units[param.name]]}</span>
       <input data-preset-control={param.name} aria-label={words['control_'+param.name]} type="range"
         min={param.minimum} max={param.name==='energy' ? Math.max(param.maximum,energyMax) : param.maximum} step="any" value={param.value}
         aria-valuetext={number.format(param.value)} oninput={e=>preview(param.name,e.currentTarget.valueAsNumber)} onchange={commit}/>
