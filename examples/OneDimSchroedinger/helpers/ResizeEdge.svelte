@@ -1,10 +1,11 @@
 <script>
-  import { onMount } from 'svelte';
+  import { flushSync, onMount } from 'svelte';
 
   let { edge = 'bottom', label, bounds, resize, reset } = $props();
   let handle, drag = null, limits = $state({min:0,max:1,value:0});
   const horizontal = $derived(edge === 'right');
   const position = e => horizontal ? e.clientX : e.clientY;
+  const snapDistance = 8, releaseDistance = 14;
 
   function measure() {
     const next = bounds();
@@ -19,12 +20,27 @@
     if (!e.isPrimary || e.button !== 0 || drag) return;
     const range = measure();
     if (!range) return;
-    drag = {id:e.pointerId, start:position(e), size:range.value};
+    drag = {id:e.pointerId, start:position(e), size:range.value, automatic:null, snapped:false};
+    handle.focus({preventScroll:true});
     handle.setPointerCapture(e.pointerId);
     e.preventDefault();
   }
   function move(e) {
-    if (drag?.id === e.pointerId) apply(drag.size + position(e) - drag.start);
+    if (drag?.id !== e.pointerId) return;
+    const delta = position(e) - drag.start;
+    if (drag.automatic === null) {
+      if (Math.abs(delta) < 1) return;
+      // Measure the automatic layout before painting this movement. Other borders keep their chosen sizes.
+      flushSync(reset);
+      drag.automatic = bounds().value;
+      drag.snapped = Math.abs(drag.size - drag.automatic) < 1;
+    }
+    const wanted = drag.size + delta;
+    const nearDefault = Math.abs(wanted - drag.automatic) <= (drag.snapped ? releaseDistance : snapDistance);
+    if (nearDefault) {
+      if (!drag.snapped) reset();
+    } else apply(wanted);
+    drag.snapped = nearDefault;
   }
   function finish(e) {
     if (drag?.id === e.pointerId) drag = null;

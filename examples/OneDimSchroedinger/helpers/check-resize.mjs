@@ -13,6 +13,22 @@ export async function checkResize(browser,url) {
     await page.mouse.move(x+dx,y+dy,{steps:5});await page.mouse.up();
     await settle();
   }
+  async function checkSnap(edge, read, automatic, horizontal=false) {
+    await edge.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+    const r=await edge.boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+    const start=await read(),away=start>automatic ? -1 : 1;
+    await page.mouse.move(x,y);await page.mouse.down();
+    async function movePast(distance) {
+      const offset=automatic-start+away*distance;
+      await page.mouse.move(x+(horizontal ? offset : 0),y+(horizontal ? 0 : offset));
+      await settle();
+    }
+    await movePast(5);near(await read(),automatic);
+    await movePast(11);near(await read(),automatic);
+    await movePast(24);near(await read(),automatic+away*24);
+    await movePast(10);near(await read(),automatic+away*10);
+    await movePast(4);await page.mouse.up();await settle();near(await read(),automatic);
+  }
   try {
     if(url.startsWith('file:')) await page.context().setOffline(true);
     await page.goto(url);
@@ -25,14 +41,25 @@ export async function checkResize(browser,url) {
     const selected=await main.evaluate(p=>[p.energy,p.viewport]);
     await drag(right,-108,0);near((await box.boundingBox()).width,base.width-108);
     near((await page.locator('.view-controls').boundingBox()).x,(await box.boundingBox()).x+base.width-109);
+    await checkSnap(right,async()=>(await box.boundingBox()).width,base.width,true);
+    assert.equal(await page.locator('.experiment').evaluate(el=>el.style.getPropertyValue('--stationary-column')),'');
     await right.press('End');near((await box.boundingBox()).width,layout.width-272);
     await right.press('Home');near((await box.boundingBox()).width,320);
     await right.press('Enter');near((await box.boundingBox()).width,base.width);
+    await page.setViewportSize({width:1320,height:850});await settle();
+    const widerDefault=(await box.boundingBox()).width;
+    await page.setViewportSize({width:1150,height:850});await settle();
+    await drag(right,-80,0);
+    await page.setViewportSize({width:1320,height:850});await settle();
+    await checkSnap(right,async()=>(await box.boundingBox()).width,widerDefault,true);
+    await page.setViewportSize({width:1150,height:850});await settle();
     const original=await drawing.boundingBox();
     await drag(bottom,0,85);near((await drawing.boundingBox()).height,original.height+85);
     await page.waitForFunction(()=>{const s=document.querySelector('#primary').shadowRoot.querySelector('svg');
       return Math.abs(s.viewBox.baseVal.height-s.getBoundingClientRect().height)<1;});
     assert.deepEqual(await main.evaluate(p=>[p.energy,p.viewport]),selected);
+    await checkSnap(bottom,async()=>(await drawing.boundingBox()).height,original.height);
+    assert.equal(await drawing.evaluate(el=>el.style.height),'');
     await bottom.press('Home');near((await drawing.boundingBox()).height,150);
     await bottom.press('Enter');near((await drawing.boundingBox()).height,original.height);
 
@@ -53,6 +80,8 @@ export async function checkResize(browser,url) {
       const initial=await body.boundingBox(),initialChart=await chart.boundingBox();
       await drag(handle,0,72);near((await body.boundingBox()).height,initial.height+72);
       near((await chart.boundingBox()).height,initialChart.height+72);
+      await checkSnap(handle,async()=>(await body.boundingBox()).height,initial.height);
+      assert.ok(!await body.evaluate(el=>el.classList.contains('sized')));
       await handle.press('Home');await settle();
       const short=await body.boundingBox();assert.ok(short.height<initial.height);
       await visibleIn(sliders.first(),editor);await visibleIn(sliders.last(),editor);await visibleIn(chart,body);
@@ -75,7 +104,9 @@ export async function checkResize(browser,url) {
     const fill=viewer.locator('[data-action=expand]');
     await fill.click();assert.equal(await viewerEdge.count(),0);await fill.click();
     near(await height(plots),initialPlots+76);
-    await viewerEdge.press('Enter');near(await height(plots),initialPlots);
+    await checkSnap(viewerEdge,()=>height(plots),initialPlots);
+    assert.equal(await plots.evaluate(el=>el.style.getPropertyValue('--view-height')),'');
+    await viewerEdge.press('ArrowDown');await viewerEdge.press('Enter');near(await height(plots),initialPlots);
     assert.deepEqual(errors,[]);
     console.log('Verified mouse and keyboard border resizing, plot redraws, minimum slider space, automatic heights, mobile layout and enlarged views.');
   } finally {await page.close();}
