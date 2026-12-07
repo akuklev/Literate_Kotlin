@@ -69,7 +69,7 @@ function updateView() {
   }
 }
 
-function showClock(frame) {
+function showClock(frame, refreshInput = false) {
   clock = frame;
   const action = clock.running ? 'pause' : 'play';
   if (fields.play.ariaPressed !== String(clock.running)) {
@@ -80,7 +80,7 @@ function showClock(frame) {
     fields.play.title = page.words[action];
     fields.play.setAttribute('aria-label', page.words[action]);
   }
-  if (!editingTime) {
+  if (refreshInput || (!editingTime && document.activeElement !== fields.time)) {
     const fs = clock.time*plot.femtosecondsPerUnit;
     fields.time.value = Number(clock.running ? fs.toFixed(5) : fs.toPrecision(14));
   }
@@ -90,14 +90,14 @@ function commitTime() {
   const tau = fields.time.valueAsNumber/plot.femtosecondsPerUnit;
   editingTime = false;
   if (Number.isFinite(tau)) plot.playback.seek(tau);
-  showClock(clock);
+  showClock(clock,true);
 }
 
 fields.time.addEventListener('input', () => { editingTime = true; });
-fields.time.addEventListener('blur', () => { if (editingTime) commitTime(); });
+fields.time.addEventListener('blur', () => { if (editingTime) commitTime(); else showClock(clock,true); });
 fields.time.addEventListener('keydown', event => {
   if (event.key === 'Enter') { event.preventDefault(); commitTime(); }
-  if (event.key === 'Escape') { editingTime = false; showClock(clock); }
+  if (event.key === 'Escape') { editingTime = false; showClock(clock,true); }
 });
 fields.play.addEventListener('click', () => {
   if (clock.running) plot.playback.pause(); else plot.playback.play();

@@ -233,6 +233,10 @@ export async function checkSidebar(browser,url=new URL('../OneDimSchroedinger.ht
     assert.equal(await main.locator('polyline.selected:not(.density)').count(),0);
     assert.equal(await main.locator('polyline.selected.density').count(),1);
     await mode('real').check();assert.ok((await clock()).running);
+    await time.focus();
+    const focusedTime=await time.inputValue();
+    await page.waitForTimeout(100);
+    assert.equal(await time.inputValue(),focusedTime);
     await time.fill('4.5');
     await page.waitForTimeout(100);
     assert.equal(await time.inputValue(),'4.5');
