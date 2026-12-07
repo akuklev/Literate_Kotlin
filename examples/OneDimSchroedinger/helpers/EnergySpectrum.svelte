@@ -6,7 +6,7 @@
   import MathPlotLabel from './MathPlotLabel.svelte';
   import formula from './phase-labels.tex';
 
-  let {spectrum, scale, lowestEnergy, words, lang, wheelMode} = $props();
+  let {spectrum, scale, lowestEnergy, words, lang, wheelMode, resized=false} = $props();
   const id = $props.id();
   let size = $state(), captionSize = $state();
   const width = $derived(size?.width || 520);
@@ -21,7 +21,7 @@
   const right = $derived(Math.max(left+2,width-(hasContinuum ? arrowGutter : captionGutter)));
   const origin = $derived(hasBound === hasContinuum ? width/2 : hasBound ? right : left);
   const footer = 25;
-  const minHeight = $derived(top + (scale?.pixels ?? 260) + footer);
+  const minHeight = $derived(top + (resized ? 120 : (scale?.pixels ?? 260)) + footer);
   const height = $derived(Math.max(minHeight, size?.height ?? 0));
   const bottom = $derived(height - footer), pixels = $derived(bottom - top);
   const sharedMin = $derived(scale?.min ?? 0), sharedMax = $derived(scale?.max ?? 1);

@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import EnergySpectrum from './EnergySpectrum.svelte';
+  import ResizeEdge from './ResizeEdge.svelte';
   import FixedEnergy from './FixedEnergy.svelte';
   import MixingConsole from './MixingConsole.svelte';
   import StateGuide from './StateGuide.svelte';
@@ -24,6 +25,18 @@
   const spectrum = $derived(detailed && source !== 'selected' && (source !== 'custom' || mix.strips.length > 0)
     ? preparation.port.presetSpectrum() : null);
   const id = $props.id();
+  let body, requestedHeight = $state(null), automaticHeight = $state(0), sourceHeight = $state(0), parameterHeight = $state(0);
+  function heightBounds() {
+    if (!body) return;
+    const min = parseFloat(getComputedStyle(body).minHeight);
+    const value = body.getBoundingClientRect().height;
+    const natural = requestedHeight === null ? value : automaticHeight;
+    return {value, min, max:Math.max(min + 160, natural + 160, 2 * innerHeight)};
+  }
+  function setHeight(height) {
+    if (requestedHeight === null) automaticHeight = body.getBoundingClientRect().height;
+    requestedHeight = height;
+  }
 
   function edit(name,value) {
     if (c.port.setPresetParameter(name,value)) refresh();
@@ -51,9 +64,16 @@
         onclick={toggleWidget}>{collapsed ? words.showWidget : '—'}</button>
     </div>
   </header>
-  <div {id} class="state-box" data-state-box hidden={collapsed} class:fixed={source==='selected'} class:custom={source==='custom'} class:compact={!detailed}>
+  {#if spectrum && !collapsed}
+    <ResizeEdge label={words.spectrumHeight} bounds={heightBounds} resize={setHeight} reset={()=>requestedHeight=null}/>
+  {/if}
+  <div {id} bind:this={body} class="state-box" data-state-box hidden={collapsed}
+    class:has-spectrum={!!spectrum} class:sized={!!spectrum && requestedHeight !== null}
+    style:--requested-height={requestedHeight === null ? undefined : requestedHeight+'px'}
+    style:--automatic-height={automaticHeight+'px'}
+    style:--source-height={sourceHeight+'px'} style:--packet-height={source==='packet' ? parameterHeight+'px' : '0px'} class:fixed={source==='selected'} class:custom={source==='custom'} class:compact={!detailed}>
     <div class="editor">
-      <div class="source-row">
+      <div class="source-row" bind:clientHeight={sourceHeight}>
         <fieldset class="sources" aria-label={words.source}>
           {#each ['coherent','selected','packet','custom'] as item}
             <label><input type="radio" name={id+'-source'} data-source value={item} checked={item===source}
@@ -73,7 +93,9 @@
       {:else if source==='custom'}
         <MixingConsole {words} lang={c.lang} port={c.port} epoch={c.epoch} spectrum={mix} mixed={refresh}/>
       {:else}
-        <StateParameters parameters={preparation.parameters} {words} lang={c.lang} energyMax={preparation.scale.max} {edit}/>
+        <div class="preset-parameters" bind:clientHeight={parameterHeight}>
+          <StateParameters parameters={preparation.parameters} {words} lang={c.lang} energyMax={preparation.scale.max} {edit}/>
+        </div>
       {/if}
       {#if spectrum?.bands.length>1}<p class="channel-order">{words.channelOrder}</p>{/if}
       {#if source!=='custom'}
@@ -81,14 +103,14 @@
       {/if}
     </div>
     {#if spectrum}
-      <EnergySpectrum {spectrum} scale={preparation.scale} lowestEnergy={preparation.port.lowestEnergy}
+      <EnergySpectrum {spectrum} resized={requestedHeight !== null} scale={preparation.scale} lowestEnergy={preparation.port.lowestEnergy}
         {words} lang={c.lang} {wheelMode}/>
     {/if}
   </div>
 </section>
 
 <style>
-  .evolving{container-type:inline-size;box-sizing:border-box;min-width:0;height:100%;border:1px solid var(--schroedinger-border,#a5b4bc);
+  .evolving{position:relative;container-type:inline-size;box-sizing:border-box;min-width:0;height:100%;border:1px solid var(--schroedinger-border,#a5b4bc);
     border-radius:.5rem;overflow:clip;background:var(--surface,#f6f7fa);color:var(--text,#192d39);font:.9rem/1.35 Inter,system-ui,sans-serif}
   .evolving[hidden],.state-box[hidden]{display:none}
   header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.5rem;box-sizing:border-box;
@@ -109,6 +131,12 @@
   .intro{max-width:68ch;font-size:.88rem;line-height:1.45}
   .intro :global(p){margin:0}
   .editor{min-width:0}
+  .preset-parameters{display:flow-root}
+  .has-spectrum{--editor-floor:calc(var(--source-height) + .65rem + max(11.5rem,var(--packet-height)));
+    --body-floor:calc(var(--editor-floor) + 1.3rem);box-sizing:border-box;min-height:var(--body-floor)}
+  .sized{height:clamp(var(--body-floor),var(--requested-height),max(200dvh,calc(max(var(--body-floor),var(--automatic-height)) + 160px)));
+    grid-template-rows:minmax(0,1fr)}
+  .sized .editor{min-height:0;overflow:auto}
   .channel-order{font-size:.81rem;margin:.35rem 0 0}
   .sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .7rem;
     width:fit-content;max-width:100%;min-width:0;border:0;padding:0;margin:0}
@@ -119,6 +147,8 @@
   .evolving :global(math){font-family:"STIX Two Math Web","STIX Two Math","Cambria Math",math}
   @container(max-width:480px){.source-row:has(.intro){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
   @container(max-width:620px){
+    .state-box.has-spectrum{--body-floor:calc(var(--editor-floor) + 14rem + 1.8rem)}
+    .state-box.sized{grid-template-rows:minmax(var(--editor-floor),max-content) minmax(14rem,1fr)}
     .state-box,.state-box.custom{grid-template-columns:minmax(0,1fr);gap:.5rem}
     .source-row{margin-block-end:.5rem}
   }

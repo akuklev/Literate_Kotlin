@@ -1,6 +1,8 @@
 <script>
   import { waveInkCss } from './wave-inks.js';
   import PlotAxes from './PlotAxes.svelte';
+  import ResizeEdge from './ResizeEdge.svelte';
+  import { quantumWords } from './quantum-words.js';
   import PlotFade from './PlotFade.svelte';
   import CurveKey from './CurveKey.svelte';
   import pens from './build/pens.json';
@@ -15,6 +17,41 @@
 
   const area = $derived($frames.area);
   const axes = $derived($frames.axes);
+  const sizing = $derived(quantumWords[$selection.lang] ?? quantumWords.en);
+  let svg, originalWidth, requestedHeight = $state(null);
+  function heightBounds() {
+    return svg && {value:svg.clientHeight, min:150, max:Math.max(800, 2 * innerHeight)};
+  }
+  function widthBounds() {
+    if (!svg) return;
+    const host = svg.getRootNode().host;
+    const split = host.closest('[data-stationary-layout]');
+    const parent = split ?? host.parentElement;
+    if (!parent) return;
+    const style = getComputedStyle(parent);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const available = parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const sidebar = split ? Number(style.getPropertyValue('--sidebar-rem')) * rem : 0;
+    const max = Math.max(0, available - sidebar);
+    return {value:host.getBoundingClientRect().width, min:Math.min(20 * rem,max), max, available, host, split};
+  }
+  function setWidth(width) {
+    const {host, split, available} = widthBounds();
+    const style = (split ?? host).style;
+    const name = split ? '--stationary-column' : 'width';
+    originalWidth ??= {style, name, value:style.getPropertyValue(name), priority:style.getPropertyPriority(name)};
+    const fraction = (100 * width / available) + '%';
+    if (split) split.style.setProperty('--stationary-column',
+      'clamp(min(20rem,100%), '+fraction+', calc(100% - var(--sidebar-rem) * 1rem))');
+    else host.style.width = 'clamp(min(20rem,100%), '+fraction+', 100%)';
+  }
+  function resetWidth() {
+    if (!originalWidth) return;
+    const {style,name,value,priority} = originalWidth;
+    style.setProperty(name,value,priority);
+    originalWidth = undefined;
+  }
+
   const fade = $props.id();
   function closeOnEscape(event) {
     if (event.key === 'Escape' && navigationOpen) {
@@ -65,11 +102,13 @@
   }
 </script>
 
-<div class="plot" style:--selected-ink={waveInkCss('selected')} style:--incident-ink={waveInkCss('incident')}
+<div class="plot" class:sized={requestedHeight !== null} style:--selected-ink={waveInkCss('selected')} style:--incident-ink={waveInkCss('incident')}
      style:--reflected-ink={waveInkCss('reflected')}>
+  <ResizeEdge edge="right" label={sizing.plotWidth} bounds={widthBounds} resize={setWidth} reset={resetWidth}/>
+  <ResizeEdge label={sizing.plotHeight} bounds={heightBounds} resize={h=>requestedHeight=h} reset={()=>requestedHeight=null}/>
   <figure>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (the SVG accepts arrow keys, Home and zoom shortcuts) -->
-    <svg use:plotNavigation={interact} data-wheel={wheelMode} tabindex="0" viewBox="0 0 {area.canvasWidth} {area.canvasHeight}" role="application" aria-labelledby="plot-title plot-help"
+    <svg bind:this={svg} style:height={requestedHeight === null ? undefined : `clamp(150px, ${requestedHeight}px, max(800px, 200dvh))`} use:plotNavigation={interact} data-wheel={wheelMode} tabindex="0" viewBox="0 0 {area.canvasWidth} {area.canvasHeight}" role="application" aria-labelledby="plot-title plot-help"
          oncontextmenu={showMenu}>
       <title id="plot-title">{words.title}</title>
       <desc id="plot-help">{words.help}</desc>
@@ -140,7 +179,9 @@
 <style>
   :host { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); color: var(--schroedinger-text, #162e37); }
   figure { display: flex; flex: 1; flex-direction: column; margin: 0; border-radius: inherit; background: var(--schroedinger-paper, #fff); }
-  .plot { display: flex; flex-direction: column; container-type: inline-size; margin: 0; --axis-halo: var(--schroedinger-paper, #fff);
+  .plot.sized { align-self: start; }
+  .plot.sized svg { flex: none; aspect-ratio: auto; }
+  .plot { position: relative; display: flex; flex-direction: column; container-type: inline-size; margin: 0; --axis-halo: var(--schroedinger-paper, #fff);
     background: var(--schroedinger-paper, #fff); border: 1px solid var(--schroedinger-border, #becdcf); border-radius: var(--stationary-radius,.5rem); overflow: clip; }
   figcaption { display:grid; grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.65rem;
     border-top:1px solid var(--schroedinger-border,#d5dfdf);padding:.5rem .85rem;

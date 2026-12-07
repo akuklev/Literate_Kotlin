@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { checkMixer, checkMixerUI } from './check-mixer.mjs';
 import { checkSpectrum } from './check-spectrum.mjs';
+import { checkResize } from './check-resize.mjs';
 import { checkStateGuide } from './check-state-guide.mjs';
 import { checkInteractions, checkInteractionControls } from './check-interactions.mjs';
 import { checkPotentialSelector } from './check-potential-selector.mjs';
@@ -338,6 +339,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []); assert.deepEqual(network, []);
   await checkPotentialSelector(browser);
+  await checkResize(browser,new URL('../OneDimSchroedinger.html',import.meta.url).href);
   await checkInteractionControls(browser);
   await checkMixerUI(browser);
   await checkStateGuide(browser);

@@ -1,6 +1,7 @@
 <script>
   import { mount, unmount, untrack, onMount, tick as afterRender } from 'svelte';
   import QuantumPanel from './QuantumPanel.svelte';
+  import ResizeEdge from './ResizeEdge.svelte';
   import EvolvingWavefunctions from './EvolvingWavefunctions.svelte';
   import { plotWords } from './build/js/solver.mjs';
   import formula from './phase-labels.tex';
@@ -15,6 +16,12 @@
   const navigationId = $props.id();
   const figureId = navigationId+'-figure';
   let navigationButton = $state.raw(null), navigationOpen = $state(false), wheelMode = $state('auto');
+  let plots = $state.raw(null), requestedHeight = $state(null);
+  function heightBounds() {
+    if (!plots) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {value:plots.getBoundingClientRect().height, min:(all ? 24 : 16)*rem, max:Math.max(900, 2*innerHeight)};
+  }
   const all = $derived(c.view === 'all');
   const views = $derived(all ? ['phaseDensity','scatter3d','heatmap','surface'] : [c.view]);
   const cameras = {
@@ -270,6 +277,9 @@
         aria-expanded={navigationOpen} aria-controls={navigationId} onclick={()=>navigationOpen=!navigationOpen}>...</button>
     </div>
   </figcaption>
+  {#if !status && !expanded && !fullscreen && !collapsed}
+    <ResizeEdge label={words.viewsHeight} bounds={heightBounds} resize={h=>requestedHeight=h} reset={()=>requestedHeight=null}/>
+  {/if}
   <div class="navigation-options" id={navigationId} hidden={!navigationOpen}>
     {#if !status && (!linked || c.clock?.pause)}
       <div class="playback">
@@ -300,7 +310,7 @@
       <p role="status">{words[status]}</p>
     </div>
   {:else}
-    <div class="plots">
+    <div class="plots" bind:this={plots} style:--view-height={requestedHeight === null ? undefined : requestedHeight+'px'}>
       {#each views as view (view)}
         <QuantumPanel {view} {heatBounds} {wheelMode} sampleWindow={paint} scene={frame.scenes[view]} cameras={cameras[view]}
           high={c.high} lang={c.lang} {words} time={frame.time*c.port.femtosecondsPerUnit} {revision}
@@ -314,7 +324,7 @@
 <style>
   :host{display:block;min-width:0;color:var(--schroedinger-text,#192d39)}
   figure[hidden]{display:none}
-  figure{box-sizing:border-box;container-type:inline-size;margin:0;border:1px solid var(--schroedinger-border,#a5b4bc);border-radius:var(--representation-radius,.5rem);
+  figure{position:relative;box-sizing:border-box;container-type:inline-size;margin:0;border:1px solid var(--schroedinger-border,#a5b4bc);border-radius:var(--representation-radius,.5rem);
     overflow:hidden;background:var(--surface,#f6f7fa);font:.9rem/1.35 Inter,system-ui,sans-serif}
   .controls,.size{display:flex;align-items:center}
   .controls{justify-content:space-between;gap:.75rem;padding:.5rem .75rem}
@@ -332,8 +342,8 @@
   input{accent-color:var(--accent,#235470)}
   figure :global(math){font-family:"STIX Two Math Web","STIX Two Math","Cambria Math",math}
   button:focus-visible,select:focus-visible{outline:2px solid var(--accent,#4284b1);outline-offset:-2px}
-  .plots{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:clamp(32rem,75vw,49rem)}
-  .overview .plots{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  .plots{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);height:clamp(var(--view-min,16rem),var(--view-height,clamp(32rem,75vw,49rem)),max(900px,200dvh))}
+  .overview .plots{--view-min:24rem;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));
     box-sizing:border-box;border-block-start:1px solid var(--schroedinger-border,#a5b4bc);
     gap:1px;background:var(--schroedinger-border,#a5b4bc)}
   .expanded,.fullscreen{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;border:0;

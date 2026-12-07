@@ -2,6 +2,7 @@ import { panelWords } from '../locales/controls.js';
 
 export const presentations = ['heatmap','surface','phaseDensity','scatter3d'];
 const en = {
+  plotWidth:'Resize stationary plot width', plotHeight:'Resize stationary plot height', spectrumHeight:'Resize energy spectrum height', viewsHeight:'Resize wavefunction views',
   all:'All representations at glance', evolving:'Evolving wavefunctions', showMore:'Details', showLess:'Show less',
   ...panelWords.en, stationarySolution:'Stationary solution',
   addPacket:'Add wavepacket', packetParameters:'Packet parameters',
@@ -34,6 +35,7 @@ const en = {
   density:'Probability density', momentum:'Momentum', position:'Position'
 };
 const de = {
+  plotWidth:'Breite des stationären Diagramms ändern', plotHeight:'Höhe des stationären Diagramms ändern', spectrumHeight:'Höhe des Energiespektrums ändern', viewsHeight:'Höhe der Wellenfunktionsansichten ändern',
   all:'Alle Darstellungen auf einen Blick', evolving:'Zeitentwicklung der Wellenfunktionen', showMore:'Details', showLess:'Weniger anzeigen',
   ...panelWords.de, stationarySolution:'Stationäre Lösung',
   addPacket:'Wellenpaket hinzufügen', packetParameters:'Paketparameter',
@@ -66,6 +68,7 @@ const de = {
   density:'Wahrscheinlichkeitsdichte',momentum:'Impuls',position:'Position'
 };
 const ru = {
+  plotWidth:'Изменить ширину графика стационарных решений', plotHeight:'Изменить высоту графика стационарных решений', spectrumHeight:'Изменить высоту энергетического спектра', viewsHeight:'Изменить высоту представлений волновой функции',
   all:'Все представления сразу', evolving:'Эволюция волновых функций', showMore:'Подробнее', showLess:'Свернуть',
   ...panelWords.ru, stationarySolution:'Стационарное решение',
   addPacket:'Добавить пакет', packetParameters:'Параметры пакета',
