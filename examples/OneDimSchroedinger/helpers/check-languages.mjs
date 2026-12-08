@@ -64,7 +64,9 @@ export async function checkLanguages(browser) {
       assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), titles[language]);
       const authorName = language === 'ru' ? 'Анна Алексеева' : 'Anna Alekseeva';
       assert.equal(await footer.getByRole('link', { name: authorName, exact: true }).getAttribute('href'), 'https://anna-alekseeva.com/');
-      assert.equal(await footer.getByRole('link', { name: 'GitHub @aneta-a', exact: true }).getAttribute('href'), 'https://github.com/aneta-a');
+      const profile = footer.getByRole('link', { name: 'aneta-a (GitHub)', exact: true });
+      assert.equal(await profile.getAttribute('href'), 'https://github.com/aneta-a');
+      assert.equal(await profile.textContent(), 'aneta-a');
       await checkPageLayout(page);
       const groupName = language === 'ru' ? 'Потенциал' : 'Potential';
       const presets = selector.getByRole('tablist', { name: groupName, exact: true });
