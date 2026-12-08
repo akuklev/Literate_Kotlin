@@ -45,7 +45,8 @@ export const german = {
   energy: 'Energie,\u00a0eV', fine: 'Energie fein einstellen',
   real: 'Realteil', density: 'Dichte',
   separate: 'Die reflektierte Welle trennen',
-  credit: 'Die Adobe-Flex-Simulation von 2010 stammt von', originalAuthor: 'Anna Alekseeva',
+  credit: 'Nach der Adobe-Flex-Simulation von', originalAuthor: 'Anna Alekseeva',
+  creditEnd: ' aus dem Jahr 2010',
   paper: 'Gleichungen und Quelltext', listing: 'Quelltextlisting'
 };
 
@@ -71,7 +72,8 @@ export const russian = {
   energy: 'Энергия,\u00a0эВ', fine: 'Точная настройка энергии',
   real: 'Вещественная часть', density: 'Плотность',
   separate: 'Отделить отражённую',
-  credit: 'Оригинальную симуляцию на Adobe Flex в 2010 году создала', originalAuthor: 'Анна Алексеева',
+  credit: 'По симуляции', originalAuthor: 'Анны Алексеевой',
+  creditEnd: ', написанной на Adobe Flex в 2010 году',
   paper: 'Уравнения и исходный текст', listing: 'Листинг программы'
 };
 

@@ -62,7 +62,7 @@ export async function checkLanguages(browser) {
       assert.equal(await disclosure.innerText(),{en:'About this potential',de:'Zu diesem Potential',ru:'Об этом потенциале'}[language]);
       assert.equal(await page.title(), titles[language]);
       assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), titles[language]);
-      const authorName = language === 'ru' ? 'Анна Алексеева' : 'Anna Alekseeva';
+      const authorName = language === 'ru' ? 'Анны Алексеевой' : 'Anna Alekseeva';
       assert.equal(await footer.getByRole('link', { name: authorName, exact: true }).getAttribute('href'), 'https://anna-alekseeva.com/');
       const profile = footer.getByRole('link', { name: 'aneta-a (GitHub)', exact: true });
       assert.equal(await profile.getAttribute('href'), 'https://github.com/aneta-a');
