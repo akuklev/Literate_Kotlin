@@ -56,11 +56,15 @@ export async function checkLanguages(browser) {
     const titles = { en: '1D Schrödinger Equation', de: '1D-Schrödinger-Gleichung',
       ru: 'Уравнение Шрёдингера (1D)' };
     const presetOrder = ['freehand', 'well', 'wall', 'box', 'oscillator', 'coulomb', 'yukawa', 'morse', 'mie'];
+    const footer = page.locator('main > footer');
     for (const language of ['en', 'de', 'ru']) {
       await page.locator('#language').selectOption(language);
       assert.equal(await disclosure.innerText(),{en:'About this potential',de:'Zu diesem Potential',ru:'Об этом потенциале'}[language]);
       assert.equal(await page.title(), titles[language]);
       assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), titles[language]);
+      const authorName = language === 'ru' ? 'Анна Алексеева' : 'Anna Alekseeva';
+      assert.equal(await footer.getByRole('link', { name: authorName, exact: true }).getAttribute('href'), 'https://anna-alekseeva.com/');
+      assert.equal(await footer.getByRole('link', { name: 'GitHub @aneta-a', exact: true }).getAttribute('href'), 'https://github.com/aneta-a');
       await checkPageLayout(page);
       const groupName = language === 'ru' ? 'Потенциал' : 'Potential';
       const presets = selector.getByRole('tablist', { name: groupName, exact: true });

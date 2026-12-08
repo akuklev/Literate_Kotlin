@@ -119,6 +119,8 @@ input[type=range] { width: 100%; margin: 0; }
 #selection { margin-top: .18rem; }
 #selection:disabled, .toggle:has(:disabled) { color: var(--muted); }
 footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; font-size: .85rem; color: var(--muted); }
+.github-profile { white-space: nowrap; }
+.github-profile img { width: 1em; height: 1em; vertical-align: -.12em; }
 [hidden] { display: none !important; }
 @media (width > 760px) {
   #primary { --stationary-radius: .5rem 0 .5rem .5rem; }
