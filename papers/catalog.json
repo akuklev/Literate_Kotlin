@@ -1,4 +1,11 @@
 {
+  "liquid": {
+    "source": "../liquid-kotlin/LiquidKotlin.LaTeX.md",
+    "title_skip": "-2.5cm",
+    "author_skip": "-1ex",
+    "date_skip": "-1em",
+    "source_date_epoch": 1796774400
+  },
   "purity": {
     "archive": "kotlin-purity.zip",
     "title_skip": "-3.3cm",

@@ -13,6 +13,15 @@ The eight papers linked from the Kotlin overview have editable UTF-8 sources and
 | Literate Kotlin | [literate.tex](literate.tex) | [PDF](pdf/kotlin_literate.pdf) |
 | Academic Kotlin | [academic.tex](academic.tex) | [PDF](pdf/kotlin_academic.pdf) |
 
+## Liquid Kotlin
+
+The new specification-driven development paper has its own subproject and uses
+the same build pipeline. Build it with
+`python tools/build_papers.py liquid`.
+[LaTeX–Markdown source](../liquid-kotlin/LiquidKotlin.LaTeX.md) ·
+[PDF](pdf/kotlin_liquid.pdf) ·
+[Subproject](../liquid-kotlin/README.md)
+
 ## Additional Overleaf projects
 
 | Project | Source | PDF |

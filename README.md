@@ -10,6 +10,10 @@ A paper can open with `` @module example.arithmetic `An arithmetic checker` `` t
 
 The proposal papers and their Overleaf companion projects are editable LaTeX–Markdown manuscripts with a local build and a GitHub Actions workflow. [Manuscripts, compiled PDFs and publication comparisons](papers/README.md)
 
+The Liquid Kotlin subproject introduces executable contracts,
+compile-time certificates, generated implementations and refinement types.
+[Paper and build instructions](liquid-kotlin/README.md)
+
 ## Original proposal
 
 We have a dream of making Kotlin a programming language suitable for all purposes in any context. Unfortunately, Kotlin in its current form is poorly suited for literate programming and lags far behind Python when it comes to illustrating ideas in tutorials and research papers. In this memo, we draft a Kotlin variant for literate programming and academic/educational use instead of ad hoc pseudocode.
