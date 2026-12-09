@@ -44,10 +44,14 @@ class Lexing(unittest.TestCase):
         self.check_tokens(LiterateKotlinLexer(),
             "reserve prefix n : Int32\ndef f(n) = 2n·n // 3  # note\n"
             "let x ?t : Float\nestablish A ≡ B within M\nprove △ABC by x ≤ y\n"
+            "contract Sorting\nindexed data Vector\nrefined data SortedList\n"
+            "def generated() = implement~ Stable merge sort.\n"
             "println~ call \\{f(1)}\nval q = 'en-US\n"
             'val s = "query ${foo("nested")}"\n{- outer {- inner -} -}',
             {"reserve": Keyword, "def": Keyword, "//": Operator, "# note": Comment,
              "within": Keyword, "prove": Keyword, "≡": Operator, "\\{": String.Interpol,
+             "contract": Keyword, "indexed": Keyword, "refined": Keyword,
+             "implement": Keyword, "~ Stable merge sort.": String.Other,
              "'en-US": String.Symbol, "{- outer {- inner -} -}": Comment})
         self.check_tokens(ExtendedKotlinLexer(), "val def = 42 // division?\n/* a /* b */ c */",
                           {"def": Name, "// division?": Comment, "/* a /* b */ c */": Comment})

@@ -24,7 +24,7 @@ TYPES = set("""Any Boolean Byte Char Double Float Int Long Nothing Short String 
     ULong UShort Unit""".split())
 PROPOSAL = set("pure bound once modal using extension with join query contracts borrow mixin inplace finish oneshot".split())
 ACADEMIC = set("""def reserve prefix suffix let structure within establish given prove take
-    construct on inside of maximizing minimizing""".split())
+    construct on inside of maximizing minimizing contract indexed refined implement""".split())
 WORD = r"[^\W\d]\w*"
 NUMBER = (r"(?:0[xX][\da-fA-F][\da-fA-F_]*|0[bB][01][01_]*|"
           r"\d[\d_]*(?:\.(?!\.)\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)(?:[uU][lL]?|[lLfF])?")
