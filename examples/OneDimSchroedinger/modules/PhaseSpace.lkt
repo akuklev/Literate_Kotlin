@@ -140,7 +140,7 @@ the same sign, ordering and normalization.
   if (transform(re,im)) return
   val n = re.size
   var j = 0
-  for (i in 1 until n)
+  for (i in 1..<n)
     var bit = n.div(2)
     while ((j and bit) != 0)
       set j = j xor bit
@@ -162,7 +162,7 @@ the same sign, ordering and normalization.
     while (first < n)
       var wr = 1.0
       var wi = 0.0
-      for (a in first until first+size.div(2))
+      for (a in first..<first+size.div(2))
         val b = a + size.div(2)
         val r = wr*re[b] - wi*im[b]
         val v = wr*im[b] + wi*re[b]

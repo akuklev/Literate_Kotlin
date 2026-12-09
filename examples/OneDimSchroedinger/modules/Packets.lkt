@@ -130,7 +130,7 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
 
 @def Wavepacket.prepareGaussian()
   var norm = 0.0
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     set re[j] = envelope(x[j])
     norm += re[j]*re[j]*dx
   if (original != null)
@@ -143,7 +143,7 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
     set launchNorm = norm
     var overlap = 0.0
     var meanV = 0.0
-    for (j in 1 until count - 1)
+    for (j in 1..<count - 1)
       overlap += re[j]*re[j+1]*dx/norm
       meanV += re[j]*re[j]*v[j]*dx/norm
     val cosine = (1 - (energy - meanV)*dx*dx/(2*a)) / overlap
@@ -153,7 +153,7 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
     val speed = abs(2*a*sin(carrier*dx)/dx)
     val fastest = max(speed + 3*a/sigma, 2*sqrt(a*max(meanEnergy, 0.01)))
     set duration = min((10*sigma + edge)/speed, min(reach - 5*sigma,edge + reach - centre)/fastest)
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     val phase = carrier*(x[j] - centre)
     val amplitude = re[j]/sqrt(launchNorm)
     set re[j] = amplitude*cos(phase)
@@ -162,7 +162,7 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
 @def Wavepacket.prepareMix(source : MixedLaunch)
   var norm = 0.0
   var expectation = 0.0
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     val z = source.valueAt(x[j])
     set re[j] = z.re
     set im[j] = z.im
@@ -170,12 +170,12 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
     expectation += v[j]*z.norm2()*dx
   if (original = null && (!norm.isFinite() || norm <= 1e-20*source.weight)) return
   set launchNorm = original?.launchNorm ?: norm
-  for (j in 1 until count)
+  for (j in 1..<count)
     expectation += a*((re[j]-re[j-1]).pow(2)+(im[j]-im[j-1]).pow(2))/dx
   set meanEnergy = original?.meanEnergy ?: expectation/norm
   set duration = source.duration
   val scale = 1/sqrt(launchNorm)
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     re[j] *= scale
     im[j] *= scale
 
@@ -184,7 +184,7 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
 @def Wavepacket.prepare()
   if (mix = null) prepareGaussian() else prepareMix(mix)
   if (duration <= 0.0) return
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     if (guard > 0)
       val distance = if (firstIndex = 0L && (halfLine || p.kind = "morse")) count-1-j else min(j,count-1-j)
       val ramp = max(0.0,1.0-distance.toDouble()/guard)
@@ -204,7 +204,7 @@ substitution. The outer grid includes a buffer for the outgoing packet.
 @def Wavepacket.advance()
   var prevRe = 0.0
   var prevIm = 0.0
-  for (j in 1 until count - 1)
+  for (j in 1..<count - 1)
     val u = re[j]
     val w = im[j]
     val b = dt*v[j]/2 + 2*r

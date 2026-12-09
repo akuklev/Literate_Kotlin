@@ -143,7 +143,7 @@ finite energy and has its own summation in the next section.
   val es = ladder.map { it.energy }.toDoubleArray()
   val index = DoubleArray(es.size) { it.toDouble() }
   val base = DoubleArray(es.size)
-  for (i in 1 until es.size) set base[i] = base[i-1]-ln(es[i]-first.energy)
+  for (i in 1..<es.size) set base[i] = base[i-1]-ln(es[i]-first.energy)
   val p = if (infinite && action > 1e-10) tiltedWeights(index,base,ln(action)) else weightsAtMean(es,index,base,energy)
   val active = ladder.indices.filter { p[it] > 0.0 }
   val last = ladder[active.last()]

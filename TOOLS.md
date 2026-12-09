@@ -195,3 +195,8 @@ The lexer recognizes more constructions than the tangler implements. In particul
 Named cells and collapse state use Jupyter cell metadata. The original options and expectation are also available in `metadata.literate_kotlin`. Execution is controlled by the notebook client. [Kotlin Jupyter kernel](https://github.com/Kotlin/kotlin-jupyter) · [Notebook file format](https://nbformat.readthedocs.io/en/latest/format_description.html)
 
 Run the tool tests with `python -m unittest discover -s tests -v`. The manuscript build and publication comparison have their own instructions. [Building the papers](papers/README.md)
+
+## Range notation
+
+Use `a..b` for inclusive ranges and `a..<b` for exclusive upper bounds
+in Literate Kotlin developments. The infix `a to b` constructs a pair.

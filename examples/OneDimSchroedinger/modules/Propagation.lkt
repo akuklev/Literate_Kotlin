@@ -125,7 +125,7 @@ energy. Bisection then isolates each level even in an asymmetric well.
     var previous = s.y.re*(1+t*q[0])
     var y = numerovSecond(h,q,s).re
     if ((y < 0.0) != (s.y.re < 0.0)) nodes++
-    for (j in 1 until span.n)
+    for (j in 1..<span.n)
       val next = ((2-10*t*q[j])*y-previous)*(1/(1+t*q[j+1]))
       if ((next < 0.0) != (y < 0.0)) nodes++
       set previous = (1+t*q[j])*y
@@ -163,7 +163,7 @@ amplitude at each point and its derivative at the next knot.
   if (p.coulombLadder())
     val rydberg = a / (p.bohr() * p.bohr())
     val first = max(1, ceil(sqrt(rydberg / -b.ymin)).toInt())
-    return (first until first + 70).mapNotNull { analyticLevel(it) }
+    return (first..<first + 70).mapNotNull { analyticLevel(it) }
   if (p.kind = "box" || p.kind = "oscillator")
     val result = mutableListOf<Level>()
     var n = 1

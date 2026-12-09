@@ -72,7 +72,7 @@ private class TickScale(lo: Double, hi: Double, pixels: Double) {
         }
         val start = first(lo)
         val count = (first(hi) - start).toInt()
-        for (i in 0 until count) {
+        for (i in 0..<count) {
             val index = start + i
             val length = when {
                 index % divisions == 0.0 -> 8

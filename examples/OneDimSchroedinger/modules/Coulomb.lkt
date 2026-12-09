@@ -17,7 +17,7 @@ exactly, so the recorded values need no interpolation.
   val theta = DoubleArray(28)
   set f[1] = 1.0
   set theta[0] = -0.5
-  for (j in 2 until f.size)
+  for (j in 2..<f.size)
     val d = j*(j - 1)
     set f[j] = -(2*f[j - 1] + lambda*f[j - 2]) / d
     set theta[j] = -(2*theta[j - 1] + lambda*theta[j - 2] + (2*j - 1)*f[j]) / d
@@ -32,7 +32,7 @@ exactly, so the recorded values need no interpolation.
   val radius = profile.bohr()
   val lambda = e*radius*radius / a
   val samples = Array(x.size) { Z(0.0, -0.5) }
-  val first = (1 until x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1
+  val first = (1..<x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1
   for (i in 1..first)
     set samples[i] = coulombSeries(x[i] / radius, lambda)
   val stride = max(1, ceil(spans.first().h / (0.01*radius)).toInt())
@@ -123,7 +123,7 @@ and [logarithmic expansion](https://dlmf.nist.gov/13.2.E9).
       Z(regular*pair.re-2*s*pair.im,0.0)
   }
   val step = spans.first().h
-  val anchor = x[(1 until x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1]
+  val anchor = x[(1..<x.lastIndex).lastOrNull { x[it] <= 2*radius } ?: 1]
   val stride = max(1,ceil(step/(0.01*radius)).toInt())
   val h = step/stride
   val first = Amplitude(series(anchor))

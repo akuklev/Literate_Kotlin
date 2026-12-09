@@ -459,7 +459,7 @@ class QuantumPort(val potential: SharedPotential) {
         val es = DoubleArray(count)
         val weights = DoubleArray(count)
         val phases = DoubleArray(count)
-        for (i in 0 until count) {
+        for (i in 0..<count) {
             val line = if (ladder == null) display.lines[i] else ladder.line(i+ladder.first)
             es[i] = line.energy
             weights[i] = line.amplitude*line.amplitude

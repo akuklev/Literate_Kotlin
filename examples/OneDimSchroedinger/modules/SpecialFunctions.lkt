@@ -12,7 +12,7 @@ The two solutions have different initial conditions.
   val c = DoubleArray(100)
   set c[0] = value
   set c[1] = slope
-  for (j in 3 until c.size)
+  for (j in 3..<c.size)
     set c[j] = c[j - 3] / (j * (j - 1))
   return c
 
@@ -76,7 +76,7 @@ combine the two factors after the recurrence.
   if (exponent > -500.0)
     set current = exp(exponent)/norm
     set exponent = 0.0
-  for (j in 1 until n)
+  for (j in 1..<n)
     if (max(abs(current), abs(previous)) > 1e100)
       current *= 1e-100
       previous *= 1e-100
@@ -91,7 +91,7 @@ combine the two factors after the recurrence.
   var previous = 0.0
   var current = 1.0
   var exponent = -t/2
-  for (j in 1 until n)
+  for (j in 1..<n)
     if (max(abs(previous), abs(current)) > 1e100)
       previous *= 1e-100
       current *= 1e-100

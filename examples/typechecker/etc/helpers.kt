@@ -26,7 +26,7 @@ value class Nat(val value: BigInteger) : Comparable<Nat> {
 }
 
 operator fun Int.rangeTo(end: Nat) = (Nat(this)..end).asIterable()
-infix fun Int.until(end: Nat) = (Nat(this)..end).takeWhile { it < end }
+operator fun Int.rangeUntil(end: Nat) = (Nat(this)..end).takeWhile { it < end }
 operator fun <T> List<T>.get(index: Nat): T = get(index.asInt)
 fun <T> List<T>.getOrNull(i: Nat): T? = if (i < size) this[i] else null
 fun <T> List<T>.subList(from: Nat, to: Int): List<T> = subList(from.asInt, to)

@@ -111,10 +111,10 @@ also serves hosts that disable WebAssembly.
   val directions = listOf(1,-1).filter { (if (it > 0) left else right) < hi }
   val powers = directions.map { mutableListOf<Double>() }
   val phases = directions.map { mutableListOf<Double>() }
-  for (j in 0 until edges.lastIndex)
+  for (j in 0..<edges.lastIndex)
     val span = edges[j+1]-edges[j]
     val bins = max(64,ceil(224*sqrt(span/(hi-leads.first()))).toInt())
-    for (i in 0 until bins)
+    for (i in 0..<bins)
       val u = (i+0.5)/bins
       val e = edges[j]+span*u*u
       var power = 0.0

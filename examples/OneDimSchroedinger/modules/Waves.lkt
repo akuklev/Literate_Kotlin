@@ -38,7 +38,7 @@ uses the same samples for the real part, density and time evolution.
   val edge = inside[right].y.re
   val kl = sqrt((p.leftLead() - e) / a)
   var norm = edge*edge / (2*kr) + inside[left].y.norm2() / (2*kl)
-  for (i in left until right)
+  for (i in left..<right)
     norm += (x[i + 1] - x[i])*(inside[i].y.norm2() + inside[i + 1].y.norm2()) / 2
   val scale = 1.0 / sqrt(norm)
   val total = Array(x.size) { i ->

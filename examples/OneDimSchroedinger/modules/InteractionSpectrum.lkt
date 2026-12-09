@@ -67,7 +67,7 @@ inner-wall amplitude vanishes at the numerical boundary.
     set samples[first+1] = y
   var weighted = weight(first,e)*prev
   var nodes = 0
-  for (i in first+1 until end)
+  for (i in first+1..<end)
     val b = weight(i,e)
     val next = ((12-10*b)*y-weighted)/weight(i+1,e)
     if ((next < 0.0) != (y < 0.0)) nodes++

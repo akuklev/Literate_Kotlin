@@ -886,7 +886,7 @@ and one argument $a$, the result is `(app (var fzero) a)`.
   def override NormalTerm.Bind.toString() =~ (\{kind} \{domain} \{body})
 
   def override NormalTerm.Head.toString() : String
-    val slot = (0 until index) ▸fold("fzero") fun(i, _)~ (fsucc \{i})
+    val slot = (0..<index) ▸fold("fzero") fun(i, _)~ (fsucc \{i})
     val head =~ (var \{slot})
     return arguments ▸fold(head) fun(f, x)~ (app \{f} \{x})
 

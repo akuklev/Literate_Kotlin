@@ -92,7 +92,7 @@ root where this derivative crosses from positive to negative.
 @def Profile.freehandMaximum() : Double
   var peak = knots.maxOf { it.y }
   if (interpolation != "smooth") return peak
-  for (j in 1 until knots.size)
+  for (j in 1..<knots.size)
     val p = knots[j-1]
     val q = knots[j]
     val span = q.x - p.x

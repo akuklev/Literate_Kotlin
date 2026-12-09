@@ -36,7 +36,7 @@ resolves the square roots at both turning points.
   val offset = step/sqrt(12.0)
   val sample : (Double) -> Double = { t -> sin(t)*f(lo+half*(1-cos(t))) }
   var total = 0.0
-  for (i in 0 until 64)
+  for (i in 0..<64)
     val t = (i+0.5)*step
     total += sample(t-offset)+sample(t+offset)
   return half*step*0.5*total
@@ -137,7 +137,7 @@ boundary $x=0$. Clipping a curve at the plot frame leaves its ends open.
   val paths = mutableListOf<DoubleArray>()
   def line(points : List<Knot>)
     val run = mutableListOf<Double>()
-    for (i in 1 until points.size)
+    for (i in 1..<points.size)
       val a = points[i-1]
       val b = points[i]
       if (max(a.x,b.x) < window.xmin || min(a.x,b.x) > window.xmax ||
@@ -178,7 +178,7 @@ boundary $x=0$. Clipping a curve at the plot frame leaves its ends open.
       for (i in 0..s.n) mesh.add(Knot(s.position(i),s.potential[i]))
   mesh.add(Knot(grid.profile.width,e))
   val upper = mutableListOf<Knot>()
-  for (i in 1 until mesh.size)
+  for (i in 1..<mesh.size)
     val a = mesh[i-1]
     val b = mesh[i]
     if (a.y >= e && b.y >= e) continue
@@ -189,7 +189,7 @@ boundary $x=0$. Clipping a curve at the plot frame leaves its ends open.
     if (upper.isEmpty()) upper.add(Knot(left,ka))
     if (left != right && ka != kb)
       val steps = ceil(8*abs(ka-kb)/(ka+kb)).toInt()
-      for (j in 1 until steps)
+      for (j in 1..<steps)
         val t = j.toDouble()/steps
         val k = ka+(kb-ka)*t
         upper.add(Knot(left+(right-left)*t*(k+ka)/(ka+kb),k))

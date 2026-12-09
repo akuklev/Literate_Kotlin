@@ -42,7 +42,7 @@ class Cell<T>(private var value: T) : Observed {
     val points = path(" ") { x, y -> coord(x) + "," + coord(y) }
 
     internal fun crosses(box: TextBox): Boolean {
-        for (i in 2 until coordinates.size step 2)
+        for (i in 2..<coordinates.size step 2)
             if (box.containsStroke(coordinates[i - 2], coordinates[i - 1], coordinates[i], coordinates[i + 1]))
                 return true
         return false

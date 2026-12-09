@@ -40,7 +40,7 @@ corresponding CSS inks.
     return if (kind = "wall") well else listOf(Knot(min(b.xmin, 0.0), height)) + well
   if (kind = "freehand" && interpolation = "steps")
     val line = mutableListOf(Knot(min(b.xmin, 0.0), knots.first().y))
-    for (i in 1 until knots.size)
+    for (i in 1..<knots.size)
       line.add(Knot(knots[i].x*width, knots[i - 1].y))
       line.add(Knot(knots[i].x*width, knots[i].y))
     line.add(Knot(max(b.xmax, width), knots.last().y))

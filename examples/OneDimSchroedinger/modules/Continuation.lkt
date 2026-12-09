@@ -82,7 +82,7 @@ scattering coefficients are properties of the solution and survive a pan.
   val values = Array(count) { zero }
   val incoming = incident?.let { Array(count) { zero } }
   val outgoing = reflected?.let { Array(count) { zero } }
-  for (j in 0 until count)
+  for (j in 0..<count)
     val index = first + j
     if (index in 0L..end)
       val k = index.toInt()

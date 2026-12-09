@@ -19,7 +19,7 @@ direction the centre of each plateau becomes a smooth knot.
       out.add(Knot(lo, inside[i].y))
       out.add(Knot(hi, inside[i].y))
   else if (interpolation = "steps")
-    for (i in 1 until knots.lastIndex step 2)
+    for (i in 1..<knots.lastIndex step 2)
       out.add(Knot((knots[i].x + knots[i + 1].x)/2, knots[i].y))
   else
     return copy(interpolation: mode)

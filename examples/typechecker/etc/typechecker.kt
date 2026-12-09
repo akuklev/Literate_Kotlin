@@ -327,7 +327,7 @@ internal class CatalogueTest {
   }
   override fun NormalTerm.Bind.toString() = "(${kind} ${domain} ${body})"
   override fun NormalTerm.Head.toString() : String {
-    val slot = (0 until index).fold("fzero") { i, _ -> "(fsucc ${i})" }
+    val slot = (0..<index).fold("fzero") { i, _ -> "(fsucc ${i})" }
     val head = "(var ${slot})"
     return arguments.fold(head) { f, x -> "(app ${f} ${x})" }
   }
