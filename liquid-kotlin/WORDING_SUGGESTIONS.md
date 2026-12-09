@@ -1,21 +1,16 @@
 # Liquid Kotlin wording suggestions
 
-These twelve proposals are a manual editorial review by Codex. They have not been applied.
-The explicitly requested abstract rewrite and unit-test clarification, plus two tautological
-sentence deletions, are already in the manuscript. These are additional, nontrivial cuts
-for author approval. No Grazie or DeepL service findings are claimed here.
+The author approved all twelve proposals below, and all twelve have been applied.
+This record preserves the manual editorial review by Codex. The line numbers and
+CriticMarkup refer to the manuscript before these changes.
 
-Approve individual proposals by their IDs. CriticMarkup shows each change against the
-current source, preserving inline code and citation keys. Rejecting the markup restores
-the exact original paragraph, including its line breaks.
+Reviewed source SHA-256: `a989251190a63f880b2b4eed199e563c216e622f6b39d34c24f8f1a63ade7dcf`
 
-Source SHA-256: `a989251190a63f880b2b4eed199e563c216e622f6b39d34c24f8f1a63ade7dcf`
-
-Together these cuts remove approximately 303 words.
+Revised source SHA-256: `8aef5e79c27e9bda825e0e7e3be043714444ae6a4355aacb43439bb545466ab9`
 
 ## L001 · lines 48–53 · Suggested by Codex
 
-- [ ] Apply L001
+- [x] Applied L001
 
 {~~The proposed static interpretation gives the same definition a second entry
 point. It accepts a compile-time certificate that ~>The static entry point requires a compile-time certificate that ~~}`n % 2 = 0`{~~ and performs the
@@ -28,7 +23,7 @@ context supplies that certificate.~~}
 
 ## L002 · lines 55–60 · Suggested by Codex
 
-- [ ] Apply L002
+- [x] Applied L002
 
 {~~For the function itself, each assertion is a proof obligation under its
 requirements. The compiler tries to discharge the obligation using the body,
@@ -42,7 +37,7 @@ can discharge later requirements.~~}
 
 ## L003 · lines 163–167 · Suggested by Codex
 
-- [ ] Apply L003
+- [x] Applied L003
 
 {~~The compiler should expose this ambiguity by exhibiting the input and two
 different admissible outputs. The compiler can search for these witnesses even
@@ -54,7 +49,7 @@ finding such a witness may require assistance.~~}
 
 ## L004 · lines 187–197 · Suggested by Codex
 
-- [ ] Apply L004
+- [x] Applied L004
 
 `withIndex` pairs each element with its original zero-based position.
 The triangle `▸`{~~ marks a method invocation and joins the pipeline, following
@@ -74,7 +69,7 @@ result.~~}
 
 ## L005 · lines 213–219 · Suggested by Codex
 
-- [ ] Apply L005
+- [x] Applied L005
 
 {~~Assume relational parametricity of the implementation with respect to the
 element type and the supplied comparator. The implementation accesses opaque
@@ -89,7 +84,7 @@ the pair contract and stability to arbitrary element types ~~}%cite{wadler1989}.
 
 ## L006 · lines 242–247 · Suggested by Codex
 
-- [ ] Apply L006
+- [x] Applied L006
 
 {~~The examples communicate the intended use and run against each candidate.
 The contracts generate universal proof obligations. The agent may propose code,
@@ -104,7 +99,7 @@ can use its certificates.~~}
 
 ## L007 · lines 348–351 · Suggested by Codex
 
-- [ ] Apply L007
+- [x] Applied L007
 
 {~~The compiler transports values and certificates through the verified
 correspondences. Native operations must satisfy the laws expressed through the
@@ -116,7 +111,7 @@ execution.~~}
 
 ## L008 · lines 453–456 · Suggested by Codex
 
-- [ ] Apply L008
+- [x] Applied L008
 
 Here `this`{~~ is the particular list, and ~> denotes the list and ~~}`it`{~~ is the candidate natural number.
 The type contains precisely the valid indices of that list. A value of this
@@ -126,7 +121,7 @@ certify valid indices; an empty list has none.~~}
 
 ## L009 · lines 475–480 · Suggested by Codex
 
-- [ ] Apply L009
+- [x] Applied L009
 
 {~~These equivalences identify naturals with nonnegative mathematical integers,
 positive integers with positive naturals, and negative integers with their
@@ -139,7 +134,7 @@ elaboration and proof search. Binary storage and transparent promotion to
 
 ## L010 · lines 565–568 · Suggested by Codex
 
-- [ ] Apply L010
+- [x] Applied L010
 
 {~~The nonempty constructor requires a sorted tail and, when that tail has a
 first element, the head must precede it. An empty tail discharges the condition
@@ -150,7 +145,7 @@ first element whenever it has one. The empty-tail guard certifies that
 
 ## L011 · lines 582–586 · Suggested by Codex
 
-- [ ] Apply L011
+- [x] Applied L011
 
 {~~The constructors give an inductive presentation of the sorted-list predicate.
 Construction therefore produces a certificate relating every ordered pair of
@@ -161,7 +156,7 @@ ordered pair of valid positions, which consumers can instantiate as needed.~~}
 
 ## L012 · lines 627–632 · Suggested by Codex
 
-- [ ] Apply L012
+- [x] Applied L012
 
 {~~This returns us to specification-driven development. The public signature
 provides length and ordering evidence, named contracts provide multiplicity and

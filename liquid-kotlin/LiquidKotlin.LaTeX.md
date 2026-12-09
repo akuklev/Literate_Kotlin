@@ -45,19 +45,14 @@ the body and checks the assertion before returning its result. A failed
 requirement reports an invalid call. A failed assertion reports a violation of
 the function's promised behavior.
 
-The proposed static interpretation gives the same definition a second entry
-point. It accepts a compile-time certificate that `n % 2 = 0` and performs the
-computation with those checks erased. The compiler selects this entry point when
-the calling context supplies the required evidence. For instance, the value zero,
-a value produced as twice another natural, or a value refined as even carries
-sufficient information.
+The static entry point requires a compile-time certificate that `n % 2 = 0`
+and runs without those checks. The compiler selects it when the calling
+context supplies that certificate.
 
-For the function itself, each assertion is a proof obligation under its
-requirements. The compiler tries to discharge the obligation using the body,
-arithmetic reasoning and available certificates. An accepted proof of the
-assertion is exported with the function. At a call with certified arguments,
-the caller receives a certificate that the returned value doubled equals the
-argument. This certificate can discharge requirements of subsequent calls.
+The compiler tries to prove each assertion from the body, requirements and
+available certificates. An accepted proof exports the postcondition. Certified
+callers receive evidence that doubling the result recovers the argument, which
+can discharge later requirements.
 
 %begin{samepage}
 
@@ -160,11 +155,9 @@ above leaves freedom among distinct values with equal keys. Consider the input
 `listOf(1 to 10, 1 to 20)`. Both that list and
 `listOf(1 to 20, 1 to 10)` satisfy the stated output conditions.
 
-The compiler should expose this ambiguity by exhibiting the input and two
-different admissible outputs. The compiler can search for these witnesses even
-before generating an implementation. The example gives a finite witness to the
-missing requirement. A general contract may require assistance to prove either
-uniqueness or the existence of such a witness.
+The compiler can expose this ambiguity by finding an input with two admissible
+outputs, even before generating an implementation. Establishing uniqueness or
+finding such a witness may require assistance.
 
 Stability removes this freedom. It requires equal-key occurrences to retain
 their relative input order.
@@ -185,16 +178,11 @@ contract SortStability
 ```
 
 `withIndex` pairs each element with its original zero-based position.
-The triangle `▸` marks a method invocation and joins the pipeline, following
-the notation of Literate Kotlin.
-The decorated comparator first uses `c` and then compares these positions.
-Positions distinguish all occurrences, including repeated equal values.
-Consequently, the sorted, multiplicity-preserving decorated list has a unique
-pointwise result. Erasing its positions gives the required stable result.
-Using `sortedWith` in this specification is well-founded as a characterization
-of stability, because uniqueness for the decorated comparator follows already
-from `SortContract`. It can also be expressed with an independently defined
-relation on permutations.
+The triangle `▸` marks a method invocation in Literate Kotlin. The decorated
+comparator uses `c` first and positions to break ties. Positions distinguish
+all occurrences, so using `sortedWith` here is well-founded. `SortContract`
+already fixes a unique decorated result; erasing positions gives the stable
+result.
 
 Throughout this discussion, comparators are pure and lawful. Their non-strict
 comparison is a total preorder, so equal keys form equivalence classes.
@@ -210,13 +198,10 @@ can encode the position of an equivalence class in the comparator's order.
 Its second integer can label a distinct value in a finite input. Mathematical
 integers provide enough such keys and labels for every finite input.
 
-Assume relational parametricity of the implementation with respect to the
-element type and the supplied comparator. The implementation accesses opaque
-elements through that comparator and preserves them as payloads. An encoding
-that preserves comparator outcomes then transports the contract from pairs of
-integers to arbitrary element types and lawful comparators. Stability transports
-in the same way. This is the parametricity principle needed for the proposed
-compiler rule %cite{wadler1989}.
+Assume relational parametricity in the element type and comparator.
+Implementations access opaque elements only through the comparator and preserve
+them as payloads. An encoding that preserves comparison outcomes transports
+the pair contract and stability to arbitrary element types %cite{wadler1989}.
 
 The compiler must establish this uniformity for the implementation under
 verification. Runtime inspection of the element type or another operation that
@@ -239,12 +224,11 @@ def pure List<T>.sortedWith(c : Comparator<T>) : List<T> = implement~
 The text following `implement~` is an unquoted literal that supplies the
 prompt for the LLM agent. It can span indented continuation lines.
 
-The examples communicate the intended use and run against each candidate.
-The contracts generate universal proof obligations. The agent may propose code,
-auxiliary lemmas and proof certificates. The compiler checks the resulting
-implementation against the contract, including termination and purity.
-For an interface, each concrete implementation discharges those obligations
-before its clients can use the exported certificates.
+Examples test each candidate, while contracts generate universal proof
+obligations. The agent may supply code, lemmas and certificates, which the
+compiler checks against the contract, including termination and purity.
+Every concrete implementation must discharge these obligations before clients
+can use its certificates.
 
 The textual prompt can guide an algorithm or allocation strategy. A property that
 clients need as a guarantee must also be expressed in a contract and proved.
@@ -345,10 +329,10 @@ The inductive presentation supports structural recursion, pattern matching
 and induction. Refinements express properties such as positivity or parity
 in signatures. Native implementations provide efficient arithmetic.
 
-The compiler transports values and certificates through the verified
-correspondences. Native operations must satisfy the laws expressed through the
-inductive and refinement views. Users can therefore combine structural proofs
-and precise result types with the efficient execution of those operations.
+The compiler transports values and certificates through these verified
+correspondences. Native operations must satisfy the inductive and refinement
+laws, combining structural proofs and precise result types with efficient
+execution.
 
 ## Parity of natural numbers
 
@@ -450,10 +434,8 @@ shown to be equivalent to an inductively definable predicate.
 typealias List<T>.Index = Nat{{ it < this.size }}
 ```
 
-Here `this` is the particular list, and `it` is the candidate natural number.
-The type contains precisely the valid indices of that list. A value of this
-type certifies the bound needed for indexing. The index type of an empty list
-has no inhabitants.
+Here `this` denotes the list and `it` a candidate natural. Values of this type
+certify valid indices; an empty list has none.
 
 This equivalence is a proof obligation of the refinement declaration.
 A runtime membership check is available when the predicate also has an
@@ -472,12 +454,9 @@ establish Nat    ≡ Int{{0 <= it}}
           NegInt ≡ Int{{it < 0}}
 ```
 
-These equivalences identify naturals with nonnegative mathematical integers,
-positive integers with positive naturals, and negative integers with their
-negative refinement. They expose the correspondences to type elaboration and
-proof search, connecting the inductive views with refinements of the native
-types. The implementation retains its efficient binary storage and transparent
-promotion to `BigInt`.
+These equivalences connect inductive views and refinements of native types in
+elaboration and proof search. Binary storage and transparent promotion to
+`BigInt` remain unchanged.
 
 For arbitrary integer bounds `n1` and `n2`, intersections of one-sided bounds
 have the following normal forms.
@@ -562,10 +541,9 @@ are additional properties that particular orders may supply. A lawful
 `c.compare(a, b) <= 0`, and hence supplies an `Ord<T>`.
 The empty list is sorted under every such preorder.
 
-The nonempty constructor requires a sorted tail and, when that tail has a
-first element, the head must precede it. An empty tail discharges the condition
-for a singleton list. The compiler's bounds reasoning also certifies that
-`tail.first` is accessed only in the nonempty branch.
+The nonempty constructor requires a sorted tail and a head that precedes its
+first element whenever it has one. The empty-tail guard certifies that
+`tail.first` is only accessed when defined.
 
 The constructor requirement can be a noncomputable proposition. For such an
 `Ord<T>`, construction requires a compile-time certificate of the relation.
@@ -579,11 +557,8 @@ selected tail element. If both indices select tail elements, the induction
 hypothesis applies with both indices decreased by one. The premise `i < j`
 rules out the remaining cases.
 
-The constructors give an inductive presentation of the sorted-list predicate.
-Construction therefore produces a certificate relating every ordered pair of
-positions. A consumer can instantiate it at the positions it needs.
-Once construction succeeds, the certified value supports later operations
-whose requirements depend on sortedness.
+Each constructed sorted list therefore carries a certificate for every
+ordered pair of valid positions, which consumers can instantiate as needed.
 
 ## Sorting under an undecidable order
 
@@ -624,12 +599,10 @@ sortedness under an undecidable order.
 
 %begin{samepage}
 
-This returns us to specification-driven development. The public signature
-provides length and ordering evidence, named contracts provide multiplicity and
-stability, and examples give the reader a concrete starting point. An
-implementation written by a programmer or generated by an agent is accepted
-when the compiler checks its obligations. The resulting certificates make its
-guarantees available throughout the rest of the program.
+Signatures carry length and ordering evidence, named contracts add
+multiplicity and stability, and examples supply concrete tests. The compiler
+checks implementations and exports their certificates, whether the code was
+written by a programmer or generated by an agent.
 
 %end{samepage}
 

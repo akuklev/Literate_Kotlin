@@ -26,9 +26,7 @@ cp build/papers/kotlin_liquid.pdf papers/pdf/
 The paper is registered in the shared catalog, so the existing papers workflow
 also builds it and checks reproducible PDF bytes.
 
-Additional body cuts are recorded as [wording suggestions](WORDING_SUGGESTIONS.md)
-for author approval. They are separate from the requested abstract rewrite and
-unit-test clarification.
+The [wording review](WORDING_SUGGESTIONS.md) records the twelve approved edits to the manuscript.
 
 ## Initial drafting decisions
 
