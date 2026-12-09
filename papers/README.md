@@ -13,6 +13,9 @@ The eight papers linked from the Kotlin overview have editable UTF-8 sources and
 | Literate Kotlin | [literate.tex](literate.tex) | [PDF](pdf/kotlin_literate.pdf) |
 | Academic Kotlin | [academic.tex](academic.tex) | [PDF](pdf/kotlin_academic.pdf) |
 
+Abstracts use `:::Abstract` … `:::`. Empty rows within Literate Kotlin code
+blocks use the paragraph spacing of the surrounding prose.
+
 ## Liquid Kotlin
 
 The new specification-driven development paper has its own subproject and uses

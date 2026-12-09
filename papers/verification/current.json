@@ -202,7 +202,7 @@
   },
   "literate": {
     "reference_sha256": "a2aee83795d3a71c49ba2e154168c750c171c86516ade92527be4ca5ba94d519",
-    "built_sha256": "f4e4d34f8a26b8016a42be01ca63340324ec457db29407340d23e6fb2a0fa674",
+    "built_sha256": "f46888dea59e8e30b3c5241b013068aa7ea946ba562d10cc6e87ed31f1c78336",
     "identical_bytes": false,
     "reference_pages": 4,
     "built_pages": 4,
@@ -220,7 +220,7 @@
       },
       {
         "page": 2,
-        "changed_pixels": 40271,
+        "changed_pixels": 40573,
         "total_pixels": 2005644,
         "same_dimensions": true,
         "same_pixels": false,
@@ -238,7 +238,7 @@
       },
       {
         "page": 4,
-        "changed_pixels": 17134,
+        "changed_pixels": 109240,
         "total_pixels": 2005644,
         "same_dimensions": true,
         "same_pixels": false,
@@ -249,7 +249,7 @@
   },
   "academic": {
     "reference_sha256": "c22277abc5f1e0a7c2a05c216702ba14702886164f6a88b9774a84d940f7a7fc",
-    "built_sha256": "97d016629d002e0314699ae890effd5a4d4e3ab25c6989b0f3092af2e0172c13",
+    "built_sha256": "ebf805ded011c2d8949b71f70dd434eda370d84e12fad53ecae01a949f11ac5b",
     "identical_bytes": false,
     "reference_pages": 3,
     "built_pages": 3,
@@ -267,7 +267,7 @@
       },
       {
         "page": 2,
-        "changed_pixels": 26884,
+        "changed_pixels": 164803,
         "total_pixels": 2005644,
         "same_dimensions": true,
         "same_pixels": false,
