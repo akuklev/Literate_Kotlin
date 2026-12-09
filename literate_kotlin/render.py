@@ -15,15 +15,52 @@ from pygments.formatters import LatexFormatter
 
 from .document import align_header, code_fences, fenced
 from .overlays import Overlay, Sources, overlays
-from .lexers import LEXERS, lexer_for, scan
+from .lexers import LEXERS, LiterateKotlinLexer, lexer_for, scan
 
 class LiterateKotlinStyle(DefaultStyle):
     styles = {**DefaultStyle.styles, String.Other: "italic " + DefaultStyle.styles[String]}
 
 
-FORMAT = LatexFormatter(commandprefix="PYG", style=LiterateKotlinStyle)
+LITERATE_SPACING = r"""
+\makeatletter
+\providecommand{\LiterateCodeSpacing}{%
+  \edef\LiterateCodeStrut{\vrule width0pt
+    height\the\dimexpr\baselineskip*7/10\relax
+    depth\the\dimexpr\baselineskip*3/10\relax}%
+  \let\LiterateOriginalFormatLine\FancyVerbFormatLine
+  \def\FancyVerbFormatLine##1{\LiterateCodeStrut\LiterateOriginalFormatLine{##1}}%
+  \let\LiterateOriginalProcessLine\FV@ListProcessLine
+  \def\FV@ListProcessLine##1{%
+    \if\relax\detokenize{##1}\relax
+      \hbox{\setbox0=\hbox{\LiterateOriginalProcessLine{##1}}%
+        \ht0=\LiterateCodeParagraphSkip\relax\dp0=0pt\box0}%
+    \else\LiterateOriginalProcessLine{##1}\fi
+    \baselineskip=0pt\lineskip=0pt}%
+}
+\makeatother
+"""
+
+
+class ListingFormatter(LatexFormatter):
+    def get_style_defs(self, arg=""):
+        return super().get_style_defs(arg) + LITERATE_SPACING
+
+
+FORMAT = ListingFormatter(commandprefix="PYG", style=LiterateKotlinStyle)
 def highlighted(code, language):
-    return highlight(code, lexer_for(language), FORMAT)
+    lexer = lexer_for(language)
+    rendered = highlight(code, lexer, FORMAT)
+    if isinstance(lexer, LiterateKotlinLexer):
+        rendered = re.sub(r"(?m)^(?:[ \t]|\\PYG\{\+?w\}\{[ \t]*\})+$", "", rendered)
+    if isinstance(lexer, LiterateKotlinLexer) and re.search(r"\n\n", rendered):
+        # Preserve the source rows and the single Verbatim environment. Empty
+        # rows use the surrounding paragraph skip; ordinary/wrapped rows keep
+        # their code baseline. Numbered literal source PDFs have their own formatter.
+        rendered = rendered.replace(r"\begin{Verbatim}[",
+                                    r"\begin{Verbatim}[formatcom*=\LiterateCodeSpacing,", 1)
+        rendered = (r"\begingroup\edef\LiterateCodeParagraphSkip{\the\dimexpr\parskip\relax}" +
+                    "\n" + rendered + r"\endgroup" + "\n")
+    return rendered
 
 
 def filename_title(manuscript):
