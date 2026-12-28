@@ -60,7 +60,11 @@ PREAMBLE = r"""\documentclass{article}
 \newcommand{\BeginBlock}{\setbox\SourceBlock=\vbox\bgroup}
 \newcommand{\EndBlock}[4]{\egroup
   \ifdim\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip\relax>\textheight
-    \typeout{LKT extra sp: \number\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip-\textheight\relax}\fi
+    \typeout{LKT extra sp: \number\dimexpr\ht\SourceBlock+\dp\SourceBlock+\topskip-\textheight\relax}%
+    % An oversized box can make the output routine retry the same page forever.
+    % Keep a placeholder on this pass. The taller pass will render the block.
+    \setbox\SourceBlock=\hbox{}%
+  \fi
   \nointerlineskip\box\SourceBlock
   \InsertMark{source-first}{#1}\InsertMark{source-last}{#2}%
   \ifnum#3>0\relax

@@ -126,6 +126,26 @@ class SourceListing(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
                          "requires LuaLaTeX, latexmk and PyMuPDF")
+    def test_measurement_pass_keeps_oversized_blocks_off_a4_pages(self):
+        import pymupdf
+        from literate_kotlin.render import compile_pdf
+
+        source = "before\nstart\n\n" + "tall\n" * 100 + "\nend\nafter\n"
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            tex = root / "listing.tex"
+            tex.write_text(listing_tex(source, "example.lkt").replace("@extra@sp", "0sp", 1), encoding="utf-8")
+            compile_pdf(tex, root)
+            self.assertRegex(tex.with_suffix(".log").read_text(), r"LKT extra sp: [1-9]\d*")
+            with pymupdf.open(tex.with_suffix(".pdf")) as pdf:
+                self.assertEqual(len(pdf), 1)
+                text = pdf[0].get_text()
+                self.assertIn("before", text)
+                self.assertIn("after", text)
+                self.assertNotIn("tall", text)
+
+    @unittest.skipUnless(shutil.which("lualatex") and shutil.which("latexmk") and find_spec("pymupdf"),
+                         "requires LuaLaTeX, latexmk and PyMuPDF")
     def test_pdf_labels_wrapping_and_breaks(self):
         import pymupdf
 
