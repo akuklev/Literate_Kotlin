@@ -114,12 +114,14 @@ class OrbitalField internal constructor(
         }
     }
 
-    fun surfaceDensity(samples: FloatArray, spin: Int, basis: Int): Double {
+    fun surfaceDensity(samples: FloatArray, spin: Int, basis: Int, probability: Double = 0.9): Double {
         require(scattering == null && spin in 0..2 && basis in 0..3)
-        return series?.surfaceDensity(samples, polar, spin, basis) ?: requireNotNull(oscillator).surfaceDensity()
+        return series?.surfaceDensity(samples, polar, spin, basis, probability)
+            ?: requireNotNull(oscillator).surfaceDensity(probability)
     }
 
-    fun packetLevels(separate: Boolean) = requireNotNull(scattering).packetLevels(separate)
+    fun packetLevels(separate: Boolean, probability: Double = 0.9) =
+        requireNotNull(scattering).packetLevels(separate, probability)
 
     fun motion(time: Double) = oscillator?.motion(time) ?: doubleArrayOf()
 }

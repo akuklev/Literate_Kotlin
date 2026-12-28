@@ -197,11 +197,13 @@ Select Coulomb and press **Show** beside **Associated spherical system**. When t
 
 For **Freehand**, the associated spherical system automatically uses the left endpoint as its centre. The profile at $x=r$ determines the potential out to the last knot, and the right lead sets its value at infinity. Smooth, linear and stepped curves all work. Editing the curve updates the radial solutions. The one-dimensional plots keep their original interpretation and state.
 
-![Spin-up component of the Coulomb 3d orbital](helpers/orbitals.png)
+Under **Cloud coloring**, choose **50% probability surface** to see the densest regions holding half the probability of the selected state or spin component. Switch to **90% probability surface** to see more of the outer lobes. Changing opacity leaves the boundary in place. In 2D the corresponding options draw probability contours.
 
-Select **90% probability surface** to see a translucent shell with reflected highlights. The boundary encloses approximately 90% of the probability of the selected state or spin component. The opacity slider leaves this surface in place. In 2D the corresponding choice is **90% probability contour**. For a moving packet the boundary encloses 90% of the probability in the computed disk or ball at the current time. In split view each wave has its own boundary. A weak complementary wave appears faint. A monochromatic incoming wave has infinite norm, so this choice is unavailable.
+| Spin-up component of the Coulomb 3d orbital | 50% probability surface | 90% probability surface |
+|:---:|:---:|:---:|
+| ![Cloud](helpers/orbitals.png) | ![Inner surface](helpers/orbital-half.png) | ![Outer surface](helpers/orbital-surface.png) |
 
-![The 90% probability surface of the same orbital](helpers/orbital-surface.png)
+For a moving packet the percentage refers to the probability in the computed disk or ball at the current time. In split view each wave has its own boundary. A weak complementary wave appears faint. A monochromatic incoming wave has infinite norm, so these choices are unavailable.
 
 The scattering solver continues the amplitudes past the corners of the initial viewport, including the two separate wave panes. After a pan or zoom-out it can extend the numerical grid to four times the original framing radius. The existing field stays visible during the calculation. The axes use the scale, ticks, arrowheads and typeset labels of **Wavefunction in 3D**, with spatial coordinates in ångströms.
 

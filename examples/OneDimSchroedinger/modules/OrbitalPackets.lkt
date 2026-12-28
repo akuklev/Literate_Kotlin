@@ -215,7 +215,7 @@ each sample to retain the interference term, then use the same
 Each sample contributes its density times the area or volume it
 represents. The planar area element is $r\,dr\,dθ$. In space the volume
 element is $r^2\sin θ\,dr\,dθ\,dφ$. Factors common to every sample cancel
-when we find the 90% level. We restore them when computing the weights
+when we find the density level. We restore them when computing the weights
 that set the opacity of the two surfaces.
 
 The radial grid used to propagate the wave resolves its oscillations.
@@ -223,7 +223,7 @@ To locate the surface we can visit fewer radii. We keep at least 160
 intervals along a radius and at least five samples per initial packet
 width wherever the grid permits.
 
-@def ScatteringCloud.packetLevels(separate : Boolean) : DoubleArray
+@def ScatteringCloud.packetLevels(separate : Boolean, probability : Double) : DoubleArray
   require(!beam.single)
   val planar = (beam.dimensions = 2)
   val first = DoubleArray(32768)
@@ -263,7 +263,7 @@ width wherever the grid permits.
           recordDensity(second,(a-c)*(a-c)+(b-d)*(b-d),measure)
         else recordDensity(first,a*a+b*b,measure)
   val volume = 2*PI/(rays*(height-1))*dr*dr*(if (planar) 1.0 else PI*dr)
-  val level = enclosingLevel(first)
+  val level = enclosingLevel(first,probability)
   val mass = first.sum()*volume
-  return doubleArrayOf(level,if (separate) enclosingLevel(second) else level,
+  return doubleArrayOf(level,if (separate) enclosingLevel(second,probability) else level,
                         mass,if (separate) second.sum()*volume else mass)

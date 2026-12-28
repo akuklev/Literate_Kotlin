@@ -103,10 +103,14 @@
     return port.orbital(ell,nodes,j,mj,family==='coherent',family==='coherent' ? mean : 0);
   });
   const spin = $derived(choices.spin===1 && field?.upProbability===0 || choices.spin===2 && field?.upProbability===1 ? 0 : choices.spin);
-  const palette = $derived(family==='incoming' && choices.palette===3 ? 1 :
+  // Both boundaries use the same material. Only the enclosed mass changes.
+  const surfaces = new Map([[4,50],[3,90]]);
+  const palette = $derived(family==='incoming' && surfaces.has(choices.palette) ? 1 :
     choices.palette ?? (fixedAngular && dimensions===3 ? 2 : 1));
+  const percent = $derived(surfaces.get(palette) ?? 0);
   const options = $derived({
-    light, palette, spin, basis, exposure:choices.exposure, cut:choices.cut && dimensions===3,
+    light, palette:percent ? 3 : palette, probability:percent/100,
+    spin, basis, exposure:choices.exposure, cut:choices.cut && dimensions===3,
     separate:choices.separate && beam, complementary, showPotential:beam && choices.showPotential
   });
 
@@ -284,7 +288,11 @@
         <option value={0}>{words.plain}</option>
         <option value={1}>{words.hue}</option>
         <option value={2}>{words.contrast}</option>
-        {#if family!=='incoming'}<option value={3}>{dimensions===3 ? words.shell : words.contour}</option>{/if}
+        {#if family!=='incoming'}
+          {#each surfaces as [id,p]}
+            <option value={id}>{dimensions===3 ? words.shell(p) : words.contour(p)}</option>
+          {/each}
+        {/if}
       </select>
     </label>
     <div class="appearance">
@@ -331,7 +339,7 @@
   </div>
 </div>
 <footer>
-  <span>{palette===3 ? (moving ? words.packetBoundary : words.enclosed)+' '+(dimensions===3 ? words.rotate : words.navigate)
+  <span>{percent ? (moving ? words.packetBoundary(percent) : words.enclosed(percent))+' '+(dimensions===3 ? words.rotate : words.navigate)
     : dimensions===3 ? words.cloud : words.navigate}</span>
   <span>{words.caption} <a href="https://lambdawaves.magic-commons.com/" target="_blank" rel="noopener noreferrer">LambdaWaves ↗</a></span>
 </footer>

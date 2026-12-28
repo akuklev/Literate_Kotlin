@@ -488,15 +488,17 @@ projections without introducing a spin-dependent interaction.
 
 :::Figure[htbp]
 %centering
-%includegraphics[width=.47\linewidth]{helpers/orbitals.png}\hfill\includegraphics[width=.47\linewidth]{helpers/orbital-surface.png}
-%caption{The spin-up component of $3d$ at $t=0$ for $j=5/2$ and $m_j=1/2$, as a cloud and as a surface enclosing 90\% of its probability.}
+%includegraphics[width=.32\linewidth]{helpers/orbitals.png}\hfill\includegraphics[width=.32\linewidth]{helpers/orbital-half.png}\hfill\includegraphics[width=.32\linewidth]{helpers/orbital-surface.png}
+%caption{The spin-up component of $3d$ at $t=0$ for $j=5/2$ and $m_j=1/2$. From left to right, the cloud and the surfaces enclosing 50\% and 90\% of its probability, all at the same scale.}
 :::
 
 Opacity represents density. **Phase** uses the same color wheel as the
 other views. **Gold and graphite** emphasizes the sign of the real part.
-Choose **90% probability surface** to see a reflecting, translucent
-boundary around the densest regions. Changing opacity leaves its shape
-fixed. The planar version draws a contour at the corresponding level.
+In **Cloud coloring**, choose **50% probability surface** to see the
+densest regions that hold half of the probability. Switch to
+**90% probability surface** to see how far the lobes extend. Both
+surfaces are translucent. Changing opacity leaves their shapes fixed.
+In 2D the same choices draw contours.
 The soft shading of the clouds takes inspiration from
 [LambdaWaves](https://lambdawaves.magic-commons.com/), a browser application
 for exploring molecular orbitals.
@@ -505,6 +507,8 @@ In **2D** the angular functions live on a circle and the
 [radial equation](modules/RadialOrbitals.lkt) changes. For $|m|=2$,
 compare the two rotating modes with their four-lobed cosine and sine
 combinations. Each has a stationary density.
+
+%clearpage
 
 The radial plot shows $V_{\mathrm{eff}}$, the mean energy and, on a
 separate scale, the probability per unit radius. This probability
@@ -543,7 +547,7 @@ can make it visible while the packet is still approaching.
 resets the clock. In a harmonic oscillator a coherent state follows an
 ellipse without spreading.
 
-For a moving packet the surface encloses 90% of the probability in the
+For a moving packet the percentage refers to the probability in the
 computed region at the current time. In split view each wave has its own
 boundary. A monochromatic incoming wave has infinite norm, so it has no
 such surface.

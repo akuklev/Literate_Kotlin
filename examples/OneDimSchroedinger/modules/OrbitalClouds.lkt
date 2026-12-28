@@ -163,8 +163,11 @@ of time. The latter follows from the triangle inequality.
     return samples
 
 A second rendering surrounds the densest part of an orbital with a
-translucent surface. Choose a level $λ$ so that
-$\int_{\rho\ge λ}\rho\,dV=0.9\int\rho\,dV.$
+translucent surface. For an enclosed probability $p$ of 50% or 90%,
+choose a density level $λ$ such that
+$\int_{\rho\ge λ}\rho\,dV=p\int\rho\,dV.$
+The 50% surface surrounds the dense core. Lowering $λ$ to include
+90% reveals the outer lobes.
 Selecting a single spin component restricts both integrals to that
 component. In two dimensions the same construction gives a contour.
 We accumulate probability in logarithmic density bins, using the
@@ -172,7 +175,8 @@ radial mesh and the polar area element. The two factors of the density
 multiply, so their bin indices add. Scaling lengths by the camera's
 reference radius keeps the level in the same units as the GPU texture.
 
-@def OrbitalSeries.surfaceDensity(samples polar : FloatArray, spin basis : Int32) : Double
+@def OrbitalSeries.surfaceDensity(samples : FloatArray, polar : FloatArray,
+                                  spin : Int32, basis : Int32, probability : Double) : Double
   val planar = (mode.dimensions = 2)
   val bins = DoubleArray(32768)
   val direction = IntArray(257)
@@ -201,10 +205,11 @@ reference radius keeps the level in the same units as the GPU texture.
     val index = bins.size.div(2)+round(128*log2(radial)).toInt()
     for (j in weight.indices)
       bins[(index+direction[j]).coerceIn(0,bins.lastIndex)] += mass*weight[j]
-  return enclosingLevel(bins)
+  return enclosingLevel(bins,probability)
 
-@def enclosingLevel(bins : DoubleArray) : Double
-  var remaining = bins.sum()*0.1
+@def enclosingLevel(bins : DoubleArray, probability : Double) : Double
+  require(0.0 < probability && probability < 1.0)
+  var remaining = bins.sum()*(1.0-probability)
   if (remaining <= 0.0) return 0.0
   for (i in bins.indices)
     remaining -= bins[i]
@@ -229,14 +234,21 @@ $(A\cos ωt,B\sin ωt)$ and the Gaussian retains its width. Its phase is
 $\boldsymbol k⋅(\boldsymbol r-\boldsymbol Q/2)-dωt/2$. Reversing $B$
 reverses the direction of travel.
 
+For this Gaussian the squared distance from the centre in units of
+$b^2$ has a gamma distribution with shape $d/2$ and unit scale. If
+$q_p$ is its $p$-quantile, the density at the boundary is $e^{-q_p}$
+times the peak density. In the plane this ratio reduces to $1-p$.
+
 @class OscillatorCloud(val p : Profile, val dimensions : Int32, val major : Double, val minor : Double)
   val length = p.radialScale()
   val omega = 2*p.alpha()/(length*length)
   val radius = max(major,abs(minor))+3*length
   val energy = omega*(dimensions+(major*major+minor*minor)/(length*length))/2
-  // Quantile of the squared radius in oscillator lengths.
-  def surfaceDensity() : Double
-    return if (dimensions = 2) 0.1 else exp(-3.125694315585)
+  def surfaceDensity(probability : Double) : Double
+    require(probability = 0.5 || probability = 0.9)
+    if (dimensions = 2) return 1.0-probability
+    val q = if (probability = 0.5) 1.182986942188 else 3.125694315585
+    return exp(-q)
   def motion(t : Double) : DoubleArray
     val angle = omega*t
     val x = major*cos(angle)

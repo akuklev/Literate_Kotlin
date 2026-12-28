@@ -29,9 +29,9 @@ function spinNorm(field, offset) {
 
 // Integrate on a finer angular grid using raw densities to check the
 // logarithmic threshold, including a real planar d wave and each spin.
-function enclosedProbability(field, time, spin, basis) {
+function enclosedProbability(field, time, spin, basis, probability) {
   const values=field.samples(time), space=field.dimensions===3;
-  const level=field.surfaceDensity(values,spin,basis)/field.focus**field.dimensions;
+  const level=field.surfaceDensity(values,spin,basis,probability)/field.focus**field.dimensions;
   const at=i=>field.radius*(i/(field.width-1))**(field.quadratic ? 2 : 1);
   let total=0, enclosed=0;
   for (let j=0;j<1024;j++) {
@@ -90,10 +90,10 @@ function packetMoment(field, time) {
 
 // Independently sum every polar sample in a centred packet. Its azimuth
 // is immaterial. The split fields have distinct density thresholds.
-function checkPacketSurface(field) {
+function checkPacketSurface(field,probability) {
   const values=field.samples(1.5);
-  const [whole,,mass]=field.packetLevels(false);
-  const [incident,other,incidentMass,otherMass]=field.packetLevels(true);
+  const [whole,,mass]=field.packetLevels(false,probability);
+  const [incident,other,incidentMass,otherMass]=field.packetLevels(true,probability);
   const levels=[whole,incident,other];
   const enclosed=[0,0,0],total=[0,0,0];
   const space=field.dimensions===3;
@@ -111,7 +111,7 @@ function checkPacketSurface(field) {
     }
   }
   for(const [i,w] of [mass,incidentMass,otherMass].entries()) {
-    close(enclosed[i]/total[i],.9,.005);
+    close(enclosed[i]/total[i],probability,.005);
     const dv=2*Math.PI*(space ? Math.PI : 1)/(field.height-1)*(field.radius/(field.width-1))**field.dimensions;
     close(w,total[i]*dv,.003);
   }
@@ -226,10 +226,12 @@ export function checkOrbitalMath() {
     // For hydrogen 1s, rho(r)/rho(0) = exp(-u). Its tail is exactly
     // exp(-u) times the first d terms of the exponential series.
     const ground=atom.orbital(0,0,1,1,false,0), a=ground.samples(0);
-    const level=ground.surfaceDensity(a,1,0);
     const centre=ground.focus**d*a[0]**2/(d===3 ? 4*Math.PI : 2*Math.PI);
-    const u=-Math.log(level/centre);
-    close(Math.exp(-u)*(1+u+(d===3 ? u*u/2 : 0)),.1,.002);
+    for (const p of [.5,.9]) {
+      const level=ground.surfaceDensity(a,1,0,p), u=-Math.log(level/centre);
+      close(Math.exp(-u)*(1+u+(d===3 ? u*u/2 : 0)),1-p,.002);
+    }
+    close(ground.surfaceDensity(a,1,0),ground.surfaceDensity(a,1,0,.9));
     close(atom.levels(0)[0],-(d===3 ? 1 : 4)*rydberg,1e-6);
     close(atom.levels(2)[1],-rydberg/(3+(d-1)/2)**2,1e-7);
     for (const [j,m] of [[5,1],[3,-1],[5,5],[5,-5]]) {
@@ -257,9 +259,11 @@ export function checkOrbitalMath() {
     close(radialNorm(coherent,0),1,.001);
     close(radialNorm(coherent,6.3),1,.001);
     assert.notDeepEqual(coherent.samples(0),coherent.samples(2));
-    if (d===3) {
-      for (const spin of [0,1,2]) close(enclosedProbability(coherent,2,spin,0),.9,.003);
-    } else close(enclosedProbability(coherent,2,0,2),.9,.003);
+    for (const p of [.5,.9]) {
+      if (d===3) {
+        for (const spin of [0,1,2]) close(enclosedProbability(coherent,2,spin,0,p),p,.003);
+      } else close(enclosedProbability(coherent,2,0,2,p),p,.003);
+    }
 
     // On the forward axis, exp(-πη/2) Γ(b+iη)/Γ(b) multiplies the free
     // plane wave. These constants were evaluated independently with SciPy.
@@ -296,6 +300,17 @@ export function checkOrbitalMath() {
     const omega=2*trap.kinetic/trap.length**2;
     close(trap.levels(2)[1],omega*(4+d/2));
     const oscillator=trap.oscillator(2,-1);
+    // Integrate the Gaussian independently in oscillator lengths.
+    for (const p of [.5,.9]) {
+      const radius=Math.sqrt(-Math.log(oscillator.surfaceDensity(oscillator.samples(0),0,0,p)));
+      const count=16384, step=radius/count;
+      let sum=0;
+      for(let i=0;i<count;i++) {
+        const r=(i+.5)*step;
+        sum+=r**(d-1)*Math.exp(-r*r);
+      }
+      close(sum*step*(d===3 ? 4/Math.sqrt(Math.PI) : 2),p,1e-8);
+    }
     const p=oscillator.motion(Math.PI/(2*omega));
     close(p[0],0); close(p[1],-1); close(p[2],-2/trap.length**2);
     for (const kind of ['mie','yukawa','morse','wall','well']) {
@@ -330,7 +345,7 @@ export function checkOrbitalMath() {
       }
       assert.ok(before.x<-8 && Math.abs(impact.x)<1 && after.x>2);
       assert.ok(impact.scattered>before.scattered+.1);
-      checkPacketSurface(field);
+      for (const p of [.5,.9]) checkPacketSurface(field,p);
       close(packetMoment(field,0).norm,before.norm);
       assert.ok(packetMoment(field,120).norm<.001);
       for (const b of [4,-4]) {
@@ -525,6 +540,15 @@ export async function checkOrbitalUI(browser) {
     await control('palette').selectOption('3');
     assert.ok(await change(hazy,await screen())>3000,'new probability shell');
     if (snapshot) await saveStage('orbital-surface');
+    const outer=await screen();
+    await control('palette').selectOption({label:'50% probability surface'});
+    assert.match(await orb.locator('footer').innerText(),/encloses 50%/);
+    const core=await screen();
+    assert.ok(await change(outer,core)>3000,'a smaller surface must replace the cached 90% surface');
+    if (snapshot) await saveStage('orbital-half');
+    await control('palette').selectOption({label:'90% probability surface'});
+    assert.match(await orb.locator('footer').innerText(),/encloses 90%/);
+    assert.ok(await change(core,await screen())>3000,'the outer surface returns at fixed time');
     await control('j').selectOption('3');
     assert.equal(await control('mj').locator('option').count(),4);
     await control('mj').selectOption('-3');
@@ -583,7 +607,7 @@ export async function checkOrbitalUI(browser) {
     await control('plane').check();
     await ready('incoming');
     await verifyAxes(2,true);
-    assert.equal(await control('palette').locator('option[value="3"]').count(),0);
+    assert.equal(await control('palette').locator('option[value="3"],option[value="4"]').count(),0);
     await orb.getByRole('button',{name:'3D',exact:true}).click();
     await ready('incoming');
     await verifyAxes(3,true);
@@ -659,7 +683,11 @@ export async function checkOrbitalUI(browser) {
     assert.ok(await change(packet,await screen())>1500,'the packet should approach the centre');
     await control('palette').selectOption('3');
     assert.match(await orb.locator('footer').innerText(),/computed region/);
+    const outerContours=await screen();
+    await control('palette').selectOption({label:'50% probability contour'});
+    assert.match(await orb.locator('footer').innerText(),/encloses 50%/);
     const contours=await screen();
+    assert.ok(await change(outerContours,contours)>1500,'both contours use the new enclosed mass');
     await seek(.15);
     assert.ok(await change(contours,await screen())>1500,'both moving contours should follow the clock');
     await preset('well');
@@ -698,9 +726,12 @@ export async function checkOrbitalUI(browser) {
     await control('time').blur();
     close(await page.locator('#controls [name=time]').evaluate(e => e.valueAsNumber),-1);
     await page.setViewportSize({width:375,height:820});
+    await control('palette').selectOption({label:'50% probability surface'});
     for (const lang of ['ru','de','en']) {
       await page.locator('#language').selectOption(lang);
       assert.equal(await orb.locator('h2').textContent(),titles[lang]);
+      assert.match(await control('palette').locator('option:checked').innerText(),/50/);
+      assert.match(await orb.locator('footer').innerText(),/50/);
       assert.ok(await orb.evaluate(e => e.shadowRoot.querySelector('.controls').scrollWidth<=e.clientWidth));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth));
     }

@@ -59,11 +59,11 @@ function pipeline(gl) {
     gl.uniform1i(pass.split,view.split); gl.uniform1i(pass.stacked,view.stacked);
   }
   let surface;
-  function integral(view, field, time, samples, {spin,basis,cut,exposure,palette}, dragging, moving) {
+  function integral(view, field, time, samples, {spin,basis,cut,exposure,probability}, dragging, moving) {
     const {w,h,right,up,front} = view;
     const planar = field.dimensions===2, oscillator = field.family==='oscillator';
     const mono = field.bands===1, packet=field.bands>1;
-    const outline=palette===3 && !mono;
+    const outline=probability>0 && !mono;
     const packetBudget=(moving ? 310000 : 710000)/Math.sqrt(field.modes);
     const budget = dragging ? 140000 : planar ? 1700000 : packet && outline ? packetBudget : moving ? 420000 : 830000;
     const ratio = Math.min(1,Math.sqrt(budget/(w*h)));
@@ -99,10 +99,11 @@ function pipeline(gl) {
     // quantile through camera and exposure changes. A moving packet writes
     // every frame to the same array, so its cache key also includes time.
     if (!outline) surface=null;
-    else if (!surface || surface.samples!==samples || surface.spin!==spin || surface.basis!==basis ||
+    else if (!surface || surface.probability!==probability || surface.samples!==samples ||
+      surface.spin!==spin || surface.basis!==basis ||
       (packet && (surface.time!==time || surface.split!==view.split))) {
-      const level=packet ? field.packetLevels(view.split) : [field.surfaceDensity(samples,spin,basis)];
-      surface={samples,spin,basis,time,split:view.split,level};
+      const level=packet ? field.packetLevels(view.split,probability) : [field.surfaceDensity(samples,spin,basis,probability)];
+      surface={samples,spin,basis,probability,time,split:view.split,level};
     }
     const [left=0,rightLevel=left,leftMass=1,rightMass=1]=surface?.level ?? [];
     gl.uniform2f(project.levels,left,rightLevel);
@@ -291,7 +292,7 @@ export function cloudRenderer(canvas, report) {
     update(next,options) {
       const changed=field!==next;
       const place=changed || style?.separate!==options.separate;
-      const geometry=place || (style?.palette===3)!==(options.palette===3) || ['exposure','spin','basis','cut'].some(k => style?.[k]!==options[k]);
+      const geometry=place || ['probability','exposure','spin','basis','cut'].some(k => style?.[k]!==options[k]);
       if (changed) {
         if (field?.dimensions!==next?.dimensions || field?.family!==next?.family) { camera=initial(next?.bands); moved=false; }
         field=next;
