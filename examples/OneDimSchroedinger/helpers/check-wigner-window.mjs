@@ -42,7 +42,7 @@ export function checkWignerWindow() {
     if (kind === 'custom') assert.ok(port.addChannel(1,0));
     port.configure(kind,model.levels[0],0,false);
     const bound=port.scene('heatmap',0), tail=port.heatmapWindow(camera(bound,2.4,0),0);
-    const decay=Math.sqrt((model.height-model.levels[0])*model.mass/3.80998212);
+    const decay=Math.sqrt((-model.levels[0])*model.mass/3.80998212);
     const i=Math.floor(tail.x.length/2);
     relative(tail.marginalX[i+1]/tail.marginalX[i],Math.exp(-2*decay*(tail.x[i+1]-tail.x[i])),.003);
     relative(tail.marginalY[Math.floor(tail.y.length/2)],bound.marginalY[Math.floor(bound.y.length/2)],.02);

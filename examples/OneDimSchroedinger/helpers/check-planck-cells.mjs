@@ -76,7 +76,15 @@ export function checkPlanckCells() {
     }
   }
   m.select('well');
-  assert.ok(physical().every(c=>c.energy<m.height));
+  assert.ok(physical().length);
+  for (const c of physical()) {
+    near(upperArea(c),tau*c.number);
+    near(c.energy,m.bottom+3.80998212/m.mass*(c.number*Math.PI/m.width)**2);
+    assert.ok(c.energy<0);
+    const positions=c.paths.flatMap(path=>[...path].filter((_,i)=>!(i%2)));
+    near(Math.min(...positions),-m.radius);
+    near(Math.max(...positions),m.radius);
+  }
   m.setNumber('width',.1);
   assert.ok(m.levels.length && p.partialCellOnly);
   assert.deepEqual(physical(),[]);

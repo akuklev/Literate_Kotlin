@@ -60,7 +60,7 @@ export function checkCoherentSpectrum() {
   const f0=sameState(port,0), f1=sameState(port,.21);
   assert.ok(f0.z.some((v,i)=>Math.abs(v-f1.z[i])>.01));
   for (const [kind,target,family,tolerance] of [
-    ['well',5,'gkFinite',.075],['wall',8,'gkFinite',.11],['freehand',8,'gkContinuum',.03],
+    ['well',-8.6,'gkFinite',.075],['wall',8,'gkFinite',.11],['freehand',8,'gkContinuum',.03],
     ['coulomb',-5,'gkBound',.08],['coulomb',5,'gkContinuum',.03]
   ]) {
     model.select(kind);
@@ -75,7 +75,7 @@ export function checkCoherentSpectrum() {
     }
   }
   model.select('well');
-  const top=model.levels.at(-1), bridge=(top+model.height+1)/2;
+  const top=model.levels.at(-1), bridge=(top+1)/2;
   port.configure('coherent',bridge,0,false);
   assert.equal(port.family,'gkMixed');
   const mixed=observed(port.scene('scatter3d',0),model);

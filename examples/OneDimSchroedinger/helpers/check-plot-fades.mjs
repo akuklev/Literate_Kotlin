@@ -9,7 +9,7 @@ export function checkMarginSamples() {
   model.select('well');
   port.configure('selected',18,0,false);
   plane.resizePlot(new PlotArea(744,356,52,44,672,309));
-  const home=port.densityWindow(plane,0), k=Math.sqrt((port.energy-model.height)*model.mass/3.80998212);
+  const home=port.densityWindow(plane,0), k=Math.sqrt(port.energy*model.mass/3.80998212);
   for (const extended of [port.densityWindow(plane,0,true),space.sample(port,'scatter3d',0,true)]) {
     assert.ok(extended.x[0]<home.x[0] && extended.x.at(-1)>home.x.at(-1));
     assert.equal(extended.positionLimit,home.positionLimit);
@@ -69,7 +69,8 @@ export async function checkPlotFades(browser, url=new URL('../OneDimSchroedinger
         },kind);
         await checkRamp(svg,(d,j)=>[right+d,y+j],band,2);
       }
-      for (let i=0;i<6;i++) await svg.press('ArrowRight');
+      // Carry the left edge past +ℓ/2 so both samples lie on the zero exterior.
+      for (let i=0;i<8;i++) await svg.press('ArrowRight');
       const pinned=await svg.evaluate(el=>{
         const left=el.querySelector('clipPath rect').x.baseVal.value;
         const line=el.querySelector('polyline.potential').points;
@@ -94,8 +95,8 @@ export async function checkPlotFades(browser, url=new URL('../OneDimSchroedinger
         return {right,y,band:mask.x.baseVal.value+mask.width.baseVal.value-right};
       });
       await checkRamp(canvas,(d)=>[g.right+d,g.y],g.band);
-      // Lower the top of the energy window until the transmitted density crosses it.
-      for (let i=0;i<8;i++) await canvas.press('ArrowDown');
+      // Zero starts halfway up the window. Leave a tenth of its height above zero.
+      for (let i=0;i<4;i++) await canvas.press('ArrowDown');
       const {x,top,band}=await pane.evaluate(el=>{
         const svg=el.querySelector('svg'), box=svg.querySelector('clipPath rect').getBBox();
         return {x:box.x+.88*box.width,top:box.y,band:box.y-svg.querySelector('mask').y.baseVal.value};

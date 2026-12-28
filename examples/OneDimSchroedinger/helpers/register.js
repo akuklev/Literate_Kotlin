@@ -9,6 +9,7 @@ import { browserLanguages, chooseLanguage } from '../locales/language.js';
 import { join } from './shared-potential.js';
 import './quantum-elements.js';
 import './potential-selector.js';
+import './orbitals-element.js';
 
 class SchroedingerWidget extends HTMLElement {
   static observedAttributes = ['potential-id', 'view', 'energy', 'level', 'separate', 'from-right', 'bound-only', 'lang'];
@@ -155,7 +156,9 @@ class SchroedingerWidget extends HTMLElement {
   #animate = now => {
     if (!this.#port?.animated) return;
     const elapsed = (now - this.#lastTick) / 1000;
-    if (elapsed >= 1 / 30) {
+    // Two 60 Hz frame timestamps can differ by 33.3 ms after rounding.
+    // Advance by the actual elapsed time even when accepting that frame.
+    if (elapsed >= 1 / 30 - .00025) {
       this.#lastTick = now;
       this.#seconds += elapsed;
       this.#frames.set(this.#port.frame(this.#seconds));

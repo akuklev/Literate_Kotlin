@@ -138,7 +138,7 @@
     border:1px solid currentColor;border-radius:.25rem;padding:.2rem .45rem;cursor:pointer}
   .reset:disabled{opacity:.5;cursor:default}
   @container(max-width:32rem){.view-actions.single{grid-area:actions;margin-block:.25rem}}
-  canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
   canvas:active{cursor:grabbing}
   canvas:focus-visible,button:focus-visible{outline:2px solid var(--accent,#4284b1);outline-offset:-2px}
   p{position:absolute;margin:1rem}

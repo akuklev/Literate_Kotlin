@@ -348,6 +348,8 @@
     gap:1px;background:var(--schroedinger-border,#a5b4bc)}
   .expanded,.fullscreen{position:fixed;inset:0;z-index:1000;width:100%;height:100%;height:100dvh;border:0;
     display:flex;flex-direction:column;overscroll-behavior:contain}
+  /* The figure fills the screen. A native backdrop can outlive a rapid fullscreen exit. */
+  figure::backdrop{display:none}
   .expanded .plots,.fullscreen .plots{flex:1;min-height:0;height:auto}
   .notice{margin:1rem}
   .notice p{margin:0}

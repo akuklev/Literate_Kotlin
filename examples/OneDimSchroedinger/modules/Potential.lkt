@@ -18,14 +18,19 @@ The Coulomb example is the regular half-line problem, with $ψ(0)=0$.
               val interpolation : String, val knots : List<Knot>,
               val depth : Double = 12.0, val equilibrium : Double = 2.4,
               val repulsion : Double = 12.0, val attraction : Double = 6.0,
-              val inverseRange : Double = 0.95, val screening : Double = 0.6)
+              val inverseRange : Double = 0.95, val screening : Double = 0.6,
+              val quartic : Double = 0.8, val offset : Double = 1.65,
+              val diffuseness : Double = 0.15, val bottom : Double = -13.6)
   val maximumValue = when (kind)
-    "well" -> height
+    in finiteWells -> max(0.0,bottom)
     "coulomb", "yukawa" -> 0.0
     "freehand" -> freehandMaximum()
     else -> Double.POSITIVE_INFINITY
 
-@val potentialKinds = listOf("box", "well", "wall", "oscillator", "coulomb", "freehand", "mie", "morse", "yukawa")
+@val finiteWells = listOf("well","woods-saxon")
+
+@val potentialKinds = listOf("box","wall","coulomb","freehand","mie","morse","yukawa") +
+                      finiteWells + oscillators
 
 @def preset(kind : String) : Profile
   require(kind in potentialKinds)
@@ -39,20 +44,33 @@ The Coulomb example is the regular half-line problem, with $ψ(0)=0$.
     else -> 2.0
   val points = listOf(Knot(0.0, 14.0), Knot(1.0 / 3, 0.2),
                       Knot(2.0 / 3, 20.0), Knot(1.0, 6.0))
-  return Profile(kind, mass, width, 13.6, 100.0, 1.0, "smooth", points)
+  val barrier = if (kind in oscillators) 8.0 else 13.6
+  return Profile(kind, mass, width, barrier, 100.0, 1.0, "smooth", points)
 
 @def Profile.alpha() = kineticUnit / mass
 
 @def Profile.bohr() = 2.0 · alpha() / (coulombUnit · charge)
 
+Both finite wells have centre $x=0$, radius $R=ℓ/2$ and zero potential
+at either infinity. The signed level $V_0=V(0)$ turns a well into a
+barrier as it crosses zero. In the one-wall well and the box, $x=0$
+remains the left wall. The freehand editor also measures position from
+its left endpoint.
+
+@def Profile.halfWidth() = width*0.5
+
+@def Profile.leftEdge() = if (kind in finiteWells) -halfWidth() else 0.0
+
+@def Profile.rightEdge() = if (kind in finiteWells) halfWidth() else width
+
 @def Profile.leftLead() = when (kind)
-  "well" -> height
+  in finiteWells -> 0.0
   "freehand" -> knots.first().y
   else -> Double.POSITIVE_INFINITY
 
 @def Profile.rightLead() = when (kind)
-  "well", "wall" -> height
-  "mie", "morse", "yukawa" -> 0.0
+  "wall" -> height
+  "mie", "morse", "yukawa", in finiteWells -> 0.0
   "freehand" -> knots.last().y
   else -> Double.POSITIVE_INFINITY
 
@@ -87,18 +105,19 @@ The maximum includes both exterior regions. For the attractive radial
 potentials the upper limit is zero at infinity. A smooth freehand curve
 can peak between two knots. On each cubic segment its derivative in the
 local coordinate $t$ is $at²+bt+c$. An interior maximum occurs at the
-root where this derivative crosses from positive to negative.
+root where this derivative crosses from positive to negative. Applying
+the same calculation to $-V$ gives the lower bound for radial levels.
 
-@def Profile.freehandMaximum() : Double
-  var peak = knots.maxOf { it.y }
+@def Profile.freehandMaximum(sign : Double = 1.0) : Double
+  var peak = knots.maxOf { sign*it.y }
   if (interpolation != "smooth") return peak
   for (j in 1..<knots.size)
     val p = knots[j-1]
     val q = knots[j]
     val span = q.x - p.x
-    val rise = q.y - p.y
-    val c = span*tangent(j-1)
-    val endSlope = span*tangent(j)
+    val rise = sign*(q.y - p.y)
+    val c = sign*span*tangent(j-1)
+    val endSlope = sign*span*tangent(j)
     val a = 3*(c + endSlope - 2*rise)
     val b = 2*(3*rise - 2*c - endSlope)
     val discriminant = b*b - 4*a*c
@@ -109,14 +128,15 @@ root where this derivative crosses from positive to negative.
       a != 0.0 -> -(b+root)/(2*a)
       else -> continue
     if (t > 0.0 && t < 1.0)
-      set peak = max(peak, freehand((p.x + t*span)*width))
+      set peak = max(peak, sign*freehand((p.x + t*span)*width))
   return peak
 
 @def Profile.value(x : Double) : Double = when (kind)
   "box" -> if (x < 0.0 || x > width) Double.POSITIVE_INFINITY else 0.0
   "wall" -> if (x < 0.0) Double.POSITIVE_INFINITY else if (x < width) 0.0 else height
-  "well" -> if (x < 0.0 || x >= width) height else 0.0
-  "oscillator" -> 0.5 · springUnit · spring · x · x
+  "well" -> if (abs(x) < halfWidth()) bottom else 0.0
+  "woods-saxon" -> woodsValue(x)
+  in oscillators -> oscillatorValue(x)
   "mie" -> mie(x)
   "morse" -> morse(x)
   "yukawa" -> if (x <= 0.0) Double.NEGATIVE_INFINITY else -coulombUnit*charge*exp(-screening*x)/x
@@ -127,6 +147,8 @@ root where this derivative crosses from positive to negative.
 
 @def Profile.bounds() = when (kind)
   "oscillator" -> Bounds(-4.01, 4.01, -1.0, 21.5)
+  in oscillators -> oscillatorBounds()
+  in finiteWells -> finiteWellBounds()
   "coulomb" -> Bounds(-0.5, 10.0, -21.0, 12.0)
   "yukawa" -> Bounds(-0.5,10.0,min(-21.0,-1.15*alpha()/bohr().pow(2)),12.0)
   "mie" -> Bounds(-0.2,3.8*equilibrium,-1.18*depth,max(6.0,0.8*depth))
@@ -142,16 +164,24 @@ root where this derivative crosses from positive to negative.
 @def Profile.initialEnergy() = when (kind)
   "freehand" -> 8.0
   "box", "oscillator" -> 0.0
+  in oscillators -> 6.0
   "coulomb" -> -5.0
-  "mie", "morse", "yukawa" -> 2.0
+  "mie", "morse", "yukawa", in finiteWells -> 2.0
   else -> 5.0
 
 @def Profile.withNumber(field : String, v : Double) : Profile
   if (!v.isFinite()) return this
+  if (kind in finiteWells && (field = "depth" || field = "height"))
+    return withNumber("bottom",-v)
   return when (field)
     "mass" -> copy(mass: v.coerceIn(1.0, maximumMass()))
     "width" -> copy(width: v.coerceIn(0.1, 5.0))
-    "height" -> copy(height: v.coerceIn(0.2, 20.0))
+    "diffuseness" -> copy(diffuseness: v.coerceIn(0.01,0.6))
+    "radius" -> copy(width: 2*v.coerceIn(0.05,2.5))
+    "bottom" -> copy(bottom: v.coerceIn(-20.0,20.0))
+    "height" -> copy(height: v.coerceIn(if (doubleWell()) 1.0 else 0.2, 20.0))
+    "quartic" -> copy(quartic: v.coerceIn(0.0,3.0))
+    "offset" -> copy(offset: v.coerceIn(0.75,2.6))
     "depth" -> copy(depth: v.coerceIn(1.0,20.0))
     "equilibrium" -> copy(equilibrium: v.coerceIn(1.0,4.0))
     "repulsion" -> copy(repulsion: v.coerceIn(attraction+0.1,24.0))

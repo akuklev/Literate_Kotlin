@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { checkSpatialViews } from './check-spatial.mjs';
 import { checkCoherentSpectrum, checkLayout } from './check-unified.mjs';
 import { checkHeatmap } from './check-heatmap.mjs';
-import { mountFixedLevelPlot, showQuantumView, showQuantumNavigation, showWavefunctionDetails } from './check-fixtures.mjs';
+import { scrollPlot, checkPageGestures, restorePageScale, mountFixedLevelPlot, showQuantumView, showQuantumNavigation, showWavefunctionDetails } from './check-fixtures.mjs';
 import { SharedPotential, QuantumPort } from './build/js/solver.mjs';
 
 function close(value, expected, tolerance) {
@@ -232,7 +232,17 @@ async function checkNavigation(page, compare) {
   const u = .31, v = .81, anchor = await screen(u, v);
   const mouse = page.mouse;
   await mouse.move(anchor.x, anchor.y);
-  await mouse.wheel(0, -100);
+  await checkPageGestures(svg);
+  const oldScroll = await page.evaluate(() => scrollY);
+  await mouse.wheel(0, 100);
+  await page.waitForFunction(y => scrollY > y, oldScroll);
+  assert.deepEqual(await view(), initial);
+  await page.evaluate(y => window.scrollTo(0, y), oldScroll);
+  await page.waitForFunction(y => scrollY === y, oldScroll);
+  await mouse.move(anchor.x, anchor.y);
+  await scrollPlot(page, 0, -100);
+  await checkPageGestures(svg);
+  assert.deepEqual(await widget.evaluate(el => [el.energy, ...el.potential.knots]), selected);
   await page.waitForFunction(w => {
     const b = document.querySelector('#primary').viewport;
     return b.xmax - b.xmin < w;
@@ -247,7 +257,7 @@ async function checkNavigation(page, compare) {
     return svg.evaluate((el, { samples, anchor }) => {
       // Timestamp the entire gesture before rendering can delay the next sample.
       const events = samples.map(sample => new WheelEvent('wheel', {
-        clientX: anchor.x, clientY: anchor.y, cancelable: true, bubbles: true, ...sample
+        clientX: anchor.x, clientY: anchor.y, buttons: 1, cancelable: true, bubbles: true, ...sample
       }));
       return events.map(event => !el.dispatchEvent(event));
     }, { anchor: await screen(u, v), samples });
@@ -280,7 +290,7 @@ async function checkNavigation(page, compare) {
   assert.deepEqual(await view(), initial);
   assert.equal(await more.evaluate(el => el.matches(':focus')), true);
 
-  // The target can receive a two-finger pinch and a moving midpoint in one gesture.
+  // Native touchscreen pinches belong to the browser.
   const touch = await page.context().newCDPSession(page);
   const a = await screen(.25, .6), b = await screen(.45, .6), c = await screen(.6, .6);
   const contact = (id, p) => ({ id, x: p.x, y: p.y, radiusX: 2, radiusY: 2 });
@@ -288,28 +298,38 @@ async function checkNavigation(page, compare) {
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [contact(1, a), contact(2, b)] });
   await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [contact(1, a), contact(2, c)] });
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await restorePageScale(page, touch);
   await touch.detach();
-  const pinched = await view();
-  close(span(pinched) / span(initial), .2 / .35, .02);
-  close(pointIn(pinched, (.25 + .60) / 2, .60)[0], pointIn(initial, .35, .60)[0], .03);
+  assert.deepEqual(await view(), initial);
   assert.deepEqual(await widget.evaluate(el => [el.energy, ...el.potential.knots]), selected);
 
   await svg.press('Home');
+  const pinch = await screen(u, v);
+  await mouse.move(pinch.x, pinch.y);
+  await mouse.down();
   await svg.evaluate((el, p) => {
     for (const [type, scale] of [['gesturestart', 1], ['gesturechange', 2], ['gestureend', 2]]) {
       const e = Object.assign(new Event(type, { cancelable: true }), { clientX: p.x, clientY: p.y, scale });
       el.dispatchEvent(e);
     }
-  }, await screen(u, v));
+  }, pinch);
+  await mouse.up();
   close(span(await view()) / span(initial), .5, 1e-10);
+  assert.deepEqual(await widget.evaluate(el => [el.energy, ...el.potential.knots]), selected);
+  await mouse.down();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await checkPageGestures(svg);
+  await mouse.up();
   await svg.press('Home');
   await more.press('Enter');
   assert.equal(await more.getAttribute('aria-expanded'), 'true');
   assert.equal(await compare.getByRole('button', { name: 'Plot navigation' }).getAttribute('aria-expanded'), 'false');
   await gesture.selectOption('zoom');
+  await checkPageGestures(svg);
   await wheel({ deltaY: 8.3 });
   assert.ok(span(await view()) > span(initial));
   await gesture.selectOption('pan');
+  await checkPageGestures(svg);
   const width = span(await view());
   await wheel({ deltaY: 100 });
   close(span(await view()), width, 1e-10);
@@ -512,6 +532,6 @@ export async function checkObserverUI(browser) {
     await checkSpatialViews(page);
     await checkLayout(page);
     assert.deepEqual(errors, []);
-    console.log('Verified anchored wheel and two-finger zoom, two-axis pan, empty-space dragging, private cameras, four offline WebGL views, palettes, rotation and playback.');
+    console.log('Verified normal page scrolling, button-held wheel and pinch zoom, two-axis pan, empty-space dragging, private cameras, four offline WebGL views, palettes, rotation and playback.');
   } finally { await context.close(); }
 }

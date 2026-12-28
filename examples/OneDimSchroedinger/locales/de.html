@@ -27,12 +27,17 @@
 </template>
 
 <template id="well">
-  <p>In diesem Fall ist \(V\) ein <a href="https://en.wikipedia.org/wiki/Finite_potential_well">endlicher Potentialtopf</a>: <span data-equation="well"></span></p>
-  <p>wobei \(\ell\) und \(U\) mit den entsprechenden Schiebereglern oder durch ziehen der oberen rechten
-    Ecke des Topfes verändert werten kann. Setzt man \(E > U\), so sieht man die Eigenfunktion zu einem
-    Eigenwert aus dem stetigen Spektrum.</p>
-  <p>Liegt \(E\) im kontinuierlichen Spektrum, so kann die Wellenfunktion mittels der Checkbox "Die komplementäre Welle trennen" in einen einfallenden und einen komplementären Anteil zerlegt
-    werden.</p>
+  <p>Ist <b>Diffusität</b> ausgeschaltet, entsteht ein <a href="https://de.wikipedia.org/wiki/Potentialtopf">Rechtecktopf</a>. Ist sie eingeschaltet, gilt das Woods–Saxon-Potential.
+    <span data-equation="well"></span></p>
+  <p>Die Wände liegen bei \(x=\pm R\) mit \(R=\ell/2\). Ziehen Sie an einer der beiden Ecken, um Breite und Bodenniveau zu ändern.</p>
+  <p>Ziehen Sie am Mittelpunkt, um \(V_0\) einzustellen. Auf beiden Seiten geht das Potential gegen null. Bei negativem \(V_0\) entstehen gebundene Zustände. Bei null bewegt sich das Teilchen frei. Bei positivem \(V_0\) entsteht eine Barriere. Wählen Sie \(0 < E < V_0\) für den Tunneleffekt oder \(E>V_0\) für die Streuung oberhalb der Barriere.</p>
+</template>
+
+<template id="woods-saxon">
+  <p>Ist <b>Diffusität</b> ausgeschaltet, entsteht ein <a href="https://de.wikipedia.org/wiki/Potentialtopf">Rechtecktopf</a>. Ist sie eingeschaltet, gilt das Woods–Saxon-Potential.
+    <span data-equation="woods-saxon"></span></p>
+  <p>Die Flanken sind bei \(x=\pm R\) mit \(R=\ell/2\) am steilsten. Je größer \(s\) ist, desto flacher werden sie.</p>
+  <p>Ziehen Sie am Mittelpunkt, um \(V_0\) einzustellen. Auf beiden Seiten geht das Potential gegen null. Bei negativem \(V_0\) entstehen gebundene Zustände. Bei null bewegt sich das Teilchen frei. Bei positivem \(V_0\) entsteht eine Barriere. Wählen Sie \(0 < E < V_0\) für den Tunneleffekt oder \(E>V_0\) für die Streuung oberhalb der Barriere.</p>
 </template>
 
 <template id="wall">
@@ -48,6 +53,25 @@
 <template id="oscillator">
   <p>In diesem Fall ist \(V\) das <a href="https://de.wikipedia.org/wiki/Harmonischer_Oszillator_(Quantenmechanik)">harmonische Potential</a>: <span data-equation="oscillator"></span></p>
   <p>Mit dem Schieberegler kann man die Federkonstante \(k\) verändern.</p>
+</template>
+
+<template id="anharmonic">
+  <p>Der Term vierter Ordnung macht die Wände des Potentialtopfs steiler. Für
+    <span data-equation="anharmonic"></span> wachsen die Abstände der Energieniveaus mit der Energie.
+    Bei \(\beta=0\) sind die Niveaus wieder gleich weit voneinander entfernt wie beim harmonischen Oszillator.</p>
+</template>
+
+<template id="parabolic">
+  <p>Zwei Parabeln treffen sich in einer Spitze. Das Potential <span data-equation="parabolic"></span>
+    hat Minima bei \(\pm d\). Dazwischen liegt eine Barriere der Höhe \(U\). Erhöht man die Barriere
+    oder vergrößert den Abstand, nimmt der Tunneleffekt ab. Die beiden untersten Niveaus nähern sich an.</p>
+</template>
+
+<template id="higgs">
+  <p>Das Higgs-Potential <span data-equation="higgs"></span> hat zwei Minima bei \(\pm d\) und ein
+    glattes Maximum im Ursprung. Wechseln Sie zum harmonischen Doppeltopf, um die Spektren bei gleicher
+    Barrierenhöhe und gleichem Abstand zu vergleichen. Bei Kugelsymmetrie liegen die Minima auf einer
+    Kugelfläche mit Radius \(d\).</p>
 </template>
 
 <template id="coulomb">

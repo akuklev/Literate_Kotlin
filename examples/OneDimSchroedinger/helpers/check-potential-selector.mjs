@@ -22,6 +22,10 @@ export async function checkPotentialSelector(browser) {
     assert.equal(await active(b).innerText(),'Freihand');
     assert.equal(await a.getByRole('slider').count(),4);
     assert.equal(await a.getByRole('combobox').count(),1);
+    for (const selector of [a,b,c]) {
+      assert.equal(await selector.getByRole('checkbox').count(),0);
+      assert.ok(await selector.evaluate(el=>el.potential.radial));
+    }
     const guide = a.locator('details.potential-guide'), toggle = guide.locator('summary');
     assert.equal(await toggle.innerText(),'About this potential');
     assert.ok(await guide.evaluate(el=>el.open));
@@ -34,6 +38,7 @@ export async function checkPotentialSelector(browser) {
     assert.equal(await a.locator('#description p').first().isVisible(),true);
     assert.equal(await a.locator('#description h2').count(),0);
     await active(a).press('End');
+    assert.equal(await field(a,'radial').count(),0);
     assert.equal(await active(a).getAttribute('value'),'mie');
     assert.equal(await active(b).getAttribute('value'),'mie');
     assert.equal(await active(c).getAttribute('value'),'freehand');
@@ -60,6 +65,8 @@ export async function checkPotentialSelector(browser) {
     assert.equal(await wave.evaluate(el=>el.energy),3.25);
     assert.equal(await field(a,'attraction').inputValue(),'7.40');
     await active(a).press('Home');
+    assert.equal(await a.getByRole('checkbox').count(),0);
+    assert.ok(await b.evaluate(el=>el.potential.radial));
     await a.getByRole('combobox').selectOption('steps');
     assert.equal(await b.getByRole('combobox').inputValue(),'steps');
     const slider = a.locator('input[data-parameter=width]');

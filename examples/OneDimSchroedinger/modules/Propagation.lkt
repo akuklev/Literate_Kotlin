@@ -28,7 +28,7 @@ endpoint.
   val last = first + n
   val h = (hi - lo) / n
   val freehand = (p.kind = "freehand" && lo >= 0.0 && hi <= p.width)
-  val numerical = (freehand || p.kind = "oscillator" || p.coulombLadder() || p.shortRange())
+  val numerical = (freehand || p.kind in oscillators || p.woodsSaxon() || p.coulombLadder() || p.shortRange())
   val flat = if (!numerical || (freehand && p.interpolation = "steps"))
     p.value((lo + hi) / 2)
   else null
@@ -41,15 +41,18 @@ endpoint.
   val ends = when (p.kind)
     "box" -> listOf(0.0, p.width)
     "wall" -> listOf(0.0, p.width, b.xmax)
+    "woods-saxon" -> listOf(-p.woodsEdge(),0.0,p.woodsEdge())
     "coulomb", "yukawa", "mie" -> listOf(0.0, b.xmax)
     "morse" -> listOf(min(p.innerBoundary(),b.xmin),b.xmax)
     "oscillator" -> listOf(b.xmin, b.xmax)
+    in oscillators -> listOf(b.xmin,0.0,b.xmax)
     "freehand" -> listOf(b.xmin, b.xmax) + p.knots.map { it.x*p.width }
-    else -> listOf(b.xmin, 0.0, p.width, b.xmax)
+    else -> listOf(b.xmin, p.leftEdge(), p.rightEdge(), b.xmax)
   var first = 0
   return ends.distinct().sorted().zipWithNext { lo, hi ->
     val minimum = if (p.kind = "box") 540 else 2
-    val n = max(minimum, ceil((hi - lo) / spacing).toInt())
+    val step = if (p.woodsSaxon()) min(spacing,p.diffuseness/5) else spacing
+    val n = max(minimum, ceil((hi - lo) / step).toInt())
     val span = Span(first, n, lo, hi, p)
     first += n
     span
@@ -60,8 +63,10 @@ endpoint.
   val x = listOf(spans.first().lo) + spans.flatMap { s -> (1..s.n).map { s.position(it) } }
   val a = profile.alpha()
   val interaction = if (profile.shortRange()) InteractionMesh(profile,profile.matchRadius(0.0),spacing) else null
-  val left = x.indexOf(0.0)
-  val right = x.indexOf(profile.width)
+  val symmetric = if (profile.numericalOscillator() || profile.woodsSaxon()) EvenMesh(profile,spans.first().h)
+                  else null
+  val left = if (profile.woodsSaxon()) 0 else x.indexOf(profile.leftEdge())
+  val right = if (profile.woodsSaxon()) x.lastIndex else x.indexOf(profile.rightEdge())
 
 @def Span.march(seed : Jet, e : Double, a : Double, start : Int32, end : Int32,
                 visit : (Int32, Jet) -> Unit) : Jet
@@ -110,8 +115,9 @@ energy. Bisection then isolates each level even in an asymmetric well.
 
 @def Grid.nodeCount(e : Double) : Int32
   if (profile.kind = "well" || profile.kind = "wall")
-    if (e <= 0.0) return 0
-    val k = sqrt(e/a)
+    val kinetic = e-profile.value(0.0)
+    if (kinetic <= 0.0) return 0
+    val k = sqrt(kinetic/a)
     val rightPhase = atan2(k,sqrt(max(0.0,(profile.rightLead()-e)/a)))
     val leftPhase = if (profile.kind = "wall") 0.0 else rightPhase
     return floor((k*profile.width+leftPhase+rightPhase)/PI).toInt()
@@ -156,10 +162,18 @@ amplitude at each point and its derivative at the next knot.
     else -> return null
   return Level(n, energy)
 
+@def Grid.ladderLevel(n : Int32) : Level? =
+  if (symmetric != null && profile.numericalOscillator() && n in 1..256) symmetric.level(n)
+  else analyticLevel(n)
+
 @def Grid.levels() : List<Level>
   val p = profile
   val b = p.bounds()
+  if (p.kind in finiteWells && p.bottom >= 0.0) return emptyList()
   if (interaction != null) return interaction.levels()
+  if (symmetric != null)
+    val limit = if (p.woodsSaxon()) -1e-12 else b.ymax
+    return (1..symmetric.count(limit)).map { symmetric.level(it) }
   if (p.coulombLadder())
     val rydberg = a / (p.bohr() * p.bohr())
     val first = max(1, ceil(sqrt(rydberg / -b.ymin)).toInt())

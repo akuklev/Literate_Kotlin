@@ -90,8 +90,9 @@ fun tikz(bounds: Bounds, area: PlotArea, draw: Tikz.() -> Unit) = Tikz(bounds, a
 @JsExport class Layout(val layers: Array<Picture>, val caption: String, val key: Array<KeyEntry> = emptyArray()) {
     val area get() = layers.first().area
     val fadeArea get() = layers.first().fadeArea
-    val axes = requireNotNull(layers.first().axes).visibleOver(layers)
-    val gridLines = axes.gridLines
+    // Small layered diagrams can supply their own axes beside the canvas.
+    val axes = layers.first().axes?.visibleOver(layers)
+    val gridLines = axes?.gridLines ?: emptyArray()
 }
 class ColumnScope {
     val layers = mutableListOf<Picture>()
@@ -208,7 +209,7 @@ fun Layout.toTikz(): String = buildString {
         appendLine("\\draw[" + line.role + "] " + path + ";")
     }
     appendLine("\\end{scope}\\end{scope}")
-    drawAxes(axes)
+    axes?.let { drawAxes(it) }
     for (layer in layers) for (mark in layer.marks) {
         val pen = if (mark.id == "energy") "selected" else "potential"
         appendLine("\\draw[" + pen + ",fill=white] " + point(mark.x, mark.y) + " circle[radius=2.69bp];")

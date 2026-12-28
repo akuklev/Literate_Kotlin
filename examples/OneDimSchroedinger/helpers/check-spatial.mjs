@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { showQuantumView, showQuantumNavigation } from './check-fixtures.mjs';
+import { showQuantumView, showQuantumNavigation, scrollPlot, checkPageGestures, restorePageScale } from './check-fixtures.mjs';
 
 const near=(actual,expected,tolerance=1e-7)=>assert.ok(Math.abs(actual-expected)<tolerance,actual+' differs from '+expected);
 
@@ -34,7 +34,8 @@ async function checkCamera(page,phase) {
     assert.ok(await phase.locator('[data-axis='+key+'][data-label=tick] math mn').count()>0);
   }
   const box=await canvas.boundingBox(), x=Math.round(box.x+box.width*.36), y=Math.round(box.y+box.height*.46);
-  await page.mouse.move(x,y); await page.mouse.wheel(0,-100);
+  await checkPageGestures(canvas);
+  await page.mouse.move(x,y); await scrollPlot(page,0,-100);
   await page.waitForFunction(()=>!document.querySelector('#packets').shadowRoot.querySelector('button.reset').disabled);
   const zoom=crossing(await shafts(phase)), factor=Math.exp(.25);
   near(zoom[0],x-box.x+(cx-x+box.x)*factor,.1); near(zoom[1],y-box.y+(cy-y+box.y)*factor,.1);
@@ -44,7 +45,7 @@ async function checkCamera(page,phase) {
   const dragged=crossing(await shafts(phase));
   near(dragged[0]-zoom[0],42,.1); near(dragged[1]-zoom[1],-16,.1);
   const beforeScroll=await canvas.getAttribute('data-frame');
-  await page.mouse.wheel(17.5,8.5);
+  await scrollPlot(page,17.5,8.5);
   await page.waitForFunction(frame=>document.querySelector('#packets').shadowRoot.querySelector('canvas').dataset.frame!==frame,beforeScroll);
   const scrolled=crossing(await shafts(phase));
   near(scrolled[0]-dragged[0],-17.5,1.1); near(scrolled[1]-dragged[1],-8.5,1.1);
@@ -58,10 +59,8 @@ async function checkCamera(page,phase) {
     await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]});
     await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[a,c]});
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    const pinched=crossing(await shafts(phase));
-    near(pinched[0],.46*box.width+2*(cx-.36*box.width),2);
-    near(pinched[1],.47*box.height+2*(cy-.47*box.height),2);
-  } finally {await touch.detach();}
+    assert.deepEqual(await shafts(phase),home);
+  } finally {await restorePageScale(page, touch); await touch.detach();}
   await canvas.press('Shift+ArrowLeft'); await canvas.press('+'); await canvas.press('ArrowUp');
   await canvas.press('Home'); assert.deepEqual(await shafts(phase),home);
 }

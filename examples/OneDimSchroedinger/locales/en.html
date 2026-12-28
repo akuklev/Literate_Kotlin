@@ -24,11 +24,17 @@
 </template>
 
 <template id="well">
-  <p>Here \(V\) is the finite <a href="https://en.wikipedia.org/wiki/Finite_potential_well">rectangular potential well</a>: <span data-equation="well"></span></p>
-  <p>where \(\ell\) and \(U\) can be changed by corresponding sliders or by dragging the top right corner
-    of the well on the plot. Set \(E > U\) to see the wave functions of the continuous spectrum. In this
-    case the wave function can be separated into the incident and complementary parts (use the checkbox
-    “Separate complementary wave”).</p>
+  <p>Leave <b>Diffuseness</b> off for a <a href="https://en.wikipedia.org/wiki/Finite_potential_well">rectangular well</a>. Turn it on for the Woods–Saxon potential.
+    <span data-equation="well"></span></p>
+  <p>The walls are at \(x=\pm R\), where \(R=\ell/2\). Drag either corner to change the width and level.</p>
+  <p>Drag the centre to set \(V_0\). The potential tends to zero on both sides. A negative level gives a well with bound states. At zero the particle moves freely. A positive level gives a barrier. Choose \(0 < E < V_0\) to see tunnelling, or \(E>V_0\) to study scattering above the barrier.</p>
+</template>
+
+<template id="woods-saxon">
+  <p>Leave <b>Diffuseness</b> off for a <a href="https://en.wikipedia.org/wiki/Finite_potential_well">rectangular well</a>. Turn it on for the Woods–Saxon potential.
+    <span data-equation="woods-saxon"></span></p>
+  <p>The edges are steepest at \(x=\pm R\), where \(R=\ell/2\). Increase \(s\) to smooth them out.</p>
+  <p>Drag the centre to set \(V_0\). The potential tends to zero on both sides. A negative level gives a well with bound states. At zero the particle moves freely. A positive level gives a barrier. Choose \(0 < E < V_0\) to see tunnelling, or \(E>V_0\) to study scattering above the barrier.</p>
 </template>
 
 <template id="wall">
@@ -43,6 +49,24 @@
   <p>In this case \(V\) is the <a href="https://en.wikipedia.org/wiki/Harmonic_oscillator_(quantum)">harmonic oscillator</a> potential: <span data-equation="oscillator"></span></p>
   <p>Use the slider to change force constant \(k\) and see how it affects eigenvalues and
     eigenfunctions.</p>
+</template>
+
+<template id="anharmonic">
+  <p>A quartic term steepens the sides of the well. For <span data-equation="anharmonic"></span>
+    the levels spread farther apart as the energy increases. Set \(\beta=0\) to recover the equally
+    spaced levels of the harmonic oscillator.</p>
+</template>
+
+<template id="parabolic">
+  <p>Two parabolas meet at a cusp. The potential <span data-equation="parabolic"></span> has minima
+    at \(\pm d\) and a barrier of height \(U\) between them. Raise the barrier or move the wells
+    apart to see the lowest even and odd levels approach each other as tunnelling weakens.</p>
+</template>
+
+<template id="higgs">
+  <p>The Higgs potential <span data-equation="higgs"></span> has two minima at \(\pm d\) and a smooth
+    maximum at the origin. Switch to the harmonic double well to compare the spectra at the same
+    barrier height and separation. In the spherical problem the minima form a shell of radius \(d\).</p>
 </template>
 
 <template id="coulomb">

@@ -3,7 +3,7 @@
   import de from '../locales/de.html?potentials';
   import ru from '../locales/ru.html?potentials';
   import { 'inverse-unit' as inverseUnit } from '../locales/equations.html';
-  import { nEquals, mEquals } from './phase-labels.tex';
+  import { nEquals, mEquals, quarticUnit } from './phase-labels.tex';
   import { potentialEnglish, german, russian } from '../locales/controls.js';
 
   const descriptions = { en, de, ru };
@@ -11,16 +11,20 @@
   const exponentPrefixes = { repulsion: nEquals, attraction: mEquals };
   const presets = {
     freehand: ['width', 'left', 'right', 'interpolation'],
-    well: ['width', 'height'], wall: ['width', 'height'], box: ['width'],
-    oscillator: ['spring'], coulomb: ['charge'], yukawa: ['charge', 'screening'],
+    well: ['mass','width','bottom','diffuseness'], wall: ['width', 'height'], box: ['width'],
+    oscillator: ['shape','mass','spring'],
+    coulomb: ['charge'], yukawa: ['charge', 'screening'],
     morse: ['depth', 'equilibrium', 'inverseRange'], mie: ['depth', 'equilibrium', 'repulsion', 'attraction']
   };
   const kinds = Object.keys(presets);
   const limits = {
     mass: { min: 1, max: p => p.maximumMass, slider: .01 },
     width: { min: .1, max: 5, slider: .01 },
+    bottom: { min: -20, max: 20, slider: .01 }, diffuseness: { min:.01, max:.6, slider:.01 },
     left: { min: .2, max: 20, slider: .01 }, right: { min: .2, max: 20, slider: .01 },
-    height: { min: .2, max: 20, slider: .01 }, spring: { min: 50, max: 250, slider: .1 },
+    height: { min: p=>['parabolic','higgs'].includes(p.kind) ? 1 : .2, max: 20, slider: .01 },
+    spring: { min: 50, max: 250, slider: .1 }, quartic: { min: 0, max: 3, slider: .01 },
+    offset: { min: .75, max: 2.6, slider: .01 },
     charge: { min: 1, max: 4, slider: .01 }, screening: { min: 0, max: 4, slider: .01, step: .01 },
     depth: { min: 1, max: 20, slider: .1, step: .1 }, equilibrium: { min: 1, max: 4, slider: .01, step: .01 },
     inverseRange: { min: .4, max: 2, slider: .01, step: .01 },
@@ -28,14 +32,22 @@
     attraction: { min: 3, max: p => +Math.min(12, p.repulsion - .1).toFixed(1), step: .1 }
   };
   function readControls(model) {
-    const controls = ['mass', ...presets[model.kind]].map(name => {
+    const oscillator = model.oscillatorKinds.includes(model.kind);
+    const well = model.wellKinds.includes(model.kind);
+    const kind = oscillator ? 'oscillator' : well ? 'well' : model.kind;
+    const names = oscillator ? (model.kind === 'oscillator' ? presets.oscillator :
+      model.kind === 'anharmonic' ? [...presets.oscillator,'quartic'] : ['shape','mass','height','offset']) :
+      well ? presets.well : ['mass', ...presets[kind]];
+    const controls = names.map(name => {
+      if (name === 'shape') return { name, value: model.kind };
       if (name === 'interpolation') return { name, value: model.interpolation };
       const { min, max, slider, step = 'any' } = limits[name];
       return { name, slider, step, value: model[name],
+        disabled: name === 'diffuseness' && model.kind === 'well',
         min: typeof min === 'function' ? min(model) : min,
         max: typeof max === 'function' ? max(model) : max };
     });
-    return { kind: model.kind, controls };
+    return { kind, description:model.kind, controls };
   }
 </script>
 
@@ -50,6 +62,9 @@
   const words = $derived(translations[$language]);
   const currentKind = $derived($profile.kind);
   let strip = $state();
+  const last = new Map();
+  $effect(() => { last.set(currentKind,$profile.description); });
+  function chooseTab(kind) { choose(last.get(kind) ?? kind); }
 
   function moveTab(event, kind) {
     const i = kinds.indexOf(kind);
@@ -59,7 +74,7 @@
     event.preventDefault();
     const next = kinds[target];
     strip.querySelector('[value="' + next + '"]').focus({ preventScroll: true });
-    if (next !== kind) choose(next);
+    if (next !== kind) chooseTab(next);
   }
 
   // Keep the selected tab in the strip without moving the page or the plots.
@@ -87,15 +102,15 @@
 
 {#snippet numberField(field)}
   <input id={field.name} name={field.name} type="number" min={field.min} max={field.max} step={field.step}
-    value={field.value.toFixed(2)} onchange={commitNumber}/>
+    aria-labelledby={field.name + '-label'} disabled={field.disabled} value={field.value.toFixed(2)} onchange={commitNumber}/>
 {/snippet}
 
 <div class="selector">
-  <div class="tabs" role="tablist" aria-label={words.potential} bind:this={strip}>
+  <div class="tabs" role="tablist" lang={$language} aria-label={words.potential} bind:this={strip}>
     {#each kinds as kind}
       <button type="button" role="tab" id={'tab-' + kind} value={kind}
         aria-selected={$profile.kind === kind} aria-controls="potential-panel" tabindex={$profile.kind === kind ? 0 : -1}
-        onclick={() => { if ($profile.kind !== kind) choose(kind); }} onkeydown={e => moveTab(e, kind)}>
+        onclick={() => { if ($profile.kind !== kind) chooseTab(kind); }} onkeydown={e => moveTab(e, kind)}>
         {words[kind]}
       </button>
     {/each}
@@ -103,11 +118,25 @@
   <div role="tabpanel" id="potential-panel" aria-labelledby={'tab-' + $profile.kind}>
     <div class="fields" class:mie={currentKind === 'mie'}>
       {#each $profile.controls as field (field.name)}
-        <div class="parameter" class:compact={!field.slider}>
-          <label id={field.name + '-label'} for={field.name}>
-            {words[field.name]}{#if field.name === 'inverseRange' || field.name === 'screening'}&nbsp;{@html inverseUnit}{/if}
-          </label>
-          {#if field.name === 'interpolation'}
+        <div class="parameter" class:compact={!field.slider} class:shape={field.name==='shape'}>
+          {#if field.name === 'diffuseness'}
+            <label id="diffuseness-label" class="diffuse">
+              <input id="useDiffuseness" type="checkbox" checked={!field.disabled}
+                onchange={e => choose(e.currentTarget.checked ? 'woods-saxon' : 'well')}/>
+              {words.diffuseness}
+            </label>
+          {:else}
+            <label id={field.name + '-label'} for={field.name}>
+            {words[field.name]}{#if field.name === 'inverseRange' || field.name === 'screening'}&nbsp;{@html inverseUnit}{:else if field.name==='quartic'}&nbsp;{@html quarticUnit}{/if}
+            </label>
+          {/if}
+          {#if field.name === 'shape'}
+            <select id="shape" name="shape" value={field.value} onchange={e => choose(e.currentTarget.value)}>
+              {#each model.oscillatorKinds as key}
+                <option value={key}>{words[key === 'oscillator' ? 'harmonic' : key]}</option>
+              {/each}
+            </select>
+          {:else if field.name === 'interpolation'}
             <select id={field.name} name={field.name} value={field.value} onchange={e => model.interpolate(e.currentTarget.value)}>
               {#each ['smooth', 'linear', 'steps'] as mode}<option value={mode}>{words[mode]}</option>{/each}
             </select>
@@ -120,7 +149,7 @@
             {@render numberField(field)}
             {#if field.slider}
               <input type="range" data-parameter={field.name} aria-labelledby={field.name + '-label'}
-                min={field.min} max={field.max} step={field.slider} value={field.value}
+                min={field.min} max={field.max} step={field.slider} disabled={field.disabled} value={field.value}
                 oninput={e => model.setNumber(field.name, e.currentTarget.valueAsNumber)}/>
             {/if}
           {/if}
@@ -129,7 +158,7 @@
     </div>
     <details class="potential-guide" open>
       <summary>{words.description}</summary>
-      <div id="description">{@html descriptions[$language][$profile.kind]}</div>
+      <div id="description">{@html descriptions[$language][$profile.description]}</div>
     </details>
   </div>
 </div>
@@ -162,6 +191,10 @@
   input[type=range] { grid-column: 1/-1; width: 100%; margin: 0; }
   .compact { flex: .7 1 8rem; grid-template-columns: minmax(0,1fr); }
   .compact label { align-self: end; }
+  .compact.shape { flex: 1.1 1 16rem; }
+  .diffuse { display: inline-flex; gap: .38rem; align-items: center; cursor: pointer; }
+  .diffuse input { margin: 0; }
+  input:disabled { opacity: .48; }
   .compact select { width: 100%; }
   .fields.mie { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) repeat(2,max-content); }
   .exponent-entry { display: flex; align-items: center; gap: .2rem; }
@@ -177,6 +210,7 @@
     .mie .parameter:not(.compact) { grid-column: span 2; }
   }
   @container (max-width: 36rem) {
+    .compact.shape { flex-basis:100%; }
     .fields { gap: .6rem .8rem; }
     .parameter { flex-basis: max(calc(50% - .4rem), var(--number-width)); grid-template-columns: minmax(0,1fr); }
     .parameter label { align-self: end; }
@@ -185,5 +219,6 @@
   }
   @container (max-width: 21rem) {
     .fields.mie { grid-template-columns: minmax(0,1fr); }
+    #description :global(math[data-equation="woods-saxon"]) { font-size: 1.18em; margin-inline-start: 0; }
   }
 </style>

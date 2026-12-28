@@ -1,0 +1,131 @@
+@module examples.schroedinger `Off-centre collisions`
+
+@import kotlin.math.*
+
+Fix the incoming direction along $+x$ and the potential centre at the
+origin. The free beam would pass through $(0,b)$ in the plane, or
+$(0,b,0)$ in space. We use a signed
+[impact parameter](https://en.wikipedia.org/wiki/Impact_parameter)
+so that changing its sign reflects the experiment in $y=0$.
+
+:::Figure[htbp]
+%centering
+![](helpers/impact.png){width=80% alt="The incident beam passes above the origin. The complementary wave includes the Coulomb phase shift."}
+%caption{Planar Coulomb scattering at $4\,\text{eV}$ with $b=5\,\text{Å}$. The dashed line marks the axis of the free beam.}
+:::
+
+For a plane wave with wave vector $k\boldsymbol n$, replacing $y$ by
+$y-b$ multiplies the amplitude by $\exp(-ikb n_y)$. This does nothing
+to the single plane wave with $\boldsymbol n$ along $x$. A beam contains
+a range of directions. Their relative phases change. We translate
+the incident angular spectrum before applying the radial scattering
+solutions about the original centre. The same amplitudes applied to
+the free solutions give the incident field for the split view.
+[Wave packets and impact parameters](https://arxiv.org/abs/1508.00026)
+
+The dashed line follows this free reference. The second pane shows
+$ψ-ψ_{\rm free}$. Even a constant phase shift $δ$ would give it density
+$4\sin²(δ/2)|ψ_{\rm free}|²$ with no change in direction. In a Coulomb
+field the [phase](https://dlmf.nist.gov/33.2#E9) varies with energy
+even far upstream. The approaching packet can therefore differ visibly
+from the free one at $t=0$. Its reflected fraction cannot be read from
+the brightness of this pane.
+
+In the plane let $α$ denote the angle of incidence from $+x$. The
+original angular spectrum $A(α)$ is even. After translation, the cosine
+coefficients are real and the sine coefficients are imaginary. For
+each $ℓ$ integrate
+$$ A(α)\cos(ℓα)\cos(kb\sin α), \qquad
+   -i A(α)\sin(ℓα)\sin(kb\sin α) $$
+with measure $dα/π$ on $[0,π]$. We store the two terms separately.
+The sign of $y$ selects the correct sign of the sine term.
+
+In space take $x$ as the polar axis, with azimuth $φ$ measured from
+$+y$ towards $+z$. The
+[addition theorem](https://en.wikipedia.org/wiki/Spherical_harmonics#Addition_theorem)
+separates the angular functions of incidence and observation. Use
+$p_{ℓm}(u)=\sqrt{(ℓ-m)!/(ℓ+m)!}\,P_ℓ^m(u)$, with $u=\cos α$.
+The [Jacobi–Anger expansion](https://dlmf.nist.gov/10.12) gives the
+azimuthal integral of the translation factor. The coefficient of
+$p_{ℓm}(\cos θ)\cos(mφ)$, apart from the usual $(2ℓ+1)i^ℓ$, is
+$$ (2-δ_{m0})(-i)^m \int_{-1}^1
+   A(u)\,p_{ℓm}(u)\,J_m\big(kb\sqrt{1-u²}\big)\,\frac{du}{2}. $$
+Here $m$ labels the azimuthal modes of the beam about $x$. It is
+independent of the spin projection chosen for a bound state.
+
+@def polarRows(d m count : Int32, angles : DoubleArray) : DoubleArray
+  val table = DoubleArray(count*angles.size)
+  for (j in angles.indices)
+    val offset = j*count
+    val theta = angles[j]
+    if (d = 2)
+      for (l in m..<count)
+        set table[offset+l] = if (m = 0) cos(l*theta) else sin(l*theta)
+    else
+      var diagonal = 1.0
+      for (a in 1..m) diagonal *= -sin(theta)*sqrt(1-0.5/a)
+      set table[offset+m] = diagonal
+      var previous = 0.0
+      for (l in m+1..<count)
+        val divisor = sqrt((l*l-m*m).toDouble())
+        val next = ((2*l-1)*cos(theta)*table[offset+l-1]-previous)/divisor
+        set previous = divisor*table[offset+l-1]
+        set table[offset+l] = next
+  return table
+
+Use equidistant midpoints for the periodic integral in the plane.
+For the sphere we integrate in $u$ by Gauss–Legendre quadrature. Its
+nodes are the roots of $P_n$. Newton iteration also supplies the
+derivative for the weights, normalized to sum to one.
+
+@class IncidenceGrid(val d : Int32, val n : Int32)
+  val angles = DoubleArray(n) { PI*(it+0.5)/n }
+  val weights = DoubleArray(n) { 1.0/n }
+  init
+    if (d = 3)
+      for (i in 0..<n)
+        var x = cos(PI*(i+0.75)/(n+0.5))
+        var slope = 0.0
+        repeat(6)
+          var a = 0.0
+          var b = 1.0
+          for (l in 1..n)
+            val next = ((2*l-1)*x*b-(l-1)*a)/l
+            set a = b
+            set b = next
+          set slope = n*(a-x*b)/(1-x*x)
+          x -= b/slope
+        set angles[i] = acos(x)
+        set weights[i] = 1/((1-x*x)*slope*slope)
+
+The aperture is the angular spectrum before translation. Tabulate
+its values once for each wavenumber. Changing $b$ reuses the angular
+basis and all the radial integrations. At $b=0$ only the first
+component survives, so we use the original coefficients directly.
+
+@class BeamAngles(val d : Int32, val count : Int32, val height : Int32)
+  val grid = IncidenceGrid(d,count+12)
+  val theta = DoubleArray(height) { PI*it/(height-1) }
+  val incidence = mutableMapOf<Int32,DoubleArray>()
+  val viewing = mutableMapOf<Int32,DoubleArray>()
+  def incoming(m : Int32) = incidence.getOrPut(m) { polarRows(d,m,count,grid.angles) }
+  def outgoing(m : Int32) = viewing.getOrPut(m) { polarRows(d,m,count,theta) }
+  def aperture(envelope : DoubleArray) : DoubleArray
+    val rows = incoming(0)
+    return DoubleArray(grid.n) { j ->
+      var a = 0.0
+      for (l in 0..<count) a += multiplicity(d,l)*envelope[l]*rows[j*count+l]
+      a*grid.weights[j]
+    }
+  def translated(aperture : DoubleArray, kb : Double, modes : Int32) : DoubleArray
+    val terms = DoubleArray(modes*count)
+    val rows = Array(modes) { incoming(it) }
+    for (j in grid.angles.indices)
+      val z = kb*sin(grid.angles[j])
+      val factors = if (d = 2) doubleArrayOf(cos(z),sin(z)) else freeModes(2,modes,abs(z))
+      for (m in 0..<modes)
+        val sign = if (d = 3 && z < 0 && m % 2 = 1) -1 else 1
+        val scale = if (d = 3 && m > 0) 2*sign else 1
+        val weight = aperture[j]*factors[m]*scale
+        for (l in m..<count) terms[m*count+l] += weight*rows[m][j*count+l]
+    return terms

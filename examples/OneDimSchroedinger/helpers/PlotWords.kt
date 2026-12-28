@@ -46,6 +46,16 @@ class PlotWords internal constructor(
     fun handle(id: String): String = if (id.startsWith("knot-"))
         handles.getValue("knot") + " " + id.substringAfter('-') else when (id) {
             "minimum" -> ui("Potential minimum", "Potentialminimum", "Минимум потенциала")
+            "quadratic" -> handles.getValue("spring")
+            "quartic" -> ui("Quartic coefficient", "Koeffizient von x⁴", "Коэффициент при x⁴")
+            "barrier" -> ui("Barrier height", "Barrierenhöhe", "Высота барьера")
+            "leftCorner" -> ui("Left well corner", "Linke Ecke des Potentialtopfs", "Левый угол ямы")
+            "bottom" -> ui("Bottom level", "Bodenniveau", "Уровень дна")
+            "woodsRadius" -> ui("Left edge", "Linke Kante", "Левый край")
+            "woodsRight" -> ui("Right edge", "Rechte Kante", "Правый край")
+            "woodsSurface" -> ui("Diffuseness", "Diffusität", "Диффузность")
+            "leftWell" -> ui("Left minimum", "Linkes Minimum", "Левый минимум")
+            "rightWell" -> ui("Right minimum", "Rechtes Minimum", "Правый минимум")
             "screenedCharge" -> handles.getValue("charge")
             else -> handles.getValue(id)
         }
@@ -56,21 +66,21 @@ private val translations = listOf(
         "Bound states", "No bound states in the displayed energy range.",
         "No bound state with this number is resolved in this potential.",
         "Potential, stationary levels and wavefunction",
-        "Drag empty space or scroll with two fingers to pan. Pinch or turn the mouse wheel to zoom. Home resets the view. Drag a handle or use its arrow keys. Click the freehand curve to add a point. Use Delete or the context menu to remove an interior point.",
+        "Drag empty space to pan. Hold a mouse button to pan with two fingers or zoom with a pinch or the wheel. Otherwise, scrolling moves the page. Home resets the view. Drag a handle or use its arrow keys. Click the freehand curve to add a point. Use Delete or the context menu to remove an interior point.",
         "Remove", mapOf("knot" to "Freehand point", "energy" to "Energy", "width" to "Width",
             "corner" to "Well corner", "spring" to "Stiffness", "charge" to "Charge product")),
     PlotWords("de", "eV", "Niveau", "Gewählte Lösung",
         "Gebundene Zustände", "Keine gebundenen Zustände im dargestellten Energiebereich.",
         "Für dieses Potential wird kein gebundener Zustand mit dieser Nummer aufgelöst.",
         "Potential, stationäre Energieniveaus und Wellenfunktion",
-        "Ziehen im freien Bereich oder Scrollen mit zwei Fingern verschiebt die Ansicht. Zum Zoomen zwei Finger spreizen oder das Mausrad drehen. Griffe lassen sich ziehen oder mit den Pfeiltasten bewegen. Ein Klick auf das Freihandpotential fügt einen Punkt hinzu. Innere Punkte lassen sich mit der Entf-Taste oder über das Kontextmenü entfernen.",
+        "Zum Verschieben im freien Bereich ziehen. Bei gedrückter Maustaste mit zwei Fingern scrollen oder mit einer Spreizgeste oder dem Mausrad zoomen. Sonst scrollt die Seite. Griffe lassen sich ziehen oder mit den Pfeiltasten bewegen. Ein Klick auf das Freihandpotential fügt einen Punkt hinzu. Innere Punkte lassen sich mit der Entf-Taste oder über das Kontextmenü entfernen.",
         "Entfernen", mapOf("knot" to "Ankerpunkt", "energy" to "Energie", "width" to "Breite",
             "corner" to "Ecke des Potentialtopfs", "spring" to "Federkonstante", "charge" to "Ladungsprodukt")),
     PlotWords("ru", "эВ", "Уровень", "Выбранное решение",
         "Связанные состояния", "В показанном диапазоне энергий нет связанных состояний.",
         "Для этого потенциала связанное состояние с таким номером не найдено.",
         "Потенциал, стационарные уровни и волновая функция",
-        "Перетаскивайте фон или прокручивайте двумя пальцами для сдвига. Сводите пальцы или вращайте колесо мыши для масштабирования. Перетащите точку мышью или используйте клавиши со стрелками. Щелчок по кривой потенциала добавляет точку. Внутреннюю точку можно удалить клавишей Delete или через контекстное меню.",
+        "Перетаскивайте фон для сдвига. Удерживая кнопку мыши, прокручивайте двумя пальцами для сдвига или меняйте масштаб щипком либо колёсиком. Если кнопка отпущена, прокручивается страница. Перетащите точку мышью или используйте клавиши со стрелками. Щелчок по кривой потенциала добавляет точку. Внутреннюю точку можно удалить клавишей Delete или через контекстное меню.",
         "Удалить", mapOf("knot" to "Опорная точка", "energy" to "Энергия", "width" to "Ширина",
             "corner" to "Угол ямы", "spring" to "Жёсткость", "charge" to "Произведение зарядов"))
 ).associateBy { it.language }

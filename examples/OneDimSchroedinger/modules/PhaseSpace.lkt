@@ -87,18 +87,22 @@ observation interval use the original amplitude normalization.
   val length = (2*grid.a/(springUnit*p.spring)).pow(0.25)
   val extent = (sqrt(2.0*max(n,1)) + 6)*length
   val lo = when
+    p.woodsSaxon() -> if (n > 0) -p.woodsExtent(s.energy) else p.bounds().xmin
     n <= 0 -> wave.apertureStart ?: grid.x.first()
     p.kind = "morse" -> p.innerBoundary()
     p.kind = "oscillator" -> -extent
+    p.numericalOscillator() -> -p.decayRadius(s.energy)
     p.kind in listOf("box","wall","coulomb","mie","yukawa") -> 0.0
-    else -> -9*sqrt(grid.a/(p.leftLead()-s.energy))
+    else -> p.leftEdge()-9*sqrt(grid.a/(p.leftLead()-s.energy))
   val hi = when
+    p.woodsSaxon() -> -lo
     n <= 0 -> grid.x.last()
     p.kind = "oscillator" -> extent
+    p.numericalOscillator() -> p.decayRadius(s.energy)
     p.kind = "box" -> p.width
     p.shortRange() -> grid.boundExtent(s.energy)
     p.coulombLadder() -> p.bohr()*(2.0*n*n + 12.0*n.toDouble().pow(1.3333333333333333) + 2)
-    else -> p.width + 9*sqrt(grid.a/(p.rightLead()-s.energy))
+    else -> p.rightEdge()+9*sqrt(grid.a/(p.rightLead()-s.energy))
   if (!lo.isFinite() || !hi.isFinite() || hi <= lo) return null
   var count = if (p.shortRange()) grid.interactionSamples(hi-lo) else 512
   while (count < 24*n && count < 4096) count *= 2
@@ -227,8 +231,8 @@ energy range of the main plot so that the well remains visible.
     else -> emptyArray<PotentialBoundary>()
   val walls = if (kind = "box" || kind = "wall") boundaries.map { it.x }.toDoubleArray() else doubleArrayOf()
   val plotScale = max(abs(window.ymin), abs(window.ymax))
-  val span = if (kind = "oscillator") max(plotScale, max(value(lo), value(hi))) else plotScale
+  val span = if (kind in oscillators) max(plotScale, max(value(lo), value(hi))) else plotScale
   val unit = 10.0.pow(floor(log10(span)) - 1.0)
   return PotentialCurve(points.map { it.x }.toDoubleArray(), points.map { it.y }.toDoubleArray(),
-                        window.ymin, if (kind = "oscillator") span else window.ymax,
+                        window.ymin, if (kind in oscillators) span else window.ymax,
                         walls, ceil(span / unit) · unit, boundaries)

@@ -18,6 +18,8 @@ resolved by the solver, including levels outside the main plot. Finite wells
 use the bound list obtained from the Hamiltonian.
 
 @def Hamiltonian.resolvedMixLevels() : List<Level>
+  if (profile.numericalOscillator())
+    return (1..max(12,levels.size)).mapNotNull { grid.ladderLevel(it) }
   if (profile.kind = "box" || profile.kind = "oscillator" || profile.coulombLadder())
     return (1..grid.x.size.div(2)).mapNotNull { grid.analyticLevel(it) }
   return levels

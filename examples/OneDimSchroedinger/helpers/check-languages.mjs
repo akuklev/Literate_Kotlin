@@ -70,13 +70,24 @@ export async function checkLanguages(browser) {
       await checkPageLayout(page);
       const groupName = language === 'ru' ? 'Потенциал' : 'Potential';
       const presets = selector.getByRole('tablist', { name: groupName, exact: true });
+      assert.equal(await presets.getAttribute('lang'),language);
       assert.deepEqual(await presets.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.value)), presetOrder);
       assert.doesNotMatch(await presets.innerText(), /potential|потенциал/iu);
-      const mieName = language === 'ru' ? 'Леннарда-Джонса (Ми)' : 'Lennard-Jones(-Mie)';
-      assert.equal(await presets.getByRole('tab', { name: mieName, exact: true }).getAttribute('value'), 'mie');
+      const expected = language === 'ru' ? {
+        wall:'Бесконечная стенка', oscillator:'Осциллятор', coulomb:'Кулона', mie:'Леннарда-Джонса(-Ми)'
+      } : { mie:'Lennard-Jones(-Mie)' };
+      for (const [kind,name] of Object.entries(expected)) {
+        assert.equal(await presets.getByRole('tab',{name,exact:true}).getAttribute('value'),kind);
+      }
       const copy = await readFile(new URL('../locales/' + language + '.html', import.meta.url), 'utf8');
       for (const kind of presetOrder) {
         await page.locator('potential-selector [role=tab][value=' + kind + ']').click();
+        const visible = await presets.evaluate(strip => {
+          const box=strip.getBoundingClientRect();
+          const tab=strip.querySelector('[aria-selected=true]').getBoundingClientRect();
+          return tab.left>=box.left-1 && tab.right<=box.right+1;
+        });
+        assert.ok(visible, language + '/' + kind + ' selected tab fits in its row');
         const matches = await page.evaluate(({ copy, kind }) => {
           const templates = document.createElement('template');
           templates.innerHTML = copy;
@@ -124,12 +135,12 @@ export async function checkLanguages(browser) {
           'Решение с уходом влево','Состояние рассеяния']
       }[language];
       const plot=page.locator('#primary'), selected=plot.locator('.legend .selected');
-      await plot.evaluate(p=>{p.selectPotential('well');p.energy=1;p.removeAttribute('from-right');});
+      await plot.evaluate(p=>{p.selectPotential('well');p.energy=-3;p.removeAttribute('from-right');});
       assert.equal(await plot.locator('.legend .eigen').textContent(),bound);
       assert.equal(await selected.textContent(),escapesRight);
       await page.locator('#custom-energy button[name=direction]').click();
       assert.equal(await selected.textContent(),escapesLeft);
-      await plot.evaluate(p=>{p.energy=p.potential.height+1;});
+      await plot.evaluate(p=>{p.energy=1;});
       assert.equal(await selected.textContent(),scattering);
     }
     await page.locator('#theme').selectOption('teal-dark');

@@ -88,6 +88,15 @@ turning points between nodes, including a turning point inside a pocket.
       integral += s.h*fraction*(u*u+u*v+v*v)/(u+v)
   return 2*integral/(3*PI*sqrt(a))
 
+For the symmetric wells the two halves contribute equally. Below the
+central barrier the contour has two separate loops. Above the barrier
+they become one orbit.
+
+@def Profile.oscillatorCells(e : Double) : Double
+  val inner = oscillatorTurn(e,false)
+  val outer = oscillatorTurn(e)
+  return 2*cellIntegral(inner,outer) { x -> sqrt(max(0.0,(e-value(x))/alpha())) }/PI
+
 @def Hamiltonian.planckEnergy(n : Int32) : Double?
   val p = profile
   val a = p.alpha()
@@ -96,7 +105,15 @@ turning points between nodes, including a turning point inside a pocket.
   val boxEnergy = a*(n*PI/p.width).pow(2)
   if (p.kind = "box") return boxEnergy
   if (n > levels.size) return null
-  if (p.kind = "well" || p.kind = "wall") return boxEnergy.takeIf { it < p.height }
+  if (p.woodsSaxon())
+    if (p.woodsCells(0.0) <= n+1e-9) return null
+    return cellRoot(p.value(0.0),0.0) { p.woodsCells(it) >= n }
+  if (p.numericalOscillator())
+    var top = p.bounds().ymax
+    while (p.oscillatorCells(top) < n) top *= 2
+    return cellRoot(0.0,top) { p.oscillatorCells(it) >= n }
+  if (p.kind = "well") return (p.bottom+boxEnergy).takeIf { it < 0.0 }
+  if (p.kind = "wall") return boxEnergy.takeIf { it < p.height }
   if (p.kind = "morse")
     val binding = sqrt(p.depth)-n*p.inverseRange*sqrt(a)
     return if (binding > 0) -binding*binding else null
@@ -216,11 +233,23 @@ boundary $x=0$. Clipping a curve at the plot frame leaves its ends open.
   val trace = CellTrace(window)
   when (p.kind)
     "box", "wall", "well" ->
-      val k = sqrt(e/p.alpha())
-      trace.line(listOf(Knot(0.0,-k),Knot(0.0,k),Knot(p.width,k),Knot(p.width,-k),Knot(0.0,-k)))
+      val k = sqrt((e-p.value(0.0))/p.alpha())
+      val lo = p.leftEdge()
+      val hi = p.rightEdge()
+      trace.line(listOf(Knot(lo,-k),Knot(lo,k),Knot(hi,k),Knot(hi,-k),Knot(lo,-k)))
     "oscillator" ->
       val extent = sqrt(2*e/(springUnit*p.spring))
       trace.smoothOrbit(p,e,-extent,0.0,extent)
+    "woods-saxon" ->
+      val extent = p.woodsTurn(e)
+      trace.smoothOrbit(p,e,-extent,0.0,extent)
+    in oscillators ->
+      val outer = p.oscillatorTurn(e)
+      val inner = p.oscillatorTurn(e,false)
+      if (inner > 0.0)
+        trace.smoothOrbit(p,e,-outer,-p.offset,-inner)
+        trace.smoothOrbit(p,e,inner,p.offset,outer)
+      else trace.smoothOrbit(p,e,-outer,0.0,outer)
     "coulomb", "yukawa" -> trace.radialOrbit(p,level)
     "mie" ->
       val (left,right) = p.mieTurns(e)

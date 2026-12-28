@@ -1,0 +1,316 @@
+@module examples.schroedinger `From a central potential to the radial spectrum`
+
+@import kotlin.math.*
+
+In a plane write the angular factor as $e^{imφ}/\sqrt{2π}$ and put $ℓ=|m|$.
+In space use a spherical harmonic of degree $ℓ$. The radius $r$ runs from
+zero to the outer wall, or to infinity. The centred rectangular well of
+width $ℓ$ gives a disk or a ball of radius $ℓ/2$. The box and the one-wall
+well start at the origin, so their full width gives the radius. For Morse we
+take the part of the bond potential with $r≥0$. For a freehand curve
+the associated spherical system uses the same drawing as the
+one-dimensional experiment. The left endpoint is the centre, $r=0$.
+Beyond the last knot the right lead sets the continuum threshold.
+
+@def Profile.radialStep() = (kind = "well" || kind = "wall")
+
+@def Profile.radialThreshold() = when (kind)
+  "freehand" -> rightLead()
+  "wall" -> height
+  "box", in oscillators -> Double.POSITIVE_INFINITY
+  else -> 0.0
+
+@def Profile.radialScale() = when (kind)
+  in finiteWells -> halfWidth()
+  "freehand", "wall", "box" -> width
+  "mie", "morse" -> equilibrium
+  "oscillator", "anharmonic" -> (2*alpha()/(springUnit*spring)).pow(0.25)
+  "higgs", "parabolic" -> offset
+  else -> bohr()
+
+With $d$ spatial dimensions let $s=(d-2)/2$ and $ν=ℓ+s$. The substitution
+$u=r^{(d-1)/2}R$ gives the same one-dimensional equation as above, with
+$$V_{\mathrm{eff}}(r)=V(r)+a(ν²-\tfrac14)/r²,\qquad
+  \int_0^\infty |u|²\,dr=1.$$
+In particular the planar $m=0$ channel has an attractive inverse-square
+term. Regularity selects a finite $R$ at zero, excluding the logarithmic
+solution. Only the spatial $ℓ=0$ equation has no centrifugal correction.
+
+@data RadialMode(val dimensions ell : Int32)
+  val s = (dimensions-2)*0.5
+  val nu = ell+s
+  def effective(p : Profile, r : Double) =
+    p.value(r)+p.alpha()*(nu*nu-0.25)/(r*r)
+
+For the Coulomb problem and the isotropic oscillator the regular series
+terminates. With radial node count $q$ its polynomial is respectively
+$L_q^{2ν}$ or $L_q^{ν}$. The length of an oscillator ground state is
+$b=(2a/K)^{1/4}$ for $V(r)=Kr²/2$. For Coulomb, the continuous expression
+$q+ν+1/2$ for the effective principal quantum number works in both
+dimensions. In a plane the ground energy is four times as deep.
+
+@def laguerre(q : Int32, order x : Double) : Double
+  var previous = 0.0
+  var current = 1.0
+  for (j in 1..q)
+    val next = ((2*j-1+order-x)*current-(j-1+order)*previous)/j
+    set previous = current
+    set current = next
+  return current
+
+@def RadialMode.exactEnergy(p : Profile, q : Int32) : Double
+  val scale = p.radialScale()
+  if (p.coulombLadder()) return -p.alpha()/(scale*(q+nu+0.5)).pow(2)
+  return 2*p.alpha()*(2*q+nu+1)/(scale*scale)
+
+@def RadialMode.exactAmplitude(p : Profile, q : Int32, r : Double) : Double
+  val x = r/p.radialScale()
+  if (p.coulombLadder())
+    val z = 2*x/(q+nu+0.5)
+    return z.pow(ell)*exp(-z/2)*laguerre(q,2*nu,z)
+  return x.pow(ell)*exp(-x*x/2)*laguerre(q,nu,x*x)
+
+For the other potentials we set $x=\log(r/b)$ and $g=r^s R$. This gives
+$$g''(x)+[r²(E-V)/a-ν²]g(x)=0.$$
+The logarithmic mesh resolves the origin and distant turning points.
+The first two values follow $g∼r^ν$ with the first Coulomb correction
+when applicable. In the steep Mie core the inner endpoint lies well
+inside the classically forbidden region. Anna’s two-point Numerov step
+then advances the weighted samples $z_i=B_i g_i$, with $B_i=1+h²q_i/12$.
+
+@class RadialMesh(val p : Profile, outer : Double, val h : Double)
+  val scale = p.radialScale()
+  val inner = when (p.kind)
+    "mie" -> p.innerBoundary()
+    "morse" -> max(scale*1e-6,p.innerBoundary())
+    else -> 1e-6*scale
+  val edge = ceil(ln(scale/inner)/h).toInt()
+  val last = edge+ceil(ln(outer/scale)/h).toInt()
+  val r = DoubleArray(last+1) { scale*exp((it-edge)*h) }
+  val t = h*h/12
+  val factor = DoubleArray(last+1) { t*r[it]*r[it]/p.alpha() }
+  val potential = if (p.kind = "freehand" && p.interpolation = "steps") stepSamples()
+                  else DoubleArray(last+1) { i ->
+                    if (i = edge && p.radialStep()) p.value(0.0) else p.value(r[i])
+                  }
+  val slope = if (p.kind = "yukawa" || p.kind = "coulomb") -2/p.bohr() else 0.0
+  val wall = (p.kind = "mie" || (p.kind = "morse" && inner > scale*1e-6))
+  def index(radius : Double) = edge+ln(radius/scale)/h
+  def weight(i : Int32, e shift : Double) = 1+factor[i]*(e-potential[i])-shift
+  def seed(nu radius : Double) = 1+slope*radius/(2*nu+1)
+
+Freehand steps can fall anywhere between mesh points. Snapping a jump
+to the next point would shift the spectrum as we drag it. Instead, for
+a unit jump at $i+u$ we correct the two nearest quadrature weights.
+The missing constant and linear moments in the Euler–Maclaurin formula
+are $1/2-u$ and $1/12-u²/2$, in mesh units. Accumulate differences to
+superpose the jumps. At the origin only the first plateau contributes.
+
+@def RadialMesh.stepSamples() : DoubleArray
+  val changes = DoubleArray(last+1)
+  val knots = p.knots
+  for (j in 2..<knots.size step 2)
+    val x = index(knots[j].x*scale)
+    val i = floor(x).toInt()
+    val u = x-i
+    val jump = knots[j+1].y-knots[j].y
+    val b = 1/12-u*u/2
+    val a = 0.5-u-b
+    changes[i] += jump*a
+    changes[i+1] += jump*(1+b-a)
+    changes[i+2] -= jump*b
+  var level = knots[1].y
+  for (i in 0..edge+1)
+    level += changes[i]
+    set changes[i] = level
+  changes.fill(p.rightLead(),edge+2)
+  return changes
+
+A finite square well has a jump exactly at $x=0$. Recover $g'$ from the
+inner pair and initialize the outer pair with the same $g,g'$. The two
+one-sided coefficients have derivative $2r²(E-V)/a$ there. Using an
+averaged potential at just one point would move the eigenvalues.
+
+@def RadialMesh.crossStep(e shift previous y : Double) : Double
+  val left = factor[edge]*(e-p.value(0.0))
+  val right = factor[edge]*(e-p.rightLead())
+  val a = 1+left-shift
+  val b = 1+right-shift
+  val derivative = a*((a-6*(left-shift))*y-previous)+2*h*left*y
+  return (b-6*(right-shift))*y+(derivative-2*h*right*y)/b
+
+@data RadialMarch(val nodes reductions : Int32)
+
+@def RadialMesh.march(nu e : Double, end : Int32, samples : DoubleArray? = null) : RadialMarch
+  val shift = t*nu*nu
+  var previous = if (wall) 0.0 else 1.0
+  var y = if (wall) 1.0 else exp(nu*h)*seed(nu,r[1])/seed(nu,r[0])
+  if (samples != null)
+    set samples[0] = previous
+    set samples[1] = y
+  var weighted = previous*weight(0,e,shift)
+  var nodes = 0
+  var reductions = 0
+  val jump = if (p.radialStep()) edge else -1
+  for (i in 1..<end)
+    var b = weight(i,e,shift)
+    val next = if (i = jump) crossStep(e,shift,weighted,y) else (12-10*b)*y-weighted
+    if (i = jump) b += factor[i]*(p.value(0.0)-p.rightLead())
+    set weighted = b*y
+    set previous = y
+    set y = next/weight(i+1,e,shift)
+    if ((y < 0.0) != (previous < 0.0)) nodes++
+    if (abs(y) > 1e100)
+      reductions++
+      y *= 1e-100
+      previous *= 1e-100
+      weighted *= 1e-100
+      if (samples != null)
+        for (j in 0..i) samples[j] *= 1e-100
+    if (samples != null) set samples[i+1] = y
+  return RadialMarch(nodes,reductions)
+
+In two dimensions an arbitrarily shallow attractive well can bind a
+state whose radius is enormous. We count only the states we can resolve.
+The binding energy must exceed the precision of the energy search, and
+the outer mesh must reach at least 48 decay lengths. Subtract the potential
+from the energy before multiplying by $r²$ to retain precision there.
+Bisection locates each change in the number of nodes. For a hard wall
+it is the value at the wall that vanishes.
+
+@def Profile.radialFloor() = when (kind)
+  in finiteWells -> min(0.0,bottom)
+  "freehand" -> -freehandMaximum(-1.0)
+  "mie", "morse" -> -depth
+  "yukawa" -> -4*alpha()/bohr().pow(2)
+  else -> 0.0
+
+@def RadialMesh.resolvedCount(nu : Double) : Int32
+  val threshold = p.radialThreshold()
+  if (threshold <= p.radialFloor()) return 0
+  val precision = 1e-12*(threshold-p.radialFloor())
+  val binding = max(precision,p.alpha()*(48/r.last()).pow(2))
+  val limit = threshold-binding
+  return march(nu,limit,endpoint(limit)).nodes
+
+@def RadialMesh.endpoint(e : Double) : Int32
+  if (p.kind = "box") return edge
+  if (p.numericalOscillator()) return min(last,ceil(index(p.decayRadius(e))).toInt())
+  val decay = sqrt((p.radialThreshold()-e)/p.alpha())
+  return min(last,ceil(index(max(2*scale,48/decay))).toInt())
+
+@def RadialMesh.level(nu : Double, q : Int32) : Double
+  var lo = p.radialFloor()
+  var hi = if (p.kind = "box") p.alpha()*((q+nu+2)*PI/scale).pow(2) else p.radialThreshold()
+  if (p.numericalOscillator())
+    set hi = p.bounds().ymax
+    while (march(nu,hi,endpoint(hi)).nodes <= q) hi *= 2
+  repeat(50)
+    val e = (lo+hi)/2
+    if (march(nu,e,endpoint(e)).nodes <= q) set lo = e else set hi = e
+  return (lo+hi)/2
+
+For a bound level the inward march suppresses the exponentially growing
+solution in the outer tail. Join the two branches at the outer turning
+point, where the regular solution has its last lobe. The hard-wall
+problem needs only the outward march.
+
+@def RadialMesh.boundSamples(mode : RadialMode, e : Double) : DoubleArray
+  val end = endpoint(e)
+  val g = DoubleArray(end+1)
+  if (p.kind = "box")
+    march(mode.nu,e,end,g)
+    set g[end] = 0.0
+  else
+    val shift = t*mode.nu*mode.nu
+    var join = if (p.radialStep()) edge else end-2
+    while (join > 2 && weight(join,e,shift) < 1 && !p.radialStep()) join--
+    march(mode.nu,e,join,g)
+    val amplitude = g[join]
+    val outside = if (p.numericalOscillator()) potential[end] else p.radialThreshold()
+    val k = sqrt((outside-e)/p.alpha())
+    set g[end] = 1.0
+    set g[end-1] = exp(k*(r[end]-r[end-1])+h/2)
+    for (i in end-1 downTo join+1)
+      val b = if (i-1 = edge && p.radialStep()) 1+factor[edge]*(e-p.rightLead())-shift
+              else weight(i-1,e,shift)
+      set g[i-1] = ((12-10*weight(i,e,shift))*g[i]-weight(i+1,e,shift)*g[i+1])/b
+    val scale = amplitude/g[join]
+    for (i in join..end) g[i] *= scale
+  if (mode.s > 0)
+    for (i in g.indices) set g[i] = g[i]/sqrt(r[i])
+  return g
+
+@def RadialMesh.at(values : DoubleArray, radius : Double) : Double
+  if (radius >= r[values.lastIndex]) return 0.0
+  if (radius <= r[0]) return values[0]
+  val x = index(radius)
+  val i = (floor(x).toInt()-1).coerceIn(0,values.size-4)
+  val f = x-i
+  val a = values[i+1]-values[i]
+  val b = values[i+2]-2*values[i+1]+values[i]
+  val c = values[i+3]-3*values[i+2]+3*values[i+1]-values[i]
+  return values[i]+f*(a+(f-1)*(b/2+(f-2)*c/6))
+
+Use the radial probability measure $r^{d-1}|R|²\,dr$ for normalization
+and for framing the cloud. A single orbital extends to a radius enclosing
+at least 99.95% of this probability on the mesh. We keep the physical
+amplitudes, including their signs across radial nodes. In the numerical
+case integrate on the same logarithmic mesh, with $dr=r\,dx$, so an
+extended tail does not reduce the resolution inside the well.
+
+@class RadialProfile(val mode : RadialMode, val energy : Double, val radius : Double,
+                     val amplitude : (Double) -> Double)
+
+@def RadialMesh.profile(mode : RadialMode, energy : Double) : RadialProfile
+  val values = boundSamples(mode,energy)
+  val mass = DoubleArray(values.size)
+  var lastWeight = 0.0
+  for (i in values.indices)
+    val weight = values[i].pow(2)*r[i].pow(mode.dimensions)
+    if (i > 0) set mass[i] = mass[i-1]+0.5*h*(lastWeight+weight)
+    set lastWeight = weight
+  val norm = sqrt(mass.last())
+  val radius = if (p.kind = "box") p.width else r[mass.indexOfFirst { it >= 0.9995*mass.last() }]
+  return RadialProfile(mode,energy,radius) { x ->
+    if (x = 0.0 && mode.ell > 0) 0.0 else at(values,x)/norm
+  }
+
+@def normalizedProfile(mode : RadialMode, energy limit : Double, value : (Double) -> Double) : RadialProfile
+  val step = limit/4096
+  val mass = DoubleArray(4097)
+  for (i in 1..<mass.size)
+    val r = (i-0.5)*step
+    set mass[i] = mass[i-1]+value(r).pow(2)*r.pow(mode.dimensions-1)*step
+  val norm = sqrt(mass.last())
+  val radius = mass.indexOfFirst { it >= 0.9995*mass.last() }*step
+  return RadialProfile(mode,energy,radius) { r -> value(r)/norm }
+
+@class OrbitalSpectrum(val p : Profile, val dimensions : Int32)
+  val exact = (p.coulombLadder() || p.kind = "oscillator")
+  val infinite = (exact || p.kind = "box" || p.numericalOscillator())
+  val mesh by lazy {
+    val outer = if (p.kind = "box") p.width else p.radialScale()*1e7
+    val step = if (p.kind = "freehand" || p.numericalOscillator() || p.woodsSaxon()) 0.0015 else 0.003
+    RadialMesh(p,outer,step)
+  }
+  val energies = mutableMapOf<Pair<Int32,Int32>,Double>()
+  val waves = mutableMapOf<Pair<Int32,Int32>,RadialProfile>()
+  val counts = mutableMapOf<Int32,Int32>()
+  def count(ell : Int32) = counts.getOrPut(ell) {
+    val mode = RadialMode(dimensions,ell)
+    if (infinite) 12 else mesh.resolvedCount(mode.nu)
+  }
+  def energy(ell q : Int32) = energies.getOrPut(Pair(ell,q)) {
+    val mode = RadialMode(dimensions,ell)
+    if (exact) mode.exactEnergy(p,q) else mesh.level(mode.nu,q)
+  }
+  def radialState(ell q : Int32) = waves.getOrPut(Pair(ell,q)) {
+    val mode = RadialMode(dimensions,ell)
+    val e = energy(ell,q)
+    if (exact)
+      val extent = if (p.coulombLadder()) (q+mode.nu+0.5)*(2*(q+mode.nu)+24)
+                   else sqrt(2*(2*q+mode.nu+1))+7
+      normalizedProfile(mode,e,extent*p.radialScale()) { r -> mode.exactAmplitude(p,q,r) }
+    else mesh.profile(mode,e)
+  }

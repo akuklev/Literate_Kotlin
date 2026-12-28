@@ -81,12 +81,20 @@ bound level and a packet. Seeking and extending the mesh reuse this launch.
   val sigma = launch?.sigma ?: max(0.75, 1.5*sqrt(a / (energy - lead)))
   val halfLine = (p.kind in listOf("wall","coulomb","yukawa","mie"))
   val edge = when (p.kind)
+    "woods-saxon" -> p.halfWidth()+5*p.diffuseness
     "coulomb", "yukawa" -> 0.0
     "mie", "morse" -> p.equilibrium
-    else -> p.width
-  val centre = launch?.position ?: if (direction > 0) -5*sigma else edge + 5*sigma
+    else -> p.rightEdge()
+  val centre = launch?.position ?: when
+    direction < 0 -> edge+5*sigma
+    p.kind in finiteWells -> -edge-5*sigma
+    else -> -5*sigma
   val reach = max(25*sigma + 2*edge, abs(centre) + 18*sigma)
-  val homeLeft = mix?.left ?: if (p.kind in listOf("mie","morse")) p.innerBoundary() else if (halfLine) 0.0 else -reach
+  val homeLeft = mix?.left ?: when
+    p.kind in listOf("mie","morse") -> p.innerBoundary()
+    halfLine -> 0.0
+    p.kind in finiteWells -> -edge-reach
+    else -> -reach
   val span = (mix?.right ?: (edge + reach)) - homeLeft
   val intervals = when
     mix != null -> ceil(span/mix.step).toInt()

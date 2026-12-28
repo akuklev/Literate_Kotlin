@@ -4,6 +4,7 @@ import { playbackIcons } from './helpers/playback-icons.js';
 
 const plot = document.querySelector('#primary');
 const viewer = document.querySelector('#packets');
+const orbitals = document.querySelector('#orbitals');
 const observers = [...document.querySelectorAll('superposition-widget')];
 const form = document.querySelector('#controls');
 const fields = form.elements;
@@ -46,8 +47,19 @@ function setStationaryHidden(hidden) {
 }
 
 stationaryButton.addEventListener('click', () => setStationaryHidden(!plotBox.hidden));
+let restoreEvolving = false;
+orbitals.addEventListener('collapsechange', () => {
+  if (orbitals.expanded) {
+    restoreEvolving = !viewer.hasAttribute('collapsed');
+    viewer.setAttribute('collapsed', '');
+  } else if (restoreEvolving) {
+    restoreEvolving = false;
+    viewer.removeAttribute('collapsed');
+  }
+});
 viewer.addEventListener('collapsechange', () => {
   if (viewer.hasAttribute('collapsed')) setStationaryHidden(false);
+  else if (orbitals.expanded) orbitals.expanded = false;
 });
 
 function updateView() {
@@ -128,7 +140,7 @@ function changeLanguage() {
   page = localize(selectLanguage.value);
   updateStationaryHeading();
   fields.resetTime.title = page.words.stop;
-  for (const widget of document.querySelectorAll('potential-selector, schroedinger-widget, superposition-widget')) widget.lang = page.language;
+  for (const widget of document.querySelectorAll('potential-selector, schroedinger-widget, superposition-widget, orbitals-widget')) widget.lang = page.language;
   updateView();
   showClock(clock);
 }
@@ -143,7 +155,7 @@ window.addEventListener('languagechange', () => { if (selectLanguage.value === '
 function applyTheme() {
   document.documentElement.dataset.theme = theme.value;
   const light = getComputedStyle(document.documentElement).colorScheme === 'light';
-  for (const widget of observers) widget.setAttribute('contrast', light ? 'high' : 'low');
+  for (const widget of [...observers, orbitals]) widget.setAttribute('contrast', light ? 'high' : 'low');
 }
 const savedTheme = preference('theme');
 theme.value = [...theme.options].some(option => option.value === savedTheme) ? savedTheme : 'monitor';
@@ -155,7 +167,7 @@ customElements.whenDefined('schroedinger-widget').then(() => {
   function linkSelection() { for (const widget of observers) widget.selection = plot.selection; }
   plot.addEventListener('selectionready',linkSelection);
   linkSelection();
-  for (const widget of observers) widget.playback = plot.playback;
+  for (const widget of [...observers, orbitals]) widget.playback = plot.playback;
   plot.addEventListener('energyscalechange',shareEnergyScale);
   shareEnergyScale();
   changeLanguage();

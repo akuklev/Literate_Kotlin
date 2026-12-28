@@ -37,6 +37,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       assert.deepEqual(square,expected,frame+' square corners');
     }
     async function checkPanel(detailed, desktop) {
+      const compactSidebar = desktop && !detailed;
       const bounds=await page.evaluate(()=>{
         const rect=el=>el.getBoundingClientRect().toJSON();
         const unit=document.createElement('span');
@@ -46,6 +47,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
         unit.remove();
         return {em,plot:rect(document.querySelector('#primary')), stationary:rect(document.querySelector('.view-controls')),
           time:rect(document.querySelector('.transport')), panel:rect(document.querySelector('#evolving .evolving')),
+          orbitals:rect(document.querySelector('#orbitals')),
           views:rect(document.querySelector('#packets').shadowRoot.querySelector('figure'))};
       });
       await Promise.all([
@@ -54,7 +56,8 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
         checkCorners(page.locator('.view-controls'),desktop ? ['top-left','bottom-left'] : ['top-left','top-right']),
         checkCorners(page.locator('.transport'),[]),
         checkCorners(panel,['bottom-right','bottom-left']),
-        checkCorners(viewer.locator('figure'),desktop && !detailed ? ['top-right'] : ['top-left','top-right'])
+        checkCorners(page.locator('#orbitals section'),[]),
+        checkCorners(viewer.locator('figure'),compactSidebar ? ['top-right'] : ['top-left','top-right'])
       ]);
       const {em,plot,stationary,time,panel:box,views}=bounds;
       const near=(a,b)=>assert.ok(Math.abs(a-b)<1.1,a+' differs from '+b);
@@ -65,10 +68,13 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
         'At least 1em of space above, below, and to the left of the clock');
       near(stationary.right,time.right);
       if (detailed) near(box.top-time.bottom,em);
-      near(box.bottom,views.top);near(box.right,views.right);
-      if(desktop && !detailed) {
+      near(box.right,views.right);
+      assert.ok(Math.abs(box.bottom-views.top-1)<.25,'One shared border between editor and viewer');
+      if(compactSidebar) {
         assert.ok(box.left-plot.right>=em-.1,'At least 1em between the plot and compact editor');
         near(box.left,time.left);
+        near(bounds.orbitals.left,box.left);near(bounds.orbitals.right,box.right);
+        near(bounds.orbitals.top-time.bottom,em);near(box.top-bounds.orbitals.bottom,em);
       } else near(box.left,views.left);
     }
     assert.equal(await panel.locator('h2').innerText(),'Evolving wavefunctions');
@@ -93,7 +99,9 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
       assert.ok(bar.height-header.height<=2 && await viewer.evaluate(el=>!el.offsetHeight));
       if(width>760) {
         const plot=await main.boundingBox();
-        assert.ok(Math.abs(bar.y+bar.height-plot.y-plot.height)<1);
+        const folded=await page.locator('#orbitals').boundingBox();
+        assert.ok(Math.abs(folded.y+folded.height-plot.y-plot.height)<1);
+        assert.ok(folded.y>bar.y+bar.height && Math.abs(folded.x-bar.x)<1);
       }
       await visibility.press('Space');await note('fixed');
       assert.ok(await figure.isVisible());
@@ -226,7 +234,7 @@ export async function checkStateGuide(browser, url=new URL('../OneDimSchroedinge
     assert.equal(await number.inputValue(),'2');
     for (const [kind,e,right,expected] of [
       ['box',3,true,'wallLeft'],['wall',3,false,'divergesRight'],['oscillator',5.1,true,'divergesLeft'],
-      ['coulomb',-5,true,'radialOrigin'],['mie',-3,true,'repulsiveCore'],['well',13.6,true,'threshold'],
+      ['coulomb',-5,true,'radialOrigin'],['mie',-3,true,'repulsiveCore'],['well',0,true,'threshold'],
       ['coulomb',0,false,'threshold'],['freehand',8,true,'reflecting'],['freehand',18,true,'transmitting']
     ]) {
       await trial(kind,e,right);await note(expected);

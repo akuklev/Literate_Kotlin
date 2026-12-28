@@ -1,0 +1,159 @@
+@module examples.schroedinger `Oscillators and symmetric double wells`
+
+@import kotlin.math.*
+
+Adding a quartic term to the harmonic oscillator changes the spacing
+of the energy levels. We can also move the minimum away from the origin
+and give it a mirror image. To compare two such wells, keep the minima
+at $±d$, set their energy to zero and fix the barrier height $U$ at the
+origin. Joining two parabolas gives a cusp there. The quartic Higgs
+potential has a smooth maximum instead.
+
+@val oscillators = listOf("oscillator","anharmonic","parabolic","higgs")
+
+@def Profile.doubleWell() = (kind = "parabolic" || kind = "higgs")
+
+@def Profile.numericalOscillator() = (kind = "anharmonic" || doubleWell())
+
+@def Profile.oscillatorValue(x : Double) : Double = when (kind)
+  "parabolic" -> height*(abs(x)/offset-1).pow(2)
+  "higgs" -> height*((x/offset).pow(2)-1).pow(2)
+  "anharmonic" -> (0.5*springUnit*spring+quartic*x*x)*x*x
+  else -> 0.5*springUnit*spring*x*x
+
+At energy $E$ the positive half of the classically allowed region runs
+from the inner to the outer turning point. Once the two pockets meet
+we start the integral at zero. For the anharmonic oscillator we solve
+the quadratic in $x²$ with a formula that also works at zero quartic
+coupling.
+
+@def Profile.oscillatorTurn(energy : Double, outer : Boolean = true) : Double
+  val e = max(energy,0.0)
+  if (doubleWell())
+    val v = if (outer) 1+sqrt(e/height) else max(0.0,1-sqrt(e/height))
+    return if (kind = "higgs") offset*sqrt(v) else offset*v
+  if (!outer) return 0.0
+  val k = 0.5*springUnit*spring
+  val b = if (kind = "anharmonic") quartic else 0.0
+  return sqrt(2*e/(k+sqrt(k*k+4*b*e)))
+
+@def Profile.oscillatorBounds() : Bounds
+  val scale = if (doubleWell()) sqrt(alpha()*height)/offset else 0.0
+  val high = max(21.5,max(1.3*height,4*scale))
+  val limit = 1.18*oscillatorTurn(high)
+  return Bounds(-limit,limit,-1.0,high)
+
+## Counting by parity
+
+The solution that decays at positive infinity determines both parity
+sectors. Integrate inwards from beyond the last turning point. An odd
+state has $ψ(0)=0$ and an even one has $ψ'(0)=0$. Between these events,
+each node on the open half-line accounts for two lower levels. If $ψ$
+and $ψ'$ have the same sign at zero, one further even level lies below
+the trial energy. Resolving the two parities separately this way keeps
+the small tunnel splitting of a doublet visible.
+
+Choose the starting point by accumulating the decay exponent
+$\int\sqrt{(V-E)/a}\,dx$ in the forbidden region. This also supplies
+a radius for the phase-space transform and the radial problem.
+
+@def Profile.decayRadius(e : Double) : Double
+  var x = oscillatorTurn(e)
+  var action = 0.0
+  val step = 0.04
+  while (action < 28.0)
+    action += step*sqrt(max(0.0,(value(x+step/2)-e)/alpha()))
+    x += step
+  return x
+
+The same parity calculation works for the [Woods–Saxon well](WoodsSaxon.lkt).
+There we start with two samples from the decaying exponential and
+include its probability beyond the matching point.
+
+@class EvenMesh(val p : Profile, val h : Double)
+  val t = h*h/(12*p.alpha())
+  var weights = DoubleArray(0)
+  val levels = mutableMapOf<Int32,Level>()
+  def end(e : Double) : Int32
+    val n = if (p.woodsSaxon()) (p.woodsEdge()/h).roundToInt() else ceil(p.decayRadius(e)/h).toInt()
+    if (n >= weights.size)
+      set weights = DoubleArray(n+128) { 1-t*p.value(it*h) }
+    return n
+
+With $B_i=1+h²(E-V_i)/(12a)$ we advance the weighted sample
+$z_i=B_iψ_i$. In the joined parabolas $V'(0^+)=-2U/d$. At the
+origin we therefore use the one-sided derivative of the Numerov
+weight. Dropping this term would shift the even levels.
+
+@def EvenMesh.count(e : Double, samples : DoubleArray? = null) : Int32
+  val n = end(e)
+  val shift = t*e
+  val edge = if (p.woodsSaxon()) exp(-h*sqrt(-e/p.alpha())) else 0.0
+  if (samples != null) set samples[n] = edge
+  var next = (weights[n]+shift)*edge
+  var z = 1.0
+  if (p.woodsSaxon()) set z = weights[n-1]+shift
+  var nodes = 0
+  for (i in n-1 downTo 1)
+    val psi = z/(weights[i]+shift)
+    if (samples != null) set samples[i] = psi
+    val previous = 12*psi-10*z-next
+    if ((previous < 0.0) != (z < 0.0)) nodes++
+    set next = z
+    set z = previous
+  val psi = z/(weights[0]+shift)
+  if (samples != null) set samples[0] = psi
+  val derivative = when (p.kind)
+    "parabolic" -> -2*p.height/p.offset
+    "woods-saxon" -> p.woodsSlope()
+    else -> 0.0
+  val slope = next+5*z-(6+h*t*derivative)*psi
+  return 2*nodes+if (psi*slope > 0) 1 else 0
+
+@def EvenMesh.level(n : Int32) : Level
+  return levels.getOrPut(n) {
+    var lo = levels.get(n-1)?.energy ?: if (p.woodsSaxon()) p.value(0.0) else 0.0
+    var hi = if (p.woodsSaxon()) 0.0 else max(p.bounds().ymax,lo*1.25)
+    while (hi > 0.0 && count(hi) < n) hi *= 2
+    repeat(46)
+      val mid = (lo+hi)/2
+      if (count(mid) < n) set lo = mid else set hi = mid
+    Level(n,(lo+hi)/2)
+  }
+
+## Reflecting the wave
+
+Numbering the levels from one makes the ground state even. Reflect the
+decaying solution with the appropriate sign and normalize on the whole
+line. A local cubic interpolant gives all views the same wave even when
+their grids have different spacings.
+
+@def EvenMesh.bound(level : Level, xs : List<Double>) : Wave
+  val e = level.energy
+  val samples = DoubleArray(end(e)+1)
+  count(e,samples)
+  val odd = (level.number % 2 = 0)
+  if (odd) set samples[0] = 0.0
+  val decay = if (p.woodsSaxon()) sqrt(-e/p.alpha()) else Double.POSITIVE_INFINITY
+  val mass = h*(2*samples.sumOf { it*it }-samples[0].pow(2)-samples.last().pow(2)) +
+             samples.last().pow(2)/decay
+  val norm = sqrt(mass)
+  val state : (Double) -> Amplitude = { x ->
+    val sign = if (odd && x < 0.0) -1 else 1
+    val u = abs(x)/h
+    val value = if (u <= samples.lastIndex) samples.evenMeshAt(u)
+                else samples.last()*exp(-h*(u-samples.lastIndex)*decay)
+    Amplitude(Z(sign*value/norm,0.0))
+  }
+  val before = analyticTail(xs.first(),-h,state)
+  val after = analyticTail(xs.last(),h,state)
+  return Wave(Array(xs.size) { state(xs[it]).total }, leftTail: before,
+              rightTail: after, continuous: state)
+
+@def DoubleArray.evenMeshAt(x : Double) : Double
+  val i = (floor(x).toInt()-1).coerceIn(0,size-4)
+  val f = x-i
+  val a = this[i+1]-this[i]
+  val b = this[i+2]-2*this[i+1]+this[i]
+  val c = this[i+3]-3*this[i+2]+3*this[i+1]-this[i]
+  return this[i]+f*(a+(f-1)*(b/2+(f-2)*c/6))

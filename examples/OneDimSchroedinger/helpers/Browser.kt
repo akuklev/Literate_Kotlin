@@ -6,14 +6,22 @@ class SharedPotential {
     internal val experiment = Experiment()
     private val p get() = experiment.model.read().profile
     val kind get() = p.kind
+    val radial get() = p.kind in potentialKinds
     val mass get() = p.mass
     val maximumMass get() = p.maximumMass()
     val width get() = p.width
-    val height get() = p.height
+    val radius get() = p.halfWidth()
+    val diffuseness get() = p.diffuseness
+    val wellKinds get() = finiteWells.toTypedArray()
+    val bottom get() = p.bottom
+    val height get() = if (p.kind in finiteWells) -p.bottom else p.height
     val maximumValue get() = p.maximumValue
     val spring get() = p.spring
+    val offset get() = p.offset
+    val quartic get() = p.quartic
+    val oscillatorKinds get() = oscillators.toTypedArray()
     val charge get() = p.charge
-    val depth get() = p.depth
+    val depth get() = if (p.kind in finiteWells) -p.bottom else p.depth
     val equilibrium get() = p.equilibrium
     val repulsion get() = p.repulsion
     val attraction get() = p.attraction
@@ -94,7 +102,9 @@ class PlotPort(val potential: SharedPotential) {
         if (width.isFinite() && height.isFinite() && width > 0 && height > 0)
             observer.size.write(PlotSize(width, height))
     }
-    fun selectPotential(kind: String) = observer.selectPotential(kind)
+    fun selectPotential(kind: String) {
+        if (kind != potential.kind) observer.selectPotential(kind)
+    }
     fun setView(mode: String) {
         val parts = mode.trim().split(Regex("\\s+")).toSet()
         if (!setOf("real", "density", "time", "none").containsAll(parts)) return

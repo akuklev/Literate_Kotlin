@@ -114,3 +114,58 @@ void coulomb_overlaps(int levels, int size, double radius, double dx,
         out_im[n - 1] = imaginary * dx;
     }
 }
+
+/* Sum each azimuthal component over energies in double precision. The
+   polar projection then uses the four float channels of the GPU texture. */
+typedef float rgba __attribute__((vector_size(16), aligned(4)));
+
+void project_beam(int width, int count, int height, int modes, int bands,
+                  const double *restrict waves, const double *restrict weights,
+                  const double *restrict rows, const double *restrict phase,
+                  double *restrict sums, rgba *restrict radial, rgba *restrict out) {
+    const int size = width * count;
+    double *re = sums, *im = re + width, *fr = im + width, *fi = fr + width;
+    for (int m = 0; m < modes; ++m) {
+        for (int l = m; l < count; ++l) {
+            for (int r = 0; r < 4 * width; ++r) sums[r] = 0;
+            for (int k = 0; k < bands; ++k) {
+                const double *c = weights + 2 * ((k * modes + m) * count + l);
+                const double a = c[0] * phase[2*k] - c[1] * phase[2*k+1];
+                const double b = c[1] * phase[2*k] + c[0] * phase[2*k+1];
+                if (__builtin_fabs(a) + __builtin_fabs(b) < 1e-14) continue;
+                const double *u = waves + 3 * k * size + l * width;
+                const double *v = u + size, *w = v + size;
+                for (int r = 0; r < width; ++r) {
+                    re[r] += a*u[r] - b*v[r];
+                    im[r] += b*u[r] + a*v[r];
+                    fr[r] += a*w[r];
+                    fi[r] += b*w[r];
+                }
+            }
+            for (int r = 0; r < width; ++r)
+                radial[l*width+r] = (rgba){re[r], im[r], fr[r], fi[r]};
+        }
+
+        /* Reuse each polar factor across a strip of neighboring radii.
+           Unrolling here keeps partial sums in registers across degrees. */
+        for (int j = 0; j < height; ++j) {
+            const double *row = rows + (m * height + j) * count;
+            rgba *dest = out + (m * height + j) * width;
+            int r = 0;
+            for (; r + 8 <= width; r += 8) {
+                rgba acc[8] = {0};
+                for (int l = m; l < count; ++l) {
+                    float f = (float)row[l];
+                    #pragma clang loop unroll(full)
+                    for (int i = 0; i < 8; ++i) acc[i] += f * radial[l*width+r+i];
+                }
+                for (int i = 0; i < 8; ++i) dest[r+i] = acc[i];
+            }
+            for (; r < width; ++r) {
+                rgba value = {0};
+                for (int l = m; l < count; ++l) value += (float)row[l] * radial[l*width+r];
+                dest[r] = value;
+            }
+        }
+    }
+}

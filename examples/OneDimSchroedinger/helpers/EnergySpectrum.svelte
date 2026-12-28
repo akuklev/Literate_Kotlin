@@ -225,7 +225,7 @@
     font:500 clamp(.7rem,4cqi,.9rem)/1.35 system-ui}
   figcaption :global(math){font-family:"STIX Two Math Web","STIX Two Math",math}
   .chart{position:relative;min-width:0;--axis-halo:var(--surface,#f6f7fa)}
-  svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;touch-action:none}
+  svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden}
   svg:focus-visible{outline:2px solid var(--accent,#235470);outline-offset:-2px}
   .grid,.trace{fill:none;stroke:currentColor;stroke-width:1}.grid{opacity:.13}.trace{opacity:.48;stroke-width:.7}
   .level{stroke-width:2.5}

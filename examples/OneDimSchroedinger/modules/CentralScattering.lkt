@@ -1,0 +1,172 @@
+@module examples.schroedinger `Scattering by a central potential`
+
+@import kotlin.math.*
+
+We take $+x$ along the beam axis. For each constituent plane wave
+write $z=kr$, $k=\sqrt{(E-V_∞)/a}$, and measure $θ$ from its wave
+vector. In the plane the free expansion has terms
+$(2-δ_{ℓ0})i^ℓ J_ℓ(z)\cos(ℓθ)$. In space they are
+$(2ℓ+1)i^ℓ j_ℓ(z)P_ℓ(\cos θ)$. Each radial channel scatters
+independently. We add the resulting complex amplitudes before computing
+the density. [Partial waves](https://farside.ph.utexas.edu/teaching/qmech/lectures/node134.html)
+
+@def multiplicity(d ell : Int32) = when
+  d = 3 -> 2*ell+1
+  ell = 0 -> 1
+  else -> 2
+
+To evaluate all free modes at one radius, descend from beyond the
+turning order. In the plane, $J_0+2\sum_{n≥1}J_{2n}=1$ fixes the scale.
+In space we use whichever of $j_0,j_1$ has the larger magnitude.
+[Recurrences and numerical stability](https://dlmf.nist.gov/10.74)
+
+@def freeModes(d count : Int32, z : Double) : DoubleArray
+  val top = max(count+1,ceil(z).toInt()+32)
+  val v = DoubleArray(top+2)
+  if (z < 1e-10)
+    set v[0] = 1.0
+    return v
+  set v[top] = 1.0
+  for (i in top downTo 1)
+    set v[i-1] = (2*i+d-2)*v[i]/z-v[i+1]
+    if (abs(v[i-1]) > 1e100)
+      for (j in i-1..top) v[j] *= 1e-100
+  val scale = if (d = 2)
+    var sum = v[0]
+    for (j in 2..top step 2) sum += 2*v[j]
+    1/sum
+  else
+    val j0 = sin(z)/z
+    val j1 = (j0-cos(z))/z
+    if (abs(j0) >= abs(j1)) j0/v[0] else j1/v[1]
+  for (i in 0..<count) v[i] *= scale
+  return v
+
+For short-range interactions we match the regular solution to a pair of
+real exterior solutions $J,Y$. In the logarithmic coordinate the pair is
+$J_ℓ,Y_ℓ$ in two dimensions and $\sqrt z\,(j_ℓ,y_ℓ)$ in three.
+Start outside every retained centrifugal turning point. The first two
+cylindrical orders use the [large-argument expansion](https://dlmf.nist.gov/10.17)
+of $J+iY$. Recurrence then gives the higher orders.
+
+@def cylindricalPair(order : Int32, z : Double) : Z
+  val phase = z-(2*order+1)*PI/4
+  var term = Z(1.0,0.0)
+  var sum = term
+  for (i in 1..14)
+    val odd = 2*i-1
+    set term = term.i()*((4*order*order-odd*odd)/(8*i*z))
+    set sum = sum+term
+  return sum.weighted(Z(cos(phase),sin(phase)))*sqrt(2/(PI*z))
+
+@def exteriorPairs(d count : Int32, z : Double) : Array<Z>
+  val a = Array(count+1) { Z(0.0,0.0) }
+  if (d = 2)
+    set a[0] = cylindricalPair(0,z)
+    set a[1] = cylindricalPair(1,z)
+  else
+    set a[0] = Z(sin(z),-cos(z))*(1/sqrt(z))
+    set a[1] = a[0]*(1/z)-a[0].i()
+  for (i in 1..<count) set a[i+1] = a[i]*((2*i+d-2)/z)-a[i-1]
+  return a
+
+If $g=A J+B Y$, the coefficient of the incoming Hankel function is
+$(A+iB)/2$. Dividing by $A+iB$ restores the incident amplitude and
+retains the outgoing phase shift. Wronskians give both coefficients
+from the value and the derivative of the same Numerov solution.
+
+@def RadialMesh.incidentFactor(mode : RadialMode, e k : Double, g : DoubleArray, basis : Array<Z>) : Z
+  val i = last-1
+  val shift = t*mode.nu*mode.nu
+  val plus = weight(i+1,e,shift)
+  val minus = weight(i-1,e,shift)
+  val derivative = ((plus*g[i+1]-minus*g[i-1])*weight(i,e,shift)+g[i]*(plus-minus))/(2*h)
+  val f = basis[mode.ell]
+  val df = f*mode.nu-basis[mode.ell+1]*(k*r[i])
+  val determinant = f.re*df.im-f.im*df.re
+  val a = g[i]*df.im-derivative*f.im
+  val b = derivative*f.re-g[i]*df.re
+  return Z(determinant,0.0).over(Z(a,b))
+
+Coulomb scattering has a logarithmic phase even arbitrarily far away.
+Normalize at the origin instead. Relative to the free regular solution,
+the leading coefficient is
+$$e^{-πη/2}\frac{Γ(b+iη)}{Γ(b)},\qquad
+ b=ℓ+(d-1)/2,\quad η=-1/(ka₀).$$
+Evaluate its logarithm by shifting the real part before applying Stirling’s
+series. The imaginary part supplies the Coulomb phase shift.
+[Coulomb normalization and phase](https://dlmf.nist.gov/33.2)
+and [logarithm of the gamma function](https://dlmf.nist.gov/5.11).
+
+@def coulombLogRatio(b eta : Double) : Z
+  var x = b
+  var magnitude = -PI*eta/2
+  var phase = 0.0
+  while (x < 10)
+    magnitude -= ln(hypot(x,eta)/x)
+    phase -= atan2(eta,x)
+    x++
+  val length = hypot(x,eta)
+  val angle = atan2(eta,x)
+  magnitude += (x-0.5)*ln(length/x)-eta*angle
+  phase += (x-0.5)*angle+eta*(ln(length)-1)
+  val coefficients = doubleArrayOf(1/12,-1/360,1/1260,-1/1680,1/1188)
+  for (i in coefficients.indices)
+    val n = 1+2*i
+    magnitude += coefficients[i]*(cos(n*angle)/length.pow(n)-1/x.pow(n))
+    phase -= coefficients[i]*sin(n*angle)/length.pow(n)
+  return Z(magnitude,phase)
+
+@def RadialMesh.coulombFactor(mode : RadialMode, k : Double, reductions : Int32) : Z
+  val ratio = coulombLogRatio(mode.nu+0.5,-1/(k*p.bohr()))
+  var magnitude = ratio.re+mode.nu*ln(k*r[0])+ln(seed(mode.nu,r[0]))+reductions*ln(1e100)
+  for (l in 1..mode.ell) magnitude -= ln(2*l+2*mode.s)
+  return Z(magnitude,ratio.im)
+
+Each row below stores one partial wave across the radius of the viewing
+ball. A central potential gives the same radial solution to every mode
+of a given degree $ℓ$, even for an off-centre beam. We retain the
+free wave as a reference. For a monochromatic beam and a short-range
+potential, subtracting it gives the scattered wave in every direction,
+including the forward direction. In a Coulomb field the incoming phase
+itself acquires a logarithmic correction. For this field and for moving
+packets, the second pane shows the **complementary wave** $ψ-ψ_{\rm free}$.
+Its squared modulus is not a reflection probability.
+
+@class PartialWaves(val size : Int32, val count : Int32)
+  val re = DoubleArray(size*count)
+  val im = DoubleArray(size*count)
+  val free = DoubleArray(size*count)
+
+@def Profile.partialWaves(d count size : Int32, k radius : Double) : PartialWaves
+  val e = radialThreshold()+alpha()*k*k
+  val coulomb = coulombLadder()
+  val match = when
+    radialStep() || kind = "freehand" || coulomb -> radius
+    woodsSaxon() -> woodsEdge()
+    kind = "yukawa" -> min(200/k,14/screening)
+    else -> min(200/k,matchRadius(e))
+  val outer = if (coulomb) radius*1.01 else maxOf((count+12)/k,26/k,match,radius*1.01)
+  val h = min(0.004,0.085/(k*outer))
+  val mesh = RadialMesh(this,outer,h)
+  val basis = exteriorPairs(d,count,k*mesh.r[mesh.last-1])
+  val output = PartialWaves(size,count)
+  val g = DoubleArray(mesh.last+1)
+  for (l in 0..<count)
+    val mode = RadialMode(d,l)
+    val record = mesh.march(mode.nu,e,mesh.last,g)
+    val scale = if (coulomb) mesh.coulombFactor(mode,k,record.reductions)
+                else mesh.incidentFactor(mode,e,k,g,basis)
+    val phase = if (coulomb) scale.im else atan2(scale.im,scale.re)
+    val factor = if (coulomb) scale.re else ln(hypot(scale.re,scale.im))
+    for (i in 0..<size)
+      val r = radius*i/(size-1)
+      val amplitude = if (i = 0 && l > 0) 0.0 else mesh.at(g,r)
+      val power = if (d = 3) 0.5*ln(k*max(mesh.r[0],r)) else 0.0
+      val v = scaledExp(amplitude,factor-power)
+      set output.re[l*size+i] = v*cos(phase)
+      set output.im[l*size+i] = v*sin(phase)
+  for (i in 0..<size)
+    val f = freeModes(d,count,k*radius*i/(size-1))
+    for (l in 0..<count) set output.free[l*size+i] = f[l]
+  return output

@@ -52,17 +52,7 @@ void main() {
   if(densityPlot) gl_Position.y=clamp(gl_Position.y,-64.0,64.0);
 }
 `;
-const fragment = `
-precision highp float;
-varying vec3 world;
-varying vec3 data;
-uniform int mode;
-uniform vec4 ink;
-uniform int fadeMode;
-uniform vec4 activeBox, margins;
-uniform vec4 amplitudeBox;
-uniform vec2 amplitudeMargins;
-uniform sampler2D wignerColors;
+export const phaseShader = `
 vec3 encode(vec3 c) {
   return mix(12.92*c,1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-.055,step(vec3(.0031308),c));
 }
@@ -75,6 +65,19 @@ vec3 phaseInk(vec2 z) {
                      dot(lms,vec3(-1.2684380046,2.6097574011,-.3413193965)),
                      dot(lms,vec3(-.0041960863,-.7034186147,1.707614701))));
 }
+`;
+const fragment = `
+precision highp float;
+varying vec3 world;
+varying vec3 data;
+uniform int mode;
+uniform vec4 ink;
+uniform int fadeMode;
+uniform vec4 activeBox, margins;
+uniform vec4 amplitudeBox;
+uniform vec2 amplitudeMargins;
+uniform sampler2D wignerColors;
+${phaseShader}
 float edgeAlpha(float p, float lo, float hi, float before, float after) {
   if(p < lo) return before > 0.0 ? max(0.0,1.0-(lo-p)/before) : 0.0;
   if(p > hi) return after > 0.0 ? max(0.0,1.0-(p-hi)/after) : 0.0;
@@ -128,7 +131,7 @@ function shader(gl,type,source) {
   return s;
 }
 
-function makeProgram(gl, vertex, fragment) {
+export function makeProgram(gl, vertex, fragment) {
   const program=gl.createProgram();
   for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
     const s=shader(gl,kind,source); gl.attachShader(program,s); gl.deleteShader(s);

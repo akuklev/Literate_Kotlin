@@ -30,19 +30,22 @@ export function checkTrialBoundaries() {
     return [left,right];
   }
   for(const kind of ['freehand','well','wall']) {
-    trial(kind,3);
+    const energy=kind==='well' ? -3 : 3;
+    trial(kind,energy);
     const [left,right]=branches(), a=3.80998212/model.mass;
+    const lo=kind==='well' ? -model.radius : 0, hi=kind==='well' ? model.radius : model.width;
     if(kind==='wall') near(amplitude(left,0),0);
-    else near(amplitude(left,-1)/amplitude(left,0),Math.exp(-Math.sqrt((model.valueAt(-1)-3)/a)),2e-8);
-    near(amplitude(right,model.width+1)/amplitude(right,model.width),
-      Math.exp(-Math.sqrt((model.valueAt(model.width+1)-3)/a)),2e-8);
-    assert.ok(Math.abs(amplitude(left,0)-amplitude(right,0))>.01);
+    else near(amplitude(left,lo-1)/amplitude(left,lo),Math.exp(-Math.sqrt((model.valueAt(lo-1)-energy)/a)),2e-8);
+    near(amplitude(right,hi+1)/amplitude(right,hi),
+      Math.exp(-Math.sqrt((model.valueAt(hi+1)-energy)/a)),2e-8);
+    assert.ok(Math.abs(amplitude(left,lo)-amplitude(right,lo))>.01);
+    if(kind==='well') near(amplitude(left,0),amplitude(right,0));
   }
-  trial('well',model.height);
-  plot.setEnergy(model.height);
+  trial('well',0);
+  plot.setEnergy(0);
   const [flatLeft,flatRight]=branches();
   near(amplitude(flatLeft,-1),amplitude(flatLeft,-2));
-  near(amplitude(flatRight,model.width+1),amplitude(flatRight,model.width+2));
+  near(amplitude(flatRight,1),amplitude(flatRight,2));
   assert.equal(plot.boundaryLabel,'flatRight');
   trial('box',3);
   const [boxLeft,boxRight]=branches();
@@ -80,7 +83,7 @@ export function checkTrialBoundaries() {
   plot.setEnergy(18); assert.ok(plot.canReverse && !plot.directionRight);
   plot.setFromRight(true); assert.ok(plot.directionRight);
   plot.setLevel(1); assert.equal(plot.directionKind,'bound'); assert.equal(plot.canReverse,false);
-  for (const [kind, ceiling] of [['well',model.height],['wall',Infinity],['box',Infinity],
+  for (const [kind, ceiling] of [['well',0],['woods-saxon',0],['wall',Infinity],['box',Infinity],
     ['oscillator',Infinity],['morse',Infinity],['mie',Infinity],['coulomb',0],['yukawa',0]]) {
     plot.selectPotential(kind);
     assert.equal(model.maximumValue,ceiling,kind);

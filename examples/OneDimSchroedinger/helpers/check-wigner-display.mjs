@@ -88,7 +88,7 @@ export function checkWignerScales() {
   model.select('freehand');
   port.configure('packet',8,0,false); fixedScale();
   model.select('well');
-  port.configure('coherent',model.height+2,0,false); fixedScale();
+  port.configure('coherent',2,0,false); fixedScale();
   console.log('Verified complex Fourier phases, stationary phase rotation, and whole-animation bounds across seeks and interference peaks.');
 }
 

@@ -16,9 +16,32 @@ uses the same samples for the real part, density and time evolution.
 @def decayingTail(edge step boundary decay : Double) =
   analyticTail(edge, step) { pos -> Amplitude(Z(boundary*exp(-decay*abs(pos-edge)), 0.0)) }
 
+For the centred rectangular well, matching at $R=ℓ/2$ gives alternating
+cosine and sine states. Choose the sign so the wave is positive at the
+left edge. The matching condition reduces the squared norm, including
+both exponential tails, to $R+1/κ$ for unit amplitude inside the well.
+
+@def Grid.squareBound(level : Level) : Wave
+  val r = profile.halfWidth()
+  val k = sqrt((level.energy-profile.bottom)/a)
+  val decay = sqrt(-level.energy/a)
+  val scale = 1/sqrt(r+1/decay)
+  val phase = atan2(k,decay)
+  val odd = (level.number % 2 = 0)
+  val state : (Double) -> Amplitude = { pos ->
+    val d = r-abs(pos)
+    val y = if (odd && pos = 0.0) 0.0 else if (d >= 0.0) sin(k*d+phase) else sin(phase)*exp(decay*d)
+    Amplitude(Z(if (odd && pos > 0) -scale*y else scale*y,0.0))
+  }
+  return Wave(Array(x.size) { state(x[it]).total },
+              leftTail: analyticTail(x.first(),-spans.first().h,state),
+              rightTail: analyticTail(x.last(),spans.last().h,state), continuous: state)
+
 @def Grid.bound(level : Level) : Wave
   val p = profile
   val n = level.number
+  if (symmetric != null) return symmetric.bound(level,x)
+  if (p.kind = "well") return squareBound(level)
   if (p.shortRange()) return interactionWave(level.energy,true)
   if (p.kind in listOf("box", "oscillator") || p.coulombLadder())
     val scale = (2*a / (springUnit*p.spring)).pow(0.25)
@@ -59,7 +82,7 @@ region we use the growing and decaying exponential components.
   val delta = e - p.value(x0)
   val h = max(1e-6, p.width*1e-5)
   val smooth = (p.kind = "freehand" && p.interpolation != "steps")
-  val slope = if (smooth && x0 > 0.0 && x0 < p.width)
+  val slope = if (p.woodsSaxon() || (smooth && x0 > 0.0 && x0 < p.width))
     (p.value(x0 + h) - p.value(x0 - h)) / (2*h)
   else 0.0
   if (abs(slope) > 1e-7 && delta >= 0.0)
@@ -183,7 +206,7 @@ bounded exterior has zero slope.
   if (p.shortRange()) return interactionWave(e,false,fromRight && e <= 0.0)
   if (p.incidentLead(e,fromRight) != 0) return scatter(e,fromRight)
   val sign = if (fromRight) -1 else 1
-  val oscillator = (p.kind = "oscillator")
+  val oscillator = (p.kind in oscillators)
   val start = when
     oscillator -> if (fromRight) x.lastIndex else 0
     fromRight -> right
@@ -193,7 +216,8 @@ bounded exterior has zero slope.
   val decay = sqrt((lead-e)/a)
   val seed = when
     oscillator ->
-      val outer = sign*min(sign*edge-3.0,-sqrt(2*max(e,0.0)/(springUnit*p.spring))-3)
+      val outer = if (p.numericalOscillator()) -sign*max(abs(edge)+0.1,p.decayRadius(e))
+                  else sign*min(sign*edge-3.0,-sqrt(2*max(e,0.0)/(springUnit*p.spring))-3)
       val count = max(2,ceil(abs(edge-outer)/spans.first().h).toInt())
       val h = (edge-outer)/count
       val first = Jet(Z(1.0,0.0),Z(sign*sqrt((p.value(outer)-e)/a),0.0))
@@ -202,7 +226,7 @@ bounded exterior has zero slope.
     lead.isFinite() -> Jet(Z(1.0,0.0),Z(sign*decay,0.0))
     else -> Jet(Z(0.0,0.0),Z(sign.toDouble(),0.0))
   val jets = trace(start,seed,e)
-  val allowed = x.indices.filter { p.value(x[it]) <= e }
+  val allowed = x.indices.filter { p.value(x[it]) <= (if (p.numericalOscillator()) max(0.01,e) else e) }
   val scale = 1.0/max(allowed.maxOfOrNull { abs(jets[it].y.re) } ?: 1.0,1e-12)
   val total = Array(x.size) { i ->
     if (lead.isFinite() && sign*(x[i]-edge) < 0.0) Z(scale*exp(-decay*abs(x[i]-edge)),0.0)

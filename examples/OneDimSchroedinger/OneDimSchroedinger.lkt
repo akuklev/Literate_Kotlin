@@ -8,14 +8,16 @@ A particle in a box, a finite well and a freehand potential obey the same
 stationary wave equation. This experiment displays their bound states and
 lets the reader choose a trial energy, follow the phase in time, or separate
 an incoming wave from its reflection. Two plots can share the same potential
-while observing different states.
+while observing different states. For a central potential we solve a
+one-dimensional radial equation for each angular mode to visualize orbitals
+and scattering in two or three dimensions.
 :::
 
 # The WebComponent
 
 Anna Alekseeva’s October 2010 Adobe Flex simulation presented six potentials.
-The three additional presets describe a generalized Lennard–Jones interaction,
-a Morse bond and a screened Coulomb (Yukawa) attraction.
+Here we can also vary the shape of the oscillator and study molecular
+wells and screened attraction.
 The HTML page loads the Kotlin/JS and Svelte components. A potential
 selector and two plots can refer to the same experiment by name.
 
@@ -130,8 +132,38 @@ and counts nodes to locate the bound energies. [Waves](modules/Waves.lkt)
 matches the incoming and outgoing channels. The [Airy and polynomial functions](modules/SpecialFunctions.lkt)
 and the [Coulomb half-line](modules/Coulomb.lkt) handle the turning points,
 analytic bound states and the singular origin. [Pictures](modules/Pictures.lkt)
-turns those samples into paths. An eigenfunction is plotted at its energy;
-vertical excursions represent amplitude or density on a separate scale.
+plots each eigenfunction at its energy, with a separate amplitude scale.
+
+# Finite wells and barriers
+
+In **Finite well** the width $ℓ=2R$ and the centre level $V_0$ are shared
+by two profiles. Leave **Diffuseness** unchecked for a rectangular well,
+or check it for a [Woods–Saxon potential](modules/WoodsSaxon.lkt).
+The walls at $±R$ then acquire a smooth transition of scale $s$.
+
+Drag the centre of either profile through the horizontal axis.
+The energy at both infinities stays zero. At $V_0<0$ the well has bound
+states of negative energy. At $V_0=0$ the potential vanishes. At $V_0>0$
+the barrier lets us study tunnelling. Set $0<E<V_0$ and separate the
+reflected wave. A transmitted wave appears even though the particle
+would have insufficient energy to cross the barrier classically.
+
+# Oscillators and double wells
+
+In **Oscillator**, start with the harmonic well. Switch to the
+anharmonic oscillator and increase the coefficient of $x⁴$. The
+spacing grows fastest at higher energies. Drag the handle on the left branch
+to change the spring constant and the one on the right to adjust
+the quartic term.
+
+The two double wells have the same controls. Drag either minimum to
+change the separation and the central maximum to set the barrier
+height. Choose a high barrier, then combine the two lowest levels
+with equal amplitudes in **Custom superposition**. One eigenfunction
+is even and the other odd. They reinforce each other in one well and
+nearly cancel in the other. As their relative phase advances, the
+probability moves between wells. The smaller the
+[level splitting](modules/Oscillators.lkt), the longer the transfer takes.
 
 # Molecular wells and screened attraction
 
@@ -161,9 +193,9 @@ spectrum. Dragging a freehand knot edits this single shared object, so both
 plots and the host’s fields immediately see the new shape. Energy, level,
 representation, incident direction and elapsed time belong to each observer.
 The host can choose CSS inks for either plot independently. The camera also
-belongs to the observer. Dragging empty space pans the plot, two-finger
-scrolling pans in either direction, and a pinch or a mouse-wheel turn
-zooms about the pointer. The horizontal axis gives position $x$ in ångströms,
+belongs to the observer. Drag empty space to pan. Scrolling moves the page.
+Hold a mouse button over any plot to pan with two fingers or zoom about
+the pointer with a pinch or the wheel. The horizontal axis gives position $x$ in ångströms,
 and the vertical axis gives $V(x)$ in electronvolts. The ticks and editing
 handles follow the camera. A zero labels the crossing only when both axes contain the
 origin and the label fits between the curves and handles. When the camera reveals new positions, the
@@ -266,8 +298,7 @@ density and both marginal curves stay fixed. The colors beneath the curves
 follow the changing phase. For a harmonic coherent state the Gaussian travels around its
 orbit on the main widget’s clock. The rotatable surface
 uses the signed Wigner samples as its heights. Dragging rotates the surface,
-Shift-dragging pans it, and pinching or turning the wheel zooms about the
-pointer. Zooming in first enlarges the surface and its axes together.
+and Shift-dragging pans it. Zooming in first enlarges the surface and its axes together.
 The position and wavenumber intervals stay fixed until the projected plotting
 box covers the full width and height of the pane. Further zooming narrows
 those intervals inside the box. In **Wavefunction in 3D**, the wave and its
@@ -308,8 +339,8 @@ the common zero of the two horizontal scales. Energy increases upwards on
 the main plot’s scale. If the potential has only nonnegative energies, the
 energy axis stops at zero. A potential such as Coulomb also has negative
 bound levels, which remain accessible by panning. A zero at the foot of the
-energy axis has no tick or label. Drag vertically to pan, pinch or turn the
-wheel to zoom, and press Home to restore the initial energy range.
+energy axis has no tick or label. Drag vertically to pan. Use + and − to zoom
+and Home to restore the initial energy range.
 Each bound level extends to the left of the energy axis by a distance
 proportional to its probability $|c_n(0)|²$. To the right, the width of
 each continuum band gives its probability per electronvolt. Open incidence
@@ -352,3 +383,84 @@ the transmitted wave beyond the scatterer. Adding the two complex traces recover
 wave shown in the other three views.
 [Phase-colored density](https://commons.wikimedia.org/wiki/File:Coherent_state_gif.gif) ·
 [Complex wavepacket](https://commons.wikimedia.org/wiki/File:Wavepacket-a2k4-en_(2X_speed).gif)
+
+# Associated spherical system
+
+Open **Associated spherical system**. This folds **Evolving wavefunctions**
+to make room. Both panels share the potential and clock. Each keeps its own choice of state. For **Freehand**,
+the drawing automatically supplies $V(r)$ from
+the centre at $x=0$ out to the constant right lead.
+The oscillator choices also define central potentials. Replacing
+$x$ by the radius turns the two minima of a double well into a
+circle in the plane or a sphere in space.
+
+~~~html
+<orbitals-widget potential-id="lab" dimensions="3" collapsed>
+</orbitals-widget>
+~~~
+
+In a [central potential](https://en.wikipedia.org/wiki/Particle_in_a_spherically_symmetric_potential),
+the [radial level](https://chemistry.csueastbay.edu/~pfleming/chem/352/chap06/wavefunctions.htm)
+counts excitations at fixed [orbital angular momentum](https://en.wikipedia.org/wiki/Azimuthal_quantum_number) $ℓ$.
+The [spherical harmonics](https://en.wikipedia.org/wiki/Spherical_harmonics#Visualization_of_the_spherical_harmonics)
+describe the angular dependence. Adding [spin](https://en.wikipedia.org/wiki/Spin_quantum_number#Electron_spin)
+gives the [total angular momentum](https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_%28Fowler%29/04%3A_Angular_Momentum_Spin_and_the_Hydrogen_Atom/4.07%3A_Adding_Angular_Momenta#Adding_a_Spin_to_an_Orbital_Angular_Momentum) $j$
+with [projection](https://en.wikipedia.org/wiki/Total_angular_momentum_quantum_number) $m_j$.
+
+Try a Coulomb $3d$ orbital with $j=5/2$ and $m_j=1/2$. Its spin-up
+component has two polar lobes and a ring. The spin-down component has
+a different angular dependence. Select **Both** to add their probability
+densities. Rotate the cloud, then try **Cutaway** to see inside it.
+The [angular factors](modules/OrbitalClouds.lkt) separate the two spin
+projections without introducing a spin-dependent interaction.
+
+:::Figure[htbp]
+%centering
+![](helpers/orbitals.png){width=86% alt="A graphite ring between two golden lobes of a Coulomb 3d orbital"}
+%caption{Spin-up component of $3d$ at $t=0$ for $j=5/2$ and $m_j=1/2$.}
+:::
+
+Opacity represents density. **Phase** uses the same color wheel as the
+other views. **Gold and graphite** emphasizes the sign of the real part.
+The soft shading of the clouds takes inspiration from
+[LambdaWaves](https://lambdawaves.magic-commons.com/), a browser application
+for exploring molecular orbitals.
+
+Switch to **2D**. The angular functions now live on a circle, and the
+[radial equation](modules/RadialOrbitals.lkt) changes as well. Choose
+$|m|=2$ and compare the two senses of rotation with their cosine and
+sine combinations. The latter have four lobes. For a stationary state
+the phase evolves while the density stays fixed.
+
+The radial plot shows $V_{\mathrm{eff}}$, the mean energy and, on a
+separate scale, the probability per unit radius. This probability
+density vanishes at the origin even when the wavefunction peaks there.
+
+@def RadialDiagram.picture(samples : FloatArray) = WebComponent
+  val density = tikz(Bounds(0.0,extent,0.0,1.05*series.peak),area)
+    stroke("eigen")
+      draw(probability(samples))
+  Column
+    TikzCanvas
+      draw(density)
+      draw(background)
+
+Choose **Incoming wave**. The beam travels along $+x$ at $y=b$.
+Compare [impact parameters](modules/ImpactParameter.lkt) $b=0$ and
+$b=±5\,\text{Å}$. An ideal **Plane wave** has no transverse centre.
+
+Turn on **Potential cloud** to see where the beam meets the potential.
+With **Density only**, the wave is indigo. Amber marks $V(r)>0$ and teal
+marks $V(r)<0$.
+
+Separate the waves to compare the freely propagating incident beam with
+the difference $ψ-ψ_{\rm free}$. For a monochromatic beam in a short-range
+potential this is the [scattered wave](modules/CentralScattering.lkt).
+For packets and Coulomb fields we call it the **complementary wave**.
+Even far from the centre a [Coulomb phase shift](https://dlmf.nist.gov/33.2#E9)
+can make it visible while the packet is still approaching.
+
+**Wavepacket** and **Traveling coherent state** use different
+[spectral envelopes](modules/OrbitalPackets.lkt). **Launch again**
+resets the clock. In a harmonic oscillator a coherent state follows an
+ellipse without spreading.

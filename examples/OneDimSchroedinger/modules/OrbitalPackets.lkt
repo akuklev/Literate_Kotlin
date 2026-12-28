@@ -1,0 +1,175 @@
+@module examples.schroedinger `Travelling states in the scattering continuum`
+
+@import kotlin.math.*
+
+A plane wave fills the entire plane. A monochromatic beam has the same
+energy but a finite waist. We give its partial waves the angular
+envelope $\exp[-ℓ(ℓ+d-2)/(4k²σ²)]$. This is the heat kernel on the
+circle or sphere of incidence directions. Large $kσ$ selects a narrow
+range of directions. To make a moving pulse we add a longitudinal envelope, either Gaussian in
+wavenumber or the Gazeau–Klauder continuum distribution in energy from
+[the one-dimensional experiment](Continuum.lkt). Both choices propagate
+through the same set of scattering channels.
+
+@class BeamSpectrum(val p : Profile, val dimensions : Int32, val family : String,
+                    val kinetic : Double, val spread : Double)
+  val plane = (family = "plane")
+  val single = (plane || family = "incoming")
+  val k = sqrt(kinetic/p.alpha())
+  val width = spread/k
+  val distance = if (single) 0.0 else max(4.5*width,2*p.radialScale()+3*width)
+  val reach = if (plane) 0.0 else 4*width
+  val radius = when
+    plane -> max(20/k,3.8*p.radialScale())
+    single -> max(reach+5*width,3.8*p.radialScale())
+    else -> hypot(distance,reach)+4*width
+  val bands = if (single) 1 else 96
+  val dk = if (single) 0.0 else 4.5/(width*bands)
+  val start = max(0.0,k-0.5*dk*bands)
+  val ks = DoubleArray(bands) { start+(it+0.5)*dk }
+  val energies = DoubleArray(bands) { p.radialThreshold()+p.alpha()*ks[it]*ks[it] }
+  val probabilities = distribution()
+  val mean = probabilities.indices.sumOf { probabilities[it]*energies[it] }
+  def distribution() : DoubleArray
+    if (single) return doubleArrayOf(1.0)
+    if (family = "packet")
+      val base = DoubleArray(bands) { -2*((ks[it]-k)*width).pow(2) }
+      return tiltedWeights(ks,base,0.0)
+    val epsilon = DoubleArray(bands) { p.alpha()*ks[it]*ks[it] }
+    val scale = kinetic/spread
+    val base = DoubleArray(bands) { ln(ks[it])-0.5*(epsilon[it]/scale).pow(2) }
+    return weightsAtMean(epsilon,epsilon,base,kinetic)
+  def orders() : Int32
+    if (!plane) return ceil(9*(spread+1)).toInt()+2
+    val z = k*radius
+    val focus = if (p.coulombLadder()) 2*radius/p.bohr() else 0.0
+    return ceil(sqrt(z*z+focus)+4*z.pow(1/3)+7).toInt()
+
+For a given $k$, let $b_ℓ$ denote the angular envelope and $g_ℓ$ the
+multiplicity. Put $A=\sum g_ℓ b_ℓ²$. Orthogonality of Bessel functions
+and angular modes gives a normalization factor $\sqrt{k/(2πA)}$ in
+two dimensions and $k/\sqrt{2π²A}$ in three. The spectral probability
+of a cell is multiplied by its wavenumber width before taking the square
+root. The launch phase $kD$ centres the incident pulse upstream.
+
+A monochromatic beam is scaled to unit incident amplitude at its
+waist. In all three finite-width preparations the translation is a
+phase in momentum space. This leaves the normalization and the energy
+distribution unchanged.
+
+@def BeamSpectrum.envelope(i count : Int32) : DoubleArray
+  return DoubleArray(count) { l ->
+    if (plane) 1.0 else exp(-l*(l+dimensions-2)/(4*(ks[i]*width).pow(2)))
+  }
+
+@def BeamSpectrum.normalization(i : Int32, envelope : DoubleArray) : Double
+  if (single) return 1.0
+  val norm = envelope.indices.sumOf { l -> multiplicity(dimensions,l)*envelope[l].pow(2) }
+  val measure = probabilities[i]*dk/norm
+  return if (dimensions = 2) sqrt(ks[i]*measure/(2*PI)) else ks[i]*sqrt(measure/(2*PI*PI))
+
+We reserve room for offsets up to four beam widths in either direction.
+Both the radial domain and the partial-wave cutoff stay fixed while
+we move the beam. The central potential therefore requires just one
+Numerov integration per wavenumber and degree, shared across offsets.
+
+@class BeamChannels(val beam : BeamSpectrum)
+  val count = beam.orders()
+  val width = if (beam.plane) 641 else 321
+  val height = if (beam.plane) 321 else 161
+  val angles = BeamAngles(beam.dimensions,count,height)
+  val waves = mutableListOf<PartialWaves>()
+  val columns by lazy { waves.flatMap { listOf(it.re,it.im,it.free) }.toTypedArray() }
+  val envelopes = Array(beam.bands) { beam.envelope(it,count) }
+  val apertures by lazy { Array(beam.bands) { angles.aperture(envelopes[it]) } }
+  def prepare()
+    val i = waves.size
+    if (i < beam.bands)
+      waves.add(beam.p.partialWaves(beam.dimensions,count,width,beam.ks[i],beam.radius))
+
+The first mode describes a centred beam. In the plane the second mode
+adds the antisymmetric part. In space the number of azimuthal modes
+needed for a given accuracy grows with $|b|/σ$. Each mode occupies one
+texture layer. The renderer sums the complex layers with their
+$\cos(mφ)$ factors before it evaluates density or phase.
+
+@class ScatteringCloud(val channels : BeamChannels, val impact : Double)
+  val beam = channels.beam
+  val count = channels.count
+  val width = channels.width
+  val height = channels.height
+  val modes = when
+    impact = 0.0 -> 1
+    beam.dimensions = 2 -> 2
+    else -> 4+ceil(2.5*abs(impact)/beam.width-1e-10).toInt()
+  val factors by lazy { Array(beam.bands) { coefficients(it) } }
+  val rows by lazy { Array(modes) { channels.angles.outgoing(it) } }
+  val sum by lazy { DoubleArray(4*modes*count*width) }
+  val phases = DoubleArray(2*beam.bands)
+  val field = FloatArray(4*modes*height*width)
+  def coefficients(i : Int32) : DoubleArray
+    val envelope = channels.envelopes[i]
+    val a = if (modes = 1) envelope
+            else channels.angles.translated(channels.apertures[i],beam.ks[i]*impact,modes)
+    val scale = beam.normalization(i,envelope)
+    val c = DoubleArray(2*modes*count)
+    for (m in 0..<modes)
+      for (l in m..<count)
+        val index = m*count+l
+        val angle = beam.ks[i]*beam.distance+(l-m)*PI/2
+        val weight = a[index]*scale*multiplicity(beam.dimensions,l)
+        set c[2*index] = weight*cos(angle)
+        set c[2*index+1] = weight*sin(angle)
+    return c
+
+At each frame the complex phase of a band advances with its own energy.
+A cubic B-spline on the local energy grid has Fourier factor
+$\mathrm{sinc}^4 x$, where $x=ΔE⋅t/2$. Multiply by
+$1+\tfrac23\sin² x$ to cancel the quadratic attenuation at small
+times. The fourth-order zeros at multiples of $π$ suppress artificial
+recurrences from the finite frequency grid. The interacting and free
+fields occupy adjacent pairs of real and imaginary entries. Separating
+them on screen requires only a complex subtraction.
+
+The WebAssembly kernel performs the two sums below in the same order.
+It keeps the partial waves in memory between frames and works on several
+radii at once. The Kotlin path also works without WebAssembly.
+
+@def ScatteringCloud.assemble(time : Double) : FloatArray
+  for (i in channels.waves.indices)
+    val half = beam.p.alpha()*beam.ks[i]*beam.dk*time
+    val filter = sinc(half).pow(4)*(1+2*sin(half).pow(2)/3)
+    val phase = energyPhase(beam.energies[i],time)*filter
+    set phases[2*i] = phase.re
+    set phases[2*i+1] = phase.im
+  if (projectBeam(width,count,channels.columns,factors,rows,phases,field)) return field
+  val sum = this.sum
+  sum.fill(0.0)
+  for (i in channels.waves.indices)
+    val phase = Z(phases[2*i],phases[2*i+1])
+    val wave = channels.waves[i]
+    val a = factors[i]
+    for (m in 0..<modes)
+      for (l in m..<count)
+        val c = m*count+l
+        val re = a[2*c]*phase.re-a[2*c+1]*phase.im
+        val im = a[2*c]*phase.im+a[2*c+1]*phase.re
+        if (abs(re)+abs(im) < 1e-14) continue
+        val base = 4*m*count*width
+        for (r in l*width..<(l+1)*width)
+          sum[base+4*r] += re*wave.re[r]-im*wave.im[r]
+          sum[base+4*r+1] += im*wave.re[r]+re*wave.im[r]
+          sum[base+4*r+2] += re*wave.free[r]
+          sum[base+4*r+3] += im*wave.free[r]
+  val radial = FloatArray(sum.size) { sum[it].toFloat() }
+  field.fill(0.0f)
+  for (m in 0..<modes)
+    val table = rows[m]
+    for (j in 0..<height)
+      val start = 4*(m*height+j)*width
+      for (l in m..<count)
+        val factor = table[j*count+l].toFloat()
+        val offset = 4*(m*count+l)*width
+        for (r in 0..<4*width)
+          field[start+r] += factor*radial[offset+r]
+  return field

@@ -12,9 +12,13 @@
 
 <template id="well">
   \(V(x) = \begin{cases}
-    0 & 0 \le x < \ell \\
-    U & x \notin [0,\ell)
+    V_0 & |x| < R \\
+    0 & |x| \ge R
   \end{cases}\)
+</template>
+
+<template id="woods-saxon">
+  \(V(x) = V_0\dfrac{1+e^{-R/s}}{1+e^{(|x|-R)/s}}\)
 </template>
 
 <template id="wall">
@@ -27,6 +31,18 @@
 
 <template id="oscillator">
   \(V(x) = \dfrac{kx^2}{2}\)
+</template>
+
+<template id="anharmonic">
+  \(V(x) = \dfrac{kx^2}{2}+\beta x^4\)
+</template>
+
+<template id="parabolic">
+  \(V(x) = U\left(\dfrac{|x|}{d}-1\right)^2\)
+</template>
+
+<template id="higgs">
+  \(V(x) = U\left(\dfrac{x^2}{d^2}-1\right)^2\)
 </template>
 
 <template id="coulomb">

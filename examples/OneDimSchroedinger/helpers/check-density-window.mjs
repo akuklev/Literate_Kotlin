@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { showQuantumView } from './check-fixtures.mjs';
+import { showQuantumView, scrollPlot, checkPageGestures } from './check-fixtures.mjs';
 import { PhaseViewport, QuantumPort, SharedPotential, densityTicks } from './build/js/solver.mjs';
 import { pixels } from './check-wigner-display.mjs';
 
@@ -47,7 +47,7 @@ export function checkDensityWindow() {
   pan(1);
   const lead = frame(), rho = density(home, home.x.length - 1);
   assert.ok(lead.x[0] > home.x.at(-1));
-  const k = Math.sqrt((port.energy - model.height) * model.mass / 3.80998212);
+  const k = Math.sqrt(port.energy * model.mass / 3.80998212);
   const t = Math.PI / (2 * port.energy), later = frame(t);
   for (let i = 0; i + 1 < lead.x.length; i += 13) {
     near(density(lead, i), rho);
@@ -78,7 +78,7 @@ export function checkDensityWindow() {
     port.configure(kind, model.levels[0], 0, false);
     camera.resetWindow(); frame(); pan(1.1);
     const tail = frame(.14), i = 20;
-    const decay = Math.sqrt((model.height - model.levels[0])*model.mass/3.80998212);
+    const decay = Math.sqrt((-model.levels[0])*model.mass/3.80998212);
     near(density(tail, i+1) / density(tail, i), Math.exp(-2*decay*step(tail)));
   }
 
@@ -194,14 +194,17 @@ async function checkDensityScale(pane, canvas) {
   await checkZeroAlignment(pane);
   for (let i=0; i<5; i++) await canvas.press('-');
   const [upper,lower] = await ends(), ticks = await values();
-  assert.ok(top < upper && upper < lower && lower < bottom);
+  // A symmetric energy window leaves the shared zero at the centre during zoom.
+  near(lower,bottom,.01);
+  near(lower-upper,(bottom-top)/1.25**5,.01);
   assert.equal(ticks[0],0); assert.equal(ticks.at(-1),1);
   assert.ok(ticks.every(n => n >= 0 && n <= 1));
   assert.ok((await labels()).includes('0') && (await labels()).includes('1'));
   await checkZeroAlignment(pane);
   for (const [gesture,missing] of [['ArrowUp','0'],['ArrowDown','1']]) {
     await canvas.press('Home');
-    for (let i=0; i<4; i++) await canvas.press(gesture);
+    const steps = gesture === 'ArrowUp' ? 6 : 4;
+    for (let i=0; i<steps; i++) await canvas.press(gesture);
     const visible = await labels();
     assert.ok(visible.length && !visible.includes(missing) && visible.every(n => Number(n)>=0 && Number(n)<=1));
     for (let i=0; i<8; i++) await canvas.press(gesture);
@@ -253,7 +256,8 @@ export async function checkDensityNavigation(browser) {
     await page.mouse.move(x-box.width*.23, y, {steps:4}); await page.mouse.up();
     const dragged = await bounds('phaseDensity');
     assert.ok(dragged.hi > home.hi && dragged.lo > home.lo);
-    await page.mouse.wheel(0, 100);
+    await checkPageGestures(canvas);
+    await scrollPlot(page, 0, 100);
     await page.waitForFunction(width => {
       const f = document.querySelector('#packets').sceneAt(0, 'phaseDensity');
       return f.x.at(-1)-f.x[0] > width;

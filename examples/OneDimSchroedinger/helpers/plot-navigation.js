@@ -1,7 +1,6 @@
 export function plotNavigation(element, port) {
   const events = new AbortController();
-  const pointers = new Map();
-  let primary, pinching = false, safariScale = 0;
+  let primary, safariScale = 0;
   let hover = { u: 0.5, v: 0.5 };
   let lastWheelTime = -Infinity, smoothScroll = false;
   const resize = new ResizeObserver(([entry]) => {
@@ -24,21 +23,20 @@ export function plotNavigation(element, port) {
   }
   const inside = p => p.u >= 0 && p.u <= 1 && p.v >= 0 && p.v <= 1;
   const world = p => [port.xmin + p.u * (port.xmax - port.xmin), port.ymin + p.v * (port.ymax - port.ymin)];
-  function gesture() {
-    const [a, b] = pointers.values();
-    return { u: (a.u+b.u)/2, v: (a.v+b.v)/2, distance: Math.hypot(a.x-b.x, a.y-b.y) };
-  }
   function down(e) {
     const middlePan = e.button === 1 && port.rotate;
-    if ((e.button !== 0 && !middlePan) || pointers.size >= 2) return;
+    if (primary) {
+      if (primary.touch) primary.moved = true;
+      return;
+    }
+    if ((e.button !== 0 && !middlePan) || !e.isPrimary) return;
     if (middlePan) e.preventDefault();
     const p = position(e);
     const handle = e.target.closest('[data-handle]');
-    if (!inside(p) && !handle && !pointers.size) return;
-    pointers.set(e.pointerId, p);
+    if (!inside(p) && !handle) return;
     element.setPointerCapture(e.pointerId);
-    if (pointers.size === 2) { pinching = true; primary = null; return; }
-    primary = { start: p, moved: false, rotate: port.rotate && !e.shiftKey && !middlePan, id: handle?.dataset.handle,
+    primary = { pointerId:e.pointerId, touch:e.pointerType === 'touch', start:p, last:p, moved:false,
+      rotate: port.rotate && !e.shiftKey && !middlePan, id: handle?.dataset.handle,
       insert: e.target.dataset.role === 'potential' && port.potential.kind === 'freehand' };
     if (handle) handle.focus();
     else element.focus({preventScroll:true});
@@ -47,27 +45,27 @@ export function plotNavigation(element, port) {
     const p = position(e);
     hover = p;
     if (e.pointerType !== 'touch') port.probe?.(inside(p) ? p : null);
-    const prev = pointers.get(e.pointerId);
-    if (!prev) return;
-    const old = pointers.size === 2 ? gesture() : null;
-    pointers.set(e.pointerId, p);
-    if (old) {
-      const now = gesture();
-      if (old.distance > 1 && now.distance > 1)
-        port.navigate(old.u, old.v, now.u-old.u, now.v-old.v, old.distance/now.distance);
-      return;
-    }
-    if (pinching || !primary) return;
+    if (primary?.pointerId !== e.pointerId) return;
+    if (!e.buttons && !primary.touch) { release(); return; }
     if (!primary.moved && Math.hypot(p.x-primary.start.x, p.y-primary.start.y) < 4) return;
-    const from = primary.moved ? prev : primary.start;
+    const from = primary.last;
+    primary.last = p;
     primary.moved = true;
+    if (primary.touch && !primary.id) return;
     if (primary.id) port.move(primary.id, ...world(p));
     else if (primary.rotate) port.rotate(p.x-from.x, p.y-from.y);
     else port.navigate(from.u, from.v, p.u-from.u, p.v-from.v, 1);
   }
+  function release() {
+    const id = primary?.pointerId;
+    primary = null;
+    safariScale = 0;
+    lastWheelTime = -Infinity;
+    if (id !== undefined && element.hasPointerCapture(id)) element.releasePointerCapture(id);
+  }
   function finish(e) {
-    if (!pointers.has(e.pointerId)) return;
-    if (e.type === 'pointerup' && primary && !primary.moved && !primary.id && !pinching) {
+    if (primary?.pointerId !== e.pointerId) return;
+    if (e.type === 'pointerup' && !primary.moved && !primary.id) {
       const p = position(e);
       if (inside(p) && (primary.insert || port.pick)) {
         const [x,y] = world(p);
@@ -75,12 +73,12 @@ export function plotNavigation(element, port) {
         else port.pick?.(y);
       }
     }
-    pointers.delete(e.pointerId);
-    primary = null;
-    if (!pointers.size) pinching = false;
-    if (element.hasPointerCapture(e.pointerId)) element.releasePointerCapture(e.pointerId);
+    release();
   }
+  // WebKit gesture events and some trackpad wheels omit the button mask.
+  const held = e => (e.buttons & 7) || (primary && !primary.touch);
   function wheel(e) {
+    if (!held(e)) return;
     const p = position(e);
     if (!inside(p)) return;
     port.probe?.(p);
@@ -94,12 +92,15 @@ export function plotNavigation(element, port) {
     // if later events in that gesture happen to look like mouse-wheel detents.
     if (!e.ctrlKey && !e.altKey && e.deltaMode === 0 && (dx || !Number.isInteger(dy)))
       smoothScroll = true;
-    const legacyTick = Math.abs(e.wheelDeltaY) === 120;
+    // Chromium can report both deltas in scaled pixels on high-DPI screens.
+    const ticks = Math.abs(e.wheelDeltaY);
+    const legacyTick = ticks === 120 || (ticks * window.devicePixelRatio === 120 && Math.abs(dy) * window.devicePixelRatio === 100);
     const fixedTick = Math.abs(dy) >= 40 && (dy % 100 === 0 || dy % 120 === 0);
     const detent = !dx && (e.deltaMode !== 0 || (!smoothScroll && (legacyTick || fixedTick)));
     const mode = element.dataset.wheel;
     const zoom = e.ctrlKey || e.altKey || (!e.shiftKey && (mode === 'zoom' || (mode === 'auto' && detent)));
     if (port.zoomOnly && !zoom) return;
+    if (primary) primary.moved = true; // Releasing after zoom must not select an energy.
     e.preventDefault();
     if (zoom) {
       const rate = e.ctrlKey ? 0.012 : 0.0025;
@@ -112,12 +113,14 @@ export function plotNavigation(element, port) {
     }
   }
   function nativeGesture(e) {
+    if (!held(e)) { safariScale = 0; return; }
     if (e.type === 'gesturestart') {
       const p = Number.isFinite(e.clientX) ? position(e) : hover;
       if (!inside(p)) return;
       safariScale = 1;
     }
     if (!safariScale) return;
+    if (primary) primary.moved = true;
     e.preventDefault();
     if (e.type === 'gestureend') { safariScale = 0; return; }
     const p = Number.isFinite(e.clientX) ? position(e) : hover;
@@ -135,6 +138,7 @@ export function plotNavigation(element, port) {
     else return;
     e.preventDefault();
   }
+  window.addEventListener('blur',release,{signal:events.signal});
   for (const [type, handler] of Object.entries({ pointerdown: down, pointermove: move,
     pointerleave: () => port.probe?.(null), pointerup: finish, pointercancel: finish, lostpointercapture: finish, wheel, keydown:key,
     gesturestart:nativeGesture, gesturechange:nativeGesture, gestureend:nativeGesture }))

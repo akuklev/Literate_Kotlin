@@ -1,3 +1,4 @@
+import { scrollPlot, checkPageGestures, restorePageScale } from './check-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { heatmapLayout, wignerAt } from './heatmap.js';
 
@@ -118,7 +119,8 @@ export async function checkHeatmap(page) {
   const wheelAt = await screen(.36,.42);
   await page.mouse.move(Math.round(wheelAt.x),Math.round(wheelAt.y));
   const anchor = await read();
-  await page.mouse.wheel(0,-100);
+  await checkPageGestures(svg);
+  await scrollPlot(page,0,-100);
   await phase.getByRole('button',{name:'Reset view'}).waitFor();
   const after = await read();
   for(let i=0;i<3;i++) near(after[i],anchor[i],.001);
@@ -127,7 +129,7 @@ export async function checkHeatmap(page) {
 
   await point(.5,.5);
   const old = await read();
-  await page.mouse.wheel(16.5,9.5);
+  await scrollPlot(page,16.5,9.5);
   await page.waitForFunction(x=> +document.querySelector('#packets').shadowRoot.querySelector('.probe data').value > x, old[0]);
   const panned=await read();
   assert.ok(panned[0]>old[0] && panned[1]<old[1]);
@@ -145,10 +147,12 @@ export async function checkHeatmap(page) {
 
   await point(.3,.4);
   const pinchAnchor=await read();
+  await page.mouse.down();
   await svg.evaluate((el,p)=>{
     for (const [type,scale] of [['gesturestart',1],['gesturechange',2],['gestureend',2]])
       el.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{clientX:p.x,clientY:p.y,scale}));
   },await screen(.3,.4));
+  await page.mouse.up();
   near((await read())[0],pinchAnchor[0],.001);
   near(await span(),field.width/2,.001);
   await svg.press('Home');
@@ -159,8 +163,9 @@ export async function checkHeatmap(page) {
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[left,right]});
   await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[left,wider]});
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await restorePageScale(page, touch);
   await touch.detach();
-  near(await span(),field.width/2,.04);
+  near(await span(),field.width,.04);
   await svg.press('Home'); await svg.press('-');
   const exterior = await point(.01,.01);
   assert.equal(exterior.length,3);

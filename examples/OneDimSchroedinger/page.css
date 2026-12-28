@@ -74,14 +74,15 @@ input[type=number], select { min-width: 0; color: var(--text); background: var(-
 input:focus-visible, select:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .experiment { --sidebar-rem: 17; display: grid;
   grid-template-columns: var(--stationary-column, minmax(0, 2.25fr)) minmax(calc(var(--sidebar-rem) * 1rem), 1fr);
-  grid-template-areas: "plot controls" "plot evolving" "observer observer"; grid-template-rows: 1fr auto auto; margin-block: 1.2rem 1.8rem; }
-.experiment:has(#evolving [data-detailed=true]) { grid-template-areas: "plot controls" "evolving evolving" "observer observer"; }
+  grid-template-areas: "plot controls" "evolving evolving" "observer observer" "orbital orbital";
+  grid-template-rows: 1fr auto auto auto; margin-block: 1.2rem 1.8rem; }
+#orbitals { grid-area: orbital; min-width: 0; margin-block-start: 1em; }
 .experiment > .plot { grid-area: plot; display: grid; grid-template-columns: minmax(0,1fr); }
 #controls { grid-area: controls; min-width: 0; display: flex; flex-direction: column; row-gap: 1em; }
 #evolving { grid-area: evolving; min-width: 0; margin-block-end: -1px; }
 #evolving:has([data-collapsed]) { align-self: end; margin-block-end: 0; }
 #evolving .evolving:not([data-collapsed]) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-#evolving:has(.evolving:not([hidden], [data-collapsed])) + #packets {
+#evolving:has(.evolving:not([hidden], [data-collapsed])) ~ #packets {
   --representation-radius: var(--joined-top-left-radius, 0) 0 .5rem .5rem;
 }
 #packets { grid-area: observer; min-width: 0; }
@@ -127,8 +128,20 @@ footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; fon
   .view-controls { margin-inline-start: -1px; border-radius: 0 .5rem .5rem 0; }
   .experiment > .plot { margin-block-end: 1em; }
   .experiment:has(#evolving [data-collapsed]) > .plot { margin-block-end: 0; }
+  .experiment:has(#evolving [data-detailed=false]) {
+    grid-template-areas: "plot controls" "plot evolving" "observer observer" "orbital orbital"; }
   #evolving:has([data-detailed=false]) { margin-inline-start: 1em; }
-  #evolving:has([data-detailed=false]) + #packets { --joined-top-left-radius: .5rem; }
+  #evolving:has([data-detailed=false]) ~ #packets { --joined-top-left-radius: .5rem; }
+  /* Keep the compact editor joined to its plots. When both panels
+     are folded, the spherical system goes last in the sidebar. */
+  .experiment:has(#evolving [data-detailed=false]):has(> #orbitals[collapsed]:not([hidden])) {
+    grid-template-areas: "plot controls" "plot orbital" "plot evolving" "observer observer";
+    & #orbitals { margin: 0 0 1em 1em; }
+    &:has(> #packets[collapsed]) {
+      grid-template-areas: "plot controls" "plot evolving" "plot orbital" "observer observer";
+      & #orbitals { margin-block: 1em 0; }
+    }
+  }
 }
 @media (max-width: 760px) {
   .experiment { --sidebar-rem: 0; }
@@ -136,12 +149,12 @@ footer { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding: 1rem 0; fon
   .experiment:not(:has(> #packets[stationary-hidden])) .view-controls { box-sizing: border-box; width: var(--stationary-column, auto); }
   #primary { --stationary-radius: .5rem .5rem 0 0; }
   .view-controls { margin-block-start: -1px; border-radius: 0 0 .5rem .5rem; }
-  .experiment, .experiment:has(#evolving [data-detailed=true]) { grid-template-columns: minmax(0,1fr);
-    grid-template-rows: auto auto auto auto; grid-template-areas: "plot" "controls" "evolving" "observer"; }
+  .experiment { grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto auto auto auto; grid-template-areas: "plot" "controls" "evolving" "observer" "orbital"; }
 }
 /* A hidden stationary plot leaves its column to the title and keeps the clock beside it. */
 .experiment:has(> #packets[stationary-hidden]) {
-  grid-template-areas: "plot controls" "evolving evolving" "observer observer"; grid-template-rows: auto auto auto; }
+  grid-template-areas: "plot controls" "evolving evolving" "observer observer" "orbital orbital"; grid-template-rows: auto auto auto auto; }
 .experiment:has(> #packets[stationary-hidden]) #controls { display: contents; }
 .experiment:has(> #packets[stationary-hidden]) .view-controls {
   grid-area: plot; margin: 0; border-radius: .5rem; display: grid; grid-template-columns: minmax(0,1fr); }

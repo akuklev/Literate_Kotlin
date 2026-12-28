@@ -1,0 +1,50 @@
+@module examples.schroedinger `A finite well with diffuse edges`
+
+@import kotlin.math.*
+
+The rectangular well has level $V_0$ for $|x|<R$ and zero outside.
+**Diffuseness** selects the [Woods–Saxon profile](https://arxiv.org/abs/1603.06148),
+normalized so that $V(0)=V_0$ even for narrow wells.
+$$ V(x)=\frac{V_0(1+e^{-R/s})}{1+e^{(|x|-R)/s}}. $$
+The slope is steepest at $|x|=R$. As $s$ tends to zero we recover the
+rectangle away from the edges. In the radial problem use $r$ for $|x|$.
+
+@def Profile.woodsSaxon() = (kind = "woods-saxon")
+
+@def Profile.woodsStrength() = bottom*(1+exp(-halfWidth()/diffuseness))
+
+@def Profile.woodsValue(x : Double) : Double
+  val t = (abs(x)-halfWidth())/diffuseness
+  val u = exp(-abs(t))
+  return woodsStrength()*(if (t >= 0.0) u else 1.0)/(1+u)
+
+At $R+28s$ the potential is below $10^{-12}$ of its strength.
+Match to travelling waves or to exponential tails with decay rate
+$\sqrt{-E/a}$, counting both tails in the norm. Barriers have no bound levels.
+
+@def Profile.woodsEdge() = halfWidth()+28*diffuseness
+
+@def Profile.woodsExtent(e : Double) = halfWidth()+6*diffuseness+10*sqrt(alpha()/(-e))
+
+@def Profile.woodsSlope() : Double
+  val u = exp(-halfWidth()/diffuseness)
+  return -bottom*u/(diffuseness*(1+u))
+
+@def Profile.finiteWellBounds() : Bounds
+  val extent = if (woodsSaxon()) max(3.75,halfWidth()+6*diffuseness) else 3.75
+  return Bounds(-extent,extent,-22.0,22.0)
+
+For the Planck contours put $B=-E$ and $t=\sqrt{-V(x)-B}$. Twice
+the integral over the positive half-line gives the area in units of $h$.
+
+@def Profile.woodsCells(e : Double) : Double
+  val d = -woodsStrength()
+  if (d <= 0.0) return 0.0
+  val b = -e
+  val t = sqrt(max(0.0,-bottom-b))
+  val u = exp(-halfWidth()/diffuseness)
+  val first = sqrt(max(0.0,d-b))*asinh(t*sqrt((1+u)/(d*u)))
+  val second = sqrt(b)*atan2(t,sqrt(b))
+  return 4*diffuseness*(first-second)/(PI*sqrt(alpha()))
+
+@def Profile.woodsTurn(e : Double) = halfWidth()+diffuseness*ln(woodsStrength()/e-1)

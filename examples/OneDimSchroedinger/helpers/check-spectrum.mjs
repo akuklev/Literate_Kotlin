@@ -1,4 +1,5 @@
 import { showWavefunctionDetails } from './check-fixtures.mjs';
+import { checkPageGestures } from './check-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { checkArrowClearance } from './check-axes.mjs';
 
@@ -117,9 +118,10 @@ export async function checkSpectrum(browser,url=new URL('../OneDimSchroedinger.h
     await chart.press('Home');
     assert.ok((await chart.evaluate(geometry)).sides.bound.headed);
     // Exercise the wheel at the same shared origin as the keyboard zoom.
+    await checkPageGestures(chart);
     await chart.evaluate(svg=>{
       const r=svg.getBoundingClientRect();
-      svg.dispatchEvent(new WheelEvent('wheel',{clientX:r.x+r.width*.5,clientY:r.y+r.height*.5,
+      svg.dispatchEvent(new WheelEvent('wheel',{buttons:1,clientX:r.x+r.width*.5,clientY:r.y+r.height*.5,
         deltaY:100,ctrlKey:true,bubbles:true,cancelable:true}));
     });
     checkCap(await chart.evaluate(geometry));

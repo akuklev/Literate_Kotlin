@@ -207,7 +207,7 @@ export async function checkAxesUI(page, widget, compare) {
       const x = el.querySelector('g[data-axis=y] .shaft').x1.baseVal.value;
       const y = el.querySelector('g[data-axis=x] .shaft').y1.baseVal.value;
       const p = new DOMPoint(x, y).matrixTransform(el.getScreenCTM());
-      el.dispatchEvent(new WheelEvent('wheel', {clientX:p.x, clientY:p.y, deltaY:-600, ctrlKey:true, cancelable:true}));
+      el.dispatchEvent(new WheelEvent('wheel', {buttons:1,clientX:p.x, clientY:p.y, deltaY:-600, ctrlKey:true, cancelable:true}));
     });
     await page.evaluate(() => new Promise(requestAnimationFrame));
   }

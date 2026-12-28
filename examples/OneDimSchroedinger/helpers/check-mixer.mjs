@@ -533,7 +533,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     const beforeZoom=await main.evaluate(el=>el.viewport.ymax);
     await main.evaluate(el=>{
       const svg=el.shadowRoot.querySelector('svg'),r=svg.getBoundingClientRect();
-      svg.dispatchEvent(new WheelEvent('wheel',{clientX:r.x+r.width*.5,clientY:r.y+r.height*.5,deltaY:-40,ctrlKey:true,bubbles:true,cancelable:true}));
+      svg.dispatchEvent(new WheelEvent('wheel',{buttons:1,clientX:r.x+r.width*.5,clientY:r.y+r.height*.5,deltaY:-40,ctrlKey:true,bubbles:true,cancelable:true}));
     });
     await viewer.scrollIntoViewIfNeeded();await assertScale();
     assert.notEqual(await main.evaluate(el=>el.viewport.ymax),beforeZoom);

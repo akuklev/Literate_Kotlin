@@ -89,9 +89,9 @@ full modulus.
   val lo = when
     p.shortRange() && p.kind = "morse" -> p.innerBoundary()
     radial || p.kind in listOf("wall","mie","yukawa") -> 0.0
-    else -> -reach
-  val hi = reach + if (p.shortRange()) p.wellCentre() else if (radial) 0.0 else p.width
-  val step = min(0.18/k1,if (radial) p.bohr()*0.16 else p.width/35)
+    else -> p.leftEdge()-reach
+  val hi = reach + if (p.shortRange()) p.wellCentre() else if (radial || p.woodsSaxon()) 0.0 else p.rightEdge()
+  val step = min(0.18/k1,if (radial) p.bohr()*0.16 else if (p.woodsSaxon()) 0.06 else p.width/35)
   val count = max(512,ceil((hi-lo)/step).toInt()+1)
   if (count > 4096) return SpectralChoice(status: "resolution")
   val xs = coordinates(lo,hi,count)
@@ -111,7 +111,7 @@ mean and retains interference between the sectors in all four pictures.
 
 @def Hamiltonian.coherentSpectrum(energy : Double, fromRight : Boolean) : SpectralChoice
   val p = profile
-  if (p.kind = "box") return boundCoherent(energy)
+  if (p.kind = "box" || p.numericalOscillator()) return boundCoherent(energy)
   if (p.coulombLadder())
     return if (energy < 0.0) coulombCoherent(energy) else continuumCoherent(energy,fromRight)
   val threshold = min(p.leftLead(),p.rightLead())

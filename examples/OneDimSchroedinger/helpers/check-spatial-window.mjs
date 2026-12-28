@@ -123,7 +123,7 @@ export function checkSpatialWindows() {
   checkAmplitudeAxes(port);
   const home = port.scene('scatter3d',0);
   const wave = port.complexWindow(9,15,0), t = Math.PI/(2*port.energy);
-  const k = Math.sqrt((port.energy-model.height)*model.mass/3.80998212);
+  const k = Math.sqrt(port.energy*model.mass/3.80998212);
   assert.ok(wave.x[0] > home.x.at(-1));
   assert.ok(wave.potentialCurve.x[0] <= 9 && wave.potentialCurve.x.at(-1) >= 15);
   assert.equal(wave.potentialCurve.diameterScale,home.potentialCurve.diameterScale);
@@ -230,8 +230,8 @@ export function checkSpatialWindows() {
 }
 
 async function painted(canvas,kind) {
-  // Measure WebGL pixels independently of the focus ring, SVG axes and reset button.
-  const style = '.stage canvas{outline:none!important}.stage > svg,.stage > button{visibility:hidden!important}';
+  // Measure WebGL pixels independently of the focus ring, SVG axes, legend and reset button.
+  const style = '.stage canvas{outline:none!important}.stage > svg,.stage > button,.stage > .potential-key{visibility:hidden!important}';
   const data = (await canvas.screenshot({style})).toString('base64');
   return canvas.evaluate(async (_, {data,kind}) => {
     const image=new Image(); image.src='data:image/png;base64,'+data; await image.decode();
@@ -276,6 +276,10 @@ export async function checkSpatialNavigation(browser, url = new URL('../OneDimSc
       if (kind==='scatter3d') {
         assert.deepEqual(await pane.locator('.axes .head').evaluateAll(heads=>heads.map(h=>h.parentNode.dataset.axis)),['x']);
         await checkArrowClearance(pane);
+        assert.ok((await painted(canvas,kind)).teal>.002, 'the centred well is teal in '+mode);
+        await main.evaluate(p=>p.potential.setNumber('bottom',13.6));
+        assert.ok((await painted(canvas,kind)).amber>.002, 'the inverted well is amber in '+mode);
+        await main.evaluate(p=>p.potential.setNumber('bottom',-13.6));
       }
       const home=await bounds(kind), other=kind==='surface' ? 'heatmap' : 'phaseDensity';
       const untouched=await bounds(other);
@@ -284,7 +288,7 @@ export async function checkSpatialNavigation(browser, url = new URL('../OneDimSc
         const shaftAtHome=await length(), meshAtHome=await painted(canvas,kind);
         const box=await canvas.boundingBox();
         const x=Math.round(box.x+.47*box.width), y=Math.round(box.y+.51*box.height);
-        const pinch=factor=>canvas.dispatchEvent('wheel',{ctrlKey:true,clientX:x,clientY:y,deltaY:-Math.log(factor)/.012});
+        const pinch=factor=>canvas.dispatchEvent('wheel',{buttons:1,ctrlKey:true,clientX:x,clientY:y,deltaY:-Math.log(factor)/.012});
         await pinch(1.07);
         assert.deepEqual(await bounds(kind),home,'The full surface is retained during the first zoom');
         assert.ok(await length()>1.035*shaftAtHome,'The axes grow with the sampled surface');
@@ -324,12 +328,19 @@ export async function checkSpatialNavigation(browser, url = new URL('../OneDimSc
       // Pan parallel to the projected x axis until the entire original mesh is offscreen.
       const [dx,dy]=await shaft.evaluate(line=>[line.x2.baseVal.value-line.x1.baseVal.value,line.y2.baseVal.value-line.y1.baseVal.value]);
       const box=await canvas.boundingBox();
-      await canvas.dispatchEvent('wheel',{clientX:box.x+.5*box.width,clientY:box.y+.5*box.height,deltaX:1.55*dx,deltaY:1.55*dy});
+      await canvas.dispatchEvent('wheel',{buttons:1,clientX:box.x+.5*box.width,clientY:box.y+.5*box.height,deltaX:1.55*dx,deltaY:1.55*dy});
       const exterior=await bounds(kind);
       assert.ok(exterior.x[0]>home.x[1]);
       if (kind==='scatter3d') await checkArrowClearance(pane);
       const coverage=await painted(canvas,kind);
-      if(kind==='scatter3d') assert.ok(coverage.amber>.002, 'the exterior potential barrier is amber in '+mode);
+      if(kind==='scatter3d') {
+        assert.ok(coverage.amber<.001 && coverage.teal<.001, 'the zero exterior has no potential cloud in '+mode+' '+JSON.stringify(coverage));
+        const lead=await viewer.evaluate(w=>{
+          const {x,potentialCurve:c}=w.sceneAt(0,'scatter3d');
+          return [c.x.at(-2)<=x[0],c.x.at(-1)>=x.at(-1),...c.energy.slice(-2)];
+        });
+        assert.deepEqual(lead,[true,true,0,0]);
+      }
       assert.ok(coverage.columns>.23 && (kind==='scatter3d' || coverage.area>.035),
         kind+' in '+mode+' must paint the exterior mesh: '+JSON.stringify(coverage));
       const marks=await pane.locator('[data-axis=x][data-label=tick] annotation').allTextContents();

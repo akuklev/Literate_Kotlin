@@ -120,8 +120,8 @@ finite energy and has its own summation in the next section.
 
 @def Hamiltonian.boundCoherent(energy : Double) : SpectralChoice
   val kind = profile.kind
-  val infinite = (kind = "box")
-  val first = if (infinite) grid.analyticLevel(1) else levels.firstOrNull()
+  val infinite = (kind = "box" || profile.numericalOscillator())
+  val first = if (infinite) grid.ladderLevel(1) else levels.firstOrNull()
   if (first = null) return SpectralChoice(status: "noBound")
   val action = energy-first.energy
   if (action < -1e-9) return SpectralChoice(status: "belowGround")
@@ -130,7 +130,7 @@ finite energy and has its own summation in the next section.
     var logWeight = 0.0
     var peak = 0.0
     while (true)
-      val next = grid.analyticLevel(ladder.size+1)
+      val next = grid.ladderLevel(ladder.size+1)
       if (next = null || ladder.size >= 256) return SpectralChoice(status: "resolution")
       val ratio = action/(next.energy-first.energy)
       logWeight += ln(ratio)
@@ -148,14 +148,18 @@ finite energy and has its own summation in the next section.
   val active = ladder.indices.filter { p[it] > 0.0 }
   val last = ladder[active.last()]
   val lo = when
+    profile.numericalOscillator() -> -profile.decayRadius(last.energy)
+    profile.woodsSaxon() -> -profile.woodsExtent(last.energy)
     kind = "morse" -> profile.innerBoundary()
     kind in listOf("box","wall","mie","yukawa") -> 0.0
-    else -> -10*sqrt(grid.a/(profile.leftLead()-last.energy))
+    else -> profile.leftEdge()-10*sqrt(grid.a/(profile.leftLead()-last.energy))
   val hi = when (kind)
+    "woods-saxon", in oscillators -> -lo
     "box" -> profile.width
     "mie", "morse", "yukawa" -> grid.boundExtent(last.energy)
-    else -> profile.width + 10*sqrt(grid.a/(profile.rightLead()-last.energy))
+    else -> profile.rightEdge()+10*sqrt(grid.a/(profile.rightLead()-last.energy))
   val count = when (kind)
+    "woods-saxon", in oscillators -> max(512,24*last.number)
     "box" -> max(512,24*last.number)
     "mie", "morse", "yukawa" -> grid.interactionSamples(hi-lo)
     else -> max(512,ceil((hi-lo)/(profile.width/100)).toInt()+1)

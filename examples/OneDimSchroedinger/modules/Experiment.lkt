@@ -41,7 +41,11 @@ the choice of travelling component and the representation of the wave.
 @def Experiment.choose(name : String)
   val kind = if (name = "lennard-jones") "mie" else name
   if (kind in potentialKinds)
-    change(remembered[kind] ?: preset(kind))
+    val old = model.read().profile
+    val next = remembered[kind] ?: preset(kind)
+    if ((kind in finiteWells && old.kind in finiteWells) || (kind in oscillators && old.kind in oscillators))
+      change(old.copy(kind: kind))
+    else change(next)
 
 @data Selection(val energy : Double, val wave : Wave?, val number : Int32 = 0)
 
@@ -62,16 +66,18 @@ the choice of travelling component and the representation of the wave.
 
 @def Observer.selectPotential(kind : String)
   val old = experiment.model.read().profile
-  set energies[old.kind] = currentEnergy()
+  val sameWell = (kind in finiteWells && old.kind in finiteWells)
+  val energy = currentEnergy()
+  set energies[old.kind] = energy
   experiment.choose(kind)
   val p = experiment.model.read().profile
-  pickEnergy(energies[p.kind] ?: p.initialEnergy(), false)
+  pickEnergy(if (sameWell) energy else energies[p.kind] ?: p.initialEnergy(), false)
 
 @def Observer.pinnedLevel() : Level?
   val n = settings.read().level
   if (n <= 0) return null
   val h = experiment.model.read()
-  return h.levels.find { it.number = n } ?: h.grid.analyticLevel(n)
+  return h.levels.find { it.number = n } ?: h.grid.ladderLevel(n)
 
 @def Observer.currentEnergy() : Double
   val v = settings.read()
@@ -205,8 +211,18 @@ inserts a knot and removing an interior handle leaves both leads intact.
   when
     id = "energy" -> pickEnergy(y, true)
     id = "width" -> experiment.change(p.withNumber("width", x))
+    p.kind = "well" && (id = "corner" || id = "leftCorner") ->
+      val radius = if (id = "leftCorner") -x else x
+      experiment.change(p.withNumber("radius",radius).withNumber("bottom",y))
+    id = "bottom" -> experiment.change(p.withNumber("bottom",y))
     id = "corner" -> experiment.change(p.withNumber("width", x).withNumber("height", y))
     id = "spring" -> experiment.change(p.withNumber("spring", 2*y / springUnit))
+    id = "quadratic" -> experiment.change(p.withNumber("spring", 2*(y-p.quartic)/springUnit))
+    id = "quartic" -> experiment.change(p.withNumber("quartic",y-0.5*springUnit*p.spring))
+    id = "barrier" -> experiment.change(p.withNumber("height",y))
+    id = "woodsRadius" || id = "woodsRight" -> experiment.change(p.withNumber("radius",abs(x)))
+    id = "woodsSurface" -> experiment.change(p.withNumber("diffuseness",(x-p.halfWidth())/2))
+    id = "leftWell" || id = "rightWell" -> experiment.change(p.withNumber("offset",abs(x)))
     id = "minimum" -> experiment.change(p.withNumber("equilibrium",x).withNumber("depth",-y))
     id = "screenedCharge" -> experiment.change(p.withNumber("charge",-y*exp(p.screening)/coulombUnit))
     id = "charge" -> experiment.change(p.withNumber("charge", -2*y / coulombUnit))

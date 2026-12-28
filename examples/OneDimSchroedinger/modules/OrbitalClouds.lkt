@@ -1,0 +1,233 @@
+@module examples.schroedinger `Angular momentum and the probability cloud`
+
+@import kotlin.math.*
+
+In three dimensions we couple $ℓ$ to electron spin $1/2$. Choose
+$j=ℓ±1/2$ and $-j≤m_j≤j$. The spin-up and spin-down amplitudes have
+azimuthal orders $m_j-1/2$ and $m_j+1/2$. We store twice each half-integer
+so that all selection rules are exact. The potential is spin independent,
+so both components have the same energy and radial factor.
+[Spin spherical harmonics](https://scipp.ucsc.edu/~haber/ph215/clebsch18.pdf)
+
+@data SpinHarmonic(val ell twiceJ twiceM : Int32)
+  val upper = (twiceM-1).div(2)
+  val lower = upper+1
+  val aligned = (twiceJ = 2*ell+1)
+  val share = (2*ell+1.0+twiceM)/(4*ell+2)
+  val up = if (aligned) sqrt(share) else -sqrt(1-share)
+  val down = if (aligned) sqrt(1-share) else sqrt(share)
+
+The polar part of $Y_ℓ^m$ is real. Start with the normalized $Y_0^0$,
+reach the diagonal $ℓ=|m|$ and recur upwards in degree. For negative
+orders use $Y_ℓ^{-m}=(-1)^m\overline{Y_ℓ^m}$. A vanishing component at
+$m_j=±j$ may have an order beyond $ℓ$.
+
+@def polarHarmonic(ell m : Int32, theta : Double) : Double
+  val order = abs(m)
+  if (order > ell) return 0.0
+  val x = cos(theta)
+  var diagonal = 1/sqrt(4*PI)
+  for (n in 1..order)
+    diagonal *= -sqrt((2*n+1.0)/(2*n))*sin(theta)
+  if (m < 0 && order % 2 = 1) diagonal *= -1
+  if (ell = order) return diagonal
+  var previous = diagonal
+  var current = x*sqrt(2*order+3.0)*diagonal
+  for (n in order+2..ell)
+    val d = n*n-order*order
+    val a = sqrt((4.0*n*n-1)/d)
+    val b = sqrt((2*n+1.0)*((n-1)*(n-1)-order*order)/((2*n-3)*d))
+    val next = a*x*current-b*previous
+    set previous = current
+    set current = next
+  return current
+
+The two components contribute probabilities separately. In the combined
+cloud opacity follows their sum. Each contributes its own phase color in
+proportion to its density. The component selector isolates either term.
+In a plane the two senses of rotation have factors $e^{±iℓφ}$. Their
+real combinations have factors $\sqrt2\cos(ℓφ)$ and $\sqrt2\sin(ℓφ)$.
+
+@def SpinHarmonic.polarTable() : FloatArray
+  val table = FloatArray(4*1025)
+  for (i in 0..1024)
+    val theta = PI*i/1024
+    set table[4*i] = (up*polarHarmonic(ell,upper,theta)).toFloat()
+    set table[4*i+1] = (down*polarHarmonic(ell,lower,theta)).toFloat()
+  return table
+
+In a scattering experiment we can superimpose a translucent cloud of
+the central potential $V(r)$. Amber marks positive values and teal marks
+negative ones. In the density view the wave appears in indigo so that
+it remains distinct from both signs of the potential.
+
+We sample the potential out to the edge of the beam display or just
+beyond the interaction region, whichever comes first. Compress the
+magnitude to $|V|/(|V|+V_0)$ before squaring it for opacity. This keeps
+the core of a singular potential from obscuring its surroundings.
+
+@def Profile.cloudRadius(reach : Double) : Double
+  val outer = when (kind)
+    "well" -> 1.25*halfWidth()
+    "woods-saxon" -> 1.25*halfWidth()+5*diffuseness
+    "wall", "freehand" -> 1.5*width
+    "mie" -> 4*equilibrium
+    "morse" -> equilibrium+6/inverseRange
+    "yukawa" -> if (coulombLadder()) reach else 6/screening
+    else -> reach
+  return min(reach,outer)
+
+@def Profile.cloudScale(radius : Double) = when (kind)
+  in finiteWells -> abs(bottom)/2
+  "wall" -> height
+  "freehand" -> max(maximumValue,freehandMaximum(-1.0))
+  "mie", "morse" -> depth/2
+  else -> abs(value(radius/4))
+
+In the plane we sample concentric rings. In space the contribution of
+each shell is proportional to the distance travelled through it. A ray
+at distance $b$ from the centre crosses a half chord of length
+$\sqrt{r²-b²}$ in a ball of radius $r$. Subtract successive half chords
+and tabulate the resulting optical depths once. A rotation, a change
+of phase or a new animation frame can reuse this projection.
+
+@def Profile.potentialCloud(dimensions : Int32, radius : Double) : FloatArray
+  val n = 1024
+  val scale = max(1e-12,cloudScale(radius))
+  val density = DoubleArray(n) { i ->
+    val u = (i+0.5)/n
+    val v = value(radius*u)
+    val magnitude = if (v.isFinite()) abs(v)/(abs(v)+scale) else 1.0
+    val fade = min(1.0,(1-u)/0.2)
+    sign(v)*magnitude*magnitude*fade*fade*(3-2*fade)
+  }
+  val table = FloatArray(2*(n+1))
+  var peak = 0.0
+  for (i in 0..<n)
+    var positive = 0.0
+    var negative = 0.0
+    var previous = 0.0
+    val last = if (dimensions = 2) i else n-1
+    for (j in i..last)
+      val chord = if (dimensions = 2) 1.0 else sqrt((j+1.0)*(j+1)-i*i)
+      val depth = density[j]*(chord-previous)
+      if (depth > 0) positive += depth else negative -= depth
+      set previous = chord
+    set table[2*i] = positive.toFloat()
+    set table[2*i+1] = negative.toFloat()
+    set peak = max(peak,positive+negative)
+  if (peak > 0)
+    for (i in table.indices) set table[i] = (table[i]/peak).toFloat()
+  return table
+
+For a fixed angular channel we can animate a radial superposition using
+the same [Gazeau–Klauder weights](CoherentSpectrum.lkt) as in the
+one-dimensional plot. Each coefficient keeps its own energy phase.
+The slider fixes the mean radial quantum number on the resolved ladder.
+The energy readout uses those weights with the actual eigenvalues. We combine complex
+amplitudes before taking a squared modulus, retaining interference.
+
+The outermost occupied state may be diffuse even when most of the
+probability is near the origin. Keep its tail in the texture but frame
+the initial view by the weighted geometric mean of the radii. For a
+wide range of scales, sample uniformly in $\sqrt r$ to resolve the core.
+Both the framing and the bound on the radial probability are independent
+of time. The latter follows from the triangle inequality.
+
+@class OrbitalSeries(val waves : List<RadialProfile>, val weights : DoubleArray)
+  val energy = waves.indices.sumOf { weights[it]*waves[it].energy }
+  val mode = waves.first().mode
+  val size = 2048
+  val radius = waves.indices.filter { weights[it] > 1e-5 }.maxOf { waves[it].radius }
+  val focus = min(radius,exp(waves.indices.sumOf { weights[it]*ln(waves[it].radius) }))
+  val quadratic = (radius > 1.5*focus)
+  val radii = DoubleArray(size) { i ->
+    val u = i.toDouble()/(size-1)
+    if (quadratic) radius*u*u else radius*u
+  }
+  val factors = waves.indices.map { n ->
+    val coefficient = sqrt(weights[n])
+    DoubleArray(size) { i -> coefficient*waves[n].amplitude(radii[i]) }
+  }
+  val peak = radii.indices.maxOf { i ->
+    radii[i].pow(mode.dimensions-1)*factors.sumOf { abs(it[i]) }.pow(2)
+  }
+  def amplitudes(time : Double) : FloatArray
+    val samples = FloatArray(4*size)
+    for (n in waves.indices)
+      val c = energyPhase(waves[n].energy,time)
+      val row = factors[n]
+      for (i in row.indices)
+        samples[4*i] += (c.re*row[i]).toFloat()
+        samples[4*i+1] += (c.im*row[i]).toFloat()
+    return samples
+
+@def OrbitalSpectrum.orbital(ell q : Int32) =
+  OrbitalSeries(listOf(radialState(ell,q)),doubleArrayOf(1.0))
+
+@def OrbitalSpectrum.coherent(ell : Int32, mean : Double) : OrbitalSeries
+  val waves = (0..<count(ell)).map { radialState(ell,it) }
+  val energies = DoubleArray(waves.size) { waves[it].energy }
+  val axis = DoubleArray(waves.size) { it.toDouble() }
+  val base = DoubleArray(waves.size)
+  for (n in 1..<waves.size) set base[n] = base[n-1]-ln(energies[n]-energies[0])
+  return OrbitalSeries(waves,weightsAtMean(axis,axis,base,mean))
+
+An isotropic oscillator also admits a coherent state localized in angle.
+Start at $(A,0)$ with momentum $(0,ℏ B/b²)$. Here $b$ is the oscillator
+length and $ω$ is the energy gap in our time units. The centre follows
+$(A\cos ωt,B\sin ωt)$ and the Gaussian retains its width. Its phase is
+$\boldsymbol k⋅(\boldsymbol r-\boldsymbol Q/2)-dωt/2$. Reversing $B$
+reverses the direction of travel.
+
+@class OscillatorCloud(val p : Profile, val dimensions : Int32, val major : Double, val minor : Double)
+  val length = p.radialScale()
+  val omega = 2*p.alpha()/(length*length)
+  val radius = max(major,abs(minor))+3*length
+  val energy = omega*(dimensions+(major*major+minor*minor)/(length*length))/2
+  def motion(t : Double) : DoubleArray
+    val angle = omega*t
+    val x = major*cos(angle)
+    val y = minor*sin(angle)
+    val kx = -major*sin(angle)/(length*length)
+    val ky = minor*cos(angle)/(length*length)
+    return doubleArrayOf(x,y,kx,ky,-(dimensions*angle+kx*x+ky*y)/2,length)
+
+The radial diagram keeps the potential and the energy line in a static
+layer. To keep the singular core from setting the whole vertical scale
+we use two interior quantiles of the potential, extending the range to
+include the energy. The other layer follows the probability per unit
+radius $r^{d-1}|R|²$ as the amplitudes evolve.
+
+@class RadialDiagram(val series : OrbitalSeries, p : Profile)
+  val extent = min(series.radius,1.25*series.focus)
+  val energy = series.energy
+  val samples = (0..256).map { i ->
+    val r = extent*i/256
+    Knot(r,series.mode.effective(p,max(extent/25600,r)))
+  }
+  val curve = if (p.kind = "box") samples+Knot(extent,Double.POSITIVE_INFINITY) else samples
+  val values = samples.map { it.y }.filter { it.isFinite() }.sorted()
+  val low = min(energy,values[(values.size*6).div(100)])
+  val high = max(energy,values[(values.size*85).div(100)])
+  val span = maxOf(0.001,high-low,0.1*abs(energy))
+  val window = Bounds(0.0,extent,low-0.12*span,high+0.17*span)
+  val area = PlotArea(256.0,100.0,0.0,0.0,256.0,100.0)
+  val background = tikz(window,area)
+    stroke("potential")
+      draw(curve)
+    stroke("energy")
+      val left = Knot(0.0,energy)
+      val right = Knot(extent,energy)
+      draw left -- right
+
+@def RadialDiagram.probability(samples : FloatArray) : List<Knot>
+  val points = mutableListOf(Knot(0.0,0.0))
+  for (i in series.radii.indices step 4)
+    val r = series.radii[i]
+    val re = samples[4*i].toDouble()
+    val im = samples[4*i+1].toDouble()
+    points.add(Knot(r,(re*re+im*im)*r.pow(series.mode.dimensions-1)))
+    if (r >= extent) break
+  points.add(Knot(points.last().x,0.0))
+  return points

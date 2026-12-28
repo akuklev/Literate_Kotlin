@@ -173,7 +173,7 @@
 <style>
   .cell-lines{fill:none;stroke-width:1.25;stroke-linejoin:round}
   .planck-cells{fill:var(--planck-ink);pointer-events:none}
-  svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;--schroedinger-axis:currentColor}
+  svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;--schroedinger-axis:currentColor}
   svg:active{cursor:grabbing}
   svg:focus-visible{outline:2px solid #347ba0;outline-offset:-2px}
   .opposite-ticks{stroke:var(--schroedinger-axis);stroke-width:1;pointer-events:none}

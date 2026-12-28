@@ -5,14 +5,29 @@ import { fileURLToPath } from 'node:url';
 // Use a separate module instance so a host without Wasm exercises the same
 // public model and implicit initialization as the browser.
 async function samples() {
-  const { SharedPotential, QuantumPort } = await import('./build/js/solver.mjs');
+  const { SharedPotential, QuantumPort, OrbitalPort } = await import('./build/js/solver.mjs');
   const model = new SharedPotential();
   model.select('coulomb');
   const port = new QuantumPort(model);
   port.configure('packet', 2, 0, true);
   const spectrum = port.presetSpectrum();
+  const angular = new OrbitalPort(model,3);
+  const beam = angular.scatter('packet',4,2.7,4);
+  while (beam.prepared<beam.bands) beam.prepareBand();
+  function sampleCloud(field) {
+    const data=field.samples(.7), values=[];
+    for (let i=0;i<data.length;i+=571) values.push(data[i]);
+    return values;
+  }
+  const offset=sampleCloud(beam);
+  const mirror=sampleCloud(angular.scatter('packet',4,2.7,-4));
+  assert.notDeepEqual(offset,mirror);
+  assert.deepEqual(sampleCloud(beam),offset);
   const heat = port.scene('heatmap', .03);
+  // The Fourier transform and the beam projector share Wasm scratch space.
+  assert.deepEqual(sampleCloud(beam),offset);
   return {
+    offset,
     numbers:[...model.numbers],
     boundRe:Array.from(spectrum.probabilities, (p,i) => Math.sqrt(p)*Math.cos(spectrum.levelPhases[i])),
     boundIm:Array.from(spectrum.probabilities, (p,i) => Math.sqrt(p)*Math.sin(spectrum.levelPhases[i])),
@@ -59,7 +74,7 @@ if (process.argv.includes('--without-wasm')) {
   const native = await samples();
   for (const key of Object.keys(fallback)) {
     assert.equal(native[key].length, fallback[key].length);
-    native[key].forEach((value,i) => close(value,fallback[key][i]));
+    native[key].forEach((value,i) => close(value,fallback[key][i],key==='offset' ? 1e-6 : 1e-12));
   }
-  console.log('Verified complex Fourier convention, reusable Wasm memory, and Coulomb spectra and Wigner frames against the scalar fallback.');
+  console.log('Verified Fourier convention, shared Wasm memory, Coulomb and Wigner spectra, and off-centre beams against the scalar fallback.');
 }

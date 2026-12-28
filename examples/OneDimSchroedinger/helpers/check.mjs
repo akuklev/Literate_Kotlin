@@ -22,6 +22,8 @@ import { mountFixedLevelPlot } from './check-fixtures.mjs';
 import { checkLanguages } from './check-languages.mjs';
 import { checkTypesetting } from './check-typesetting.mjs';
 import { checkObserverMath, checkObserverUI } from './check-observers.mjs';
+import { checkOrbitalMath, checkOrbitalUI } from './check-orbitals.mjs';
+import { checkAdditionalSpectra, checkAdditionalControls } from './check-wells.mjs';
 import { SharedPotential, PlotPort } from './build/js/solver.mjs';
 
 function close(value, expected, tolerance = 1e-8) {
@@ -97,13 +99,14 @@ for (const kind of ['well', 'wall']) {
   p.select(kind);
   const a = 3.80998212 / p.mass;
   for (const [i, energy] of p.levels.entries()) {
-    const boundary = (kind === 'well' ? 2 : 1) * Math.asin(Math.sqrt(energy / p.height));
-    close(p.width * Math.sqrt(energy / a) + boundary, (i + 1) * Math.PI, 1e-9);
+    const kinetic = energy - p.valueAt(0);
+    const boundary = (kind === 'well' ? 2 : 1) * Math.asin(Math.sqrt(kinetic / p.height));
+    close(p.width * Math.sqrt(kinetic / a) + boundary, (i + 1) * Math.PI, 1e-9);
   }
   v.setEnergy(17);
   let s = v.samples();
-  const inside = Math.sqrt(17 / a);
-  const expected = kind === 'wall' ? 0 : 1 / (1 + p.height ** 2 * Math.sin(inside * p.width) ** 2 / (4 * 17 * (17 - p.height)));
+  const inside = Math.sqrt((17 - p.valueAt(0)) / a);
+  const expected = kind === 'wall' ? 0 : 1 / (1 + p.height ** 2 * Math.sin(inside * p.width) ** 2 / (4 * 17 * (17 - p.bottom)));
   close(s.transmission, expected);
   close(s.reflection + s.transmission, 1);
 }
@@ -159,6 +162,8 @@ v.setBoundOnly(false);
 console.log('Verified analytic spectra, normalization, thresholds, flux, reciprocity and complex-wave reconstruction.');
 
 checkObserverMath();
+checkOrbitalMath();
+checkAdditionalSpectra();
 checkAxisScales();
 checkWignerWindow();
 checkPlanckCells();
@@ -306,7 +311,7 @@ try {
   await page.locator('#selection input[name="energy"]').press('Tab');
   const fine = page.locator('#selection input[name=fine]');
   const limits = await fine.evaluate(el => [Number(el.min), Number(el.max)]);
-  close(limits[1] - limits[0], 23 / 20);
+  close(limits[1] - limits[0], 44 / 20);
   await fine.focus(); await page.keyboard.press('ArrowRight');
   close(await primary.evaluate(el => el.energy), 18.0001, 1e-7);
   assert.deepEqual(await fine.evaluate(el => [Number(el.min), Number(el.max)]), limits);
@@ -339,6 +344,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.deepEqual(errors, []); assert.deepEqual(network, []);
   await checkPotentialSelector(browser);
+  await checkAdditionalControls(browser);
   await checkResize(browser,new URL('../OneDimSchroedinger.html',import.meta.url).href);
   await checkInteractionControls(browser);
   await checkMixerUI(browser);
@@ -354,5 +360,6 @@ try {
   await checkWignerColors(browser);
   await checkSidebar(browser);
   await checkObserverUI(browser);
+  await checkOrbitalUI(browser);
   console.log('Verified offline HTML, MathML, pointer and keyboard edits, independent energies, animation and shared potential.');
 } finally { await browser.close(); }

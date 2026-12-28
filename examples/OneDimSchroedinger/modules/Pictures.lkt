@@ -34,10 +34,13 @@ corresponding CSS inks.
     return listOf(Knot(0.0, b.ymax), Knot(0.0, 0.0),
                   Knot(width, 0.0), Knot(width, b.ymax))
   if (kind = "well" || kind = "wall")
-    val left = if (kind = "wall") b.ymax else height
-    val well = listOf(Knot(0.0, left), Knot(0.0, 0.0), Knot(width, 0.0),
-                      Knot(width, height), Knot(max(b.xmax, width), height))
-    return if (kind = "wall") well else listOf(Knot(min(b.xmin, 0.0), height)) + well
+    val lo = leftEdge()
+    val hi = rightEdge()
+    val left = if (kind = "wall") b.ymax else 0.0
+    val centre = value(0.0)
+    val well = listOf(Knot(lo, left), Knot(lo, centre), Knot(hi, centre),
+                      Knot(hi, rightLead()), Knot(max(b.xmax, hi), rightLead()))
+    return if (kind = "wall") well else listOf(Knot(min(b.xmin, lo), 0.0)) + well
   if (kind = "freehand" && interpolation = "steps")
     val line = mutableListOf(Knot(min(b.xmin, 0.0), knots.first().y))
     for (i in 1..<knots.size)
@@ -46,7 +49,11 @@ corresponding CSS inks.
     line.add(Knot(max(b.xmax, width), knots.last().y))
     return line
   val xs = (0..652).map { b.xmin + (b.xmax - b.xmin)*it / 652 }
-  val anchors = if (kind = "freehand") knots.map { it.x*width } else emptyList()
+  val anchors = when
+    kind = "freehand" -> knots.map { it.x*width }
+    doubleWell() -> listOf(-offset,0.0,offset)
+    woodsSaxon() -> listOf(-halfWidth(),0.0,halfWidth())
+    else -> emptyList()
   return (xs + anchors).distinct().sorted().filter { value(it).isFinite() }.map { Knot(it, value(it)) }
 
 @def apparatus(h : Hamiltonian, b : Bounds, area : PlotArea, words : PlotWords) = tikz(b, area)
@@ -62,8 +69,26 @@ corresponding CSS inks.
   when (p.kind)
     "freehand" -> p.knots.forEachIndexed { i, k -> handle("knot-" + i, k.x*p.width, k.y) }
     "box" -> handle("width", p.width, 0.0)
-    "well", "wall" -> handle("corner", p.width, p.height)
+    "wall" -> handle("corner", p.width, p.height)
+    "well" ->
+      handle("leftCorner", p.leftEdge(), p.bottom)
+      handle("corner", p.rightEdge(), p.bottom)
+      handle("bottom", 0.0, p.bottom)
+    "woods-saxon" ->
+      val r = p.halfWidth()
+      val s = r+2*p.diffuseness
+      handle("woodsRadius",-r,p.value(r))
+      handle("woodsRight",r,p.value(r))
+      handle("bottom",0.0,p.bottom)
+      handle("woodsSurface",s,p.value(s))
     "oscillator" -> handle("spring", 1.0, p.value(1.0))
+    "anharmonic" ->
+      handle("quadratic",-1.0,p.value(-1.0))
+      handle("quartic",1.0,p.value(1.0))
+    "parabolic", "higgs" ->
+      handle("leftWell",-p.offset,0.0)
+      handle("barrier",0.0,p.height)
+      handle("rightWell",p.offset,0.0)
     "mie", "morse" -> handle("minimum", p.equilibrium, -p.depth)
     "yukawa" -> handle("screenedCharge", 1.0, p.value(1.0))
     "coulomb" -> handle("charge", 2.0, p.value(2.0))

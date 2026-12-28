@@ -200,7 +200,7 @@
   .solution-guide :global(math) { font-family: "STIX Two Math Web","STIX Two Math",math; }
   .navigation-options { padding: .15rem 1rem .65rem; }
   .navigation-options p { max-width: 62ch; margin: 0 0 .4rem; }
-  svg { cursor: grab; display: block; flex: 1 0 auto; width: 100%; aspect-ratio: 744 / 356; min-height: 150px; touch-action: none; user-select: none; }
+  svg { cursor: grab; display: block; flex: 1 0 auto; width: 100%; aspect-ratio: 744 / 356; min-height: 150px; user-select: none; }
   polyline { fill: none; stroke-linejoin: round; pointer-events: none; }
   .grid { stroke: var(--schroedinger-grid, var(--pen)); pointer-events: none; }
   .level { stroke: var(--schroedinger-level, var(--schroedinger-eigen, var(--pen))); }
@@ -212,7 +212,7 @@
   .incident { stroke: var(--incident-ink); }
   .reflected { stroke: var(--reflected-ink); }
   .hit { stroke: transparent; stroke-width: 12; pointer-events: stroke; }
-  [data-handle] { cursor: grab; outline: none; }
+  [data-handle] { cursor: grab; outline: none; touch-action: none; }
   .target { fill: transparent; }
   .grip { fill: var(--schroedinger-paper, white); stroke: var(--schroedinger-potential, #00605d); stroke-width: 2; cursor: grab; }
   [data-handle="energy"] .grip { stroke: var(--selected-ink); }
