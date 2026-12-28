@@ -1,0 +1,2 @@
+# Regenerate the minified offline bundle from the sources with build.sh.
+dist/bichromatic-lattice.js -diff linguist-generated=true

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bichromatic Lattice</title>
+  <link rel="stylesheet" href="page.css">
+  <script defer src="helpers/dist/bichromatic-lattice.js"></script>
+  <script defer src="helpers/page.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bichromatic Lattice</h1>
+      <div>
+        <select id="theme" aria-label="Color theme">
+          <option value="monitor">Crisp dark theme</option>
+          <option value="projector">Crisp light theme</option>
+          <option value="teal-dark">Pastel dark theme</option>
+          <option value="teal-light">Pastel light theme</option>
+        </select>
+        <select id="language" aria-label="Language">
+          <option value="auto">Browser language</option>
+          <option lang="en" value="en">English</option>
+          <option lang="de" value="de">Deutsch</option>
+          <option lang="ru" value="ru">Русский</option>
+        </select>
+      </div>
+    </header>
+    <bichromatic-lattice></bichromatic-lattice>
+    <footer>
+      <a href="BichromaticLattice.pdf">Illustrated equations and source</a>
+      <a href="BichromaticLattice.listing.pdf">Source listing</a>
+    </footer>
+  </main>
+</body>
+</html>

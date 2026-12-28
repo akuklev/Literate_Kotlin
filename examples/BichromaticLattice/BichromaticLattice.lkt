@@ -1,0 +1,227 @@
+@module examples.bichromatic `The spectrum of a bichromatic lattice`
+
+@import kotlin.math.*
+
+:::Abstract
+How does a periodic spectrum change when a second standing wave has
+an incommensurate period? We explore the Aubry–André–Harper model by
+computing the band edges of periodic approximations to an infinite
+chain. Two linked diagrams show which gaps persist as the period grows.
+:::
+
+# Exploring the spectrum
+
+Open [BichromaticLattice.html](BichromaticLattice.html). The Hofstadter
+butterfly on the left shows the allowed energies as the ratio of the two
+periods varies. The vertical line marks the selected ratio modulo one.
+Change the hopping $J$ and modulation $Δ$, or press $Δ=2J$ to return to
+the self-dual point. Both energy axes pan and zoom together.
+Drag to pan. Hold a mouse button over either diagram to zoom with a
+pinch or the wheel. Otherwise scrolling moves the page.
+
+For $\sqrt2$ and the golden ratio, compare the bands at successive
+continued-fraction convergents on the right. A narrow band may occupy
+just one pixel. Zoom in to inspect it. Varying the phase changes the
+site energies below the diagrams while the spectrum of the infinite
+quasiperiodic chain stays fixed. Choose a rational ratio to see the
+bands change with the phase.
+
+:::Figure[htbp]
+%centering
+![](helpers/bichromatic.png){width=100% alt="The Hofstadter butterfly and successive approximations to the spectrum at the square root of two"}
+%caption{At $J=1$ eV and $Δ=2$ eV, the vertical line marks $ρ=\sqrt2$ modulo one. The last column uses $1393/985$.}
+:::
+
+# The infinite chain
+
+Two standing waves with intensity periods $a_1$ and $a_2$ form a
+[bichromatic lattice](https://arxiv.org/abs/0901.0210). In a deep primary
+lattice we retain one orbital per well. Neighbours exchange amplitude at
+a rate set by the hopping energy $J$. The second wave shifts the energy
+of site $n$ by $V_n$. Measured from the mean site energy, the
+Aubry–André–Harper Hamiltonian on the infinite chain is
+$$ (Hu)_n = J(u_{n-1}+u_{n+1}) + V_n u_n, \qquad
+   V_n = Δ\cos(2πρ n + θ), \qquad ρ=a_1/a_2. $$
+The sign of $J$ is conventional since multiplying $u_n$ by $(-1)^n$
+reverses it. The self-dual point is $Δ=2J$.
+
+@data Harper(val hopping modulation : Double)
+  def site(turns phase : Double) = modulation*cos(2*PI*turns+phase)
+
+For $ρ=p/q$ in lowest terms the potential repeats after $q$ sites.
+The Bloch condition $u_{n+q}=e^{iκ}u_n$ gives $q$ bands as $κ$ varies.
+For $ρ=\sqrt2$ and $ρ=(1+\sqrt5)/2$ the potential never repeats. The
+spectrum is independent of the phase $θ$. We display successive
+continued-fraction convergents to see which gaps persist. Each column
+represents an infinite periodic chain, taking the union over all phases.
+The two continued fractions have constant partial quotients after
+the initial one.
+
+@data Frequency(val p q : Int32)
+
+@def convergents(a : Int32) : List<Frequency>
+  val result = mutableListOf<Frequency>()
+  var previous = Frequency(1,0)
+  var current = Frequency(1,1)
+  while (current.q <= 1000)
+    if (current.q >= 5) result.add(current)
+    val next = Frequency(a*current.p+previous.p, a*current.q+previous.q)
+    set previous = current
+    set current = next
+  return result
+
+The [Chambers formula](https://arxiv.org/abs/1201.4199) separates both
+angles from a monic polynomial $P$ of degree $q$. An energy lies in the
+spectrum at angles $κ,θ$ precisely when
+$$ P(E) = 2J^q \cos κ + 2(Δ/2)^q \cos(qθ). $$
+At fixed $θ$ it suffices to find the eigenvalues at the two twists
+$κ=0,π$. For the union over $θ$ we also set $\cos(qθ)$ to $+1,-1$,
+respectively. Pairing eigenvalues of equal rank gives the band ends.
+This avoids evaluating high powers or multiplying transfer matrices.
+
+@def bandEdges(a b : DoubleArray) : DoubleArray
+  a.sort()
+  b.sort()
+  val edges = DoubleArray(2*a.size)
+  for (i in a.indices)
+    set edges[2*i] = min(a[i],b[i])
+    set edges[2*i+1] = max(a[i],b[i])
+  return edges
+
+# Reflection about a site or a bond
+
+At the positive corner the potential is even about site zero. In the
+symmetric sector a pair of sites shares a normalized basis vector.
+Its coupling to a fixed site is therefore $\sqrt2 J$. In the
+antisymmetric sector the fixed sites disappear. For odd $q$ a bond at
+the far end joins a reflected pair, adding $±J$ to the last diagonal
+entry. These two sectors are tridiagonal.
+
+@def Harper.positiveCorner(p q : Int32) : DoubleArray
+  val m = q.div(2)
+  val odd = (q % 2 = 1)
+  val evenSites = DoubleArray(m+1) { site(p.toDouble()*it/q,0.0) }
+  val oddSites = evenSites.copyOfRange(1,if (odd) m+1 else m)
+  val links = DoubleArray(m) { hopping }
+  links[0] *= sqrt(2.0)
+  if (odd)
+    evenSites[m] += hopping
+    oddSites[m-1] -= hopping
+  else
+    links[m-1] *= sqrt(2.0)
+  return eigenvalues(evenSites,links) + eigenvalues(oddSites)
+
+When $q$ is odd, reversing the sign of the Hamiltonian and alternating
+the signs of the orbitals exchanges the two corners. For even $q$ the
+numerator $p$ is odd. Choose $θ=πp/q$ and reflect about the bond
+between sites $-1$ and $0$. The negative twist reverses the sign of
+the coupling across the other fixed bond.
+
+@def Harper.bondSector(p q parity : Int32) : DoubleArray
+  val sites = DoubleArray(q.div(2)) { site(p*(it+0.5)/q,0.0) }
+  sites[0] += parity*hopping
+  sites[sites.lastIndex] -= parity*hopping
+  return eigenvalues(sites)
+
+@def Harper.bulk(p q : Int32) : DoubleArray
+  if (q = 1) return doubleArrayOf(-2*hopping-modulation,2*hopping+modulation)
+  val upper = positiveCorner(p,q)
+  val lower = if (q % 2 = 1) DoubleArray(q) { -upper[it] }
+              else bondSector(p,q,1) + bondSector(p,q,-1)
+  return bandEdges(upper,lower)
+
+# Tridiagonal eigenvalues
+
+The implicit QL iteration works on the diagonal and its adjacent entries
+alone. A shift from the leading two sites accelerates convergence. As
+soon as a link vanishes to working precision, the two sides decouple.
+We need only eigenvalues, so there is no matrix of eigenvectors to update.
+
+@def Harper.eigenvalues(d : DoubleArray, links : DoubleArray? = null) : DoubleArray
+  val e = DoubleArray(d.size) { links?.getOrNull(it) ?: hopping }
+  val tolerance = 2e-15*(2*hopping+modulation)
+  for (l in d.indices)
+    var iterations = 0
+    while (true)
+      var m = l
+      while (m < d.lastIndex && abs(e[m]) > tolerance) m += 1
+      if (m = l) break
+      iterations += 1
+      check(iterations <= 80)
+      val delta = 0.5*(d[l+1]-d[l])
+      val r = sqrt(delta*delta+e[l]*e[l])
+      val shift = e[l]*e[l]/(delta+if (delta >= 0.0) r else -r)
+      var g = d[m]-d[l]+shift
+      var s = 1.0
+      var c = 1.0
+      var correction = 0.0
+      var split = false
+      for (i in m-1 downTo l)
+        val f = s*e[i]
+        val b = c*e[i]
+        val length = sqrt(f*f+g*g)
+        set e[i+1] = length
+        if (length = 0.0)
+          d[i+1] -= correction
+          set split = true
+          break
+        set s = f/length
+        set c = g/length
+        set g = d[i+1]-correction
+        val t = (d[i]-g)*s+2*c*b
+        set correction = s*t
+        set d[i+1] = g+correction
+        set g = c*t-b
+      set e[m] = 0.0
+      if (!split)
+        d[l] -= correction
+        set e[l] = g
+  return d
+
+## A periodic supercell at a chosen phase
+
+For small rational ratios we also show the bands at the selected $θ$.
+With a general phase the reflection symmetry is lost. We keep the
+cyclic matrix and annihilate off-diagonal entries by Jacobi rotations.
+For $q=2$ both nearest neighbours are copies of the same site, so their
+couplings add.
+
+@def Harper.periodic(p q : Int32, phase : Double) =
+  bandEdges(twisted(p,q,phase,1),twisted(p,q,phase,-1))
+
+@def Harper.twisted(p q : Int32, phase : Double, twist : Int32) : DoubleArray
+  val h = Array(q) { DoubleArray(q) }
+  for (i in 0..<q)
+    h[i][i] += site(p.toDouble()*i/q,phase)
+    val j = (i+1) % q
+    val link = if (j = 0) twist*hopping else hopping
+    h[i][j] += link
+    h[j][i] += link
+  for (sweep in 0..<40)
+    var changed = false
+    for (i in 0..<q)
+      for (j in i+1..<q)
+        if (abs(h[i][j]) < 2e-15*(2*hopping+modulation)) continue
+        rotateSites(h,i,j)
+        set changed = true
+    if (!changed) return DoubleArray(q) { h[it][it] }
+  error("The supercell eigensolver did not converge.")
+
+@def rotateSites(h : Array<DoubleArray>, i j : Int32)
+  val d = (h[j][j]-h[i][i])/2
+  val b = h[i][j]
+  val t = b/(d+if (d >= 0.0) hypot(d,b) else -hypot(d,b))
+  val c = 1/sqrt(1+t*t)
+  val s = c*t
+  for (k in h.indices)
+    if (k = i || k = j) continue
+    val a = h[i][k]
+    val z = h[j][k]
+    set h[i][k] = c*a-s*z
+    set h[j][k] = s*a+c*z
+    set h[k][i] = h[i][k]
+    set h[k][j] = h[j][k]
+  h[i][i] -= t*b
+  h[j][j] += t*b
+  set h[i][j] = 0.0
+  set h[j][i] = 0.0

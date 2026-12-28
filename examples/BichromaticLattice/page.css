@@ -1,0 +1,43 @@
+:root {
+  color-scheme: dark;
+  --page: #242a35; --surface: #2e3543; --field: #252b37; --text: #f0f3f6;
+  --muted: #c1cbd4; --rule: #596675; --link: #aecbff; --accent: #b6d2fb;
+  --lattice-paper: #333340; --lattice-border: #626575;
+  --lattice-grid: #515260;
+  --lattice-bands: #94a8ff; --lattice-sites: #69e18c; --lattice-selection: #ff955d;
+  color: var(--text); background: var(--page); font: 16px/1.5 "Inter", system-ui, sans-serif;
+}
+:root[data-theme=projector] {
+  color-scheme: light;
+  --page: #e7f0f4; --surface: #f5f8fa; --field: #fff; --text: #172532;
+  --muted: #354750; --rule: #8597a2; --link: #154d78; --accent: #174e74;
+  --lattice-paper: #fff; --lattice-border: #92a2a9;
+  --lattice-grid: #ccd4d9;
+  --lattice-bands: #183ab2; --lattice-sites: #176f32; --lattice-selection: #a53d0c;
+}
+:root[data-theme=teal-light] {
+  color-scheme: light;
+  --page: #f7f8f4; --surface: #fff; --field: #fff; --text: #1c3135;
+  --muted: #43565a; --rule: #9cadb0; --link: #00605d; --accent: #00605d;
+  --lattice-paper: #fff; --lattice-border: #becdcf;
+  --lattice-grid: #dce5e4;
+  --lattice-bands: #00605d; --lattice-sites: #609395; --lattice-selection: #ad4920;
+}
+:root[data-theme=teal-dark] {
+  color-scheme: dark;
+  --page: #142122; --surface: #203234; --field: #182a2c; --text: #e2eeeb;
+  --muted: #b4c6c5; --rule: #557072; --link: #83d6cb; --accent: #65cbbf;
+  --lattice-paper: #17282a; --lattice-border: #496467;
+  --lattice-grid: #354c4e;
+  --lattice-bands: #65cbbf; --lattice-sites: #99bdbf; --lattice-selection: #f3a373;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(80rem,100%); margin: auto; padding: clamp(1rem,3.8vw,3.4rem); }
+header, footer, header div { display:flex; align-items:center; gap:.6rem 1rem; flex-wrap:wrap; }
+header { justify-content:space-between; }
+h1 { margin:0; font: 400 clamp(1.7rem,4.2vw,3.3rem)/1.1 "STIX Two Text","Times New Roman",serif; }
+select { min-width:0; max-width:100%; padding:.22rem .36rem; border:1px solid var(--rule);
+  border-radius:.3rem; background:var(--field); color:inherit; font:inherit; font-size:.92rem; }
+a { color:var(--link); text-underline-offset:.2em; }
+footer { justify-content:space-between; font-size:.92rem; }

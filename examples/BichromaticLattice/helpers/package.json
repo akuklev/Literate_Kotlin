@@ -1,0 +1,16 @@
+{
+  "name": "literate-kotlin-bichromatic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh && bash build.sh --paper",
+    "build:widget": "bash build.sh",
+    "build:paper": "bash build.sh --paper",
+    "test": "node check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.65.2",
+    "svelte": "5.59.2"
+  }
+}
