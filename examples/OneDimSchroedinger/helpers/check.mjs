@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { checkSpectral } from './check-spectral.mjs';
+import { checkSpectralUI } from './check-spectral-ui.mjs';
+import { checkTrackpad } from './check-navigation.mjs';
 import { checkMixer, checkMixerUI } from './check-mixer.mjs';
 import { checkSpectrum } from './check-spectrum.mjs';
 import { checkResize } from './check-resize.mjs';
@@ -40,6 +43,7 @@ function norm(samples) {
 }
 checkInteractions();
 checkMixer();
+checkSpectral();
 const p = new SharedPotential();
 const v = new PlotPort(p);
 // Independent Taylor solutions on each cubic piece, matched to both decaying leads.
@@ -360,6 +364,8 @@ try {
   await checkWignerColors(browser);
   await checkSidebar(browser);
   await checkObserverUI(browser);
+  await checkTrackpad(browser);
+  await checkSpectralUI(browser);
   await checkOrbitalUI(browser);
   console.log('Verified offline HTML, MathML, pointer and keyboard edits, independent energies, animation and shared potential.');
 } finally { await browser.close(); }

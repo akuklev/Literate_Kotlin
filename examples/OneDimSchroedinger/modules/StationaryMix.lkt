@@ -3,12 +3,13 @@
 @import kotlin.math.*
 
 Each strip selects one bound level or an independently prepared Gaussian
-packet. The amplitude slider sets the magnitude $a_j$ of its coefficient from zero to one.
+packet or a [drawn energy spectrum](SpectrumDrawing.lkt). The amplitude slider sets the magnitude $a_j$ of its coefficient from zero to one.
 The phase dial sets $φ_j$. Each component enters the initial sum with its
 complex coefficient $a_j\exp(iφ_j)$. The complete wave is normalized once.
 
 @data MixStrip(val id level : Int32, val energy : Double, val amplitude : Double = 1.0,
-               val phase : Double = 0.0, val direction : Int32 = 0, val launch : PacketLaunch? = null)
+               val phase : Double = 0.0, val direction : Int32 = 0, val launch : PacketLaunch? = null,
+               val drawing : EnergySpectrum? = null)
 
 @def MixStrip.coefficient() = Z(amplitude*cos(phase*PI/180),amplitude*sin(phase*PI/180))
 
@@ -25,6 +26,7 @@ use the bound list obtained from the Hamiltonian.
   return levels
 
 @class StationaryBasis(val h : Hamiltonian)
+  var synthesis : ScatteringBasis? = null
   val samples = mutableMapOf<Int32,Signal?>()
   val packets = mutableMapOf<MixStrip,Wavepacket>()
   def sample(level : Level) = samples.getOrPut(level.number) {
@@ -63,6 +65,7 @@ complex sum described in [Wavepackets](Packets.lkt).
   if (strips.isEmpty()) return MixResult(status: "emptyMix")
   val active = strips.filter { it.amplitude > 0.0 }
   if (active.isEmpty()) return MixResult(status: "silentMix")
+  if (active.any { it.drawing != null }) return synthesisMix(active)
   val levels = h.mixerLevels.associateBy { it.number }
   val boundStrips = active.filter { it.launch = null }
   val states = boundStrips.map { sample(levels.getValue(it.level)) ?: return MixResult(status: "resolution") }

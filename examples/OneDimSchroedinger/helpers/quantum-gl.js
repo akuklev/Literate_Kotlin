@@ -217,7 +217,8 @@ export function createRenderer(canvas) {
         batch(gl.LINE_STRIP,curve,0,fg,null,panel);
       };
       marginal(scene.marginalX,scene.positionRe,scene.positionIm,'position',scene.positionLimit);
-      marginal(scene.marginalY,scene.momentumRe,scene.momentumIm,'momentum',scene.momentumLimit);
+      const profile = scene.momentumProfile;
+      marginal(profile.density,profile.re,profile.im,'momentum',scene.momentumLimit);
     } else if(surface) {
       const ny=y.length, peak=scene.colorLimit, vals=new Float32Array(nx*ny*6);
       const xs=x.map(worldX), ks=y.map(k=>2*(k-home.y[0])/(home.y.at(-1)-home.y[0])-1);

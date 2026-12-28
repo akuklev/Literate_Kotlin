@@ -56,12 +56,14 @@ class OrbitalPort(potential: SharedPotential, val dimensions: Int) {
         return OrbitalField(dimensions, "oscillator", state.radius, state.energy, 1, 1, profile, oscillator = state)
     }
 
-    fun scatter(family: String, energy: Double, spread: Double, impact: Double = 0.0): OrbitalField {
+    fun scatter(family: String, energy: Double, spread: Double, impact: Double = 0.0, extension: Double = 1.0): OrbitalField {
+        require(extension in 1.0..4.0)
         require(enabled && family in listOf("plane", "incoming", "travelling", "packet"))
         require(energy.isFinite() && energy in (threshold + 0.1)..(threshold + 40.0) && spread in 1.5..6.0)
         val channels = lastBeam?.takeIf {
-            it.beam.family == family && it.beam.kinetic == energy - threshold && it.beam.spread == spread
-        } ?: BeamChannels(BeamSpectrum(profile, dimensions, family, energy - threshold, spread))
+            it.beam.family == family && it.beam.kinetic == energy - threshold && it.beam.spread == spread &&
+                it.beam.reachFactor == extension
+        } ?: BeamChannels(BeamSpectrum(profile, dimensions, family, energy - threshold, spread, extension))
         val beam = channels.beam
         require(impact.isFinite() && abs(impact) <= beam.reach * (1 + 1e-12))
         lastBeam = channels
@@ -79,7 +81,7 @@ class OrbitalField internal constructor(
     private val oscillator: OscillatorCloud? = null
 ) {
     val ell = series?.mode?.ell ?: 0
-    val focus = series?.focus ?: radius
+    val focus = series?.focus ?: scattering?.beam?.focus ?: radius
     val potentialRadius = if (scattering == null) 0.0 else profile.cloudRadius(radius)
     val potentialCloud by lazy {
         if (scattering == null) floatArrayOf() else profile.potentialCloud(dimensions, potentialRadius)
@@ -111,6 +113,13 @@ class OrbitalField internal constructor(
             else -> floatArrayOf()
         }
     }
+
+    fun surfaceDensity(samples: FloatArray, spin: Int, basis: Int): Double {
+        require(scattering == null && spin in 0..2 && basis in 0..3)
+        return series?.surfaceDensity(samples, polar, spin, basis) ?: requireNotNull(oscillator).surfaceDensity()
+    }
+
+    fun packetLevels(separate: Boolean) = requireNotNull(scattering).packetLevels(separate)
 
     fun motion(time: Double) = oscillator?.motion(time) ?: doubleArrayOf()
 }

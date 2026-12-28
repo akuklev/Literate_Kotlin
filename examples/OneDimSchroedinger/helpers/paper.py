@@ -10,7 +10,7 @@ from literate_kotlin.source_pdf import write_source_pdf
 here = Path(__file__).resolve().parent
 root = here.parent
 main = root / "OneDimSchroedinger.lkt"
-modules = ["Potential", "Interactions", "Steps", "Numerov", "Propagation", "InteractionSpectrum", "InteractionWaves", "SpecialFunctions", "Waves", "Coulomb", "Continuation", "Experiment", "Pictures", "Packets", "CoherentSpectrum", "CoulombCoherent", "Continuum", "MixerSpectrum", "StationaryMix", "PhaseSpace", "PlanckCells", "WignerWindow", "AnimationLimits"]
+modules = ["Potential", "Interactions", "Steps", "Numerov", "Propagation", "InteractionSpectrum", "InteractionWaves", "SpecialFunctions", "Waves", "Coulomb", "Continuation", "Experiment", "Pictures", "Packets", "CoherentSpectrum", "CoulombCoherent", "Continuum", "MixerSpectrum", "SpectrumDrawing", "SpectrumCurves", "StationaryMix", "StationaryComponents", "PhaseSpace", "PlanckCells", "WignerWindow", "AnimationLimits"]
 modules.insert(modules.index("Numerov"), "WoodsSaxon")
 modules.insert(modules.index("Propagation"), "Oscillators")
 modules += ["RadialOrbitals", "OrbitalClouds", "CentralScattering", "ImpactParameter", "OrbitalPackets"]

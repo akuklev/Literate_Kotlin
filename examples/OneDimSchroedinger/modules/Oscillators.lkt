@@ -23,7 +23,7 @@ potential has a smooth maximum instead.
 
 At energy $E$ the positive half of the classically allowed region runs
 from the inner to the outer turning point. Once the two pockets meet
-we start the integral at zero. For the anharmonic oscillator we solve
+we start the integral at zero. For the $ϕ⁴$-anharmonic oscillator we solve
 the quadratic in $x²$ with a formula that also works at zero quartic
 coupling.
 

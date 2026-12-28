@@ -188,6 +188,7 @@ export async function checkAdditionalControls(browser) {
     assert.equal(await shape.inputValue(),'oscillator');
     await plotted('spring');
     await shape.selectOption('anharmonic');
+    assert.equal(await shape.locator('option:checked').innerText(),'ϕ⁴-anharmonic oscillator');
     await plotted('quartic','quadratic');
     await set('quartic',1.25);
     await shape.selectOption('parabolic');

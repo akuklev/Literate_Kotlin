@@ -1,10 +1,12 @@
 <script>
+  import { spectralWords } from './spectral-words.js';
   import StateParameters from './StateParameters.svelte';
   import PhaseDial from './PhaseDial.svelte';
   import formula from './phase-labels.tex';
   import { scientificNumber } from './scientific-notation.js';
   import { phaseColor } from './quantum-gl.js';
-  let { words, lang, port, epoch, spectrum, mixed } = $props();
+  let { words, lang, port, epoch, spectrum, mixed, openSpectrum } = $props();
+  const ink=$derived(spectralWords(lang));
   const mixerId = $props.id();
   let selected = $state(0);
   const rows = $derived(spectrum?.strips ?? []);
@@ -40,6 +42,7 @@
   <div class="sources">
     {#if acceptsPackets}
       <button type="button" data-add="packet" onclick={()=>{if (port.addPacket()) mixed();}}>{words.addPacket}</button>
+      <button type="button" data-add="spectrum" onclick={()=>openSpectrum(0)}>{ink.draw}</button>
     {/if}
     <div class="level-picker">
       <button type="button" data-add="bound" disabled={!bound} onclick={addLevel}>{words.addBound}</button>
@@ -52,7 +55,7 @@
   </div>
   <div class="strips" class:packets={acceptsPackets} role="group" aria-label={words.mixer}>
     {#each rows as row (row.id)}
-      {@const name=row.boundLevel ? 'n = '+row.boundLevel : words.packet}
+      {@const name=row.boundLevel ? 'n = '+row.boundLevel : row.drawn?ink.drawn:words.packet}
       {@const description=number(row.energy)+'\u00a0eV · '+name}
       {@const degrees=row.phase}
       {@const amplitude=number(row.amplitude)}
@@ -68,7 +71,7 @@
             {#if row.boundLevel}
               n = {row.boundLevel}
             {:else}
-              <span>{words.packet}</span>
+              <span>{name}</span>
             {/if}
           </span>
           <button type="button" class="remove" aria-label={words.remove+' · '+description} title={words.remove} onclick={()=>remove(row.id)}>×</button>
@@ -81,6 +84,10 @@
             aria-label={words.amplitude+' · '+description} aria-valuetext={amplitude}
             oninput={e=>edit(row,e.currentTarget.valueAsNumber,row.phase)}/>
         </div>
+        {#if !row.boundLevel}
+          <button type="button" class="edit-spectrum" data-edit-spectrum={row.id}
+            onclick={()=>openSpectrum(row.id)}>{ink.edit}</button>
+        {/if}
         {#if row.parameters.length}
           <details class="packet-properties"><summary>{words.packetParameters}</summary>
             <StateParameters parameters={row.parameters} {words} {lang} edit={(name,value)=>changePacket(row.id,name,value)}/>
@@ -98,6 +105,7 @@
   .level-picker button{flex:none}
   .sources button,.sources select{height:2.1rem}
   .level-picker select{width:12em;min-width:0;font-size:.8rem}
+  .edit-spectrum{grid-column:1/-1;justify-self:end;font-size:.78rem;margin-block-start:.1rem}
   .packet-properties{grid-column:1/-1;border-top:1px solid var(--schroedinger-border,#a5b4bc);margin-top:.25rem;padding-top:.2rem;font-size:.78rem}
   .packet-properties summary{cursor:pointer}
   .packet-properties[open] summary{margin-bottom:.4rem}
@@ -108,7 +116,7 @@
   button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent,#4284b1);outline-offset:1px}
   /* Reserve one collapsed card. A wavepacket also has a parameter disclosure. */
   .strips{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.45rem;min-height:4.25rem}
-  .strips.packets{min-height:6rem}
+  .strips.packets{min-height:8.25rem}
   .strip{box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);
     align-items:center;gap:.15rem .65rem;padding:.4rem .6rem;
     border:1px solid var(--schroedinger-border,#a5b4bc);border-radius:.36rem;background:var(--field,#fff)}

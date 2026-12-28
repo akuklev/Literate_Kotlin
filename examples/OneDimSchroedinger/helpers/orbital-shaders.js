@@ -34,6 +34,7 @@ uniform highp sampler2DArray amplitudes;
 uniform vec2 azimuths, centre, momentum;
 uniform vec3 right, up, front;
 uniform float angle, inverseWidth, strength, exposure, focus;
+uniform vec2 levels, opacityScale;
 uniform int steps, basis, spin, wave;
 uniform bool planar, cut, quadratic;
 ${projection}
@@ -66,6 +67,10 @@ vec4 scattering(vec3 p, float r) {
   return a;
 }
 
+// Let a packet leave the finite domain without changing the level set.
+// Fade the image at the rim only after locating the physical boundary.
+float rimFade(float r) { return 1.-smoothstep(.95,1.,r); }
+
 // xy is the circular mean of component phases and z is the density.
 // The spin projections are orthogonal, so their probabilities add.
 vec3 cloud(vec3 p, int pane, out vec3 normal) {
@@ -79,7 +84,8 @@ vec3 cloud(vec3 p, int pane, out vec3 normal) {
   if(wave >= 2) {
     vec4 z=scattering(p,r);
     vec2 a=pane==0 ? z.xy : pane==1 ? z.zw : z.xy-z.zw;
-    return vec3(phase(a),dot(a,a)*strength*(1.-smoothstep(.88,1.,r)));
+    float gain=(pane==2 ? levels.y : levels.x)>0. ? strength : strength*rimFade(r);
+    return vec3(phase(a),dot(a,a)*gain);
   }
   float coordinate=quadratic ? sqrt(r) : r;
   vec4 radial=texture(amplitudes,vec3(grid(vec2(coordinate,0.),textureSize(amplitudes,0).xy),0.));
@@ -117,11 +123,23 @@ vec3 cloud(vec3 p, int pane, out vec3 normal) {
 void main() {
   int pane=split ? ((stacked ? 1.-uv.y : uv.x)<.5 ? 1 : 2) : 0;
   vec2 xy=positionInPane();
+  float level=pane==2 ? levels.y : levels.x;
+  float opacityGain=exposure*(pane==2 ? opacityScale.y : opacityScale.x);
   vec3 n;
   float extent=1.-dot(xy,xy);
   if(extent<=0.) { result=vec4(.5,.5,.5,0.); return; }
   if(planar) {
     vec3 q=cloud(vec3(xy,0.),pane,n);
+    if(level>0.) {
+      float gradient=clamp(fwidth(q.z),level*.0001,level*.5);
+      float distance=(q.z-level)/gradient;
+      float rim=1.-smoothstep(.35,1.35,abs(distance));
+      float inside=smoothstep(-.5,.5,distance);
+      float opacity=1.-exp(-opacityGain*(.66*inside+1.9*rim));
+      if(wave==3) opacity*=rimFade(length(xy));
+      result=vec4(.5+.5*q.xy,.54+.39*rim,opacity);
+      return;
+    }
     float bright=q.z*exposure*(wave==2 ? .82 : 1.65);
     float alpha=1.-exp(-bright);
     result=vec4(.5+.5*q.xy,.44+.34*bright/(1.+bright),alpha);
@@ -137,10 +155,55 @@ void main() {
   vec3 lamp=normalize(-.54*right+.8*up+.9*front);
   vec3 halfway=normalize(lamp+front);
   vec2 color=vec2(0.);
+  float lastZ=cut ? 0. : edge, lastValue=0.;
   for(int i=0;i<steps;i++,u-=stride) {
     float z=quadratic ? focus*tan(u) : u;
     float stepSize=quadratic ? stride*(1.+z*z/(focus*focus)) : stride;
     vec3 q=cloud(base+front*z,pane,n);
+    if(level>0.) {
+      // Intersect every entrance and exit of the probability region. Keep
+      // rear lobes visible through the front, including across radial nodes.
+      if ((lastValue<level)!=(q.z<level)) {
+        float a=lastZ, b=z, fa=lastValue, fb=q.z;
+        for(int iter=0;iter<4;iter++) {
+          float h=.5*(a+b);
+          float fh=cloud(base+front*h,pane,n).z;
+          if((fh<level)==(fa<level)) { a=h; fa=fh; }
+          else { b=h; fb=fh; }
+        }
+        float hit=mix(a,b,clamp((level-fa)/(fb-fa),0.,1.));
+        vec3 point=base+front*hit;
+        vec3 surface=cloud(point,pane,n);
+        if(wave==3) {
+          // A packet has no single radial factor. Use the full spatial
+          // density gradient only at intersections with the boundary.
+          float delta=.5/float(textureSize(amplitudes,0).x-1);
+          for(int axis=0;axis<3;axis++) {
+            vec3 d=vec3(0.),unused;
+            d[axis]=delta;
+            float lo=cloud(point-d,pane,unused).z;
+            float hi=cloud(point+d,pane,unused).z;
+            n[axis]=lo-hi;
+          }
+        }
+        n*=inversesqrt(max(1.e-30,dot(n,n)));
+        if(cut && i==0) n=front;
+        if(dot(n,front)<0.) n=-n;
+        float rim=pow(1.-clamp(dot(n,front),0.,1.),3.);
+        float specular=pow(max(0.,dot(n,halfway)),44.);
+        float shine=.18+.51*max(0.,dot(n,lamp))+.44*rim+.52*specular;
+        float optical=(lastValue<level ? .78 : .29)+1.08*rim+.46*specular;
+        float part=(1.-alpha)*(1.-exp(-opacityGain*optical));
+        if(wave==3) part*=rimFade(length(point));
+        color+=part*surface.xy;
+        light+=part*min(1.,shine);
+        alpha+=part;
+      }
+      lastValue=q.z;
+      lastZ=z;
+      if(alpha>.995) break;
+      continue;
+    }
     float rho=q.z*exposure;
     // A soft isodensity layer reveals the lobes, with a transparent core.
     float fill=rho/(.34+rho);
@@ -158,7 +221,7 @@ void main() {
     if(alpha>.998) break;
   }
   float norm=1./max(alpha,1.e-6);
-  result=vec4(.5+.5*color*norm,wave>=2 ? .53 : light*norm,alpha);
+  result=vec4(.5+.5*color*norm,wave>=2 && level==0. ? .53 : light*norm,alpha);
 }`;
 
 export const shade = `#version 300 es
@@ -171,11 +234,22 @@ uniform float potentialRadius;
 uniform vec3 positive, negative;
 uniform vec2 rotation;
 uniform int palette;
-uniform bool light, cut, beam;
+uniform bool light, cut, beam, spatial;
 ${projection}
 ${phaseShader}
+// Smooth a surface silhouette in the lighting pass. Weight phase and
+// shading by coverage so that empty texels leave no gray fringe.
+vec4 covered(vec4 s) { return vec4(s.xyz*s.w,s.w); }
 void main() {
   vec4 v=texture(cloudTex,uv);
+  if(palette==3 && spatial) {
+    vec4 sum=4.*covered(v)
+      +covered(textureOffset(cloudTex,uv,ivec2(1,0)))
+      +covered(textureOffset(cloudTex,uv,ivec2(-1,0)))
+      +covered(textureOffset(cloudTex,uv,ivec2(0,1)))
+      +covered(textureOffset(cloudTex,uv,ivec2(0,-1)));
+    v=vec4(sum.xyz/max(sum.w,1.e-6),sum.w*.125);
+  }
   vec2 phase=v.xy*2.-1.;
   vec2 z=phase*rotation.x+vec2(-phase.y,phase.x)*rotation.y;
   vec3 gold=light ? vec3(.99,.78,.26) : vec3(1.,.75,.28);
@@ -187,6 +261,14 @@ void main() {
   if(palette==2) ink=mix(slate,gold,smoothstep(-.84,.84,z.x));
   vec3 bright=mix(ink,vec3(1.),.66*smoothstep(.43,1.,v.z));
   ink=bright*(.55+.45*smoothstep(.0,.57,v.z));
+  if(palette==3) {
+    // Opposite real phases have the familiar blue and red orbital colors.
+    // Quadrature phases retain distinct hues when physical time advances.
+    vec3 realInk=mix(vec3(.12,.38,.88),vec3(.96,.24,.13),smoothstep(-.5,.5,z.x));
+    vec3 imagInk=mix(vec3(.04,.68,.60),vec3(.87,.41,.83),smoothstep(-.5,.5,z.y));
+    ink=mix(realInk,imagInk,z.y*z.y);
+    ink=mix(ink*(.49+.72*v.z),vec3(1.),.92*smoothstep(.57,1.,v.z));
+  }
   result=vec4(ink,v.w);
   if(potentialRadius<=0.) return;
   float u=length(positionInPane())/potentialRadius;

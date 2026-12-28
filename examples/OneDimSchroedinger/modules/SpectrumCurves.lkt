@@ -1,0 +1,93 @@
+@module examples.schroedinger `From a brush stroke to an editable spectrum`
+
+@import kotlin.math.*
+
+An editor samples the pointer at equal energy increments along a stroke.
+To average a phase we first lift it to the real line. For example, a stroke
+from $179°$ to $-179°$ passes through $180°$. Wrapping each sample before
+averaging would make it pass through zero.
+
+@def smoothStroke(input : DoubleArray, angular : Boolean) : DoubleArray
+  var y = DoubleArray(input.size) { if (angular) input[it] else max(0.0,input[it]) }
+  if (angular)
+    for (i in 1..y.lastIndex)
+      val delta = y[i]-y[i-1]
+      set y[i] = y[i-1]+atan2(sin(delta),cos(delta))
+  repeat(8) {
+    val old = y
+    set y = DoubleArray(old.size) { i ->
+      if (i = 0 || i = old.lastIndex) old[i] else (old[i-1]+2*old[i]+old[i+1])*0.25
+    }
+  }
+  return y
+
+Fit a cubic on each interval between handles. At an interior handle we
+take a weighted harmonic mean of the neighbouring secants, or zero at an
+extremum. This choice preserves monotonicity on each piece. A dragged
+tangent overrides just one side of the handle, so one can also draw a
+corner. For a density we constrain both interior Bézier ordinates to the
+nonnegative half-line. The entire segment then stays nonnegative.
+
+@class SpectrumSpline(val e : DoubleArray, val v : DoubleArray,
+                      val incoming : DoubleArray, val outgoing : DoubleArray,
+                      val angular : Boolean)
+  def automatic(i : Int32) : Double
+    if (i = 0) return (v[1]-v[0])/(e[1]-e[0])
+    if (i = e.lastIndex) return (v[i]-v[i-1])/(e[i]-e[i-1])
+    val h = e[i]-e[i-1]
+    val k = e[i+1]-e[i]
+    val a = (v[i]-v[i-1])/h
+    val b = (v[i+1]-v[i])/k
+    if (a*b <= 0.0) return 0.0
+    return 3*(h+k)/((h+2*k)/a+(2*h+k)/b)
+  def slope(i side : Int32) : Double
+    val j = i+side
+    if (j !in e.indices) return 0.0
+    val manual = if (side < 0) incoming[i] else outgoing[i]
+    val m = if (manual.isFinite()) manual else automatic(i)
+    val span = e[j]-e[i]
+    return if (angular || v[i]+m*span/3 >= 0.0) m else -3*v[i]/span
+  val knots = e.asList()
+  val left = DoubleArray(e.size) { slope(it,-1) }
+  val right = DoubleArray(e.size) { slope(it,1) }
+  def at(x : Double) : Double
+    if (x <= e.first()) return v.first()
+    if (x >= e.last()) return v.last()
+    val found = knots.binarySearch(x)
+    if (found >= 0) return v[found]
+    val j = -found-1
+    val i = j-1
+    val h = e[j]-e[i]
+    val t = (x-e[i])/h
+    val s = 1-t
+    val a = v[i]+right[i]*h/3
+    val b = v[j]-left[j]*h/3
+    return s*s*(s*v[i]+3*t*a)+t*t*(3*s*b+t*v[j])
+
+Start with the endpoints. Insert a handle at the largest visible error
+and repeat to within the resolution of the drawing. Prefer a nearby
+peak or trough so its height can be adjusted directly. A bound on the
+number of handles per stroke keeps them easy to select.
+
+@def fitSpectrumStroke(e input : DoubleArray, angular : Boolean, tolerance : Double) : SpectrumSpline
+  val v = smoothStroke(input,angular)
+  val marks = mutableListOf(0,e.lastIndex)
+  while (true)
+    val x = DoubleArray(marks.size) { e[marks[it]] }
+    val y = DoubleArray(marks.size) { v[marks[it]] }
+    val auto = DoubleArray(x.size) { Double.NaN }
+    val curve = SpectrumSpline(x,y,auto,auto,angular)
+    if (marks.size >= 18) return curve
+    var best = tolerance
+    var next = -1
+    for (i in 1..<e.lastIndex)
+      if (marks.any { abs(it-i) < 6 }) continue
+      val a = v[i]-v[i-1]
+      val b = v[i+1]-v[i]
+      val error = abs(v[i]-curve.at(e[i]))
+      val score = if (a*b <= 0 && a != b && error > tolerance) 2*error else error
+      if (score > best)
+        set best = score
+        set next = i
+    if (next < 0) return curve
+    marks.add(marks.indexOfFirst { it > next },next)

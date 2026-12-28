@@ -23,13 +23,20 @@ class WaveComponents(val incidentRe: DoubleArray, val incidentIm: DoubleArray,
                      val reflectedRe: DoubleArray, val reflectedIm: DoubleArray)
 
 @JsExport
+class MomentumProfile internal constructor(amplitudes: ComplexSamples) {
+    val re = amplitudes.re
+    val im = amplitudes.im
+    val density = amplitudes.density()
+}
+
+@JsExport
 class QuantumScene(val kind: String, val x: DoubleArray, val y: DoubleArray, val z: DoubleArray,
                    val marginalX: DoubleArray = doubleArrayOf(), val marginalY: DoubleArray = doubleArrayOf(),
                    val colorLimit: Double = 0.0, val positionLimit: Double = 0.0, val momentumLimit: Double = 0.0,
                    val potentialCurve: PotentialCurve? = null, val signed: Boolean = false,
                    val positionRe: DoubleArray = doubleArrayOf(), val positionIm: DoubleArray = doubleArrayOf(),
                    val momentumRe: DoubleArray = doubleArrayOf(), val momentumIm: DoubleArray = doubleArrayOf(),
-                   val components: WaveComponents? = null)
+                   val components: WaveComponents? = null, val momentumProfile: MomentumProfile? = null)
 
 fun surface(f: WignerField) = QuantumScene("surface", f.x, f.k, f.w, f.position, f.momentum,
     f.limits.color, f.limits.position, f.limits.momentum,
@@ -40,14 +47,15 @@ fun heatmap(f: WignerField, phase: Double): QuantumScene {
     val k = f.momentumWave.rotated(phase)
     return QuantumScene("heatmap", f.x, f.k, f.w, f.position, f.momentum,
         f.limits.color, f.limits.position, f.limits.momentum,
-        positionRe = x.re, positionIm = x.im, momentumRe = k.re, momentumIm = k.im)
+        positionRe = x.re, positionIm = x.im, momentumRe = k.re, momentumIm = k.im,
+        momentumProfile = MomentumProfile(f.momentumProfile.rotated(phase)))
 }
 
 @JsExport
 class MixerStrip(val id: Int, val level: Int, val energy: Double, val amplitude: Double,
                  val phase: Double, val available: Boolean, val boundLevel: Int,
                  val direction: Int, val incidentMomentum: Double?,
-                 val parameters: Array<PresetControl> = emptyArray())
+                 val parameters: Array<PresetControl> = emptyArray(), val drawn: Boolean = false)
 
 @JsExport
 class MixerSpectrum(val strips: Array<MixerStrip>, val energies: DoubleArray, val density: DoubleArray)
@@ -58,6 +66,125 @@ class SpectrumBand(val direction: Int, val density: DoubleArray, val phase: Doub
 @JsExport
 class PresetSpectrum(val levelEnergies: DoubleArray, val probabilities: DoubleArray,
                      val levelPhases: DoubleArray, val energies: DoubleArray, val bands: Array<SpectrumBand>)
+
+@JsExport
+class ComponentRow internal constructor(part: BasisTerm, wave: Signal, val peak: Double) {
+    val level = part.level
+    val direction = part.direction
+    val low = part.low
+    val high = part.high
+    val amplitude = part.scale
+    val phase = part.angle
+    val re = part.shape.re
+    val im = part.shape.im
+    private val projection by lazy { part.projection(wave) }
+    val integralRe get() = projection.re
+    val integralIm get() = projection.im
+}
+
+internal class ComponentBasis(private val modes: List<StationaryMode>, initial: Signal,
+                              private val sample: (Double) -> Signal) {
+    val peaks = DoubleArray(modes.size)
+    val limit: Double
+    init {
+        val total = DoubleArray(initial.x.size)
+        modes.forEachIndexed { i, mode ->
+            val shape = mode.envelope()
+            peaks[i] = shape.max()
+            for (j in total.indices) total[j] += mode.scale*shape[j]
+        }
+        limit = max(total.max(),initial.x.indices.maxOf { hypot(initial.re[it],initial.im[it]) })
+    }
+    fun frame(tau: Double, wave: Signal = sample(tau)) =
+        ComponentStudy(this,wave,modes.map { it.atTime(tau) },tau)
+}
+
+@JsExport
+class ComponentStudy internal constructor(private val basis: ComponentBasis, private val wave: Signal,
+                                          private val parts: List<BasisTerm>, val tau: Double,
+                                          private val turns: Set<Int> = emptySet()) {
+    val time = tau*femtosecondsPerTimeUnit
+    val limit = basis.limit
+    val x = wave.x.copyOf()
+    val re = wave.re.copyOf()
+    val im = wave.im.copyOf()
+    val rows = parts.mapIndexed { i, part -> ComponentRow(part,wave,basis.peaks[i]) }.toTypedArray()
+    fun atTime(t: Double): ComponentStudy {
+        require(t.isFinite())
+        if (tau == t) return this
+        val next = basis.frame(t)
+        return if (turns.isEmpty()) next else next.reversed(turns.toIntArray())
+    }
+    fun reversed(indices: IntArray): ComponentStudy {
+        val chosen = indices.filter { it in parts.indices }.toSet()
+        if (chosen.isEmpty()) return this
+        val changed = parts.mapIndexed { i,u -> if (i in chosen) u.copy(angle=u.angle+PI) else u }
+        return ComponentStudy(basis,wave.reversePhases(parts,chosen),changed,tau,(turns-chosen)+(chosen-turns))
+    }
+}
+
+@JsExport
+class SpectrumSample(val x: DoubleArray, val re: DoubleArray, val im: DoubleArray,
+                     val boundEnergies: DoubleArray, val probabilities: DoubleArray, val phases: DoubleArray)
+
+@JsExport
+class StrokeCurve internal constructor(private val curve: SpectrumSpline) {
+    val energy = curve.e
+    val value = curve.v
+    val left = curve.left
+    val right = curve.right
+    fun samples(x: DoubleArray) = DoubleArray(x.size) { curve.at(x[it]) }
+}
+
+@JsExport
+fun strokeFit(e: DoubleArray, values: DoubleArray, angular: Boolean, tolerance: Double) =
+    StrokeCurve(fitSpectrumStroke(e,values,angular,tolerance))
+
+@JsExport
+fun strokeCurve(e: DoubleArray, values: DoubleArray, left: DoubleArray, right: DoubleArray, angular: Boolean) =
+    StrokeCurve(SpectrumSpline(e,values,left,right,angular))
+
+@JsExport
+class SpectrumDraft internal constructor(internal val owner: QuantumPort, private val bank: ScatteringBasis,
+                                         private val seed: EnergySpectrum,
+                                          private val other: SpectrumSum, private val coefficient: Z,
+                                          val id: Int, internal val version: Int) {
+    internal val model get() = bank.h
+    var paths = ""
+    // Each strip owns its sampling grid and its handles. Only the synthesis
+    // uses the wider common grid if another strip adds higher energies.
+    private val grid = checkNotNull(seed.cells)
+    val energies = grid.energies.copyOf()
+    val widths = grid.widths.copyOf()
+    val upper = grid.upper
+    val bands = seed.channels.map { SpectrumBand(it.direction,it.density.copyOf(),it.phase.copyOf()) }.toTypedArray()
+    val thresholds = bands.map { grid.thresholds.getValue(it.direction) }.toDoubleArray()
+    val shifts = DoubleArray(bands.size) { i -> bank.cells.thresholds.getValue(bands[i].direction)-thresholds[i] }
+    val continuum = seed.density.indices.sumOf { seed.density[it]*widths[it] }
+
+    internal fun accepted(): EnergySpectrum? {
+        val channels = bands.mapIndexed { j,band ->
+            if (band.density.size != energies.size || band.phase.size != energies.size) return null
+            for (i in energies.indices) {
+                val value = band.density[i]
+                if (!value.isFinite() || value < 0.0 || !band.phase[i].isFinite()) return null
+                if (grid.energies[i] <= thresholds[j] && value > 0) return null
+            }
+            SpectralChannel(band.direction,band.density.copyOf(),band.phase.copyOf())
+        }
+        return seed.repaint(channels)
+    }
+
+    fun preview(): SpectrumSample? {
+        val ink = accepted() ?: return null
+        // A muted strip should still be editable in an otherwise silent mix.
+        val gain = if (coefficient.norm2()==0.0 && other.norm2()==0.0) Z(1.0,0.0) else coefficient
+        val sum = other.withDrawing(ink,gain) ?: return null
+        val wave = bank.preview(sum)
+        return SpectrumSample(wave.x,wave.re,wave.im,sum.lines.map { it.energy }.toDoubleArray(),
+            sum.lines.map { it.amplitude*it.amplitude }.toDoubleArray(),sum.lines.map { it.phase }.toDoubleArray())
+    }
+}
 
 @JsExport
 class PresetControl(val name: String, val value: Double, val minimum: Double, val maximum: Double)
@@ -110,6 +237,7 @@ class QuantumPort(val potential: SharedPotential) {
     private var presetDirty = false
     var presetControls = emptyArray<PresetControl>()
         private set
+    private val strokePaths = mutableMapOf<Int,String>()
     private val recipes = mutableMapOf<String, MutableList<MixStrip>>()
     private var basis: StationaryBasis? = null
     private var nextId = 1
@@ -194,7 +322,10 @@ class QuantumPort(val potential: SharedPotential) {
         }
         if (request == "custom") {
             val available = h.mixerLevels.mapTo(mutableSetOf()) { it.number }
-            if (recipe.removeAll { if (it.launch == null) it.level !in available else !acceptsPackets }) mixVersion++
+            if (recipe.removeAll { if (it.level > 0) it.level !in available else !acceptsPackets }) {
+                strokePaths.keys.retainAll(recipes.values.flatten().map { it.id }.toSet())
+                mixVersion++
+            }
         }
         configuredMixVersion = mixVersion
         presetDirty = false
@@ -365,6 +496,72 @@ class QuantumPort(val potential: SharedPotential) {
         return true
     }
 
+    fun resolveComponents(tau: Double): ComponentStudy? {
+        if (status.isNotEmpty() || windowed || !tau.isFinite() || lastModel !== model) return null
+        val measure = initialMeasure()
+        // Freeze the choice of Hamiltonian and mixture for this study.
+        val fixedEnergy = energy
+        val sample: (Double) -> Signal = oscillator?.let { it::signal } ?: spectral?.let { it::signal }
+            ?: packet?.let { it::signal } ?: stationary?.let { s ->
+                { t: Double -> s.weighted(energyPhase(fixedEnergy,t)) }
+            } ?: return null
+        val wave = sample(tau)
+        val widths = measure.cells?.widths ?: spectral?.binWidths ?: doubleArrayOf()
+        if (widths.size < measure.energies.size) return null
+        val chosen = if (state=="custom") recipe.filter { it.level>0 && it.amplitude>0 }.map { it.level }.toSet() else emptySet()
+        val modes = model.resolve(wave,measure,widths,chosen)
+        return if (modes.isEmpty()) null else ComponentBasis(modes,wave,sample).frame(tau,wave)
+    }
+
+    // A draft is private to this observer and revision. Editing a preset adds a
+    // copy to the custom recipe. Editing a strip retains its outer amplitude and phase.
+    fun startSpectrum(id: Int, maximum: Double): SpectrumDraft? {
+        if (id < -1 || !acceptsPackets || !maximum.isFinite() || lastModel !== model) return null
+        val h = model
+        val engine = basis?.takeIf { it.h === h } ?: StationaryBasis(h).also { basis = it }
+        val strip = if (id > 0) recipe.find { it.id == id && it.level == 0 } ?: return null else null
+        val input = when {
+            id == -1 -> packet?.energyMeasure ?: return null
+            id == 0 -> null
+            strip != null -> engine.source(strip) ?: return null
+            else -> return null
+        }
+        val floors = listOf(1,-1).map { h.profile.incidentPotential(it) }.filter { it.isFinite() }
+        val rest = recipe.filter { it.id != id && it.amplitude > 0 && (it.level == 0 || it.level in mixLevelNumbers) }
+        val extra = rest.mapNotNull { engine.source(it)?.upperIn(h.profile) }.maxOrNull() ?: Double.NEGATIVE_INFINITY
+        val peak = input?.upperIn(h.profile) ?: maxOf(floors.max()+8.0,maximum)
+        val upper = maxOf(peak, extra, floors.max()+0.5)
+        val bank = engine.scattering(upper) ?: return null
+        val selected = if (settings?.fromRight == true) -1 else 1
+        val original = input ?: bank.cells.envelope(selected)
+        // Preserve the drawing, including phases at zero density. Moving
+        // the asymptote translates its energy axis at fixed kinetic energy.
+        val reuse = strip?.drawing != null
+        val profile = if (reuse) original else {
+            val sum = SpectrumSum(bank.cells,bank.levels)
+            sum.add(original,Z(1.0,0.0))
+            sum.normalized() ?: return null
+        }
+        val other = engine.collect(rest,bank)
+        return SpectrumDraft(this,bank,profile,other,strip?.coefficient() ?: Z(1.0,0.0),id,mixVersion).also {
+            if (reuse) it.paths = strokePaths[id].orEmpty()
+        }
+    }
+
+    fun applySpectrum(draft: SpectrumDraft): Boolean {
+        if (draft.owner !== this || draft.model !== model || draft.version != mixVersion) return false
+        val ink = draft.accepted() ?: return false
+        val id = if (draft.id > 0) draft.id else nextId
+        if (draft.id > 0) {
+            val index = recipe.indexOfFirst { it.id == draft.id }
+            if (index < 0) return false
+            recipe[index] = recipe[index].copy(energy=ink.mean(),drawing=ink,launch=null,direction=0)
+        } else recipe.add(MixStrip(nextId++,0,ink.mean(),drawing=ink))
+        if (draft.paths.isNotEmpty()) strokePaths[id] = draft.paths else strokePaths.remove(id)
+        mixVersion++
+        return true
+    }
+
     fun addPacket(): Boolean {
         val v = settings ?: Settings()
         val at = model.mixerLevels.find { it.number == v.level }?.energy ?: v.energy
@@ -399,6 +596,7 @@ class QuantumPort(val potential: SharedPotential) {
 
     fun removeChannel(id: Int): Boolean {
         if (!recipe.removeAll { it.id == id }) return false
+        strokePaths.remove(id)
         mixVersion++
         return true
     }
@@ -426,7 +624,16 @@ class QuantumPort(val potential: SharedPotential) {
             val levels = model.mixerLevels.associateBy { it.number }
             val rows = recipe.map { row ->
                 val packetLaunch = row.launch
-                if (packetLaunch == null) mixerStrip(row.id,row.level,levels.getValue(row.level).energy,row.amplitude,row.phase)
+                val drawing = row.drawing
+                if (drawing != null) {
+                    // Report the energy of this strip alone in the current
+                    // potential, including shifted leads and bound levels.
+                    val profile = model.profile
+                    val sum = SpectrumSum(profile.energyCells(drawing.upperIn(profile)),levels)
+                    sum.add(drawing,Z(1.0,0.0))
+                    val mean = sum.normalized()?.mean() ?: row.energy
+                    MixerStrip(row.id,0,mean,row.amplitude,row.phase,true,0,0,null,drawn=true)
+                } else if (packetLaunch == null) mixerStrip(row.id,row.level,levels.getValue(row.level).energy,row.amplitude,row.phase)
                 else {
                     val w = requireNotNull(basis).packet(row)
                     MixerStrip(row.id,0,w.meanEnergy,row.amplitude,row.phase,true,0,
@@ -496,13 +703,13 @@ class QuantumPort(val potential: SharedPotential) {
 
     private fun limits(): AnimationLimits = homeLimits ?: (oscillator?.limits()
         ?: packet?.animationLimits(duration)
-        ?: spectral?.let { componentLimits(it.scaleComponents(), true) }
+        ?: spectral?.let { componentLimits(it.scaleComponents(), true, it.spectrum.cells?.let { 1.0 }) }
         ?: componentLimits(listOf(requireNotNull(stationary)), false)).also { homeLimits = it }
 
     private fun limitsOn(next: SampleInterval, base: AnimationLimits): AnimationLimits {
         if (next == scaleInterval) return requireNotNull(outsideLimits)
         val extended = heat.packet?.animationLimits(duration)
-            ?: spectral?.let { componentLimits(it.scaleComponents().map { part -> part.onInterval(next) }, true) }
+            ?: spectral?.let { componentLimits(it.scaleComponents().map { part -> part.onInterval(next) }, true, it.spectrum.cells?.let { 1.0 }) }
             ?: componentLimits(listOf(requireNotNull(stationary).onInterval(next)), false)
         val result = base.copy(position = max(base.position, extended.position),
             momentum = if (windowed) max(base.momentum, extended.momentum) else base.momentum,
@@ -520,7 +727,8 @@ class QuantumPort(val potential: SharedPotential) {
     fun heatmapWindow(camera: PhaseViewport, tau: Double): QuantumScene? {
         val home = scene("heatmap", tau) ?: return null
         if (camera.xmin >= home.x.first() && camera.xmax <= home.x.last() &&
-            camera.ymin >= home.y.first() && camera.ymax <= home.y.last()) return home
+            camera.ymin >= home.y.first() && camera.ymax <= home.y.last() &&
+            2 * (camera.ymax-camera.ymin) >= home.y.last()-home.y.first()) return home
         return wignerWindow(home,heat,camera.xmin,camera.xmax,camera.ymin,camera.ymax)
     }
 

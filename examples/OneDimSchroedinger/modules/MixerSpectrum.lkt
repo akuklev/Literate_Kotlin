@@ -19,7 +19,8 @@ preserves the energy probability.
                      val energies : DoubleArray = doubleArrayOf(),
                      val density : DoubleArray = doubleArrayOf(),
                      val ladder : SpectralLadder? = null,
-                     val channels : List<SpectralChannel> = emptyList())
+                     val channels : List<SpectralChannel> = emptyList(),
+                     val cells : EnergyCells? = null)
 
 The discrete coherent-state weights are unimodal. The bound Gazeau–Klauder
 ratios decrease with level number, as do the Poisson ratios for the oscillator.
@@ -100,36 +101,21 @@ also serves hosts that disable WebAssembly.
 
 
 @def Hamiltonian.packetSpectrum(w : Wavepacket, launch : Signal) : EnergySpectrum
-  val p = profile
-  val right = if (p.coulombLadder()) 0.0 else p.rightLead()
-  val left = p.leftLead()
-  val leads = listOf(left,right).filter { it.isFinite() }.distinct().sorted()
-  val hi = w.upperEnergy()
-  val edges = leads.filter { it < hi } + hi
-  val energies = mutableListOf<Double>()
-  val density = mutableListOf<Double>()
-  val directions = listOf(1,-1).filter { (if (it > 0) left else right) < hi }
-  val powers = directions.map { mutableListOf<Double>() }
-  val phases = directions.map { mutableListOf<Double>() }
-  for (j in 0..<edges.lastIndex)
-    val span = edges[j+1]-edges[j]
-    val bins = max(64,ceil(224*sqrt(span/(hi-leads.first()))).toInt())
-    for (i in 0..<bins)
-      val u = (i+0.5)/bins
-      val e = edges[j]+span*u*u
-      var power = 0.0
-      for (channel in directions.indices)
-        val d = directions[channel]
-        val threshold = if (d > 0) left else right
-        val c = if (e <= threshold) Z(0.0,0.0) else continuumWave(launch.x,e,d,1.0).overlapWith(launch,w.dx)
-        val weight = c.re*c.re + c.im*c.im
-        powers[channel].add(weight)
-        phases[channel].add(atan2(c.im,c.re))
-        power += weight
-      energies.add(e)
-      density.add(power)
-  val channels = directions.mapIndexed { i,d -> SpectralChannel(d,powers[i].toDoubleArray(),phases[i].toDoubleArray()) }
-  return EnergySpectrum(packetBoundLines(w,launch),energies.toDoubleArray(),density.toDoubleArray(),channels: channels)
+  val cells = profile.energyCells(w.upperEnergy())
+  val es = cells.energies
+  val total = DoubleArray(es.size)
+  val channels = cells.thresholds.map { (d,threshold) ->
+    val density = DoubleArray(es.size)
+    val phases = DoubleArray(es.size)
+    for (i in es.indices)
+      if (es[i] <= threshold) continue
+      val c = continuumWave(launch.x,es[i],d,1.0).overlapWith(launch,w.dx)
+      set density[i] = c.norm2()
+      set phases[i] = atan2(c.im,c.re)
+      total[i] += density[i]
+    SpectralChannel(d,density,phases)
+  }
+  return EnergySpectrum(packetBoundLines(w,launch),es,total,channels: channels,cells: cells)
 
 The same energy projection supplies distant positive and negative times
 without marching from the launch to the requested frame. A bound level

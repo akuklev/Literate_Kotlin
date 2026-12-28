@@ -1,5 +1,7 @@
 <script>
   import { tick } from 'svelte';
+  import { spectralWords } from './spectral-words.js';
+  import SpectrumEditor from './SpectrumEditor.svelte';
   import EnergySpectrum from './EnergySpectrum.svelte';
   import ResizeEdge from './ResizeEdge.svelte';
   import FixedEnergy from './FixedEnergy.svelte';
@@ -9,8 +11,11 @@
   import { stateNotes } from './state-notes.js';
   import { quantumWords } from './quantum-words.js';
 
-  let { settings, change, refresh, wheelMode, hidden, collapsed, toggleCollapsed, plotId } = $props();
+  let { settings, change, refresh, wheelMode, hidden, collapsed, toggleCollapsed, plotId, rewind, showParts, showingParts } = $props();
   const c = $derived($settings);
+  const ink = $derived(spectralWords(c.lang));
+  let session=$state.raw(null), editorError=$state.raw(null);
+  const draft=$derived(session?.draft);
   const words = $derived(quantumWords[c.lang] ?? quantumWords.en);
   const preparation = $derived.by(() => {
     const port = c.port;
@@ -24,6 +29,32 @@
   const mix = $derived(source === 'custom' ? preparation.port.mixerSpectrum() : null);
   const spectrum = $derived(detailed && source !== 'selected' && (source !== 'custom' || mix.strips.length > 0)
     ? preparation.port.presetSpectrum() : null);
+  $effect(()=>{
+    if (editorError && editorError!==c) editorError=null;
+    if (session && (!detailed || collapsed || session.port!==c.port || session.source!==source ||
+      session.epoch!==c.epoch || session.version!==c.mixVersion)) session=null;
+  });
+  async function openSpectrum(id) {
+    const {port,epoch,mixVersion}=c;
+    const draft=port.startSpectrum(id,preparation.scale.max);
+    editorError=draft ? null : c;
+    if (!draft) return;
+    if (showingParts) showParts();
+    session={draft,port,epoch,source,version:mixVersion};
+    await tick();
+    const editor=body.querySelector('[data-spectrum-editor]');
+    editor?.querySelector('[role=slider]')?.focus({preventScroll:true});
+    editor?.scrollIntoView({block:'nearest'});
+  }
+  async function commitSpectrum() {
+    if (!draft || !c.port.applySpectrum(draft)) {editorError=c;return;}
+    session=null;
+    if (source!=='custom') change('state','custom');
+    refresh();
+    await tick();
+    rewind();
+  }
+  const canStudy=$derived(detailed && !collapsed && !draft && !preparation.port.status && !preparation.port.windowed);
   const id = $props.id();
   let body, requestedHeight = $state(null), automaticHeight = $state(0), sourceHeight = $state(0), parameterHeight = $state(0);
   function heightBounds() {
@@ -39,7 +70,10 @@
   }
 
   function edit(name,value) {
-    if (c.port.setPresetParameter(name,value)) refresh();
+    if (c.port.setPresetParameter(name,value)) {
+      if (showingParts) showParts();
+      refresh();
+    }
   }
 
   async function toggleWidget(event) {
@@ -55,6 +89,13 @@
   <header>
     <h2 id={id+'-heading'} title={collapsed ? words.evolving : undefined}>{words.evolving}</h2>
     <div class="actions">
+      {#if canStudy}
+        <button type="button" data-action="components" aria-pressed={showingParts}
+          onclick={showParts}>{showingParts ? ink.back : ink.components}</button>
+      {/if}
+      {#if detailed && !collapsed && !draft && !showingParts && source==='packet' && !preparation.port.status}
+        <button type="button" data-action="edit-spectrum" onclick={()=>openSpectrum(-1)}>{ink.edit}</button>
+      {/if}
       {#if !collapsed && !c.stationaryHidden && source !== 'custom'}
         <button type="button" aria-expanded={detailed} aria-controls={id} data-action="details"
           onclick={()=>more=!more}>{detailed ? words.showLess : words.showMore}</button>
@@ -64,15 +105,15 @@
         onclick={toggleWidget}>{collapsed ? words.showWidget : '—'}</button>
     </div>
   </header>
-  {#if spectrum && !collapsed}
+  {#if spectrum && !collapsed && !draft}
     <ResizeEdge label={words.spectrumHeight} bounds={heightBounds} resize={setHeight} reset={()=>requestedHeight=null}/>
   {/if}
   <div {id} bind:this={body} class="state-box" data-state-box hidden={collapsed}
-    class:has-spectrum={!!spectrum} class:sized={!!spectrum && requestedHeight !== null}
+    class:drawing={!!draft} class:has-spectrum={!!spectrum || !!draft} class:sized={!!spectrum && !draft && requestedHeight !== null}
     style:--requested-height={requestedHeight === null ? undefined : requestedHeight+'px'}
     style:--automatic-height={automaticHeight+'px'}
     style:--source-height={sourceHeight+'px'} style:--packet-height={source==='packet' ? parameterHeight+'px' : '0px'} class:fixed={source==='selected'} class:custom={source==='custom'} class:compact={!detailed}>
-    <div class="editor">
+    <div class="editor" inert={!!draft}>
       <div class="source-row" bind:clientHeight={sourceHeight}>
         <fieldset class="sources" aria-label={words.source}>
           {#each ['coherent','selected','packet','custom'] as item}
@@ -91,18 +132,21 @@
           <FixedEnergy selection={c.selection} lang={c.lang} showLevelSelector={false}/>
         {/if}
       {:else if source==='custom'}
-        <MixingConsole {words} lang={c.lang} port={c.port} epoch={c.epoch} spectrum={mix} mixed={refresh}/>
+        <MixingConsole {words} lang={c.lang} port={c.port} epoch={c.epoch} spectrum={mix} mixed={refresh} {openSpectrum}/>
       {:else}
         <div class="preset-parameters" bind:clientHeight={parameterHeight}>
           <StateParameters parameters={preparation.parameters} {words} lang={c.lang} energyMax={preparation.scale.max} {edit}/>
         </div>
       {/if}
-      {#if spectrum?.bands.length>1}<p class="channel-order">{words.channelOrder}</p>{/if}
+      {#if editorError}<p role="status">{words.resolution}</p>{/if}
+      {#if !draft && spectrum?.bands.length>1}<p class="channel-order">{words.channelOrder}</p>{/if}
       {#if source!=='custom'}
         <StateGuide {source} {words} lang={c.lang} selection={c.selection} harmonic={c.port.potential.kind==='oscillator'} {detailed}/>
       {/if}
     </div>
-    {#if spectrum}
+    {#if draft}
+      {#key draft}<SpectrumEditor {draft} {wheelMode} lang={c.lang} cancel={()=>session=null} done={commitSpectrum}/>{/key}
+    {:else if spectrum}
       <EnergySpectrum {spectrum} resized={requestedHeight !== null} scale={preparation.scale} lowestEnergy={preparation.port.lowestEnergy}
         {words} lang={c.lang} {wheelMode}/>
     {/if}
@@ -124,13 +168,20 @@
   button:focus-visible,input:focus-visible{outline:2px solid var(--accent,#4284b1);outline-offset:1px}
   .state-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.5rem;padding:.65rem .85rem}
   .state-box.fixed{grid-template-columns:minmax(0,1fr)}
-  .state-box.custom{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .state-box.drawing,.state-box.custom{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
   .state-box.compact{grid-template-columns:minmax(0,1fr)}
   .source-row{margin-block-end:.65rem}
   .source-row:has(.intro){display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:clamp(.65rem,3cqi,2rem);align-items:start}
   .intro{max-width:68ch;font-size:.88rem;line-height:1.45}
   .intro :global(p){margin:0}
   .editor{min-width:0}
+  .editor[inert]{opacity:.72}
+  .drawing .editor{max-height:42rem;overflow:auto}
+  header,.actions{flex-wrap:wrap}
+  @container(max-width:850px){
+    .state-box.drawing{grid-template-columns:minmax(0,1fr);gap:.5rem}
+    .drawing .editor{display:none}
+  }
   .preset-parameters{display:flow-root}
   .has-spectrum{--editor-floor:calc(var(--source-height) + .65rem + max(11.5rem,var(--packet-height)));
     --body-floor:calc(var(--editor-floor) + 1.3rem);box-sizing:border-box;min-height:var(--body-floor)}

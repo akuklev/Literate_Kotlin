@@ -151,7 +151,7 @@ would have insufficient energy to cross the barrier classically.
 # Oscillators and double wells
 
 In **Oscillator**, start with the harmonic well. Switch to the
-anharmonic oscillator and increase the coefficient of $x⁴$. The
+**$ϕ⁴$-anharmonic oscillator** and increase the coefficient of $x⁴$. The
 spacing grows fastest at higher energies. Drag the handle on the left branch
 to change the spring constant and the one on the right to adjust
 the quartic term.
@@ -194,8 +194,10 @@ plots and the host’s fields immediately see the new shape. Energy, level,
 representation, incident direction and elapsed time belong to each observer.
 The host can choose CSS inks for either plot independently. The camera also
 belongs to the observer. Drag empty space to pan. Scrolling moves the page.
-Hold a mouse button over any plot to pan with two fingers or zoom about
-the pointer with a pinch or the wheel. The horizontal axis gives position $x$ in ångströms,
+Pinch to zoom about the pointer. To rotate a three-dimensional plot,
+drag, twist two fingers or swipe sideways. Hold a mouse button for
+two-finger panning or wheel zoom. Option-dragging vertically also zooms.
+The horizontal axis gives position $x$ in ångströms,
 and the vertical axis gives $V(x)$ in electronvolts. The ticks and editing
 handles follow the camera. A zero labels the crossing only when both axes contain the
 origin and the label fits between the curves and handles. When the camera reveals new positions, the
@@ -275,8 +277,9 @@ the phase ring aligns with the top of the position label, and its right edge
 with the right edge of the momentum label. Below the map, the signed color scale sits between
 the position-axis label and the reset control, with its values above the stripe.
 The Planck orbit key appears at the far left when the potential has bound states.
-Both marginals follow their
-coordinate axes as the reader pans or zooms. Inward ticks along the top
+Both marginals follow their coordinate axes as the reader pans or zooms.
+The right marginal uses its own fine grid of 1,025 wavenumbers. We
+evaluate the complex amplitude on this grid before coloring it by phase. Inward ticks along the top
 and right edges mark the two marginal baselines. Pointing at the map gives
 the position $x$, the wavenumber $k=p/ℏ$ and the signed value $W(x,k)$.
 
@@ -325,7 +328,7 @@ through its cluster of weakly bound levels. An extended state can place
 part of its probability outside the plotted interval. [Gazeau and Klauder](https://doi.org/10.1088/0305-4470/32/1/013)
 
 In **Custom superposition**, add any distinct bound levels and, for an open potential,
-as many Gaussian packets as the preparation requires. A bound level follows
+as many Gaussian packets or drawn spectra as the preparation requires. A bound level follows
 edits to the potential. Each packet has its own centre, signed momentum and
 width. The cards form a column in energy order. Each dial shows its initial
 phase in degrees and snaps gently to multiples of 30° when dragged.
@@ -333,7 +336,7 @@ The adjacent slider sets the amplitude from zero to one and takes its color from
 The [mixer](modules/StationaryMix.lkt) adds the complex amplitudes before
 normalization, so all four views include interference between components.
 
-Beside the coherent, wavepacket and custom controls, **Energy spectrum of** $φ$
+Beside the coherent, wavepacket and custom controls, **Energy spectrum of** $\varphi$
 shows the energy probabilities of the prepared state. Its caption sits under
 the common zero of the two horizontal scales. Energy increases upwards on
 the main plot’s scale. If the potential has only nonnegative energies, the
@@ -355,6 +358,8 @@ The coherent-state control sets the mean energy. For a wavepacket, choose the in
 spread sliders are linked by $Δx\,Δp=ℏ/2$ before any boundary taper.
 The same launch determines the spectrum and all four animated views.
 [Energy projections](modules/MixerSpectrum.lkt)
+
+## Phase and potential
 
 The density view uses hue to encode the argument of the complex amplitude,
 keeping OKLab lightness fixed as the phase turns through a full cycle.
@@ -383,6 +388,73 @@ the transmitted wave beyond the scatterer. Adding the two complex traces recover
 wave shown in the other three views.
 [Phase-colored density](https://commons.wikimedia.org/wiki/File:Coherent_state_gif.gif) ·
 [Complex wavepacket](https://commons.wikimedia.org/wiki/File:Wavepacket-a2k4-en_(2X_speed).gif)
+
+%clearpage
+
+## Drawing a spectrum
+
+Try the finite well. Add its ground state in **Custom superposition**, then
+choose **Draw spectrum**. Sketch two peaks to the right of the energy axis.
+Their heights give probability per electronvolt. The dashed curve shows
+the other direction of incidence. A [smooth fit](modules/SpectrumCurves.lkt)
+leaves handles at the peaks, troughs and bends. Drag a circle to move a
+point, or a diamond to change the slope on just one side. **Clear channel**
+removes the selected direction. Pinch to zoom
+in on a narrow energy band.
+
+Draw the initial phase in the adjacent strip. Moving a phase changes the
+interference pattern in the preview at $t=0$ while leaving the energy
+probabilities unchanged. **Edit spectrum** can also start from the
+[projection of a Gaussian packet](modules/MixerSpectrum.lkt). **Done**
+adds an edited copy of the preset to the mix, or updates a packet already
+in the mix. The [synthesis](modules/SpectrumDrawing.lkt) keeps the packet’s
+bound projections and normalizes its continuous part across the open
+channels. The four views evolve the same wave seen in the preview.
+
+:::Figure[htbp]
+%centering
+![](helpers/spectrum-strokes.png){width=92% alt="Two peaks in a drawn spectrum, with slope handles on the higher peak"}
+%caption{Changing the upper peak in the left incident channel. The lower graph includes the ground state of the finite well.}
+:::
+
+%clearpage
+
+## Adding and recovering components
+
+Choose the infinite box. In **Custom superposition**, add three levels
+and press **Show components**. The clock pauses at the current time.
+Use $+$ and $−$ to select a partial sum. Press Play to run physical
+time with the same terms. The two operations are independent.
+
+In **Compose** each dial shows a coefficient. Its real part after
+multiplication by the mode appears beside it. At the cursor the complex
+arrows add tip to tail. Their endpoint traces the partial sum as $x$
+varies. Its squared distance from the origin gives the height of the
+density below. Click a dial to reverse one phase. A peak can disappear
+although the energy probabilities stay fixed.
+
+In **Decompose** press $+$ to recover a coefficient or drag the cursor
+yourself. Multiplying the wave by the conjugate of the mode gives the
+integrand. The complex path traces the
+[overlap integral](modules/StationaryComponents.lkt) up to the cursor.
+The cursor slows down where the overlap changes rapidly. We subtract
+the measured contribution and draw the remaining density.
+A continuum term collects a band of energies from one incident direction.
+Truncating the observation interval or the ladder can leave a residual.
+Pinch to zoom the profiles together or the complex plane separately.
+The limits of integration stay fixed.
+
+The rotating arrows and their paths adapt
+[Grant Sanderson’s Fourier series visualization](https://www.3blue1brown.com/lessons/fourier-series/)
+to the stationary modes of the chosen potential.
+
+:::Figure[htbp]
+%centering
+![](helpers/components.png){width=99% alt="A partial sum in the infinite box and its two complex arrows"}
+%caption{Two of the three contributions in the infinite box. The dashed curve includes the third level.}
+:::
+
+%clearpage
 
 # Associated spherical system
 
@@ -416,21 +488,23 @@ projections without introducing a spin-dependent interaction.
 
 :::Figure[htbp]
 %centering
-![](helpers/orbitals.png){width=86% alt="A graphite ring between two golden lobes of a Coulomb 3d orbital"}
-%caption{Spin-up component of $3d$ at $t=0$ for $j=5/2$ and $m_j=1/2$.}
+%includegraphics[width=.47\linewidth]{helpers/orbitals.png}\hfill\includegraphics[width=.47\linewidth]{helpers/orbital-surface.png}
+%caption{The spin-up component of $3d$ at $t=0$ for $j=5/2$ and $m_j=1/2$, as a cloud and as a surface enclosing 90\% of its probability.}
 :::
 
 Opacity represents density. **Phase** uses the same color wheel as the
 other views. **Gold and graphite** emphasizes the sign of the real part.
+Choose **90% probability surface** to see a reflecting, translucent
+boundary around the densest regions. Changing opacity leaves its shape
+fixed. The planar version draws a contour at the corresponding level.
 The soft shading of the clouds takes inspiration from
 [LambdaWaves](https://lambdawaves.magic-commons.com/), a browser application
 for exploring molecular orbitals.
 
-Switch to **2D**. The angular functions now live on a circle, and the
-[radial equation](modules/RadialOrbitals.lkt) changes as well. Choose
-$|m|=2$ and compare the two senses of rotation with their cosine and
-sine combinations. The latter have four lobes. For a stationary state
-the phase evolves while the density stays fixed.
+In **2D** the angular functions live on a circle and the
+[radial equation](modules/RadialOrbitals.lkt) changes. For $|m|=2$,
+compare the two rotating modes with their four-lobed cosine and sine
+combinations. Each has a stationary density.
 
 The radial plot shows $V_{\mathrm{eff}}$, the mean energy and, on a
 separate scale, the probability per unit radius. This probability
@@ -446,6 +520,10 @@ density vanishes at the origin even when the wavefunction peaks there.
       draw(background)
 
 Choose **Incoming wave**. The beam travels along $+x$ at $y=b$.
+The spatial axes give distances in ångströms. We compute each partial
+wave past the corners of the initial view, including both panes of a
+separated beam. Pan or zoom out to extend the radial grid. The centre
+stays visible while the outer samples are computed.
 Compare [impact parameters](modules/ImpactParameter.lkt) $b=0$ and
 $b=±5\,\text{Å}$. An ideal **Plane wave** has no transverse centre.
 
@@ -464,3 +542,8 @@ can make it visible while the packet is still approaching.
 [spectral envelopes](modules/OrbitalPackets.lkt). **Launch again**
 resets the clock. In a harmonic oscillator a coherent state follows an
 ellipse without spreading.
+
+For a moving packet the surface encloses 90% of the probability in the
+computed region at the current time. In split view each wave has its own
+boundary. A monochromatic incoming wave has infinite norm, so it has no
+such surface.

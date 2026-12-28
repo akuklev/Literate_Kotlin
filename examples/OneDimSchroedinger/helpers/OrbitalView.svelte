@@ -1,13 +1,15 @@
 <script>
   import { onMount } from 'svelte';
   import { cloudRenderer } from './orbital-cloud.js';
+  import { spatialAxes } from './spatial-camera.js';
+  import PlotAxes from './PlotAxes.svelte';
   import PhaseKey from './PhaseKey.svelte';
   import math from './orbital-labels.tex';
 
-  let { words, options, field, frames, progress, dimensions, radial } = $props();
+  let { words, lang, stageSize, reveal, options, field, frames, progress, dimensions, radial } = $props();
   let canvas, renderer=$state.raw(), view=$state.raw(), error=$state(false), outside=$state(false);
   onMount(() => {
-    renderer=cloudRenderer(canvas,{radial,view:v => view=v,outside:v => outside=v});
+    renderer=cloudRenderer(canvas,{radial,stageSize,reveal,view:v => view=v,outside:v => outside=v});
     error=!renderer;
     return () => renderer?.destroy();
   });
@@ -17,14 +19,24 @@
     if (target) return frames.subscribe(frame => target.clock(frame));
   });
   const labels = $derived(view?.split ? [words.incidentWave,options.complementary ? words.complementary : words.scattered] : ['']);
-  const axes = $derived.by(() => {
-    if (!view) return [];
-    const radius=.82*view.unit/view.zoom;
-    return ['x','y','z'].slice(0,dimensions).map((name,i) => {
-      const dx=dimensions===2 ? i===0 ? 1 : 0 : view.right[i];
-      const dy=dimensions===2 ? i===1 ? 1 : 0 : view.up[i];
-      return {name,x:dx*radius,y:-dy*radius};
+  const projection = $derived.by(() => {
+    if (!view || !field) return null;
+    const {ww,hh,unit,offset} = view;
+    const right=dimensions===2 ? [1,0,0] : view.right;
+    const up=dimensions===2 ? [0,1,0] : view.up;
+    const pixels=unit/field.radius;
+    const centre=[ww*(.5+offset[0]),hh*(.5-offset[1])];
+    const project=(x,y,z=0)=>[
+      centre[0]+pixels*(x*right[0]+y*right[1]+z*right[2]),
+      centre[1]-pixels*(x*up[0]+y*up[1]+z*up[2])
+    ];
+    // Match the orthographic rays of the cloud in each of the two panes.
+    const domains=['position','positionY','positionZ'].slice(0,dimensions).map((title,i)=>{
+      const reach=(dimensions===2 ? (i ? hh : ww) : Math.min(ww,hh))*.47/pixels;
+      return {title,lo:-reach,hi:reach,start:-reach,end:reach,headed:true};
     });
+    const axes=spatialAxes({project,top:view.split ? 33 : 0},ww,hh,domains,lang,false);
+    return {axes,project,centre,pixels};
   });
   const scale = $derived.by(() => {
     if (!field || !view) return null;
@@ -36,43 +48,36 @@
   // The dashed line is the axis of the free beam. Its perpendicular from
   // the origin is b, even if the actual packet turns before reaching it.
   const guide = $derived.by(() => {
-    if (!field?.impact || !view || axes.length<2) return null;
-    const ex=axes[0], ey=axes[1], ratio=field.impact/field.radius;
-    const factor=view.zoom/.82;
-    const x=ey.x*factor*ratio, y=ey.y*factor*ratio;
-    const start=factor*Math.sqrt(.86**2-ratio**2);
-    const len=Math.hypot(ex.x,ex.y);
+    if (!field?.impact || !projection) return null;
+    const {centre:[cx,cy],project} = projection;
+    const [xa,ya]=project(-.9*field.radius,field.impact);
+    const [xb,yb]=project(0,field.impact);
+    const x=xb-cx, y=yb-cy, len=Math.hypot(xb-xa,yb-ya);
     if (len<2 || Math.hypot(x,y)<2) return null;
-    const dx=ex.x/len, dy=ex.y/len;
-    return {x,y,x0:x-start*ex.x,y0:y-start*ex.y,dx,dy,
-      showLabel:Math.abs(dx*y-dy*x)>30};
+    const dx=(xb-xa)/len, dy=(yb-ya)/len;
+    return {x,y,x0:xa-cx,y0:ya-cy,dx,dy,showLabel:Math.abs(dx*y-dy*x)>30};
   });
 </script>
 
-<div class="stage" class:day={options.light}>
-  {#if field && view}
-    <div class="panes" class:stacked={view.stacked} class:split={view.split} class:overlay={!!field.impact}>
+<div class="stage" class:day={options.light} data-pixels={projection?.pixels} data-radius={field?.radius}>
+  {#if projection && view}
+    <div class="panes" class:stacked={view.stacked} class:split={view.split} class:overlay={!!field.bands}>
       {#each labels as name,i}
         <div class="pane">
-          <div class="axes" style:left={50+view.offset[0]*100+'%'} style:top={50-view.offset[1]*100+'%'}>
+          <svg class="coordinates" aria-hidden="true" viewBox="0 0 {view.ww} {view.hh}">
+            <PlotAxes axes={projection.axes}/>
+          </svg>
+          {#if guide && i===0}
+          <div class="guide" style:left={50+view.offset[0]*100+'%'} style:top={50-view.offset[1]*100+'%'}>
             <svg aria-hidden="true" width="1" height="1" overflow="visible">
-              {#each axes as axis}
-                <line x2={axis.x} y2={axis.y} class={axis.name}/>
-              {/each}
-              {#if guide && i===0}
                 <line class="approach" x1={guide.x0} y1={guide.y0} x2={guide.x} y2={guide.y}/>
                 <path class="impact" d={`M0 0 L${guide.x} ${guide.y} l${6*guide.dx} ${6*guide.dy} M0 0 l${-6*guide.dx} ${-6*guide.dy}`}/>
-              {/if}
             </svg>
-            {#if guide?.showLabel && i===0}
+            {#if guide.showLabel}
               <span class="distance" style:left={guide.x/2+11*guide.dx+'px'} style:top={guide.y/2+11*guide.dy+'px'}>{@html math.impact}</span>
             {/if}
-            {#each axes as axis}
-              {#if Math.hypot(axis.x,axis.y)>view.unit*.2/view.zoom}
-                <span style:left={axis.x*1.07+'px'} style:top={axis.y*1.07+'px'} class={axis.name}>{@html math[axis.name]}</span>
-              {/if}
-            {/each}
           </div>
+          {/if}
           {#if name}<strong>{name}</strong>{/if}
         </div>
       {/each}
@@ -94,7 +99,7 @@
         <span>{@html math.negative}</span>
       </div>
     {/if}
-    {#if scale}
+    {#if scale && !field.bands}
       <div class="bar"><span>{scale.text}</span><i style:width={scale.width+'px'}></i></div>
     {/if}
     {#if outside && field.bands>1 && !options.separate}
@@ -105,10 +110,10 @@
 </div>
 
 <style>
-  .stage{container:orbital / inline-size;position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  .stage{--axis-halo:#171b26;container:orbital / inline-size;position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;
     background:linear-gradient(180deg,color-mix(in srgb,var(--schroedinger-paper,#303442),black 48%),
       color-mix(in srgb,var(--schroedinger-paper,#303442),black 36%) 64%,var(--surface,#304257));color:#eef2fa}
-  .stage.day{background:linear-gradient(#fff 0%,#fdfeff 48%,#f0f7fd 69%,#d1dbe5);color:#18202a}
+  .stage.day{--axis-halo:white;background:linear-gradient(#fff 0%,#fdfeff 48%,#f0f7fd 69%,#d1dbe5);color:#18202a}
   canvas,.panes{position:absolute;inset:0;width:100%;height:100%}
   canvas{opacity:0;cursor:grab;outline-offset:-3px}
   canvas.ready{opacity:1}
@@ -122,16 +127,15 @@
   .pane{position:relative;overflow:hidden}
   .split .pane+.pane{border-left:1px solid var(--schroedinger-border,#a5b4bc)}
   .stacked .pane+.pane{border-left:none;border-top:1px solid var(--schroedinger-border,#a5b4bc)}
-  .axes,.axes span,.axes svg{position:absolute}
-  .axes span{transform:translate(-50%,-50%);font-size:1.04rem;opacity:.92}
-  .axes svg{overflow:visible}
-  .axes line{stroke:currentColor;stroke-width:1.2;opacity:.58}
-  .axes .approach{stroke-dasharray:4 5;opacity:.52}
+  .coordinates{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .coordinates :global(.axes > g){filter:drop-shadow(0 0 1px var(--axis-halo))}
+  .guide,.guide span,.guide svg{position:absolute}
+  .guide span{transform:translate(-50%,-50%);font-size:1.04rem}
+  .guide svg{overflow:visible}
+  .approach{stroke:currentColor;stroke-width:1.2;stroke-dasharray:4 5;opacity:.72}
   .impact{stroke:currentColor;fill:none;stroke-width:1.15;opacity:.75}
-  .axes .distance{font-size:.98rem;opacity:1;text-shadow:0 0 2px var(--schroedinger-paper,Canvas),
+  .guide .distance{font-size:.98rem;opacity:1;text-shadow:0 0 2px var(--schroedinger-paper,Canvas),
     0 0 3px var(--schroedinger-paper,Canvas),0 0 4px var(--schroedinger-paper,Canvas)}
-  .x{color:#ff857c}.y{color:#72dda2}.z{color:#78aeff}
-  .day .x{color:#c7483a}.day .y{color:#278445}.day .z{color:#3475cd}
   .ring,.bar,.signs,strong{position:absolute;pointer-events:none}
   .ring{top:.25rem;right:.25rem;width:5.7rem;height:5.2rem;container-type:size;--ring-top:1.24rem;--ring-right:1.08rem}
   .signs{top:.75rem;right:.9rem;display:grid;gap:.22rem}

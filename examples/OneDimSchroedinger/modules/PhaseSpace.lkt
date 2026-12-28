@@ -28,9 +28,10 @@ Its Fourier transform uses the finite observation interval shown by the heatmap.
   return ComplexSamples(re,im)
 
 @data WignerField(val x k w : DoubleArray, val positionWave momentumWave : ComplexSamples,
-                  val limits : AnimationLimits)
+                  val limits : AnimationLimits, val profile : (DoubleArray) -> ComplexSamples)
   val position = positionWave.density()
   val momentum = momentumWave.density()
+  val momentumProfile by lazy { profile(coordinates(k.first(),k.last(),1025)) }
 
 @def coordinates(lo hi : Double, n : Int32) = DoubleArray(n) { lo + (hi-lo)*it/(n-1) }
 
@@ -58,15 +59,18 @@ $φ_q= p q/2-ωτ/2$. Both phases therefore refer to the same wave and clock.
       val angle = centrePhase + momentum*delta
       Z(amplitude*cos(angle),amplitude*sin(angle))
     }
-    val waveNumber = cachedSamples(k,momenta) { frequency ->
+    val amplitudeAt : (Double) -> Z = { frequency ->
       val amplitude = sqrt(limits.momentum)*exp(-0.5*((frequency-momentum)*b).pow(2))
       val angle = centrePhase - frequency*centre
       Z(amplitude*cos(angle),amplitude*sin(angle))
     }
+    val waveNumber = cachedSamples(k,momenta,amplitudeAt)
     val rho = position.density()
     val phi = waveNumber.density()
     val w = DoubleArray(x.size*k.size) { rho[it % x.size]*phi[it.div(x.size)] }
-    return WignerField(x,k,w,position,waveNumber,limits)
+    return WignerField(x,k,w,position,waveNumber,limits) { ks ->
+      complexSamples(ks.size) { amplitudeAt(ks[it]) }
+    }
   def home() : WignerField
     val k = state.extent/state.length.pow(2)
     return field(coordinates(-state.extent,state.extent,145),coordinates(-k,k,145))

@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte';
   import { writable } from 'svelte/store';
   import { OrbitalPort } from './build/js/solver.mjs';
   import { playbackIcons } from './playback-icons.js';
@@ -6,7 +7,7 @@
   import OrbitalView from './OrbitalView.svelte';
   import RadialPlot from './RadialPlot.svelte';
 
-  let { potential, epoch, dimensions, playback, light, words, choices = $bindable() } = $props();
+  let { lang, potential, epoch, dimensions, playback, light, words, choices = $bindable() } = $props();
   const refs = {
     ell:'https://en.wikipedia.org/wiki/Azimuthal_quantum_number',
     total:'https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_(Fowler)/04%3A_Angular_Momentum_Spin_and_the_Hydrogen_Atom/4.07%3A_Adding_Angular_Momenta#Adding_a_Spin_to_an_Orbital_Angular_Momentum',
@@ -80,15 +81,30 @@
   const width = $derived(choices.spread*Math.sqrt(port.kinetic/choices.kinetic));
   const reach = $derived(Math.floor(400*width)/100);
   const impact = $derived(Math.max(-reach,Math.min(reach,choices.impact)));
+  // Cover the corners in both full and split views. Quantizing the radius
+  // avoids a new partial-wave solve for every pixel of a resize.
+  let reachFactor = $state(2.5);
+  function stageSize(w,h) {
+    if (!w || !h) return;
+    const aspect = Math.max(w/h,h/w);
+    const diagonal = Math.hypot(1,Math.max(aspect,2/aspect));
+    reachFactor = Math.min(4,Math.ceil(4*1.16*diagonal)/4);
+  }
+  function reveal(needed) {
+    // Grow in half-radius steps after a zoom-out or pan. Keeping the larger
+    // table on zoom-in lets a return gesture reuse the same scattering data.
+    if (needed>reachFactor) reachFactor=Math.min(4,Math.ceil(2*needed)/2);
+  }
   const field = $derived.by(() => {
     if (!family) return null;
-    if (planeWave) return port.scatter('plane',energy,2.7);
-    if (beam) return port.scatter(family,energy,choices.spread,impact);
+    if (planeWave) return port.scatter('plane',energy,2.7,0,reachFactor);
+    if (beam) return port.scatter(family,energy,choices.spread,impact,reachFactor);
     if (family==='oscillator') return port.oscillator(choices.major*port.length,choices.minor*port.length);
     return port.orbital(ell,nodes,j,mj,family==='coherent',family==='coherent' ? mean : 0);
   });
   const spin = $derived(choices.spin===1 && field?.upProbability===0 || choices.spin===2 && field?.upProbability===1 ? 0 : choices.spin);
-  const palette = $derived(choices.palette ?? (fixedAngular && dimensions===3 ? 2 : 1));
+  const palette = $derived(family==='incoming' && choices.palette===3 ? 1 :
+    choices.palette ?? (fixedAngular && dimensions===3 ? 2 : 1));
   const options = $derived({
     light, palette, spin, basis, exposure:choices.exposure, cut:choices.cut && dimensions===3,
     separate:choices.separate && beam, complementary, showPotential:beam && choices.showPotential
@@ -96,15 +112,21 @@
 
   // Yield between small batches and drop unfinished work when a slider moves.
   let ready=$state.raw(null), progress=$state(0), samples=$state.raw(null);
+  let preparedBy;
   $effect(() => {
-    const next=field;
-    ready=null; progress=0; samples=null;
+    const next=field, owner=port;
+    const old=untrack(()=>ready);
+    const growing=old?.bands && preparedBy===owner && old.family===next?.family &&
+      old.radius<next.radius && old.focus===next.focus && old.energy===next.energy && old.impact===next.impact;
+    // Leave the central part visible as the outer samples are prepared.
+    if (!growing) ready=null;
+    progress=0; samples=null;
     if (!next) return;
     let timer;
     function prepare() {
       const end=performance.now()+10;
       while (next.prepared<next.bands && performance.now()<end) next.prepareBand();
-      if (next.prepared===next.bands) ready=next;
+      if (next.prepared===next.bands) {preparedBy=owner;ready=next;}
       else {
         progress=next.prepared/next.bands;
         timer=setTimeout(prepare,0);
@@ -137,9 +159,9 @@
     family==='packet' ? words.packetNote : family==='travelling' ? words.travellingNote : '');
 </script>
 
-<div class="lab" data-family={family} data-ready={!!ready}>
+<div class="lab" data-family={family} data-ready={!!ready && ready===field}>
   <div class="visual">
-    <OrbitalView {words} {options} field={ready} {frames} {progress} {dimensions} radial={a => samples=a}/>
+    <OrbitalView {words} {lang} {stageSize} {reveal} {options} field={ready} {frames} {progress} {dimensions} radial={a => samples=a}/>
     <div class="transport">
       <button type="button" aria-label={words[action]} title={words[action]} onclick={() => clock[action]()}>
         {@html playbackIcons[action]}
@@ -262,6 +284,7 @@
         <option value={0}>{words.plain}</option>
         <option value={1}>{words.hue}</option>
         <option value={2}>{words.contrast}</option>
+        {#if family!=='incoming'}<option value={3}>{dimensions===3 ? words.shell : words.contour}</option>{/if}
       </select>
     </label>
     <div class="appearance">
@@ -308,7 +331,8 @@
   </div>
 </div>
 <footer>
-  <span>{dimensions===3 ? words.cloud : words.navigate}</span>
+  <span>{palette===3 ? (moving ? words.packetBoundary : words.enclosed)+' '+(dimensions===3 ? words.rotate : words.navigate)
+    : dimensions===3 ? words.cloud : words.navigate}</span>
   <span>{words.caption} <a href="https://lambdawaves.magic-commons.com/" target="_blank" rel="noopener noreferrer">LambdaWaves ↗</a></span>
 </footer>
 

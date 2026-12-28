@@ -19,7 +19,10 @@ The Wigner bound $|W|≤\|ψ\|²/π$ follows from Cauchy–Schwarz applied to
 the two translated copies of the wave. For nonorthogonal components on a
 finite observation interval we bound the norm with the absolute entries
 of their Gram matrix. This also covers a scattering mix whose norm on
-the interval oscillates.
+the interval oscillates. For a drawn spectrum the state has already
+been normalized in the joint discrete and continuous spectral measure.
+Use that unit mass directly. This avoids computing a quadratic number of
+overlaps between energy cells just to set the color scale.
 
 @def List<Signal>.massBound(dx : Double) : Double
   var total = 0.0
@@ -58,7 +61,7 @@ The interpolation factor $\operatorname{sinc}²(kΔx/2)$ only reduces it.
   return AnimationLimits(max(position,1e-30),max(momentum.max()/betweenBins,1e-30),
                          max(mass/PI,1e-30),cutoff,signed)
 
-@def componentLimits(waves : List<Signal>, evolving : Boolean) : AnimationLimits
+@def componentLimits(waves : List<Signal>, evolving : Boolean, mass : Double? = null) : AnimationLimits
   val x = waves.first().x
   val dx = x[1]-x[0]
   val size = fftLength(x.size*if (evolving) 2 else 4)
@@ -69,7 +72,7 @@ The interpolation factor $\operatorname{sinc}²(kΔx/2)$ only reduces it.
     val f = wave.fourier(size)
     for (j in momentum.indices) momentum[j] += hypot(f.re[j],f.im[j])
   for (j in momentum.indices) set momentum[j] = (momentum[j]*dx).pow(2)/(2*PI)
-  return animationLimits(momentum,x.size,dx,position.max().pow(2),waves.massBound(dx),evolving)
+  return animationLimits(momentum,x.size,dx,position.max().pow(2),mass ?: waves.massBound(dx),evolving)
 
 The radial tail interpolates each high level between two shapes with
 nonnegative weights. Summing its coefficient magnitudes at each shape

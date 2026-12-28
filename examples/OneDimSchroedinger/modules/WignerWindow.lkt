@@ -147,6 +147,50 @@ even beyond the original momentum window.
     set wr = next
   return Z(re*weight,im*weight)
 
+The right marginal needs a finer mesh than the two-dimensional image.
+On a uniform grid $k_j=k_0+jδ$ we can evaluate all the extra Fourier sums
+with a single convolution. Use $2ij=i²+j²-(i-j)²$ in the phase
+$-ijδΔx$. The terms in $i²$ and $j²$ multiply the input and output.
+The remaining term depends only on the difference of the indices.
+Zero padding keeps the two ends of the convolution apart. After restoring
+the spatial origin we have both the density and the phase at each point.
+
+@def WignerTransform.profile(ks : DoubleArray) : ComplexSamples
+  val x = signal.x
+  val n = fftLength(x.size+ks.lastIndex)
+  val step = (ks.last()-ks.first())/ks.lastIndex
+  val q = 0.5*step*dx
+  val a = DoubleArray(n)
+  val b = DoubleArray(n)
+  val c = DoubleArray(n)
+  val d = DoubleArray(n)
+  for (i in x.indices)
+    val phase = -(ks.first()*dx+q*i)*i
+    val u = cos(phase)
+    val v = sin(phase)
+    set a[i] = scaled.re[i]*u-scaled.im[i]*v
+    set b[i] = scaled.im[i]*u+scaled.re[i]*v
+  for (m in -x.lastIndex..ks.lastIndex)
+    val j = if (m < 0) n+m else m
+    set c[j] = cos(q*m*m)
+    set d[j] = sin(q*m*m)
+  fft(a,b)
+  fft(c,d)
+  // Conjugating before and after the transform gives the inverse.
+  for (i in a.indices)
+    val product = a[i]*c[i]-b[i]*d[i]
+    set b[i] = -(a[i]*d[i]+b[i]*c[i])
+    set a[i] = product
+  fft(a,b)
+  return complexSamples(ks.size) { j ->
+    val angle = -ks[j]*x.first()-q*j*j
+    val weight = dx*frequency(ks[j]).weight/(n*sqrt(2*PI))
+    val re = (a[j]*cos(angle)+b[j]*sin(angle))*weight
+    val im = (a[j]*sin(angle)-b[j]*cos(angle))*weight
+    Z((re*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE),
+      (im*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE))
+  }
+
 @def WignerTransform.field(xs ks : DoubleArray, limits : AnimationLimits, momentumSource : WignerTransform = this) : WignerField
   val bins = Array(ks.size) { frequency(ks[it]) }
   val position = complexSamples(xs.size) { signal.valueAt(xs[it]) }
@@ -160,7 +204,7 @@ even beyond the original momentum window.
         val value = dx*bins[j].weight*bins[j].read(values)/(2*PI)
         set w[j*xs.size+i] = (value*divisor*divisor).coerceIn(-Double.MAX_VALUE,Double.MAX_VALUE)
   if (columns.size > 2*xs.size) columns.keys.retainAll(xs.toSet())
-  return WignerField(xs,ks,w,position,momentum,limits)
+  return WignerField(xs,ks,w,position,momentum,limits,momentumSource::profile)
 
 @def WignerTransform.home(limits : AnimationLimits) : WignerField
   val cutoff = limits.cutoff

@@ -21,12 +21,8 @@ export async function checkPageGestures(plot) {
   const result = await plot.evaluate(el => {
     const r = el.getBoundingClientRect();
     const p = {clientX:r.x+r.width/2, clientY:r.y+r.height/2};
-    const events = [
-      ...[{deltaY:-100},{deltaX:3.5,deltaY:5.5},{ctrlKey:true,deltaY:-20}].map(delta =>
-        new WheelEvent('wheel',{...p,...delta,bubbles:true,cancelable:true})),
-      ...['gesturestart','gesturechange','gestureend'].map(type =>
-        Object.assign(new Event(type,{cancelable:true}),p,{scale:type==='gesturestart' ? 1 : 2}))
-    ];
+    const events = [{deltaY:-100},{deltaX:3.5,deltaY:5.5}].map(delta =>
+      new WheelEvent('wheel',{...p,...delta,bubbles:true,cancelable:true}));
     return [getComputedStyle(el).touchAction, events.filter(event=>!el.dispatchEvent(event)).map(e=>e.type)];
   });
   assert.deepEqual(result, ['auto',[]]);

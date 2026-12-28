@@ -58,11 +58,14 @@ function pipeline(gl) {
     gl.uniform2fv(pass.span,view.span); gl.uniform2fv(pass.offset,view.offset);
     gl.uniform1i(pass.split,view.split); gl.uniform1i(pass.stacked,view.stacked);
   }
-  function integral(view, field, time, samples, {spin,basis,cut,exposure}, dragging, moving) {
+  let surface;
+  function integral(view, field, time, samples, {spin,basis,cut,exposure,palette}, dragging, moving) {
     const {w,h,right,up,front} = view;
     const planar = field.dimensions===2, oscillator = field.family==='oscillator';
     const mono = field.bands===1, packet=field.bands>1;
-    const budget = dragging ? 140000 : planar ? 1700000 : moving ? 420000 : 830000;
+    const outline=palette===3 && !mono;
+    const packetBudget=(moving ? 310000 : 710000)/Math.sqrt(field.modes);
+    const budget = dragging ? 140000 : planar ? 1700000 : packet && outline ? packetBudget : moving ? 420000 : 830000;
     const ratio = Math.min(1,Math.sqrt(budget/(w*h)));
     const width=Math.round(w*ratio), height=Math.round(h*ratio);
     gl.useProgram(project.id);
@@ -92,7 +95,20 @@ function pipeline(gl) {
     projection(project,view);
     gl.uniform3fv(project.right,right); gl.uniform3fv(project.up,up); gl.uniform3fv(project.front,front);
     gl.uniform1i(project.planar,planar); gl.uniform1i(project.cut,cut);
-    gl.uniform1i(project.steps,dragging ? 40 : moving ? 76 : 128);
+    // A stationary orbital only changes its global phase. Reuse its
+    // quantile through camera and exposure changes. A moving packet writes
+    // every frame to the same array, so its cache key also includes time.
+    if (!outline) surface=null;
+    else if (!surface || surface.samples!==samples || surface.spin!==spin || surface.basis!==basis ||
+      (packet && (surface.time!==time || surface.split!==view.split))) {
+      const level=packet ? field.packetLevels(view.split) : [field.surfaceDensity(samples,spin,basis)];
+      surface={samples,spin,basis,time,split:view.split,level};
+    }
+    const [left=0,rightLevel=left,leftMass=1,rightMass=1]=surface?.level ?? [];
+    gl.uniform2f(project.levels,left,rightLevel);
+    gl.uniform2f(project.opacityScale,Math.sqrt(Math.min(1,leftMass)),Math.sqrt(Math.min(1,rightMass)));
+    const steps=outline ? (dragging ? 84 : moving ? 144 : 256) : (dragging ? 40 : moving ? 76 : 128);
+    gl.uniform1i(project.steps,steps);
     gl.uniform1i(project.basis,basis); gl.uniform1i(project.spin,spin);
     gl.uniform2f(project.azimuths,field.upper,field.lower);
     gl.uniform1f(project.exposure,2**exposure);
@@ -104,7 +120,7 @@ function pipeline(gl) {
     const gain=beam ? (planar ? (mono ? 2.6 : 1.65) : .65*field.radius/field.spread) : 1;
     gl.uniform1f(project.focus,field.focus/field.radius);
     gl.uniform1i(project.quadratic,field.quadratic);
-    gl.uniform1f(project.strength,gain*length**field.dimensions);
+    gl.uniform1f(project.strength,packet && outline ? 1 : gain*length**field.dimensions);
     if (oscillator) {
       const [x,y,kx,ky,phase,b]=field.motion(time);
       gl.uniform2f(project.centre,x/field.radius,y/field.radius);
@@ -123,6 +139,7 @@ function pipeline(gl) {
     gl.uniform1i(light.cloudTex,2);
     const beam=field.bands>0;
     gl.uniform1i(light.beam,beam);
+    gl.uniform1i(light.spatial,field.dimensions===3);
     showPotential = showPotential && beam;
     gl.uniform1i(light.potentialTex,showPotential ? 3 : 2);
     gl.uniform1f(light.potentialRadius,showPotential ? field.potentialRadius/field.radius : 0);
@@ -174,7 +191,8 @@ export function cloudRenderer(canvas, report) {
     const ww=split && !stacked ? width/2 : width, hh=stacked ? height/2 : height;
     const diameter=field.bands ? 2.12 : 1.94;
     const magnification=zoom*field.radius/field.focus;
-    const unit=Math.min(ww,hh)*magnification/diameter;
+    const unit=Math.max(Math.min(ww,hh)*magnification/diameter,
+      field.bands ? zoom*Math.hypot(ww,hh)*.55 : 0);
     const span=[ww/unit,hh/unit];
     view={w,h,right:[c,s,0],up:[-s*b,c*b,a],front:[s*a,-c*a,b],span,offset,split,stacked};
     report.view({right:view.right,up:view.up,unit,zoom:magnification,moved,split,stacked,ww,hh,offset});
@@ -215,7 +233,14 @@ export function cloudRenderer(canvas, report) {
   function cameraChanged() {
     moved=dragging=true;
     clearTimeout(settled);
-    settled=setTimeout(() => { dragging=false; queue(true); },120);
+    settled=setTimeout(() => {
+      dragging=false;
+      if (field?.bands && view) {
+        const extent=view.span.map((length,i)=>length*(.5+Math.abs(view.offset[i])));
+        report.reveal(Math.hypot(...extent)*field.radius/(.94*field.focus));
+      }
+      queue(true);
+    },150);
     layout();
   }
   function reset() { camera=initial(field?.bands); moved=false; layout(); }
@@ -224,10 +249,21 @@ export function cloudRenderer(canvas, report) {
     camera.tilt=clamp(camera.tilt+dy*.009,-Math.PI/2,Math.PI/2);
     cameraChanged();
   }
+  // Updating the wave radius can insert new axes and change the layout.
+  // Leave the ResizeObserver delivery cycle before doing either.
+  let resizeFrame=0;
   const navigation=plotNavigation(canvas,{
-    resize(w,h) { width=w; height=h; layout(); },
+    resize(w,h) {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(()=>{
+        width=w;height=h;
+        report.stageSize(w,h);
+        layout();
+      });
+    },
     screenRect:() => canvas.getBoundingClientRect(),
     get rotate() { return field?.dimensions===3 ? rotate : null; },
+    turnRate:.009,
     resetWindow:reset,
     navigate(u,v,du,dv,ratio) {
       if (!view) return;
@@ -255,7 +291,7 @@ export function cloudRenderer(canvas, report) {
     update(next,options) {
       const changed=field!==next;
       const place=changed || style?.separate!==options.separate;
-      const geometry=place || ['exposure','spin','basis','cut'].some(k => style?.[k]!==options[k]);
+      const geometry=place || (style?.palette===3)!==(options.palette===3) || ['exposure','spin','basis','cut'].some(k => style?.[k]!==options[k]);
       if (changed) {
         if (field?.dimensions!==next?.dimensions || field?.family!==next?.family) { camera=initial(next?.bands); moved=false; }
         field=next;
@@ -272,6 +308,7 @@ export function cloudRenderer(canvas, report) {
     },
     destroy() {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(resizeFrame);
       clearTimeout(settled);
       observer.disconnect();
       navigation.destroy();

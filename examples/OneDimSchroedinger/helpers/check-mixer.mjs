@@ -296,7 +296,7 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     await checkState('packet');
     await choose('custom');await checkState('custom');
     assert.equal(await page.locator('#evolving details:is([data-mixer],[data-preset-spectrum])').count(),0);
-    assert.equal(await consolePanel.locator('[data-add=energy],[data-add=current],[data-add=packet]').count(),0);
+    assert.equal(await consolePanel.locator('[data-add=energy],[data-add=current],[data-add=packet],[data-add=spectrum]').count(),0);
     assert.equal(await chart.count(),0,'An empty custom mix has no spectrum');
     const addLevel=async n=>{
       await consolePanel.locator('[data-bound]').selectOption(String(n));
@@ -584,12 +584,12 @@ export async function checkMixerUI(browser, url=new URL('../OneDimSchroedinger.h
     }
     await page.locator('#language').selectOption('en');
     await choose('custom');
-    assert.deepEqual(await toolbar.locator('button,select').evaluateAll(nodes=>nodes.map(el=>el.dataset.add || 'select')),['packet','bound','select']);
+    assert.deepEqual(await toolbar.locator('button,select').evaluateAll(nodes=>nodes.map(el=>el.dataset.add || 'select')),['packet','spectrum','bound','select']);
     assert.equal(await toolbar.locator('[data-add=bound]').innerText(),'Add level:');
     assert.equal(await toolbar.getByText('Bound level',{exact:true}).count(),0);
     assert.equal(await toolbar.getByRole('combobox',{name:'Bound level'}).count(),1);
     const openPositions=await buttonPositions(), reservedPacket=(await strip.boundingBox()).height;
-    assert.ok(openPositions.every(box=>Math.abs(box[3]-openPositions.at(-1)[3])<.5),'Both Add buttons match the level selector height');
+    assert.ok(openPositions.every(box=>Math.abs(box[3]-openPositions.at(-1)[3])<.5),'The three actions match the level selector height');
     assert.equal(await chart.count(),0);
     await consolePanel.locator('[data-add=packet]').click();
     await chart.waitFor();

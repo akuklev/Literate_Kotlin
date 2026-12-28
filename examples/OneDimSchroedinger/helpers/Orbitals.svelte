@@ -34,7 +34,7 @@
       onclick={togglePanel}>{open ? '—' : words.showWidget}</button>
   </header>
   {#if open}
-    <OrbitalLab potential={$settings.potential} epoch={$settings.epoch} dimensions={$settings.dimensions}
+    <OrbitalLab lang={$settings.lang} potential={$settings.potential} epoch={$settings.epoch} dimensions={$settings.dimensions}
       playback={$settings.clock} light={$settings.light} {words} bind:choices />
   {/if}
 </section>

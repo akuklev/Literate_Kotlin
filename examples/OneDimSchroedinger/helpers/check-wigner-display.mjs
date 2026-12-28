@@ -20,6 +20,16 @@ function fourier(wave,k,linear=true) {
   return [scale*re,scale*im];
 }
 
+function detailedProfile(scene,wave,linear=true) {
+  const {re,im,density}=scene.momentumProfile;
+  assert.ok(density.length>=1025 && density.length>scene.y.length);
+  for (const j of [0,1,39,231,417,512,701,871,1023,1024]) {
+    const k=scene.y[0]+(scene.y.at(-1)-scene.y[0])*j/(density.length-1);
+    const [a,b]=fourier(wave,k,linear);
+    close(re[j],a); close(im[j],b); close(density[j],a*a+b*b);
+  }
+}
+
 export function checkWignerScales() {
   const model=new SharedPotential(), port=new QuantumPort(model);
   model.select('oscillator');
@@ -31,6 +41,12 @@ export function checkWignerScales() {
   const start=port.heatmapWindow(camera,0), quarter=Math.PI/(2*port.energy);
   const rotated=port.heatmapWindow(camera,quarter), wave=port.scene('phaseDensity',quarter);
   assert.equal(rotated.z,start.z);
+  detailedProfile(rotated,wave);
+  detailedProfile(port.scene('heatmap',quarter),wave);
+  camera.navigate(.5,.5,0,0,.2);
+  const closeUp=port.heatmapWindow(camera,quarter);
+  detailedProfile(closeUp,wave);
+  assert.ok(closeUp.y.at(-1)-closeUp.y[0]<.3*(rotated.y.at(-1)-rotated.y[0]));
   for(let j=0;j<rotated.y.length;j+=5) {
     const [re,im]=fourier(wave,rotated.y[j]);
     close(rotated.momentumRe[j],re); close(rotated.momentumIm[j],im);
@@ -51,6 +67,7 @@ export function checkWignerScales() {
   const x=Float64Array.from({length:4001},(_,i)=>q+b*(i/200-10));
   const waveAt=(x,part)=>Math.exp(-.5*((x-q)/b)**2)*part(k0*(x-q/2)-omega*t/2)/Math.sqrt(Math.sqrt(Math.PI)*b);
   const gaussian={x,y:x.map(pos=>waveAt(pos,Math.cos)),z:x.map(pos=>waveAt(pos,Math.sin))};
+  detailedProfile(f,gaussian,false);
   for(let j=0;j<f.y.length;j+=6) {
     const [re,im]=fourier(gaussian,f.y[j],false);
     close(f.momentumRe[j],re); close(f.momentumIm[j],im);

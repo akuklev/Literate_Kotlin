@@ -27,6 +27,29 @@ function spinNorm(field, offset) {
   return sum*2*Math.PI**2/count;
 }
 
+// Integrate on a finer angular grid using raw densities to check the
+// logarithmic threshold, including a real planar d wave and each spin.
+function enclosedProbability(field, time, spin, basis) {
+  const values=field.samples(time), space=field.dimensions===3;
+  const level=field.surfaceDensity(values,spin,basis)/field.focus**field.dimensions;
+  const at=i=>field.radius*(i/(field.width-1))**(field.quadratic ? 2 : 1);
+  let total=0, enclosed=0;
+  for (let j=0;j<1024;j++) {
+    const theta=j*Math.PI/1024;
+    const angular=space ? (spin===2 ? 0 : field.polar[4*j]**2)+(spin===1 ? 0 : field.polar[4*j+1]**2)
+      : Math.cos(field.ell*theta)**2/Math.PI;
+    const weight=space ? Math.sin(theta) : 1;
+    for (let i=1;i<field.width;i++) {
+      const r=at(i), dr=r-at(i-1);
+      const density=angular*(values[4*i]**2+values[4*i+1]**2);
+      const mass=density*r**(field.dimensions-1)*dr*weight;
+      total+=mass;
+      if (density>=level) enclosed+=mass;
+    }
+  }
+  return enclosed/total;
+}
+
 function prepare(field) {
   for (let i=0;i<field.bands;i++) field.prepareBand();
   assert.equal(field.bands,field.prepared);
@@ -65,10 +88,40 @@ function packetMoment(field, time) {
   return {norm,x:x/norm,y:y/norm,free,freeY:freeY/free,scattered};
 }
 
+// Independently sum every polar sample in a centred packet. Its azimuth
+// is immaterial. The split fields have distinct density thresholds.
+function checkPacketSurface(field) {
+  const values=field.samples(1.5);
+  const [whole,,mass]=field.packetLevels(false);
+  const [incident,other,incidentMass,otherMass]=field.packetLevels(true);
+  const levels=[whole,incident,other];
+  const enclosed=[0,0,0],total=[0,0,0];
+  const space=field.dimensions===3;
+  for(let j=0;j<field.height;j++) {
+    const weight=space ? Math.sin(j*Math.PI/(field.height-1)) : (j===0||j===field.height-1 ? .5 : 1);
+    for(let i=1;i<field.width;i++) {
+      const k=(j*field.width+i)*4;
+      const a=values[k],b=values[k+1],c=values[k+2],d=values[k+3];
+      const densities=[a*a+b*b,c*c+d*d,(a-c)**2+(b-d)**2];
+      const measure=weight*i**(field.dimensions-1)*(i===field.width-1 ? .5 : 1);
+      densities.forEach((rho,n)=>{
+        total[n]+=rho*measure;
+        if (rho>=levels[n]) enclosed[n]+=rho*measure;
+      });
+    }
+  }
+  for(const [i,w] of [mass,incidentMass,otherMass].entries()) {
+    close(enclosed[i]/total[i],.9,.005);
+    const dv=2*Math.PI*(space ? Math.PI : 1)/(field.height-1)*(field.radius/(field.width-1))**field.dimensions;
+    close(w,total[i]*dv,.003);
+  }
+}
+
 function checkBeam(port) {
   const energy=port.threshold+4;
   const centre=prepare(port.scatter('incoming',energy,2.7));
   const reference=centre.samples(0);
+  assert.throws(() => centre.packetLevels(false));
   assert.throws(() => port.scatter('plane',energy,2.7,1));
   assert.throws(() => port.scatter('incoming',energy,2.7,5*centre.spread));
   for (const b of [1,-1,4,-4]) {
@@ -170,6 +223,13 @@ export function checkOrbitalMath() {
     assert.equal(potential.radial,true);
     const port=kind => { potential.select(kind); return new OrbitalPort(potential,d); };
     const atom=port('coulomb'), rydberg=13.6056931;
+    // For hydrogen 1s, rho(r)/rho(0) = exp(-u). Its tail is exactly
+    // exp(-u) times the first d terms of the exponential series.
+    const ground=atom.orbital(0,0,1,1,false,0), a=ground.samples(0);
+    const level=ground.surfaceDensity(a,1,0);
+    const centre=ground.focus**d*a[0]**2/(d===3 ? 4*Math.PI : 2*Math.PI);
+    const u=-Math.log(level/centre);
+    close(Math.exp(-u)*(1+u+(d===3 ? u*u/2 : 0)),.1,.002);
     close(atom.levels(0)[0],-(d===3 ? 1 : 4)*rydberg,1e-6);
     close(atom.levels(2)[1],-rydberg/(3+(d-1)/2)**2,1e-7);
     for (const [j,m] of [[5,1],[3,-1],[5,5],[5,-5]]) {
@@ -197,6 +257,9 @@ export function checkOrbitalMath() {
     close(radialNorm(coherent,0),1,.001);
     close(radialNorm(coherent,6.3),1,.001);
     assert.notDeepEqual(coherent.samples(0),coherent.samples(2));
+    if (d===3) {
+      for (const spin of [0,1,2]) close(enclosedProbability(coherent,2,spin,0),.9,.003);
+    } else close(enclosedProbability(coherent,2,0,2),.9,.003);
 
     // On the forward axis, exp(-πη/2) Γ(b+iη)/Γ(b) multiplies the free
     // plane wave. These constants were evaluated independently with SciPy.
@@ -216,6 +279,15 @@ export function checkOrbitalMath() {
       close(data[4*i],re*c-im*s,2e-5);
       close(data[4*i+1],re*s+im*c,2e-5);
     }
+    const extended=prepare(atom.scatter('plane',4,2.7,0,2.5));
+    close(extended.radius,2.5*incoming.radius);
+    close(extended.focus,incoming.focus);
+    const rim=extended.samples(0), last=4*(extended.width-1);
+    const phase=Math.sqrt(4/atom.kinetic)*extended.radius;
+    close(rim[last+2],Math.cos(phase),2e-6);
+    close(rim[last+3],Math.sin(phase),2e-6);
+    close(rim[last],re*Math.cos(phase)-im*Math.sin(phase),5e-5);
+    close(rim[last+1],re*Math.sin(phase)+im*Math.cos(phase),5e-5);
     const box=port('box');
     const firstZero=d===3 ? Math.PI : 2.404825557695773;
     close(box.levels(0)[0],box.kinetic*(firstZero/potential.width)**2);
@@ -258,6 +330,7 @@ export function checkOrbitalMath() {
       }
       assert.ok(before.x<-8 && Math.abs(impact.x)<1 && after.x>2);
       assert.ok(impact.scattered>before.scattered+.1);
+      checkPacketSurface(field);
       close(packetMoment(field,0).norm,before.norm);
       assert.ok(packetMoment(field,120).norm<.001);
       for (const b of [4,-4]) {
@@ -268,6 +341,11 @@ export function checkOrbitalMath() {
         close(initial.norm,1,.002);
         close(initial.y,b,.005);
         close(outgoing.norm,1,.003);
+        if (b>0) {
+          close(shifted.packetLevels(false)[2],outgoing.norm,.003);
+          const [,,a,both]=shifted.packetLevels(true);
+          close(a,outgoing.free,.003);close(both,outgoing.scattered,.003);
+        }
         close(outgoing.freeY,b,.005);
         assert.ok(Math.abs(outgoing.y)<Math.abs(b)-.2,'the well should deflect the packet');
         assert.ok(outgoing.scattered>0 && outgoing.scattered<after.scattered*.65);
@@ -330,9 +408,9 @@ export async function checkOrbitalUI(browser) {
     const seek=t => primary.evaluate((p,t) => p.playback.seek(t),t);
     const ready=family => orb.locator('.lab[data-ready=true][data-family='+family+']').waitFor();
     const choose=async name => { await control('family').selectOption(name); await ready(name); };
-    const screen=async () => {
+    const screen=async (style) => {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-      return (await orb.locator('canvas').screenshot()).toString('base64');
+      return (await orb.locator('canvas').screenshot({style})).toString('base64');
     };
     // Browser compositors can dither the gradient by one code point.
     // Compare painted pixels, including the transparent WebGL canvas.
@@ -426,19 +504,46 @@ export async function checkOrbitalUI(browser) {
       await page.locator('#theme').selectOption('projector');
       await saveStage('orbitals');
     }
+    const verifyAxes=async (dimensions,scattering=false) => {
+      const stage=orb.locator('.stage');
+      await stage.locator('.coordinates g.axes').first().waitFor({state:'attached'});
+      for (const pane of await stage.locator('.pane').all()) {
+        assert.equal(await pane.locator('.axes .head').count(),dimensions);
+        assert.equal(await pane.locator('[data-label=title] math').count(),dimensions);
+        assert.ok(await pane.locator('[data-label=tick]').count()>dimensions);
+        if (scattering) {
+          const covered=await pane.evaluate(el=>{
+            const {pixels,radius}=el.closest('.stage').dataset;
+            return 2*.95*pixels*radius/Math.hypot(el.clientWidth,el.clientHeight);
+          });
+          assert.ok(covered>=1,'the computed wave reaches all four corners');
+        }
+      }
+    };
+    await verifyAxes(3);
+    const hazy=await screen();
+    await control('palette').selectOption('3');
+    assert.ok(await change(hazy,await screen())>3000,'new probability shell');
+    if (snapshot) await saveStage('orbital-surface');
     await control('j').selectOption('3');
     assert.equal(await control('mj').locator('option').count(),4);
     await control('mj').selectOption('-3');
     await control('spin').selectOption('0');
     await control('palette').selectOption('0');
-    const stationary=await screen();
+    // SwiftShader can antialias oblique SVG ticks differently on a repaint.
+    // Compare the entire density image and the exact axis geometry separately.
+    const densityImage=()=>screen('.stage svg.coordinates{visibility:hidden!important}');
+    const axisGeometry=()=>orb.locator('.stage svg.coordinates').evaluate(el=>
+      [el.outerHTML,el.getBoundingClientRect().toJSON()]);
+    const stationary=await densityImage(), axes=await axisGeometry();
     assert.ok(stationary.length>6000);
     await seek(.8);
-    assert.equal(await change(stationary,await screen()),0,'the density of a stationary orbital changed');
+    assert.equal(await change(stationary,await densityImage()),0,'the density of a stationary orbital changed');
+    assert.deepEqual(await axisGeometry(),axes,'seeking must preserve the axes');
     await control('spin').selectOption('1');
-    const up=await screen();
+    const up=await densityImage();
     await control('spin').selectOption('2');
-    assert.ok(await change(up,await screen())>1500,'opposite spin projections should reveal different lobes');
+    assert.ok(await change(up,await densityImage())>1500,'opposite spin projections should reveal different lobes');
     await control('spin').selectOption('0');
     await control('palette').selectOption('1');
     assert.ok(await orb.locator('.ring').isVisible());
@@ -476,6 +581,28 @@ export async function checkOrbitalUI(browser) {
     await choose('incoming');
     assert.equal(await control('direction').count(),0);
     await control('plane').check();
+    await ready('incoming');
+    await verifyAxes(2,true);
+    assert.equal(await control('palette').locator('option[value="3"]').count(),0);
+    await orb.getByRole('button',{name:'3D',exact:true}).click();
+    await ready('incoming');
+    await verifyAxes(3,true);
+    const stage=orb.locator('.stage'), radius=Number(await stage.getAttribute('data-radius'));
+    const pixels=Number(await stage.getAttribute('data-pixels'));
+    await canvas.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      el.dispatchEvent(new WheelEvent('wheel',{clientX:r.left+r.width/2,clientY:r.top+r.height/2,
+        deltaY:31,ctrlKey:true,cancelable:true,bubbles:true}));
+    });
+    await page.waitForFunction(old=>Number(document.querySelector('#orbitals').shadowRoot
+      .querySelector('.lab[data-ready=true] .stage')?.dataset.radius)>old,radius);
+    await verifyAxes(3,true);
+    assert.ok(Number(await stage.getAttribute('data-pixels'))<.8*pixels,'the wave extends without resetting the camera');
+    await reset.click();
+    close(Number(await stage.getAttribute('data-pixels')),pixels);
+    await orb.getByRole('button',{name:'2D',exact:true}).click();
+    await ready('incoming');
+    await verifyAxes(2,true);
     assert.equal(await control('impact').count(),0);
     assert.equal(await control('width').count(),0);
     await control('plane').uncheck();
@@ -494,6 +621,7 @@ export async function checkOrbitalUI(browser) {
       assert.ok((await control('separate').evaluate(e=>e.parentElement.innerText)).includes(second.toLowerCase()));
     };
     await labels('Complementary');
+    await verifyAxes(2,true);
     assert.equal(await control('potential').isChecked(),false);
     if (snapshot) {
       await shift(5);
@@ -529,11 +657,17 @@ export async function checkOrbitalUI(browser) {
     const packet=await screen();
     await seek(1.5);
     assert.ok(await change(packet,await screen())>1500,'the packet should approach the centre');
+    await control('palette').selectOption('3');
+    assert.match(await orb.locator('footer').innerText(),/computed region/);
+    const contours=await screen();
+    await seek(.15);
+    assert.ok(await change(contours,await screen())>1500,'both moving contours should follow the clock');
     await preset('well');
     await ready('packet');
     await labels('Complementary');
     await choose('incoming');
     await labels('Scattered');
+    assert.equal(await control('palette').inputValue(),'1','no finite probability volume for an incoming beam');
     await control('separate').uncheck();
     await orb.getByRole('button',{name:'3D',exact:true}).click();
     await ready('incoming');
@@ -548,8 +682,8 @@ export async function checkOrbitalUI(browser) {
       await ready('incoming');
       await control('potential').check();
       const barrier=await screen();
-      const px=await orb.locator('.bar').evaluate((bar,r)=>
-        r*devicePixelRatio*bar.querySelector('i').getBoundingClientRect().width/parseFloat(bar.innerText),radius);
+      const px=await orb.locator('.stage').evaluate((stage,r)=>
+        r*devicePixelRatio*Number(stage.dataset.pixels),radius);
       await control('potential').uncheck();
       const {amber,blue,outside}=await change(barrier,await screen(),px);
       assert.ok(amber>.7*Math.PI*px**2,'amber potential covers the expected disk');

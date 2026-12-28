@@ -2,6 +2,8 @@
   import { mount, unmount, untrack, onMount, tick as afterRender } from 'svelte';
   import QuantumPanel from './QuantumPanel.svelte';
   import ResizeEdge from './ResizeEdge.svelte';
+  import StationaryComponents from './StationaryComponents.svelte';
+  import { spectralWords } from './spectral-words.js';
   import EvolvingWavefunctions from './EvolvingWavefunctions.svelte';
   import { plotWords } from './build/js/solver.mjs';
   import formula from './phase-labels.tex';
@@ -12,6 +14,7 @@
   let { settings, playback, heatCamera, densityCamera, spatialCameras, change, mixed } = $props();
   const c = $derived($settings);
   const words = $derived(quantumWords[c.lang] || quantumWords.en);
+  const studyWords=$derived(spectralWords(c.lang));
   const nav = $derived(plotWords(c.lang));
   const navigationId = $props.id();
   const figureId = navigationId+'-figure';
@@ -49,11 +52,51 @@
   const timeFs = $derived(frame.time*c.port.femtosecondsPerUnit);
   const displayedFs = $derived(Number(playing || linked ? timeFs.toFixed(5) : timeFs.toPrecision(14)));
 
+  let parts=$state.raw(null);
+  let snapshotTime=$state(0), resumeClock=false, resumeLocal=false;
+  async function showParts() {
+    if (parts) {closeParts();return;}
+    const {port,clock}=config;
+    port.configure(config.state,config.energy,config.level,config.right);
+    snapshotTime=port.frameTime(clock?.frames || linked ? transport.time : localReading());
+    const study=port.resolveComponents(snapshotTime);
+    if (!study) return;
+    resumeClock=!!(transport.running && clock?.pause && clock?.play);
+    resumeLocal=playing;
+    if (resumeClock) clock.pause();
+    if (resumeLocal) {localTime=localReading();playing=false;stop();}
+    navigationOpen=false;
+    parts=study;
+    await afterRender();
+    figure.querySelector('[data-mode=compose]')?.focus({preventScroll:true});
+    figure.scrollIntoView({block:'nearest'});
+  }
+  // The number of terms is independent of the experiment clock. Honor
+  // explicit play, pause and seek operations after leaving this view too.
+  function partClock(action,tau) {
+    resumeClock=resumeLocal=false;
+    if (action==='toggle') toggle();
+    else if (action==='stop') stopPlayback();
+    else seek(tau);
+  }
+  function closeParts() {
+    if (!parts) return;
+    parts=null;
+    if (resumeClock) config.clock?.play?.();
+    if (resumeLocal) {localAnchor=performance.now();playing=true;}
+    resumeClock=resumeLocal=false;
+    paint(true);schedule();
+  }
   function localReading() {
     return playing ? localTime+(performance.now()-localAnchor)*localRate : localTime;
   }
   function paint(allowOffscreen = false) {
     if (!config || collapsed || (!visible && !allowOffscreen)) return;
+    if (parts) {
+      const t=linked || config.clock?.frames ? transport.time : localReading();
+      if (parts.tau!==t) parts=parts.atTime(t);
+      return;
+    }
     const { port, view } = config;
     port.configure(config.state,config.energy,config.level,config.right);
     port.separate = config.separate;
@@ -107,11 +150,14 @@
     if (linked && playing) { playing = false; stop(); }
     const unchanged = transport.running === next.running && transport.time === next.time;
     transport = next;
-    if (!unchanged) paint();
+    if (parts && !unchanged && config?.clock?.frames) resumeClock=resumeLocal=false;
+    if (!unchanged) paint(!!parts && !linked);
   }
   function configure(next) {
     const key = [next.epoch,next.state === 'custom' ? '' : next.energy,next.state === 'custom' ? '' : next.level,next.right,next.state].join('/');
-    if (lastKey !== key || next.port !== config?.port) {
+    const changed=lastKey!==key || next.port!==config?.port;
+    if (parts && (changed || next.mixVersion!==config?.mixVersion || next.collapsed)) closeParts();
+    if (changed) {
       localTime = 0;
       localAnchor = performance.now();
       lastKey = key;
@@ -196,6 +242,9 @@
       event.preventDefault();
       return;
     }
+    if (event.key==='Escape' && parts && !expanded && !fullscreen) {
+      closeParts();event.preventDefault();return;
+    }
     if (!expanded || fullscreen) return;
     if (event.key === 'Escape') { fillWindow(false); return; }
     if (event.key !== 'Tab') return;
@@ -213,7 +262,8 @@
     const target = controlsTarget;
     if (!target) return;
     const panel = untrack(() => mount(EvolvingWavefunctions, {target, props:{
-      settings, change, refresh:mixed,
+      settings, change, refresh:mixed, rewind:()=>seek(0), showParts,
+      get showingParts() {return !!parts;},
       get wheelMode() { return wheelMode; },
       get hidden() { return expanded || fullscreen; },
       get collapsed() { return collapsed; },
@@ -238,6 +288,7 @@
     document.addEventListener('fullscreenchange',syncFullscreen);
     return () => {
       stop(); unsubscribe(); unsubscribeClock(); intersection.disconnect();
+      if (parts && resumeClock) config.clock?.play?.();
       host.removeAttribute('data-window-filled');
       document.removeEventListener('keydown',windowKey);
       document.removeEventListener('fullscreenchange',syncFullscreen);
@@ -249,9 +300,14 @@
 {#if expanded}<div aria-hidden="true" style:height={placeholder+'px'}></div>{/if}
 <figure bind:this={figure} id={figureId} hidden={collapsed} aria-labelledby={navigationId+'-title'} class:expanded class:fullscreen class:overview={all} style:--planck-ink={c.high ? '#383838' : '#e0e0e0'}>
   <figcaption class="controls">
-    <h2 id={navigationId+'-title'}>{words[c.view]}</h2>
+    <h2 id={navigationId+'-title'}>{parts ? studyWords.study : words[c.view]}</h2>
     <div class="size">
-      {#if !all}
+      {#if parts}
+        <button type="button" data-action="back-to-views" aria-label={studyWords.back} title={studyWords.back} onclick={()=>closeParts()}>
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M7 2 1 8l6 6M2 8h13"/></svg>
+          <span>{studyWords.back}</span>
+        </button>
+      {:else if !all}
         <button type="button" data-action="overview" aria-label={words.backToGrid} title={words.backToGrid} onclick={()=>showView('all')}>
           <svg aria-hidden="true" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M8 1.5v13M1.5 8h13"/></svg>
           <span>{words.backToGrid}</span>
@@ -273,11 +329,13 @@
           <span>{fullscreen ? words.exitFull : words.full}</span>
         </button>
       {/if}
+      {#if !parts}
       <button type="button" class="more" bind:this={navigationButton} aria-label={nav.navigation} title={nav.navigation}
         aria-expanded={navigationOpen} aria-controls={navigationId} onclick={()=>navigationOpen=!navigationOpen}>...</button>
+      {/if}
     </div>
   </figcaption>
-  {#if !status && !expanded && !fullscreen && !collapsed}
+  {#if !parts && !status && !expanded && !fullscreen && !collapsed}
     <ResizeEdge label={words.viewsHeight} bounds={heightBounds} resize={h=>requestedHeight=h} reset={()=>requestedHeight=null}/>
   {/if}
   <div class="navigation-options" id={navigationId} hidden={!navigationOpen}>
@@ -305,7 +363,10 @@
     </select></label>
   </div>
   {#if fullError}<p role="status">{words.fullError}</p>{/if}
-  {#if status}
+  {#if parts}
+    <StationaryComponents study={parts} lang={c.lang} {wheelMode} {snapshotTime}
+      running={playing || linked} clock={partClock} fs={c.port.femtosecondsPerUnit} light={c.high}/>
+  {:else if status}
     <div class="notice">
       <p role="status">{words[status]}</p>
     </div>
@@ -350,6 +411,7 @@
     display:flex;flex-direction:column;overscroll-behavior:contain}
   /* The figure fills the screen. A native backdrop can outlive a rapid fullscreen exit. */
   figure::backdrop{display:none}
+  .expanded :global(.study),.fullscreen :global(.study){flex:1}
   .expanded .plots,.fullscreen .plots{flex:1;min-height:0;height:auto}
   .notice{margin:1rem}
   .notice p{margin:0}

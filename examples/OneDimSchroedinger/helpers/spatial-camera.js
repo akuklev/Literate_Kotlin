@@ -190,9 +190,9 @@ export class SpatialCamera {
 }
 
 // Clip the axis to the stage before placing its arrow and title.
-function visibleSegment(x, y, ux, uy, length, width, height, bounded) {
+function visibleSegment(x, y, ux, uy, length, width, height, bounded, top) {
   let lo = bounded ? 0 : -8, hi = bounded ? length : length+22;
-  const frame = bounded ? [[x,ux,0,width],[y,uy,0,height]] : [[x,ux,10,width-10],[y,uy,12,height-14]];
+  const frame = bounded ? [[x,ux,0,width],[y,uy,0,height]] : [[x,ux,10,width-10],[y,uy,top+12,height-14]];
   for (const [start, direction, min, max] of frame) {
     if (Math.abs(direction) < 1e-10) {
       if (start < min || start > max) return null;
@@ -208,9 +208,11 @@ function visibleSegment(x, y, ux, uy, length, width, height, bounded) {
 export function spatialAxes(projection, width, height, domains, language, complexWave) {
   const origin = domains.map(({lo, hi, start, end}) => start + (end-start)*(clamp(0,lo,hi)-lo)/(hi-lo));
   const endpoints = [], titles = [], numbers = [], labels = [], boxes = [];
+  const top = projection.top ?? 0;
   const zeros = [], originVisible = domains.every(({lo,hi}) => lo <= 0 && hi >= 0);
   const axes = domains.map(({lo, hi, start, end, title}, index) => {
-    const bounded = complexWave && index !== 0, headed = complexWave && index === 0;
+    const bounded = complexWave && index !== 0;
+    const headed = domains[index].headed ?? (complexWave && index === 0);
     if (bounded) {
       // One physical amplitude unit in the same world coordinates as the WebGL wave.
       const unit = (end-start)/(hi-lo);
@@ -222,7 +224,7 @@ export function spatialAxes(projection, width, height, domains, language, comple
     const [x,y] = projection.project(...low), [endX,endY] = projection.project(...high);
     const dx = endX-x, dy = endY-y, length = Math.hypot(dx,dy);
     if (length < (bounded ? 1 : 22)) return hiddenAxis;
-    const ux = dx/length, uy = dy/length, segment = visibleSegment(x,y,ux,uy,length,width,height,bounded);
+    const ux = dx/length, uy = dy/length, segment = visibleSegment(x,y,ux,uy,length,width,height,bounded,top);
     if (!segment) return hiddenAxis;
     const [first,last] = segment, tipX = x+last*ux, tipY = y+last*uy;
     let nx = -uy, ny = ux;
@@ -258,7 +260,7 @@ export function spatialAxes(projection, width, height, domains, language, comple
 
   function place(label, w, h) {
     const box = {left:label.x-w/2,right:label.x+w/2,top:label.y-h+3,bottom:label.y+4};
-    if (box.left<1 || box.right>width-1 || box.top<1 || box.bottom>height-1 ||
+    if (box.left<1 || box.right>width-1 || box.top<top+1 || box.bottom>height-1 ||
         boxes.some(b => box.left < b.right+2 && box.right > b.left-2 && box.top < b.bottom+2 && box.bottom > b.top-2))
       return false;
     if (label.kind === 'origin' && axes.some(a => a.visible && crosses(a.shaft,box))) return false;
@@ -273,16 +275,18 @@ export function spatialAxes(projection, width, height, domains, language, comple
     const distance=Math.abs(dy*(b.left+b.right-2*line.x1)-dx*(b.top+b.bottom-2*line.y1));
     return distance <= Math.abs(dy)*(b.right-b.left)+Math.abs(dx)*(b.bottom-b.top);
   }
-  const titleWidths = {position:39, wavenumber:95, wigner:49, realAmplitude:30, imagAmplitude:30};
+  const titleWidths = {position:39, positionY:39, positionZ:39, wavenumber:95, wigner:49, realAmplitude:30, imagAmplitude:30};
   function placeEndLabel(label) {
     const title = label.kind === 'title';
     const w = title ? titleWidths[label.text] : 7*label.text.length+3, h = title ? 18 : 13;
     // At steep rotations several tips can project onto the same few pixels.
-    for (const shift of complexWave ? [0,16,-16,32,-32,48,-48] : [0]) {
+    for (const shift of (complexWave || domains.some(a=>a.headed)) ? [0,16,-16,32,-32,48,-48] : [0]) {
       const along = (title ? 9 : 0) + shift;
-      for (const offset of [17,-17,34,-34]) {
+      // Reserve half a formula width beside nearly vertical spatial axes.
+      const gap=title && domains.some(a=>a.headed) ? 23 : 17;
+      for (const offset of [gap,-gap,34,-34]) {
         const x = clamp(label.x+along*label.ux+offset*label.nx,w/2+2,width-w/2-2);
-        const y = clamp(label.y+along*label.uy+offset*label.ny+4,h,height-6);
+        const y = clamp(label.y+along*label.uy+offset*label.ny+4,top+h,height-6);
         if (place({...label,x,y,anchor:'middle'},w,h)) return;
       }
     }

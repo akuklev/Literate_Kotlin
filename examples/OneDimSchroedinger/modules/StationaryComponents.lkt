@@ -1,0 +1,173 @@
+@module examples.schroedinger `Composing and resolving a wavefunction`
+
+@import kotlin.math.*
+
+At position $x$ each stationary component contributes one complex arrow.
+For fixed $N$ their tip-to-tail sum is
+$S_N(x,t)=\sum_{n=1}^N c_n u_n(x)e^{-i E_n t/ℏ}.$
+Its squared length gives the probability density of the partial sum.
+As time runs, the arrows turn at different rates. Moving the cursor
+changes their lengths and can reverse a real mode when it crosses a
+node. The same colors identify the rotating arrows and their real parts
+in the wave profiles.
+
+To recover the coefficient of a normalized state $u$ in the snapshot $ψ$,
+follow the tip of the arrow as the cursor moves from left to right.
+$c(x)=∫_{x_0}^x \overline{u(y)}ψ(y)\,dy.$
+The endpoint gives the coefficient. We project the same snapshot onto every
+mode. The visible remainder includes errors from truncating the integral.
+
+For a bound level we evaluate the spatial mode just once. A continuum
+band retains one mode per energy cell. The arrow for the band follows
+the phase of the strongest cell while the relative phases evolve inside
+its profile. Integrating across a cell of width $ΔE$ gives the factor
+$\operatorname{sinc}(ΔE\,t/(2ℏ))$.
+
+@data BasisCell(val energy width weight phase : Double, val shape : ComplexSamples)
+
+@data StationaryMode(val level direction : Int32, val low high : Double,
+                     val scale carrier phase : Double, val cells : List<BasisCell>)
+
+@def StationaryMode.atTime(t : Double) : BasisTerm
+  val clock = energyPhase(carrier,t).weighted(polarCoefficient(1.0,phase))
+  val angle = atan2(clock.im,clock.re)
+  val size = cells.first().shape.re.size
+  val shape = if (level > 0) cells.first().shape else ComplexSamples(DoubleArray(size),DoubleArray(size))
+  if (level = 0)
+    for (cell in cells)
+      val a = cell.weight*sinc(cell.width*t/2)
+      val z = polarCoefficient(a,cell.phase-angle).weighted(energyPhase(cell.energy,t))
+      shape.addScaled(cell.shape,z)
+  return BasisTerm(level,direction,low,high,scale,angle,shape)
+
+The triangle inequality gives an envelope for every partial sum at
+every time. A common vertical scale keeps the motion of the curves
+independent of the choice of axes.
+
+@def StationaryMode.envelope() : DoubleArray
+  val out = DoubleArray(cells.first().shape.re.size)
+  for (cell in cells)
+    for (j in out.indices)
+      out[j] += cell.weight*hypot(cell.shape.re[j],cell.shape.im[j])
+  return out
+
+@data BasisTerm(val level direction : Int32, val low high : Double,
+                val scale angle : Double, val shape : ComplexSamples)
+
+@def BasisTerm.projection(wave : Signal) : ComplexSamples
+  val x = wave.x
+  val real = DoubleArray(x.size)
+  val imag = DoubleArray(x.size)
+  var before = Z(0.0,0.0)
+  for (i in x.indices)
+    val a = shape.re[i]*wave.re[i]+shape.im[i]*wave.im[i]
+    val b = shape.re[i]*wave.im[i]-shape.im[i]*wave.re[i]
+    if (i > 0)
+      val half = (x[i]-x[i-1])/2
+      set real[i] = real[i-1]+half*(before.re+a)
+      set imag[i] = imag[i-1]+half*(before.im+b)
+    set before = Z(a,b)
+  return ComplexSamples(real,imag)
+
+Reversing a phase subtracts twice that component’s contribution. The
+next scan uses the altered snapshot. The mixer itself stays unchanged.
+
+@def Signal.reversePhases(parts : List<BasisTerm>, chosen : Set<Int32>) : Signal
+  val out = ComplexSamples(re.copyOf(),im.copyOf())
+  for (i in chosen)
+    val part = parts[i]
+    out.addScaled(part.shape,polarCoefficient(-2*part.scale,part.angle))
+  return Signal(x,out.re,out.im)
+
+We evaluate each bound mode with the mixer’s sign convention.
+
+@def Hamiltonian.discreteTerm(xs : DoubleArray, line : SpectralLine) : StationaryMode?
+  val n = line.level
+  val p = profile
+  val re = when
+    p.kind = "box" -> DoubleArray(xs.size) { i ->
+      val x = xs[i]
+      if (x in 0.0..p.width) sqrt(2/p.width)*sin(n*PI*x/p.width) else 0.0
+    }
+    p.kind = "oscillator" ->
+      val b = (2*grid.a/(springUnit*p.spring)).pow(0.25)
+      DoubleArray(xs.size) { oscillatorState(n,xs[it],b) }
+    p.coulombLadder() ->
+      val radius = p.bohr()
+      DoubleArray(xs.size) { if (xs[it] > 0.0) coulombState(n,xs[it],radius) else 0.0 }
+    else ->
+      val level = mixerLevels.find { it.number = n } ?: return null
+      boundWave(level).onGrid(grid,xs,1.0).re
+  val shape = ComplexSamples(re,DoubleArray(xs.size))
+  val cell = BasisCell(line.energy,0.0,1.0,0.0,shape)
+  return StationaryMode(n,0,line.energy,line.energy,line.amplitude,line.energy,line.phase,listOf(cell))
+
+A scattering eigenfunction has infinite norm. We collect one
+incident direction $d$ over an energy band $B$. Divide its contribution by
+$\sqrt{P_B}$, where $P_B=∫_B |c_d(E)|²\,dE$, to obtain a normalized packet.
+We assign the phase of the strongest cell to the coefficient and keep
+relative phases in the packet. Disjoint bands and distinct incident
+directions give orthogonal packets.
+
+@def Hamiltonian.intervalTerms(xs : DoubleArray, spectrum : EnergySpectrum,
+                               widths : DoubleArray) : List<StationaryMode>
+  val es = spectrum.energies
+  val terms = mutableListOf<StationaryMode>()
+  val cells = spectrum.cells
+  val edges = DoubleArray(es.size+1)
+  if (cells != null)
+    set edges[0] = cells.thresholds.values.min()
+    for (i in es.indices) set edges[i+1] = edges[i]+widths[i]
+  for (channel in spectrum.channels)
+    val p = channel.density
+    val d = channel.direction
+    val mass = p.indices.sumOf { p[it]*widths[it] }
+    if (mass < 1e-12) continue
+    val target = mass/8
+    var first = es.indexOfFirst { it > profile.incidentPotential(d) }
+    if (first < 0) continue
+    val end = p.indexOfLast { it > 0.0 }
+    var previous = 0.0
+    var total = 0.0
+    var edge = target
+    for (i in first..end)
+      total += p[i]*widths[i]
+      if (i < end && total < edge) continue
+      if (i < end && mass-total < target*0.05) continue
+      if (total <= previous) continue
+      val peak = (first..i).maxBy { p[it] }
+      val scale = sqrt(total-previous)
+      val modes = mutableListOf<BasisCell>()
+      for (j in first..i)
+        if (p[j] <= 0.0) continue
+        val wave = continuumWave(xs,es[j],d,1.0)
+        val weight = sqrt(p[j])*widths[j]/scale
+        modes.add(BasisCell(es[j],widths[j],weight,channel.phase[j],ComplexSamples(wave.re,wave.im)))
+      val low = if (cells != null) edges[first] else max(profile.incidentPotential(d),es[first]-widths[first]/2)
+      val high = if (cells != null) edges[i+1] else es[i]+widths[i]/2
+      terms.add(StationaryMode(0,d,low,high,scale,es[peak],channel.phase[peak],modes))
+      set previous = total
+      set first = i+1
+      while (edge <= total) edge += target
+  return terms
+
+We keep all explicitly chosen levels. For an infinite ladder we show
+the strongest terms and retain the full wave for comparison.
+
+@def EnergySpectrum.displayLines(chosen : Set<Int32>) : List<SpectralLine>
+  val full = ladder
+  if (full = null && channels.isEmpty()) return lines
+  if (full = null)
+    val selected = lines.filter { it.level in chosen }
+    val others = lines.filter { it.level !in chosen && it.amplitude > 1e-6 }
+    return selected + others.sortedByDescending { it.amplitude }.take(64)
+  val top = lines.maxByOrNull { it.amplitude } ?: return emptyList()
+  val mid = top.level-1
+  val near = max(full.first,mid-96)..min(full.last,mid+96)
+  return near.map(full.line).filter { it.amplitude > 1e-7 }.sortedByDescending { it.amplitude }.take(96)
+
+@def Hamiltonian.resolve(wave : Signal, spectrum : EnergySpectrum,
+                         widths : DoubleArray, chosen : Set<Int32>) : List<StationaryMode>
+  val discrete = spectrum.displayLines(chosen).mapNotNull { discreteTerm(wave.x,it) }
+  val bands = if (spectrum.energies.isEmpty()) emptyList() else intervalTerms(wave.x,spectrum,widths)
+  return (discrete+bands).sortedBy { it.low }

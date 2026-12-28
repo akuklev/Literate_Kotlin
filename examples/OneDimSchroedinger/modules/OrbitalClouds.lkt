@@ -162,6 +162,55 @@ of time. The latter follows from the triangle inequality.
         samples[4*i+1] += (c.im*row[i]).toFloat()
     return samples
 
+A second rendering surrounds the densest part of an orbital with a
+translucent surface. Choose a level $λ$ so that
+$\int_{\rho\ge λ}\rho\,dV=0.9\int\rho\,dV.$
+Selecting a single spin component restricts both integrals to that
+component. In two dimensions the same construction gives a contour.
+We accumulate probability in logarithmic density bins, using the
+radial mesh and the polar area element. The two factors of the density
+multiply, so their bin indices add. Scaling lengths by the camera's
+reference radius keeps the level in the same units as the GPU texture.
+
+@def OrbitalSeries.surfaceDensity(samples polar : FloatArray, spin basis : Int32) : Double
+  val planar = (mode.dimensions = 2)
+  val bins = DoubleArray(32768)
+  val direction = IntArray(257)
+  val weight = DoubleArray(257)
+  for (j in weight.indices)
+    val theta = PI*j/256
+    val angular = when
+      planar && basis >= 2 && mode.ell > 0 -> cos(theta).pow(2)/PI
+      planar -> 1/(2*PI)
+      else -> {
+        val up = if (spin = 2) 0.0 else polar[16*j].toDouble()
+        val down = if (spin = 1) 0.0 else polar[16*j+1].toDouble()
+        up*up+down*down
+      }
+    set direction[j] = round(128*log2(max(1e-60,angular))).toInt()
+    val measure = if (planar) (if (j = 0 || j = 256) 0.5 else 1.0) else sin(theta)
+    set weight[j] = angular*measure
+  val scale = focus.pow(mode.dimensions)
+  for (i in 1..<size)
+    val re = samples[4*i].toDouble()
+    val im = samples[4*i+1].toDouble()
+    val radial = (re*re+im*im)*scale
+    if (radial <= 0.0) continue
+    val dr = (radii[min(size-1,i+1)]-radii[i-1])/2
+    val mass = radial*radii[i].pow(mode.dimensions-1)*dr
+    val index = bins.size.div(2)+round(128*log2(radial)).toInt()
+    for (j in weight.indices)
+      bins[(index+direction[j]).coerceIn(0,bins.lastIndex)] += mass*weight[j]
+  return enclosingLevel(bins)
+
+@def enclosingLevel(bins : DoubleArray) : Double
+  var remaining = bins.sum()*0.1
+  if (remaining <= 0.0) return 0.0
+  for (i in bins.indices)
+    remaining -= bins[i]
+    if (remaining <= 0.0) return 2.0.pow((i-bins.size.div(2))/128.0)
+  return 0.0
+
 @def OrbitalSpectrum.orbital(ell q : Int32) =
   OrbitalSeries(listOf(radialState(ell,q)),doubleArrayOf(1.0))
 
@@ -185,6 +234,9 @@ reverses the direction of travel.
   val omega = 2*p.alpha()/(length*length)
   val radius = max(major,abs(minor))+3*length
   val energy = omega*(dimensions+(major*major+minor*minor)/(length*length))/2
+  // Quantile of the squared radius in oscillator lengths.
+  def surfaceDensity() : Double
+    return if (dimensions = 2) 0.1 else exp(-3.125694315585)
   def motion(t : Double) : DoubleArray
     val angle = omega*t
     val x = major*cos(angle)

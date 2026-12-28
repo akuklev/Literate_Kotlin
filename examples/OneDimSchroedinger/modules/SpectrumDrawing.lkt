@@ -1,0 +1,253 @@
+@module examples.schroedinger `Drawing and synthesizing a continuous spectrum`
+
+@import kotlin.math.*
+
+A brush stroke specifies a probability density $p_d(E)$ in one incoming
+channel and a second stroke specifies its initial phase $θ_d(E)$. The
+coefficient is $c_d(E)=\sqrt{p_d(E)}\exp(iθ_d(E))$. Changing the phase
+alone preserves every spectral probability. It can change the spatial
+density dramatically.
+
+We use the same energy cells to analyze a packet and to synthesize its
+edited copy. Split at every channel opening. In an interval of width $D$
+with lower end $L$, put $E=L+Du²$ and sample at the midpoints of equal
+steps in $u$. The cell width is exactly $2Du\,Δu$. No sample sits on a
+singular threshold.
+
+@class EnergyCells(val energies : DoubleArray, val widths : DoubleArray, val upper : Double,
+                   val thresholds : Map<Int32,Double>)
+
+@def Profile.energyCells(upper : Double) : EnergyCells
+  val thresholds = listOf(1,-1).associateWith { incidentPotential(it) }.filterValues { it < upper }
+  val edges = thresholds.values.distinct().sorted() + upper
+  val es = mutableListOf<Double>()
+  val widths = mutableListOf<Double>()
+  for (j in 0..<edges.lastIndex)
+    val span = edges[j+1]-edges[j]
+    val bins = max(64,ceil(224*sqrt(span/(upper-edges.first()))).toInt())
+    for (i in 0..<bins)
+      val u = (i+0.5)/bins
+      es.add(edges[j]+span*u*u)
+      widths.add(2*span*u/bins)
+  return EnergyCells(es.toDoubleArray(),widths.toDoubleArray(),upper,thresholds)
+
+@def polarCoefficient(magnitude angle : Double) = Z(magnitude*cos(angle),magnitude*sin(angle))
+
+The starting brush has a smooth envelope above the opening of each lead.
+The editor may instead start with the actual coefficients of a Gaussian
+packet. Its bound projections remain attached to that packet. The outer
+mixer dial and amplitude apply to the whole edited preparation.
+
+@def EnergyCells.envelope(preferred : Int32) : EnergySpectrum
+  val channels = thresholds.map { (direction,threshold) ->
+    val spread = (upper-threshold)*0.11
+    val centre = threshold + spread*(if (direction = preferred) 4.5 else 3.0)
+    val phase = DoubleArray(energies.size) { (energies[it]-centre)/spread }
+    val shape = DoubleArray(energies.size) { i ->
+      if (energies[i] > threshold) exp(-0.5*phase[i]*phase[i]) else 0.0
+    }
+    val area = if (thresholds.size = 1) 1.0 else if (direction = preferred) 0.8 else 0.2
+    val integral = shape.indices.sumOf { shape[it]*widths[it] }
+    val factor = area/integral
+    SpectralChannel(direction,DoubleArray(shape.size) { shape[it]*factor },phase)
+  }
+  return EnergySpectrum(energies: energies,channels: channels,cells: this)
+
+A recipe can contain several drawings, ordinary packets and individual
+bound levels. Where their spectra overlap, add the complex coefficients
+before taking the squared modulus. Normalize the resulting state using
+the counting measure for bound levels and $dE$ in each open channel.
+
+When the user moves an asymptote, a prepared channel follows its threshold.
+We interpolate the real and imaginary parts at fixed kinetic energy.
+This also lets two drawings with different energy ranges share one mesh.
+
+@def SpectralChannel.atEnergy(cells : EnergyCells, e : Double) : Z
+  val es = cells.energies
+  val base = cells.thresholds.getValue(direction)
+  if (e <= base || e > cells.upper || es.isEmpty()) return Z(0.0,0.0)
+  val find = es.asList().binarySearch(e)
+  val right = if (find >= 0) find else (-find-1).coerceIn(0,es.lastIndex)
+  val left = max(0,right-1)
+  val b = polarCoefficient(sqrt(density[right]),phase[right])
+  if (find >= 0 || left = right || es[left] <= base) return b
+  val a = polarCoefficient(sqrt(density[left]),phase[left])
+  val t = ((e-es[left])/(es[right]-es[left])).coerceIn(0.0,1.0)
+  return a*(1-t)+b*t
+
+@class SpectrumSum(val cells : EnergyCells, val levels : Map<Int32,Level>)
+  val es = cells.energies
+  val lines = mutableMapOf<Int32,Z>()
+  val bands = cells.thresholds.mapValues { ComplexSamples(DoubleArray(es.size),DoubleArray(es.size)) }
+  def addLine(n : Int32, z : Z)
+    if (n in levels)
+      set lines[n] = (lines[n] ?: Z(0.0,0.0))+z
+  def add(measure : EnergySpectrum, c : Z)
+    for (line in measure.lines)
+      addLine(line.level,polarCoefficient(line.amplitude,line.phase).weighted(c))
+    val original = measure.cells ?: return
+    for (band in measure.channels)
+      val d = band.direction
+      val sum = bands[d] ?: continue
+      val threshold = cells.thresholds.getValue(d)
+      val shift = original.thresholds.getValue(d)-threshold
+      val same = (shift = 0.0 && original.energies.contentEquals(es))
+      for (i in es.indices)
+        if (es[i] <= threshold) continue
+        val z = if (same) polarCoefficient(sqrt(band.density[i]),band.phase[i])
+                else band.atEnergy(original,es[i]+shift)
+        sum.re[i] += z.re*c.re-z.im*c.im
+        sum.im[i] += z.re*c.im+z.im*c.re
+  def norm2() : Double
+    var total = lines.values.sumOf { it.norm2() }
+    for (band in bands.values)
+      for (i in es.indices)
+        total += (band.re[i].pow(2)+band.im[i].pow(2))*cells.widths[i]
+    return total
+  def normalized() : EnergySpectrum?
+    val total = norm2()
+    if (!total.isFinite() || total < 1e-22) return null
+    val bound = lines.mapNotNull { (n,z) ->
+      val q = z.norm2()/total
+      if (q < 1e-22) null else SpectralLine(n,levels.getValue(n).energy,sqrt(q),atan2(z.im,z.re))
+    }.sortedBy { it.energy }
+    val density = DoubleArray(es.size)
+    val channels = bands.map { (d,w) ->
+      val p = DoubleArray(es.size) { (w.re[it].pow(2)+w.im[it].pow(2))/total }
+      for (i in es.indices) density[i] += p[i]
+      SpectralChannel(d,p,DoubleArray(es.size) { atan2(w.im[it],w.re[it]) })
+    }
+    return EnergySpectrum(bound,es,density,channels: channels,cells: cells)
+
+Edits leave all discrete probabilities fixed. Distribute the remaining
+probability over the open channels in proportion to the areas under the
+drawn curves. A cancelled edit never mutates a prepared state.
+
+@def EnergySpectrum.repaint(changes : List<SpectralChannel>) : EnergySpectrum?
+  val mesh = cells ?: return null
+  val target = density.indices.sumOf { density[it]*mesh.widths[it] }
+  val area = changes.sumOf { band ->
+    band.density.indices.sumOf { band.density[it]*mesh.widths[it] }
+  }
+  if (target <= 0.0 || area <= 0.0 || !area.isFinite()) return null
+  val factor = target/area
+  val total = DoubleArray(mesh.energies.size)
+  val result = changes.map { band ->
+    val p = DoubleArray(total.size) { band.density[it]*factor }
+    for (i in p.indices) total[i] += p[i]
+    SpectralChannel(band.direction,p,band.phase)
+  }
+  return EnergySpectrum(lines,mesh.energies,total,channels: result,cells: mesh)
+
+@def SpectrumSum.withDrawing(ink : EnergySpectrum, c : Z) : EnergySpectrum?
+  val sum = SpectrumSum(cells,levels)
+  sum.lines.putAll(lines)
+  for ((direction,w) in bands)
+    sum.bands.getValue(direction).addScaled(w,Z(1.0,0.0))
+  sum.add(ink,c)
+  return sum.normalized()
+
+@def EnergySpectrum.mean() : Double
+  val discrete = lines.sumOf { it.energy*it.amplitude*it.amplitude }
+  val widths = cells?.widths ?: return discrete
+  return discrete+energies.indices.sumOf { energies[it]*density[it]*widths[it] }
+
+For an energy-normalized scattering state $φ_{E,d}$ each cell contributes
+$c_d(E)φ_{E,d}(x)\,ΔE$. In particular the synthesis uses the **width** of
+the cell, whereas the probability uses the width times the squared
+coefficient. The editor reuses the stationary solutions between strokes.
+The final sum carries the individual energies, so the four views evolve
+from the same complex state. The integral of the time phase within a
+cell supplies the sinc factor in [the spectral evolution](CoherentSpectrum.lkt).
+
+@class ScatteringBasis(val h : Hamiltonian, val cells : EnergyCells, val x : DoubleArray)
+  val levels = h.mixerLevels.associateBy { it.number }
+  val bands = cells.thresholds.mapValues { arrayOfNulls<Signal>(cells.energies.size) }
+  val bound = mutableMapOf<Int32,Signal>()
+  def basis(direction i : Int32) : Signal
+    val signals = bands.getValue(direction)
+    return signals[i] ?: h.continuumWave(x,cells.energies[i],direction,1.0).also { set signals[i] = it }
+  def discrete(n : Int32) = bound.getOrPut(n) {
+    if (h.profile.coulombLadder())
+      val radius = h.profile.bohr()
+      val at : (Double) -> Z = { pos -> Z(if (pos <= 0.0) 0.0 else coulombState(n,pos,radius),0.0) }
+      Signal(x,DoubleArray(x.size) { at(x[it]).re },DoubleArray(x.size),at)
+    else h.boundWave(levels.getValue(n)).onGrid(h.grid,x,1.0)
+  }
+  def terms(spectrum : EnergySpectrum, emit : (Signal,Z,Double,Double) -> Unit)
+    for (line in spectrum.lines)
+      if (line.amplitude > 1e-10)
+        emit(discrete(line.level),polarCoefficient(line.amplitude,line.phase),line.energy,0.0)
+    for (band in spectrum.channels)
+      for (i in band.density.indices)
+        if (band.density[i] <= 0.0) continue
+        val width = cells.widths[i]
+        val c = polarCoefficient(sqrt(band.density[i])*width,band.phase[i])
+        emit(basis(band.direction,i),c,cells.energies[i],width)
+  def preview(spectrum : EnergySpectrum) : Signal
+    val sum = ComplexSamples(DoubleArray(x.size),DoubleArray(x.size))
+    terms(spectrum) { wave,c,_,_ ->
+      sum.addScaled(ComplexSamples(wave.re,wave.im),c)
+    }
+    return Signal(x,sum.re,sum.im)
+  def state(spectrum : EnergySpectrum) : SpectralState
+    val waves = mutableListOf<Signal>()
+    val es = mutableListOf<Double>()
+    val widths = mutableListOf<Double>()
+    terms(spectrum) { wave,c,energy,width ->
+      waves.add(wave.weighted(c))
+      es.add(energy)
+      widths.add(width)
+    }
+    return SpectralState(x,es.toDoubleArray(),waves,15.0,"custom",spectrum,binWidths: widths.toDoubleArray())
+
+@def StationaryBasis.scattering(upper : Double) : ScatteringBasis?
+  val current = synthesis
+  if (current != null && current.cells.upper = upper) return current
+  val p = h.profile
+  val cells = p.energyCells(upper)
+  val least = cells.thresholds.values.minOrNull() ?: return null
+  val k = sqrt((upper-least)/p.alpha())
+  val reach = min(60.0,0.52*PI*224/k)
+  val lo = when
+    p.kind = "morse" -> p.innerBoundary()
+    p.leftLead().isFinite() -> p.leftEdge()-reach
+    else -> 0.0
+  val hi = reach + if (p.shortRange()) p.wellCentre() else if (p.coulombLadder()) 0.0 else p.rightEdge()
+  val dx = min(0.24/k,if (p.coulombLadder()) p.bohr()*0.16 else 0.14)
+  val size = max(768,ceil((hi-lo)/dx).toInt()+1)
+  if (size > 4096 || hi <= lo) return null
+  val xs = coordinates(lo,hi,size)
+  val result = ScatteringBasis(h,cells,xs)
+  set synthesis = result
+  return result
+
+@def StationaryBasis.source(strip : MixStrip) : EnergySpectrum?
+  if (strip.drawing != null) return strip.drawing
+  if (strip.launch = null) return null
+  val w = packet(strip)
+  if (w.duration <= 0.0) return null
+  set w.sourceModel = h
+  return w.energyMeasure
+
+@def EnergySpectrum.upperIn(profile : Profile) : Double
+  val mesh = cells ?: return Double.NEGATIVE_INFINITY
+  return mesh.thresholds.maxOf { (d,v) -> mesh.upper+(profile.incidentPotential(d)-v) }
+
+@def StationaryBasis.collect(active : List<MixStrip>, bank : ScatteringBasis) : SpectrumSum
+  val sum = SpectrumSum(bank.cells,bank.levels)
+  for (strip in active)
+    if (strip.amplitude <= 0.0) continue
+    val c = strip.coefficient()
+    if (strip.level > 0) sum.addLine(strip.level,c)
+    else source(strip)?.let { sum.add(it,c) }
+  return sum
+
+@def StationaryBasis.synthesisMix(active : List<MixStrip>) : MixResult
+  val packets = active.filter { it.level = 0 }
+  val inputs = packets.map { source(it) ?: return MixResult(status: "resolution") }
+  val upper = inputs.maxOf { it.upperIn(h.profile) }
+  if (!upper.isFinite()) return MixResult(status: "resolution")
+  val bank = scattering(upper) ?: return MixResult(status: "resolution")
+  val spectrum = collect(active,bank).normalized() ?: return MixResult(status: "zeroMix")
+  return MixResult(bank.state(spectrum),mean: spectrum.mean())
